@@ -87,7 +87,7 @@ html[data-skin="vice"] #header::after{
 }
 html[data-skin="vice"] #headerBrand h1{
   font-family:var(--font-vice) !important; font-weight:400 !important;
-  font-size:clamp(16px, 4.9vw, 22px) !important; letter-spacing:.035em !important;
+  font-size:clamp(11px, calc((100cqw - 55px) / 8), 22px) !important; padding:0 3px !important; letter-spacing:.035em !important;
   color:#fff !important; transform:skewX(-8deg);
   text-shadow:0 0 10px rgba(255,46,136,.45);
 }
@@ -97,6 +97,9 @@ html[data-skin="vice"] #headerBrand h1 .wm-accent{
   text-shadow:none; filter:drop-shadow(0 0 6px rgba(255,138,61,.55));
 }
 html[data-skin="vice"] #headerIcon{ filter:drop-shadow(0 0 6px rgba(255,46,136,.6)); }
+@container (max-width: 210px){
+  html[data-skin="vice"] #headerBrand h1{ font-size:clamp(11px, calc((100cqw - 6px) / 8), 22px) !important; }
+}
 html[data-skin="vice"] #menuBtn{ color:var(--vc-cyan); }
 html[data-skin="vice"] #accountToggle,
 html[data-skin="vice"] #addressSearchToggle{
