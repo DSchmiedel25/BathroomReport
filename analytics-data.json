@@ -1,13 +1,7 @@
 {
-  "generated": "2026-11-28T17:32:28.199Z",
+  "generated": "2026-11-29T17:51:34.955Z",
   "ga4": {
     "daily": {
-      "2026-08-30": {
-        "activeUsers": 1,
-        "newUsers": 0,
-        "sessions": 2,
-        "pageViews": 2
-      },
       "2026-09-01": {
         "activeUsers": 2,
         "newUsers": 1,
@@ -487,6 +481,12 @@
         "newUsers": 2,
         "sessions": 2,
         "pageViews": 3
+      },
+      "2026-11-28": {
+        "activeUsers": 3,
+        "newUsers": 1,
+        "sessions": 4,
+        "pageViews": 6
       }
     },
     "signupsByDate": {
@@ -499,7 +499,7 @@
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 139,
-        "users": 97
+        "users": 98
       },
       {
         "source": "qr",
@@ -550,6 +550,12 @@
         "users": 3
       },
       {
+        "source": "address_override",
+        "medium": "",
+        "sessions": 2,
+        "users": 1
+      },
+      {
         "source": "aimanhunt.online",
         "medium": "referral",
         "sessions": 1,
@@ -563,18 +569,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-13",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 17
-      },
-      {
-        "date": "2026-11-13",
-        "source": "qr",
-        "medium": "physical_card",
-        "sessions": 1
-      },
       {
         "date": "2026-11-14",
         "source": "(direct)",
@@ -670,13 +664,25 @@
         "source": "reddit.com",
         "medium": "referral",
         "sessions": 1
+      },
+      {
+        "date": "2026-11-28",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 2
+      },
+      {
+        "date": "2026-11-28",
+        "source": "address_override",
+        "medium": "",
+        "sessions": 2
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 138
+        "sessions": 137
       },
       {
         "campaign": "card_v2",
@@ -686,7 +692,7 @@
       {
         "campaign": "(referral)",
         "content": "(not set)",
-        "sessions": 26
+        "sessions": 27
       },
       {
         "campaign": "(ai-assistant)",
@@ -701,12 +707,7 @@
       {
         "campaign": "(direct)",
         "content": "",
-        "sessions": 1
-      },
-      {
-        "campaign": "(referral)",
-        "content": "",
-        "sessions": 1
+        "sessions": 2
       }
     ],
     "events": {
@@ -756,8 +757,8 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 13,
-        "sessions": 14
+        "users": 14,
+        "sessions": 15
       },
       {
         "state": "Iowa",
@@ -769,7 +770,7 @@
         "state": "Massachusetts",
         "country": "United States",
         "users": 12,
-        "sessions": 33
+        "sessions": 34
       },
       {
         "state": "Oregon",
@@ -1093,11 +1094,6 @@
       },
       {
         "city": "Buffalo",
-        "state": "New York",
-        "users": 2
-      },
-      {
-        "city": "Catskill",
         "state": "New York",
         "users": 2
       },
@@ -6964,6 +6960,57 @@
         "ReferrerUrl.sessionsCount": 1,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 1
+      },
+      "2026-11-28": {
+        "DeadClickCount.sessionsCount": 2,
+        "DeadClickCount.sessionsWithMetricPercentage": 50,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 50,
+        "DeadClickCount.pagesViews": 1,
+        "DeadClickCount.subTotal": 5,
+        "ExcessiveScroll.sessionsCount": 2,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 2,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 2,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 2,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 2,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 100,
+        "Traffic.totalSessionCount": 2,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 2,
+        "Traffic.pagesPerSessionPercentage": 1.5,
+        "EngagementTime.totalTime": 78,
+        "EngagementTime.activeTime": 74,
+        "Browser.name": "MobileSafari",
+        "Browser.sessionsCount": 1,
+        "Device.name": "Mobile",
+        "Device.sessionsCount": 2,
+        "OS.name": "Android",
+        "OS.sessionsCount": 1,
+        "Country.name": "United States",
+        "Country.sessionsCount": 2,
+        "PageTitle.name": "Bathroom Report | Find. Rate. Share. Improve.",
+        "PageTitle.sessionsCount": 2,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 2
       }
     }
   },
