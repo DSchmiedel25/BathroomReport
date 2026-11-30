@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T17:51:34.955Z",
+  "generated": "2026-11-30T22:35:27.733Z",
   "ga4": {
     "daily": {
       "2026-09-01": {
@@ -487,6 +487,18 @@
         "newUsers": 1,
         "sessions": 4,
         "pageViews": 6
+      },
+      "2026-11-29": {
+        "activeUsers": 1,
+        "newUsers": 1,
+        "sessions": 1,
+        "pageViews": 1
+      },
+      "2026-11-30": {
+        "activeUsers": 1,
+        "newUsers": 1,
+        "sessions": 1,
+        "pageViews": 1
       }
     },
     "signupsByDate": {
@@ -498,8 +510,8 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 139,
-        "users": 98
+        "sessions": 141,
+        "users": 100
       },
       {
         "source": "qr",
@@ -510,7 +522,7 @@
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 42,
+        "sessions": 44,
         "users": 1
       },
       {
@@ -550,12 +562,6 @@
         "users": 3
       },
       {
-        "source": "address_override",
-        "medium": "",
-        "sessions": 2,
-        "users": 1
-      },
-      {
         "source": "aimanhunt.online",
         "medium": "referral",
         "sessions": 1,
@@ -569,24 +575,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-14",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
-      {
-        "date": "2026-11-14",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 1
-      },
-      {
-        "date": "2026-11-14",
-        "source": "qr",
-        "medium": "physical_card",
-        "sessions": 1
-      },
       {
         "date": "2026-11-16",
         "source": "(direct)",
@@ -674,15 +662,33 @@
       {
         "date": "2026-11-28",
         "source": "address_override",
-        "medium": "",
+        "medium": "(not set)",
         "sessions": 2
+      },
+      {
+        "date": "2026-11-29",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 1
+      },
+      {
+        "date": "2026-11-30",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 1
+      },
+      {
+        "date": "2026-11-30",
+        "source": "address_override",
+        "medium": "",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 137
+        "sessions": 139
       },
       {
         "campaign": "card_v2",
@@ -711,8 +717,8 @@
       }
     ],
     "events": {
-      "bathroom_now": 183,
-      "rating_submit": 50,
+      "bathroom_now": 185,
+      "rating_submit": 52,
       "login": 7,
       "sign_up": 3
     },
@@ -737,7 +743,8 @@
       "2026-11-12": 2,
       "2026-11-13": 1,
       "2026-11-23": 2,
-      "2026-11-24": 2
+      "2026-11-24": 2,
+      "2026-11-30": 2
     },
     "bathroomNow": null,
     "guidePages": [],
@@ -757,8 +764,8 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 14,
-        "sessions": 15
+        "users": 15,
+        "sessions": 16
       },
       {
         "state": "Iowa",
@@ -770,16 +777,16 @@
         "state": "Massachusetts",
         "country": "United States",
         "users": 12,
-        "sessions": 34
-      },
-      {
-        "state": "Oregon",
-        "country": "United States",
-        "users": 10,
-        "sessions": 10
+        "sessions": 35
       },
       {
         "state": "Virginia",
+        "country": "United States",
+        "users": 11,
+        "sessions": 11
+      },
+      {
+        "state": "Oregon",
         "country": "United States",
         "users": 10,
         "sessions": 10
@@ -1015,7 +1022,7 @@
       {
         "city": "Ashburn",
         "state": "Virginia",
-        "users": 8
+        "users": 9
       },
       {
         "city": "New York",
@@ -1048,6 +1055,11 @@
         "users": 4
       },
       {
+        "city": "San Jose",
+        "state": "California",
+        "users": 4
+      },
+      {
         "city": "Schenectady",
         "state": "New York",
         "users": 4
@@ -1060,11 +1072,6 @@
       {
         "city": "Prineville",
         "state": "Oregon",
-        "users": 3
-      },
-      {
-        "city": "San Jose",
-        "state": "California",
         "users": 3
       },
       {
@@ -7011,6 +7018,57 @@
         "PageTitle.sessionsCount": 2,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 2
+      },
+      "2026-11-29": {
+        "DeadClickCount.sessionsCount": 1,
+        "DeadClickCount.sessionsWithMetricPercentage": 0,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 100,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 1,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 1,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 1,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 1,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 1,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 100,
+        "Traffic.totalSessionCount": 1,
+        "Traffic.totalBotSessionCount": 1,
+        "Traffic.distinctUserCount": 1,
+        "Traffic.pagesPerSessionPercentage": 1,
+        "EngagementTime.totalTime": 18,
+        "EngagementTime.activeTime": 18,
+        "Browser.name": "Chrome",
+        "Browser.sessionsCount": 1,
+        "Device.name": "PC",
+        "Device.sessionsCount": 1,
+        "OS.name": "Windows",
+        "OS.sessionsCount": 1,
+        "Country.name": "United States",
+        "Country.sessionsCount": 1,
+        "PageTitle.name": "Bathroom Report | Find. Rate. Share. Improve.",
+        "PageTitle.sessionsCount": 1,
+        "PopularPages.url": "http://bathroomreport.app/",
+        "PopularPages.visitsCount": 1
       }
     }
   },
