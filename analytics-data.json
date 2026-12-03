@@ -1,19 +1,7 @@
 {
-  "generated": "2026-12-02T06:54:54.300Z",
+  "generated": "2026-12-03T11:35:48.571Z",
   "ga4": {
     "daily": {
-      "2026-09-02": {
-        "activeUsers": 7,
-        "newUsers": 5,
-        "sessions": 8,
-        "pageViews": 19
-      },
-      "2026-09-03": {
-        "activeUsers": 3,
-        "newUsers": 2,
-        "sessions": 6,
-        "pageViews": 10
-      },
       "2026-09-04": {
         "activeUsers": 1,
         "newUsers": 0,
@@ -493,10 +481,15 @@
         "newUsers": 1,
         "sessions": 3,
         "pageViews": 4
+      },
+      "2026-12-01": {
+        "activeUsers": 1,
+        "newUsers": 1,
+        "sessions": 1,
+        "pageViews": 1
       }
     },
     "signupsByDate": {
-      "2026-09-02": 1,
       "2026-09-16": 1,
       "2026-10-31": 1
     },
@@ -504,14 +497,14 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 138,
-        "users": 99
+        "sessions": 131,
+        "users": 96
       },
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 64,
-        "users": 24
+        "sessions": 60,
+        "users": 22
       },
       {
         "source": "address_override",
@@ -526,16 +519,16 @@
         "users": 14
       },
       {
-        "source": "chatgpt.com",
-        "medium": "ai-assistant",
-        "sessions": 7,
-        "users": 5
-      },
-      {
         "source": "google",
         "medium": "organic",
         "sessions": 7,
         "users": 3
+      },
+      {
+        "source": "chatgpt.com",
+        "medium": "ai-assistant",
+        "sessions": 5,
+        "users": 4
       },
       {
         "source": "reddit.com",
@@ -569,12 +562,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-16",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
       {
         "date": "2026-11-18",
         "source": "qr",
@@ -676,18 +663,24 @@
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-01",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 138
+        "sessions": 131
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 64
+        "sessions": 60
       },
       {
         "campaign": "(referral)",
@@ -695,21 +688,21 @@
         "sessions": 27
       },
       {
-        "campaign": "(ai-assistant)",
+        "campaign": "(organic)",
         "content": "(not set)",
         "sessions": 7
       },
       {
-        "campaign": "(organic)",
+        "campaign": "(ai-assistant)",
         "content": "(not set)",
-        "sessions": 7
+        "sessions": 5
       }
     ],
     "events": {
-      "bathroom_now": 183,
+      "bathroom_now": 177,
       "rating_submit": 52,
-      "login": 7,
-      "sign_up": 3
+      "login": 6,
+      "sign_up": 2
     },
     "ratingsByDate": {
       "2026-09-06": 2,
@@ -741,8 +734,8 @@
       {
         "state": "New York",
         "country": "United States",
-        "users": 30,
-        "sessions": 117
+        "users": 27,
+        "sessions": 108
       },
       {
         "state": "Illinois",
@@ -753,8 +746,8 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 15,
-        "sessions": 16
+        "users": 16,
+        "sessions": 17
       },
       {
         "state": "Iowa",
@@ -783,8 +776,8 @@
       {
         "state": "Washington",
         "country": "United States",
-        "users": 7,
-        "sessions": 9
+        "users": 6,
+        "sessions": 8
       },
       {
         "state": "New Jersey",
@@ -853,12 +846,6 @@
         "sessions": 3
       },
       {
-        "state": "Texas",
-        "country": "United States",
-        "users": 2,
-        "sessions": 2
-      },
-      {
         "state": "Arizona",
         "country": "United States",
         "users": 1,
@@ -901,12 +888,6 @@
         "sessions": 1
       },
       {
-        "state": "Idaho",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "Indiana",
         "country": "United States",
         "users": 1,
@@ -937,20 +918,8 @@
         "sessions": 1
       },
       {
-        "state": "Oklahoma",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "Pennsylvania",
         "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "Saxony",
-        "country": "Germany",
         "users": 1,
         "sessions": 1
       },
@@ -975,6 +944,12 @@
       {
         "state": "State of Santa Catarina",
         "country": "Brazil",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Texas",
+        "country": "United States",
         "users": 1,
         "sessions": 1
       },
@@ -1008,23 +983,8 @@
         "users": 9
       },
       {
-        "city": "New York",
-        "state": "New York",
-        "users": 6
-      },
-      {
-        "city": "Albany",
-        "state": "New York",
-        "users": 5
-      },
-      {
         "city": "Boardman",
         "state": "Oregon",
-        "users": 5
-      },
-      {
-        "city": "Colonie",
-        "state": "New York",
         "users": 5
       },
       {
@@ -1033,13 +993,28 @@
         "users": 5
       },
       {
+        "city": "New York",
+        "state": "New York",
+        "users": 5
+      },
+      {
+        "city": "San Jose",
+        "state": "California",
+        "users": 5
+      },
+      {
+        "city": "Albany",
+        "state": "New York",
+        "users": 4
+      },
+      {
         "city": "Boston",
         "state": "Massachusetts",
         "users": 4
       },
       {
-        "city": "San Jose",
-        "state": "California",
+        "city": "Colonie",
+        "state": "New York",
         "users": 4
       },
       {
@@ -1145,6 +1120,11 @@
       {
         "city": "Blackstone",
         "state": "Virginia",
+        "users": 1
+      },
+      {
+        "city": "Bridgeport",
+        "state": "Connecticut",
         "users": 1
       }
     ],
@@ -7123,6 +7103,45 @@
         "EngagementTime.activeTime": 18,
         "_recovered": true,
         "_droppedMetrics": 20
+      },
+      "2026-12-02": {
+        "DeadClickCount.sessionsCount": 0,
+        "DeadClickCount.sessionsWithMetricPercentage": 0,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 100,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 0,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 0,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 0,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 0,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 0,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 0,
+        "Traffic.totalSessionCount": 0,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 0,
+        "Traffic.pagesPerSessionPercentage": 0,
+        "EngagementTime.totalTime": 0,
+        "EngagementTime.activeTime": 0
       }
     }
   },
