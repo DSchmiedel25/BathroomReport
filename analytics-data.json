@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-04T17:58:11.287Z",
+  "generated": "2026-12-05T17:59:09.359Z",
   "ga4": {
     "daily": {
-      "2026-09-05": {
-        "activeUsers": 9,
-        "newUsers": 7,
-        "sessions": 10,
-        "pageViews": 13
-      },
       "2026-09-06": {
         "activeUsers": 5,
         "newUsers": 3,
@@ -497,14 +491,14 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 130,
+        "sessions": 128,
         "users": 97
       },
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 60,
-        "users": 22
+        "sessions": 54,
+        "users": 17
       },
       {
         "source": "address_override",
@@ -515,8 +509,8 @@
       {
         "source": "facebook.com",
         "medium": "referral",
-        "sessions": 14,
-        "users": 14
+        "sessions": 12,
+        "users": 12
       },
       {
         "source": "google",
@@ -562,18 +556,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-19",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 2
-      },
-      {
-        "date": "2026-11-19",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 1
-      },
       {
         "date": "2026-11-21",
         "source": "(direct)",
@@ -675,17 +657,17 @@
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 129
+        "sessions": 128
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 60
+        "sessions": 54
       },
       {
         "campaign": "(referral)",
         "content": "(not set)",
-        "sessions": 27
+        "sessions": 25
       },
       {
         "campaign": "(organic)",
@@ -696,15 +678,10 @@
         "campaign": "(ai-assistant)",
         "content": "(not set)",
         "sessions": 5
-      },
-      {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 1
       }
     ],
     "events": {
-      "bathroom_now": 177,
+      "bathroom_now": 173,
       "rating_submit": 52,
       "login": 6,
       "sign_up": 2
@@ -740,7 +717,7 @@
         "state": "New York",
         "country": "United States",
         "users": 27,
-        "sessions": 106
+        "sessions": 103
       },
       {
         "state": "Illinois",
@@ -761,12 +738,6 @@
         "sessions": 13
       },
       {
-        "state": "Massachusetts",
-        "country": "United States",
-        "users": 12,
-        "sessions": 36
-      },
-      {
         "state": "Virginia",
         "country": "United States",
         "users": 12,
@@ -777,6 +748,12 @@
         "country": "United States",
         "users": 10,
         "sessions": 10
+      },
+      {
+        "state": "Massachusetts",
+        "country": "United States",
+        "users": 8,
+        "sessions": 32
       },
       {
         "state": "Washington",
@@ -809,12 +786,6 @@
         "sessions": 4
       },
       {
-        "state": "County Dublin",
-        "country": "Ireland",
-        "users": 3,
-        "sessions": 3
-      },
-      {
         "state": "Kentucky",
         "country": "United States",
         "users": 3,
@@ -827,10 +798,10 @@
         "sessions": 3
       },
       {
-        "state": "North Carolina",
-        "country": "United States",
-        "users": 3,
-        "sessions": 3
+        "state": "County Dublin",
+        "country": "Ireland",
+        "users": 2,
+        "sessions": 2
       },
       {
         "state": "Florida",
@@ -840,6 +811,12 @@
       },
       {
         "state": "Minnesota",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
+        "state": "North Carolina",
         "country": "United States",
         "users": 2,
         "sessions": 2
@@ -891,12 +868,6 @@
         "country": "France",
         "users": 1,
         "sessions": 1
-      },
-      {
-        "state": "Indiana",
-        "country": "United States",
-        "users": 1,
-        "sessions": 2
       },
       {
         "state": "Moscow",
@@ -969,6 +940,12 @@
         "country": "United States",
         "users": 1,
         "sessions": 1
+      },
+      {
+        "state": "Indiana",
+        "country": "United States",
+        "users": 0,
+        "sessions": 1
       }
     ],
     "cities": [
@@ -1028,11 +1005,6 @@
         "users": 4
       },
       {
-        "city": "Dublin",
-        "state": "County Dublin",
-        "users": 3
-      },
-      {
         "city": "Prineville",
         "state": "Oregon",
         "users": 3
@@ -1048,16 +1020,6 @@
         "users": 3
       },
       {
-        "city": "West Springfield",
-        "state": "Massachusetts",
-        "users": 3
-      },
-      {
-        "city": "Agawam",
-        "state": "Massachusetts",
-        "users": 2
-      },
-      {
         "city": "Bridgeport",
         "state": "Washington",
         "users": 2
@@ -1065,6 +1027,11 @@
       {
         "city": "Buffalo",
         "state": "New York",
+        "users": 2
+      },
+      {
+        "city": "Dublin",
+        "state": "County Dublin",
         "users": 2
       },
       {
@@ -1086,6 +1053,11 @@
         "city": "Tangier",
         "state": "Tangier-Tetouan-Al Hoceima",
         "users": 2
+      },
+      {
+        "city": "Agawam",
+        "state": "Massachusetts",
+        "users": 1
       },
       {
         "city": "Amelia",
@@ -1130,6 +1102,11 @@
       {
         "city": "Bridgeport",
         "state": "Connecticut",
+        "users": 1
+      },
+      {
+        "city": "Brinckerhoff",
+        "state": "New York",
         "users": 1
       }
     ],
@@ -7149,6 +7126,45 @@
         "EngagementTime.activeTime": 0
       },
       "2026-12-03": {
+        "DeadClickCount.sessionsCount": 0,
+        "DeadClickCount.sessionsWithMetricPercentage": 0,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 100,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 0,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 0,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 0,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 0,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 0,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 0,
+        "Traffic.totalSessionCount": 0,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 0,
+        "Traffic.pagesPerSessionPercentage": 0,
+        "EngagementTime.totalTime": 0,
+        "EngagementTime.activeTime": 0
+      },
+      "2026-12-04": {
         "DeadClickCount.sessionsCount": 0,
         "DeadClickCount.sessionsWithMetricPercentage": 0,
         "DeadClickCount.sessionsWithoutMetricPercentage": 100,
