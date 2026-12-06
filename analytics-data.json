@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-05T17:59:09.359Z",
+  "generated": "2026-12-06T17:52:09.549Z",
   "ga4": {
     "daily": {
-      "2026-09-06": {
-        "activeUsers": 5,
-        "newUsers": 3,
-        "sessions": 8,
-        "pageViews": 10
-      },
       "2026-09-07": {
         "activeUsers": 2,
         "newUsers": 2,
@@ -481,6 +475,12 @@
         "newUsers": 1,
         "sessions": 1,
         "pageViews": 1
+      },
+      "2026-12-05": {
+        "activeUsers": 3,
+        "newUsers": 2,
+        "sessions": 4,
+        "pageViews": 4
       }
     },
     "signupsByDate": {
@@ -492,13 +492,13 @@
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 128,
-        "users": 97
+        "users": 98
       },
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 54,
-        "users": 17
+        "sessions": 50,
+        "users": 15
       },
       {
         "source": "address_override",
@@ -651,18 +651,24 @@
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-05",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 4
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 128
+        "sessions": 124
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 54
+        "sessions": 50
       },
       {
         "campaign": "(referral)",
@@ -678,16 +684,20 @@
         "campaign": "(ai-assistant)",
         "content": "(not set)",
         "sessions": 5
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 4
       }
     ],
     "events": {
-      "bathroom_now": 173,
-      "rating_submit": 52,
+      "bathroom_now": 171,
+      "rating_submit": 50,
       "login": 6,
       "sign_up": 2
     },
     "ratingsByDate": {
-      "2026-09-06": 2,
       "2026-09-11": 3,
       "2026-09-26": 3,
       "2026-10-05": 2,
@@ -717,18 +727,18 @@
         "state": "New York",
         "country": "United States",
         "users": 27,
-        "sessions": 103
+        "sessions": 98
+      },
+      {
+        "state": "California",
+        "country": "United States",
+        "users": 17,
+        "sessions": 18
       },
       {
         "state": "Illinois",
         "country": "United States",
         "users": 17,
-        "sessions": 17
-      },
-      {
-        "state": "California",
-        "country": "United States",
-        "users": 16,
         "sessions": 17
       },
       {
@@ -747,13 +757,13 @@
         "state": "Oregon",
         "country": "United States",
         "users": 10,
-        "sessions": 10
+        "sessions": 11
       },
       {
         "state": "Massachusetts",
         "country": "United States",
-        "users": 8,
-        "sessions": 32
+        "users": 7,
+        "sessions": 31
       },
       {
         "state": "Washington",
@@ -762,15 +772,15 @@
         "sessions": 8
       },
       {
+        "state": "Georgia",
+        "country": "United States",
+        "users": 5,
+        "sessions": 7
+      },
+      {
         "state": "New Jersey",
         "country": "United States",
         "users": 5,
-        "sessions": 5
-      },
-      {
-        "state": "Georgia",
-        "country": "United States",
-        "users": 4,
         "sessions": 5
       },
       {
@@ -800,12 +810,6 @@
       {
         "state": "County Dublin",
         "country": "Ireland",
-        "users": 2,
-        "sessions": 2
-      },
-      {
-        "state": "Florida",
-        "country": "United States",
         "users": 2,
         "sessions": 2
       },
@@ -840,12 +844,6 @@
         "sessions": 1
       },
       {
-        "state": "Connecticut",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "District of Columbia",
         "country": "United States",
         "users": 1,
@@ -854,6 +852,12 @@
       {
         "state": "England",
         "country": "United Kingdom",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Florida",
+        "country": "United States",
         "users": 1,
         "sessions": 1
       },
@@ -965,6 +969,11 @@
         "users": 10
       },
       {
+        "city": "San Jose",
+        "state": "California",
+        "users": 6
+      },
+      {
         "city": "Boardman",
         "state": "Oregon",
         "users": 5
@@ -977,11 +986,6 @@
       {
         "city": "New York",
         "state": "New York",
-        "users": 5
-      },
-      {
-        "city": "San Jose",
-        "state": "California",
         "users": 5
       },
       {
@@ -1075,11 +1079,6 @@
         "users": 1
       },
       {
-        "city": "Auburn",
-        "state": "New York",
-        "users": 1
-      },
-      {
         "city": "Bagley",
         "state": "Minnesota",
         "users": 1
@@ -1100,12 +1099,22 @@
         "users": 1
       },
       {
-        "city": "Bridgeport",
-        "state": "Connecticut",
+        "city": "Brinckerhoff",
+        "state": "New York",
         "users": 1
       },
       {
-        "city": "Brinckerhoff",
+        "city": "Carey",
+        "state": "Ohio",
+        "users": 1
+      },
+      {
+        "city": "Carrollton",
+        "state": "Ohio",
+        "users": 1
+      },
+      {
+        "city": "Catskill",
         "state": "New York",
         "users": 1
       }
@@ -7202,6 +7211,57 @@
         "Traffic.pagesPerSessionPercentage": 0,
         "EngagementTime.totalTime": 0,
         "EngagementTime.activeTime": 0
+      },
+      "2026-12-05": {
+        "DeadClickCount.sessionsCount": 3,
+        "DeadClickCount.sessionsWithMetricPercentage": 33.33,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 66.67,
+        "DeadClickCount.pagesViews": 1,
+        "DeadClickCount.subTotal": 1,
+        "ExcessiveScroll.sessionsCount": 3,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 3,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 3,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 3,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 3,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 100,
+        "Traffic.totalSessionCount": 3,
+        "Traffic.totalBotSessionCount": 1,
+        "Traffic.distinctUserCount": 2,
+        "Traffic.pagesPerSessionPercentage": 1,
+        "EngagementTime.totalTime": 370,
+        "EngagementTime.activeTime": 112,
+        "Browser.name": "Chrome",
+        "Browser.sessionsCount": 2,
+        "Device.name": "PC",
+        "Device.sessionsCount": 2,
+        "OS.name": "MacOSX",
+        "OS.sessionsCount": 2,
+        "Country.name": "United States",
+        "Country.sessionsCount": 3,
+        "PageTitle.name": "Bathroom Report | Find. Rate. Share. Improve.",
+        "PageTitle.sessionsCount": 3,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 3
       }
     }
   },
