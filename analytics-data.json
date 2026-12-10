@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-08T21:22:25.074Z",
+  "generated": "2026-12-10T00:04:59.295Z",
   "ga4": {
     "daily": {
-      "2026-09-09": {
-        "activeUsers": 1,
-        "newUsers": 0,
-        "sessions": 1,
-        "pageViews": 1
-      },
       "2026-09-10": {
         "activeUsers": 2,
         "newUsers": 2,
@@ -481,6 +475,18 @@
         "newUsers": 1,
         "sessions": 1,
         "pageViews": 1
+      },
+      "2026-12-08": {
+        "activeUsers": 1,
+        "newUsers": 1,
+        "sessions": 1,
+        "pageViews": 1
+      },
+      "2026-12-09": {
+        "activeUsers": 2,
+        "newUsers": 1,
+        "sessions": 2,
+        "pageViews": 3
       }
     },
     "signupsByDate": {
@@ -515,14 +521,14 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 7,
-        "users": 3
+        "sessions": 8,
+        "users": 4
       },
       {
         "source": "chatgpt.com",
         "medium": "ai-assistant",
-        "sessions": 5,
-        "users": 4
+        "sessions": 6,
+        "users": 5
       },
       {
         "source": "reddit.com",
@@ -556,18 +562,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-23",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 6
-      },
-      {
-        "date": "2026-11-23",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 3
-      },
       {
         "date": "2026-11-24",
         "source": "(direct)",
@@ -651,13 +645,31 @@
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-08",
+        "source": "chatgpt.com",
+        "medium": "ai-assistant",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-09",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-09",
+        "source": "google",
+        "medium": "organic",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 129
+        "sessions": 128
       },
       {
         "campaign": "card_v2",
@@ -678,11 +690,26 @@
         "campaign": "(ai-assistant)",
         "content": "(not set)",
         "sessions": 5
+      },
+      {
+        "campaign": "(ai-assistant)",
+        "content": "",
+        "sessions": 1
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 1
+      },
+      {
+        "campaign": "(organic)",
+        "content": "",
+        "sessions": 1
       }
     ],
     "events": {
-      "bathroom_now": 171,
-      "rating_submit": 50,
+      "bathroom_now": 168,
+      "rating_submit": 53,
       "login": 6,
       "sign_up": 2
     },
@@ -707,7 +734,8 @@
       "2026-11-13": 1,
       "2026-11-23": 2,
       "2026-11-24": 2,
-      "2026-11-30": 2
+      "2026-11-30": 2,
+      "2026-12-09": 3
     },
     "bathroomNow": null,
     "guidePages": [],
@@ -803,6 +831,12 @@
         "sessions": 2
       },
       {
+        "state": "Florida",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
         "state": "Minnesota",
         "country": "United States",
         "users": 2,
@@ -845,12 +879,6 @@
         "sessions": 1
       },
       {
-        "state": "Florida",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "Gyeonggi-do",
         "country": "South Korea",
         "users": 1,
@@ -859,6 +887,12 @@
       {
         "state": "Hauts-de-France",
         "country": "France",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Maryland",
+        "country": "United States",
         "users": 1,
         "sessions": 1
       },
@@ -1033,6 +1067,11 @@
         "users": 2
       },
       {
+        "city": "Orlando",
+        "state": "Florida",
+        "users": 2
+      },
+      {
         "city": "Secaucus",
         "state": "New Jersey",
         "users": 2
@@ -1068,6 +1107,11 @@
         "users": 1
       },
       {
+        "city": "Baltimore",
+        "state": "Maryland",
+        "users": 1
+      },
+      {
         "city": "Berea",
         "state": "Kentucky",
         "users": 1
@@ -1095,16 +1139,6 @@
       {
         "city": "Carrollton",
         "state": "Ohio",
-        "users": 1
-      },
-      {
-        "city": "Catskill",
-        "state": "New York",
-        "users": 1
-      },
-      {
-        "city": "Chandler",
-        "state": "Arizona",
         "users": 1
       }
     ],
@@ -7332,5 +7366,7 @@
       }
     }
   },
-  "errors": []
+  "errors": [
+    "clarity: request timed out"
+  ]
 }
