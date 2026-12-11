@@ -189,8 +189,13 @@ exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (
      * the count correctly fell to zero while the name and timestamp of the deleted rating stayed
      * on the document. bathroomCount === 0 hid it in the popup, but FlushPanel and anything else
      * reading the aggregate still saw a rater who no longer exists. */
-    patch.lastRatedAt = totals.lastRatedAt || FieldValue.delete();
-    patch.lastRatedBy = totals.lastRatedBy || FieldValue.delete();
+    /* Plain values here, removed from `next` below. This used FieldValue.delete() and then tried
+     * to strip the sentinel by checking `_methodName` — a property firebase-admin 12 does not
+     * have (it is a `methodName` getter). The sentinel survived into tx.set() without merge,
+     * which the SDK rejects, so the whole transaction threw and the aggregate was never written
+     * for any location whose votes held no named overall rating. */
+    patch.lastRatedAt = totals.lastRatedAt || null;
+    patch.lastRatedBy = totals.lastRatedBy || null;
 
     /* lastUpdated used to be set on every execution, which made it "when this function last ran"
      * rather than "when this aggregate last changed" — and since delivery is at-least-once, a
@@ -221,10 +226,9 @@ exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (
      * preserved by the spread rather than by merge semantics, which is the same guarantee stated
      * out loud instead of assumed. */
     const next = { ...cur, ...patch, amen: totals.amen || {} };
-    /* FieldValue.delete() is meaningless in a full set — the field simply must not be present. */
-    Object.keys(next).forEach(k => {
-      if (next[k] && typeof next[k] === 'object' && next[k]._methodName === 'delete') delete next[k];
-    });
+    /* A full set cannot carry a delete sentinel — an absent value simply must not be present. */
+    if (!next.lastRatedAt) delete next.lastRatedAt;
+    if (!next.lastRatedBy) delete next.lastRatedBy;
     tx.set(ref, next);
   });
 

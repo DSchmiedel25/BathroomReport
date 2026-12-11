@@ -1606,6 +1606,7 @@ function accessibleBadgeHtml(locId){
 // single fetch; post-vote refreshes within the TTL render the optimistic local bump instead.
 const communityFetchCache = {};   // locId -> { ts, promise }
 const COMMUNITY_TTL_MS = 15000;
+const communityFetchFailed = new Set();   // locIds whose last aggregate read errored
 function fetchCommunityDoc(locId){
   const hit = communityFetchCache[locId];
   const now = Date.now();
@@ -1616,7 +1617,16 @@ function fetchCommunityDoc(locId){
       const {db, doc, getDoc} = await fb();
       const snap = await getDoc(doc(db, 'aggregates', fsId(locId)));
       data = snap.exists() ? (snap.data() || {}) : {};
-    }catch(e){ console.error('community doc load failed', e); }
+    }catch(e){
+      console.error('community doc load failed', e);
+      /* Don't let a failed read sit in the cache looking like an empty location — on a weak
+       * signal that rendered as "No ratings yet" on a place that has ratings. Drop it so the
+       * popup's retry (and the next open) reads again. */
+      communityFetchFailed.add(locId);
+      setTimeout(() => { if(communityFetchCache[locId] && communityFetchCache[locId].ts === now) delete communityFetchCache[locId]; }, 0);
+      return data;
+    }
+    communityFetchFailed.delete(locId);
     const amen = data.amen || {};
     const build = defs => {
       const s = {};
@@ -3452,8 +3462,14 @@ function addMarker(loc){
       // Shared fetch: ratings + amenity tallies + store-feature tallies all come from this one
       // aggregate-doc read (fetchCommunityDoc also fills amenityCache/storeFeatureCache).
       const [data] = await Promise.all([ fetchCommunityDoc(loc.id), loadAmenityOverride(loc) ]);
-      if(data && Object.keys(data).length){
-        ratingsCache[loc.id] = { ...emptyAgg(), ...data };
+      let fresh = data;
+      /* One retry on a failed read, not on an empty one: an empty aggregate is a real answer. */
+      if(communityFetchFailed.has(loc.id)){
+        await new Promise(r => setTimeout(r, 1500));
+        if(marker.isPopupOpen()) fresh = await fetchCommunityDoc(loc.id);
+      }
+      if(fresh && Object.keys(fresh).length){
+        ratingsCache[loc.id] = { ...emptyAgg(), ...fresh };
         if(marker.isPopupOpen()) marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id]));
       }
     }catch(e){ /* non-fatal — popup shows the placeholder rating until next open */ }
@@ -5168,27 +5184,39 @@ async function updateMostRecentBadge(){
   const el = document.getElementById('mostRecentBadge');
   if(!el || _mostRecentLoaded) return;
   try{
-    const {db, collection, query, where, orderBy, limit, getDocs} = await fb();
-    let rec = null;
+    const {db, collection, query, where, orderBy, limit, getDocs, doc, getDoc} = await fb();
+    let candidates = [];
     try{
       // Fast path: ordered query (needs a composite index type+ts).
       const snap = await getDocs(query(
         collection(db, 'activity'),
         where('type', '==', 'rating'),
         orderBy('ts', 'desc'),
-        limit(1)
+        limit(5)
       ));
-      snap.forEach(d => rec = d.data());
+      snap.forEach(d => candidates.push(d.data()));
     }catch(indexErr){
-      // Fallback: no composite index — fetch rating activity unordered and pick newest client-side.
+      // Fallback: no composite index — fetch rating activity unordered and sort client-side.
       // Slightly more reads, but works with no manual index setup.
       const snap2 = await getDocs(query(collection(db, 'activity'), where('type', '==', 'rating')));
-      let newest = null;
-      snap2.forEach(d => {
-        const v = d.data();
-        if(v && v.ts && (!newest || v.ts > newest.ts)) newest = v;
-      });
-      rec = newest;
+      snap2.forEach(d => { const v = d.data(); if(v && v.ts) candidates.push(v); });
+      candidates.sort((a, b) => b.ts - a.ts);
+      candidates = candidates.slice(0, 5);
+    }
+    /* Only credit a rating the location actually shows.
+     *
+     * The activity log is a side record, written by the client after the vote. If the vote is
+     * later gone, or the aggregate never picked it up, the entry lingers — and the ticker said
+     * "amanda rated Stewart's Shops · Selkirk" while that very card said "No ratings yet". One
+     * public aggregate read per candidate (at most five, usually one) makes the two agree: an
+     * entry whose location has no counted overall rating is skipped for the next newest. */
+    let rec = null;
+    for(const c of candidates){
+      if(!c || c.deleted === true || !c.locId) continue;
+      try{
+        const a = await getDoc(doc(db, 'aggregates', fsId(c.locId)));
+        if(a.exists() && (a.data().bathroomCount || 0) > 0){ rec = c; break; }
+      }catch(e){ /* unreadable — treat as unverified and keep looking */ }
     }
     if(!rec || !rec.locId){ el.textContent = ''; refreshStatTicker(); return; }
     const loc = locationsById[rec.locId];
