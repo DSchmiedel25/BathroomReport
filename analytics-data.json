@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-10T00:04:59.295Z",
+  "generated": "2026-12-11T02:37:51.016Z",
   "ga4": {
     "daily": {
-      "2026-09-10": {
-        "activeUsers": 2,
-        "newUsers": 2,
-        "sessions": 2,
-        "pageViews": 2
-      },
       "2026-09-11": {
         "activeUsers": 4,
         "newUsers": 2,
@@ -525,16 +519,16 @@
         "users": 4
       },
       {
-        "source": "chatgpt.com",
-        "medium": "ai-assistant",
-        "sessions": 6,
-        "users": 5
-      },
-      {
         "source": "reddit.com",
         "medium": "referral",
         "sessions": 5,
         "users": 5
+      },
+      {
+        "source": "chatgpt.com",
+        "medium": "ai-assistant",
+        "sessions": 4,
+        "users": 3
       },
       {
         "source": "lm.facebook.com",
@@ -562,12 +556,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-24",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
       {
         "date": "2026-11-25",
         "source": "address_override",
@@ -689,12 +677,7 @@
       {
         "campaign": "(ai-assistant)",
         "content": "(not set)",
-        "sessions": 5
-      },
-      {
-        "campaign": "(ai-assistant)",
-        "content": "",
-        "sessions": 1
+        "sessions": 4
       },
       {
         "campaign": "(direct)",
@@ -708,7 +691,7 @@
       }
     ],
     "events": {
-      "bathroom_now": 168,
+      "bathroom_now": 166,
       "rating_submit": 53,
       "login": 6,
       "sign_up": 2
@@ -801,18 +784,6 @@
         "sessions": 5
       },
       {
-        "state": "Michigan",
-        "country": "United States",
-        "users": 4,
-        "sessions": 5
-      },
-      {
-        "state": "Ohio",
-        "country": "United States",
-        "users": 4,
-        "sessions": 4
-      },
-      {
         "state": "Kentucky",
         "country": "United States",
         "users": 3,
@@ -821,6 +792,18 @@
       {
         "state": "Maharashtra",
         "country": "India",
+        "users": 3,
+        "sessions": 3
+      },
+      {
+        "state": "Michigan",
+        "country": "United States",
+        "users": 3,
+        "sessions": 4
+      },
+      {
+        "state": "Ohio",
+        "country": "United States",
         "users": 3,
         "sessions": 3
       },
@@ -952,12 +935,6 @@
       },
       {
         "state": "Texas",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "Vermont",
         "country": "United States",
         "users": 1,
         "sessions": 1
@@ -1137,8 +1114,8 @@
         "users": 1
       },
       {
-        "city": "Carrollton",
-        "state": "Ohio",
+        "city": "Catskill",
+        "state": "New York",
         "users": 1
       }
     ],
@@ -7363,10 +7340,101 @@
         "Traffic.pagesPerSessionPercentage": 0,
         "EngagementTime.totalTime": 0,
         "EngagementTime.activeTime": 0
+      },
+      "2026-12-10": {
+        "DeadClickCount.sessionsCount": 0,
+        "DeadClickCount.sessionsWithMetricPercentage": 0,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 100,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 0,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 0,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 0,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 0,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 0,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 0,
+        "Traffic.totalSessionCount": 0,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 0,
+        "Traffic.pagesPerSessionPercentage": 0,
+        "EngagementTime.totalTime": 0,
+        "EngagementTime.activeTime": 0
+      },
+      "2026-12-09": {
+        "DeadClickCount.sessionsCount": 3,
+        "DeadClickCount.pagesViews": 1,
+        "DeadClickCount.subTotal": 1,
+        "ExcessiveScroll.sessionsCount": 3,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 3,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 3,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 3,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 3,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "Traffic.totalSessionCount": 3,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 3,
+        "EngagementTime.totalTime": 27,
+        "EngagementTime.activeTime": 27,
+        "_recovered": true,
+        "_droppedMetrics": 21
+      },
+      "2026-12-08": {
+        "DeadClickCount.sessionsCount": 0,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 0,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 0,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 0,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 0,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 0,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "Traffic.totalSessionCount": 0,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 0,
+        "EngagementTime.totalTime": 0,
+        "EngagementTime.activeTime": 0,
+        "_recovered": true,
+        "_droppedMetrics": 21
       }
     }
   },
-  "errors": [
-    "clarity: request timed out"
-  ]
+  "errors": []
 }
