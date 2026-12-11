@@ -36,9 +36,14 @@ const AMENITY_KEYS_BY_FIELD = {
 // Same normalisation the app and functions use: '/' is a Firestore path separator.
 const fsId = (id) => String(id == null ? '' : id).replace(/\//g, '__');
 
-admin.initializeApp({
-  credential: admin.credential.cert(require(path.resolve('serviceAccountKey.json'))),
-});
+/* serviceAccountKey.json when it's there (laptop). Without it — e.g. in Google Cloud Shell from a
+ * phone, already signed in as the project owner — fall back to the environment's default
+ * credentials, so no key file has to be downloaded and moved around. */
+const fs = require('fs');
+const KEY = path.resolve('serviceAccountKey.json');
+admin.initializeApp(fs.existsSync(KEY)
+  ? { credential: admin.credential.cert(require(KEY)) }
+  : { credential: admin.credential.applicationDefault(), projectId: process.env.GOOGLE_CLOUD_PROJECT || 'stewarts-map' });
 const db = admin.firestore();
 
 (async () => {
