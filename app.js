@@ -270,26 +270,84 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   applyTheme(next);
 });
 
-// Vice skin toggle (TEMPORARY — see the removal steps at the top of vice.css).
-// Purely cosmetic and per-device, so it's open to everyone, signed in or not. The <head> script
-// already applied the saved choice before first paint; this only syncs the switch and flips it.
+// Skins — Settings ▸ Look. Purely cosmetic and saved per device, so the switches are open to
+// everyone, signed in or not. The <head> script already applied the saved choice before first
+// paint; this block only syncs the switches and flips them. One skin at a time: turning one on
+// turns the other off. ('vice' is TEMPORARY — see the removal steps at the top of vice.css.)
+//
+// 'highway' (Rest stop) is an UNLOCKABLE: locked until the person has rated
+// HIGHWAY_UNLOCK_RATINGS bathrooms. checkAndUnlockAchievements() feeds it the live count via
+// updateSkinUnlocks(); the unlock is then remembered in localStorage so it never re-locks while
+// stats are still loading, offline, or on a later visit.
+const HIGHWAY_UNLOCK_RATINGS = 10;
+function loadSkinUnlocks(){ try{ return JSON.parse(localStorage.getItem('skinUnlocks') || '{}') || {}; }catch(e){ return {}; } }
+function saveSkinUnlocks(u){ try{ localStorage.setItem('skinUnlocks', JSON.stringify(u)); }catch(e){} }
+let syncSkinSwitches = () => {};
+function setSkin(name){
+  if(name) document.documentElement.setAttribute('data-skin', name);
+  else document.documentElement.removeAttribute('data-skin');
+  try{ localStorage.setItem('skin', name || 'classic'); }catch(e){}
+  syncSkinSwitches();
+}
 (function(){
-  const btn = document.getElementById('skinToggle');
-  if(!btn) return;
-  const sync = () => {
-    const on = document.documentElement.getAttribute('data-skin') === 'vice';
-    btn.classList.toggle('on', on);
-    btn.setAttribute('aria-pressed', String(on));
+  const vice = document.getElementById('skinToggle');
+  const hwy  = document.getElementById('skinToggleHighway');
+  syncSkinSwitches = () => {
+    const cur = document.documentElement.getAttribute('data-skin');
+    [[vice, 'vice'], [hwy, 'highway']].forEach(([btn, name]) => {
+      if(!btn) return;
+      const on = cur === name;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
   };
-  sync();
-  btn.addEventListener('click', () => {
-    const on = document.documentElement.getAttribute('data-skin') !== 'vice';
-    if(on) document.documentElement.setAttribute('data-skin', 'vice');
-    else document.documentElement.removeAttribute('data-skin');
-    try{ localStorage.setItem('skin', on ? 'vice' : 'classic'); }catch(e){}
-    sync();
+  syncSkinSwitches();
+  if(vice) vice.addEventListener('click', () => {
+    setSkin(document.documentElement.getAttribute('data-skin') === 'vice' ? null : 'vice');
   });
+  if(hwy) hwy.addEventListener('click', () => {
+    if(!loadSkinUnlocks().highway){
+      // Locked: a nudge rather than a dead button.
+      const n = Math.max(0, HIGHWAY_UNLOCK_RATINGS - (window._skinRatedCount || 0));
+      showAchievementToast({ icon: '\u{1F512}', title: 'Rest stop look',
+        name: `Rate ${n} more bathroom${n === 1 ? '' : 's'} to unlock it` });
+      return;
+    }
+    setSkin(document.documentElement.getAttribute('data-skin') === 'highway' ? null : 'highway');
+  });
+  renderSkinLocks(0);
 })();
+
+/* Paints the locked/unlocked state of the Rest stop row. `rated` is the live count when known. */
+function renderSkinLocks(rated){
+  const hwy = document.getElementById('skinToggleHighway');
+  if(!hwy) return;
+  const unlocked = !!loadSkinUnlocks().highway;
+  hwy.classList.toggle('is-locked', !unlocked);
+  hwy.setAttribute('aria-disabled', String(!unlocked));
+  const desc  = document.getElementById('skinHighwayDesc');
+  const lock  = document.getElementById('skinHighwayLock');
+  const count = document.getElementById('skinHighwayCount');
+  if(desc) desc.textContent = unlocked ? 'Unlocked \u2014 interstate green' : `Rate ${HIGHWAY_UNLOCK_RATINGS} bathrooms to unlock`;
+  if(lock) lock.hidden = unlocked;
+  if(count) count.textContent = `${Math.min(rated, HIGHWAY_UNLOCK_RATINGS)}/${HIGHWAY_UNLOCK_RATINGS}`;
+}
+
+/* Called with the achievement stats every time they are recomputed. Unlocks once, celebrates
+ * once, and never takes an unlock away. */
+function updateSkinUnlocks(stats){
+  const rated = (stats && stats.bathroomRatedCount) || 0;
+  window._skinRatedCount = rated;
+  const u = loadSkinUnlocks();
+  if(!u.highway && rated >= HIGHWAY_UNLOCK_RATINGS){
+    u.highway = Date.now();
+    saveSkinUnlocks(u);
+    showAchievementToast({ icon: '\u{1F6E3}\uFE0F', title: 'New look unlocked!',
+      name: 'Rest stop — turn it on in Settings ▸ Look' });
+    try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: 'highway' }); }catch(e){}
+  }
+  renderSkinLocks(rated);
+}
 
 // (The old always-rendered legend was replaced by the chain key — see the Chain key module
 // further down, which renders the same swatches as tappable filter rows.)
@@ -4889,7 +4947,7 @@ async function loadLeaderboard(){
 function showAchievementToast(def){
   const toast = document.createElement('div');
   toast.className = 'achievement-toast';
-  toast.innerHTML = `<div class="achievement-toast-icon">${def.icon}</div><div><div class="achievement-toast-title">Achievement unlocked!</div><div class="achievement-toast-name">${def.name}</div></div>`;
+  toast.innerHTML = `<div class="achievement-toast-icon">${def.icon}</div><div><div class="achievement-toast-title">${def.title || 'Achievement unlocked!'}</div><div class="achievement-toast-name">${def.name}</div></div>`;
   document.body.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add('show'));
   setTimeout(() => {
@@ -4924,6 +4982,7 @@ async function checkAndUnlockAchievements(){
 
   if(changed) await saveStoredAchievements(stored);
   renderBathroomPassport(stats, results);
+  try{ updateSkinUnlocks(stats); }catch(e){ console.warn('skin unlock check failed', e); }
   return { results, stats };
 }
 

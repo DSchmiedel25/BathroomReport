@@ -1,0 +1,223 @@
+/* ============================================================
+   highway.css — "Rest Stop" skin (interstate guide-sign green)
+
+   An UNLOCKABLE look: it appears in Settings ▸ Look for everyone, locked, and opens once the
+   person has rated HIGHWAY_UNLOCK_RATINGS bathrooms (app.js, "Skins" block). The unlock is
+   remembered per device in localStorage 'skinUnlocks', so it never re-locks if stats load late.
+
+   Everything here is scoped under html[data-skin="highway"], so with the skin off this file
+   matches nothing. Same rules as vice.css: visual only — no positions, sizes or behaviour
+   change — and one look that overrides both themes' tokens.
+
+   Type: Overpass, which the app already loads, is an open-source descendant of Highway
+   Gothic — the lettering on US guide signs — so the look costs no extra font download.
+   ============================================================ */
+
+html[data-skin="highway"]{
+  /* Palette: guide-sign green, retroreflective white, exit-tab yellow, shield blue/red */
+  --hw-green:#00693e;
+  --hw-green-deep:#004d2d;
+  --hw-green-night:#0b2419;
+  --hw-green-night2:#10301f;
+  --hw-green-night3:#173d29;
+  --hw-white:#f6f8f4;
+  --hw-yellow:#ffcc00;
+  --hw-blue:#0b4ea2;
+  --hw-red:#c8102e;
+  --hw-muted:#a9c2b3;
+  --hw-line:rgba(246,248,244,.22);
+  --hw-border:0 0 0 2px var(--hw-white) inset;
+  --font-hw:'Overpass', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Re-point the app's own tokens (both themes) */
+  --accent:var(--hw-yellow);
+  --accent-deep:#d9a900;
+  --accent-ink:#0b2419;
+  --amber:var(--hw-yellow);
+  --green:#4fd18b;
+  --charcoal:var(--hw-green-night);
+  --cream:var(--hw-white);
+  --header-grad-top:var(--hw-green);
+  --muted:var(--hw-muted);
+  --placeholder:#86a594;
+  --panel-bg:rgba(16,48,31,.95);
+  --panel-border:var(--hw-line);
+
+  --shell-bg:var(--hw-green-night);
+  --shell-chrome:var(--hw-green-night2);
+  --shell-chrome2:var(--hw-green-night3);
+  --shell-line:var(--hw-line);
+  --shell-ink:var(--hw-white);
+  --shell-muted:var(--hw-muted);
+  --shell-shadow:0 12px 40px rgba(0,10,5,.6);
+
+  --popup-bg:#10301f; --popup-text:var(--hw-white); --popup-muted:var(--hw-muted);
+  --popup-border:var(--hw-line); --popup-divider:rgba(246,248,244,.16);
+  --popup-report-bg:#3a1a14; --popup-tip-input-bg:#0b2419; --popup-star-empty:#2f5a43;
+
+  --answer-yes-bg:rgba(79,209,139,.13); --answer-yes-border:rgba(79,209,139,.45); --answer-yes-text:#86e6b0;
+  --answer-no-bg:rgba(200,16,46,.16);   --answer-no-border:rgba(255,90,110,.45);  --answer-no-text:#ff9aa8;
+
+  --ss-bg:var(--hw-green-night); --ss-card:var(--hw-green-night2); --ss-card2:var(--hw-green-night3);
+  --ss-line:rgba(246,248,244,.12); --ss-ink:var(--hw-white); --ss-ink2:var(--hw-muted); --ss-ink3:#7f9c8b;
+  --ss-tile-bg:rgba(255,204,0,.12);
+
+  color-scheme:dark;
+}
+html[data-skin="highway"] body{ background:var(--hw-green-night); color:var(--hw-white); }
+
+/* ---------- Header: a guide sign — green field, white border inset ---------- */
+html[data-skin="highway"] #header{
+  background:var(--hw-green) !important;
+  border-bottom:0 !important;
+  box-shadow:inset 0 -3px 0 0 var(--hw-white), 0 2px 10px rgba(0,0,0,.35) !important;
+}
+html[data-skin="highway"] #headerBrand h1{
+  font-family:var(--font-hw) !important; font-weight:800 !important;
+  letter-spacing:.01em !important; color:var(--hw-white) !important;
+  text-transform:uppercase;
+  /* 800 runs a little wider than Classic's 700, so the same fit-to-column maths with a wider ratio */
+  font-size:clamp(9px, calc((100cqw - 49px) / 11.2), 20px) !important;
+}
+@container (max-width: 210px){
+  html[data-skin="highway"] #headerBrand h1{ font-size:clamp(9px, calc(100cqw / 11.2), 20px) !important; }
+}
+html[data-skin="highway"] #headerBrand h1 .wm-accent{ color:var(--hw-yellow) !important; }
+html[data-skin="highway"] #menuBtn{ color:var(--hw-white); }
+html[data-skin="highway"] #accountToggle,
+html[data-skin="highway"] #addressSearchToggle{
+  background:var(--hw-green-deep) !important; color:var(--hw-white) !important;
+  border:2px solid var(--hw-white) !important;
+}
+html[data-skin="highway"] #addressSearchToggle[aria-expanded="true"]{ background:var(--hw-blue) !important; }
+html[data-skin="highway"] #addressSearchInput{ background:var(--hw-green-night) !important; color:var(--hw-white) !important; border-color:var(--hw-line) !important; }
+html[data-skin="highway"] #addressSearchSubmit{ background:var(--hw-yellow) !important; color:var(--accent-ink) !important; border:0 !important; }
+
+/* ---------- Map: tiles stay readable; only the clusters take sign colours ---------- */
+html[data-skin="highway"] .marker-cluster-small{ background-color:rgba(79,209,139,.35); }
+html[data-skin="highway"] .marker-cluster-small div{ background-color:rgba(0,105,62,.95); }
+html[data-skin="highway"] .marker-cluster-medium{ background-color:rgba(11,78,162,.35); }
+html[data-skin="highway"] .marker-cluster-medium div{ background-color:rgba(11,78,162,.95); }
+html[data-skin="highway"] .marker-cluster-large{ background-color:rgba(200,16,46,.35); }
+html[data-skin="highway"] .marker-cluster-large div{ background-color:rgba(200,16,46,.95); }
+html[data-skin="highway"] .marker-cluster div span{ color:#fff; font-weight:800; }
+
+/* ---------- Map controls: small green signs ---------- */
+html[data-skin="highway"] #whereAmIBtn,
+html[data-skin="highway"] #listViewToggle,
+html[data-skin="highway"] #cardDropBtn{
+  background:var(--hw-green) !important; color:var(--hw-white) !important;
+  border:2px solid var(--hw-white) !important;
+  box-shadow:0 0 0 2px var(--hw-green), 0 8px 22px rgba(0,10,5,.45) !important;
+}
+html[data-skin="highway"] #missingBtn,
+html[data-skin="highway"] #legend,
+html[data-skin="highway"] #chainFilter,
+html[data-skin="highway"] #chainKeyPill{
+  background:rgba(16,48,31,.95) !important; color:var(--hw-white) !important;
+  border:1px solid var(--hw-line) !important;
+}
+
+/* ---------- Bathroom Now: the big exit sign ---------- */
+html[data-skin="highway"] #locateBtn{
+  background:var(--hw-green) !important; color:var(--hw-white) !important;
+  font-family:var(--font-hw) !important; font-weight:800 !important;
+  font-size:clamp(14px, 4.6vw, 19px) !important; letter-spacing:.02em !important; text-transform:uppercase; white-space:nowrap;
+  padding:16px 18px !important; border-radius:10px !important;
+  border:3px solid var(--hw-white) !important;
+  box-shadow:0 0 0 3px var(--hw-green), 0 10px 28px rgba(0,10,5,.5) !important;
+}
+html[data-skin="highway"] #locateBtn:active{ background:var(--hw-green-deep) !important; }
+html[data-skin="highway"] #nearestInfo{ border-color:var(--hw-line) !important; }
+html[data-skin="highway"] .bathroom-now-card .now-title{
+  font-family:var(--font-hw); font-weight:800; letter-spacing:.03em; text-transform:uppercase;
+  color:var(--hw-yellow);
+}
+
+/* ---------- Stat pills + banners ---------- */
+html[data-skin="highway"] .stat-pill{
+  background:var(--hw-green-deep) !important; color:var(--hw-white) !important;
+  border:1px solid var(--hw-line) !important;
+}
+html[data-skin="highway"] #communityBanner,
+html[data-skin="highway"] #installBanner{
+  background:var(--hw-green-night2) !important; color:var(--hw-white) !important;
+  border:1px solid var(--hw-line) !important;
+}
+
+/* ---------- Pin popups: sign panel with a yellow exit-tab stripe ---------- */
+html[data-skin="highway"] .leaflet-popup-content-wrapper{
+  background:var(--popup-bg) !important; color:var(--popup-text) !important;
+  border:2px solid var(--hw-white); border-radius:12px !important;
+  box-shadow:0 14px 40px rgba(0,10,5,.6) !important;
+  overflow:hidden;
+}
+html[data-skin="highway"] .leaflet-popup-content-wrapper::before{
+  content:""; display:block; height:4px; background:var(--hw-yellow);
+}
+html[data-skin="highway"] .leaflet-popup-tip{ background:var(--popup-bg) !important; }
+html[data-skin="highway"] .leaflet-popup-close-button{ color:var(--hw-muted) !important; }
+html[data-skin="highway"] .popup-inner h3{ font-family:var(--font-hw); font-weight:800; }
+
+/* ---------- Buttons ---------- */
+html[data-skin="highway"] .btn-primary{
+  background:var(--hw-yellow) !important; color:var(--accent-ink) !important;
+  border:0 !important; font-weight:800;
+}
+html[data-skin="highway"] .btn-primary:visited,
+html[data-skin="highway"] .btn-primary:hover{ color:var(--accent-ink) !important; }
+html[data-skin="highway"] .btn-secondary{
+  background:var(--hw-green-deep) !important; color:var(--hw-white) !important;
+  border:1px solid var(--hw-line) !important;
+}
+
+/* ---------- Open / closed ---------- */
+html[data-skin="highway"] .status-open  .status-dot{ background:#4fd18b; }
+html[data-skin="highway"] .status-shut  .status-dot{ background:#ff4d63; }
+html[data-skin="highway"] .status-open  .status-word{ color:#86e6b0; }
+html[data-skin="highway"] .status-shut  .status-word{ color:#ff8a99; }
+
+/* ---------- List view ---------- */
+html[data-skin="highway"] #listViewPanel{ background:var(--hw-green-night) !important; color:var(--hw-white) !important; }
+html[data-skin="highway"] #listViewHeader{
+  background:var(--hw-green) !important; color:var(--hw-white) !important;
+  border-bottom:3px solid var(--hw-white) !important;
+  font-family:var(--font-hw); font-weight:800; text-transform:uppercase;
+}
+html[data-skin="highway"] .list-item{ border-color:rgba(246,248,244,.10) !important; }
+html[data-skin="highway"] .list-item .list-item-name{ color:var(--hw-white) !important; }
+html[data-skin="highway"] .list-item:active{ background:rgba(255,204,0,.10) !important; }
+
+/* ---------- Settings sheet ---------- */
+html[data-skin="highway"] .ss-title{ font-family:var(--font-hw); font-weight:800; text-transform:uppercase; }
+html[data-skin="highway"] .ss-sec{ color:var(--hw-yellow) !important; letter-spacing:.12em; }
+html[data-skin="highway"] .ss-brand b i{ color:var(--hw-yellow); }
+html[data-skin="highway"] .ss-tile{ color:var(--hw-yellow); }
+html[data-skin="highway"] .ss-body .d-toggle.on .d-switch,
+html[data-skin="highway"] .ss-screen .d-toggle.on .d-switch{ background:var(--hw-green) !important; box-shadow:inset 0 0 0 2px var(--hw-white); }
+html[data-skin="highway"] .ss-body .d-toggle .d-switch{ background:#234a35; }
+
+/* ---------- Account panel, overlays, How it works ---------- */
+html[data-skin="highway"] #accountPanel,
+html[data-skin="highway"] #missingPanel,
+html[data-skin="highway"] #onboardingCard,
+html[data-skin="highway"] .hiw-card{
+  background:var(--hw-green-night2) !important; color:var(--hw-white) !important;
+  border:1px solid var(--hw-line) !important;
+}
+html[data-skin="highway"] .hiw-head h2,
+html[data-skin="highway"] #onboardingTitle{ font-family:var(--font-hw); font-weight:800; text-transform:uppercase; }
+html[data-skin="highway"] .hiw-body p{ color:#cfe0d6; }
+html[data-skin="highway"] .hiw-body h3,
+html[data-skin="highway"] .hiw-faq b{ color:var(--hw-yellow); }
+html[data-skin="highway"] .hiw-body a{ color:#9fd0ff; }
+
+html[data-skin="highway"] :focus-visible{ outline:2px solid var(--hw-yellow); outline-offset:2px; }
+
+/* ---------- The locked row in Settings ▸ Look (shown in every skin) ---------- */
+.d-toggle.is-locked{ opacity:.62; }
+.d-toggle.is-locked .d-switch{ display:none; }
+.skin-lock{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; white-space:nowrap; }
+.skin-lock[hidden]{ display:none; }
+.skin-lock svg{ width:13px; height:13px; }
+.d-toggle .ss-main{ display:flex; flex-direction:column; min-width:0; }
