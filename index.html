@@ -92,7 +92,13 @@
 <!-- TEMPORARY neon skin. Applied before first paint so Vice users never see a Classic flash.
      Toggle: Settings > Look. See the removal steps at the top of vice.css. -->
 <link rel="stylesheet" href="vice.css">
-<script>try{if(localStorage.getItem('skin')==='vice')document.documentElement.setAttribute('data-skin','vice');}catch(e){}</script>
+<link rel="stylesheet" href="highway.css">
+<link rel="stylesheet" href="skins.css">
+<!-- Saved look, applied before first paint. Unlockables are only honoured once this device has
+     recorded the unlock, and the seasonal look only in its season — so a hand-edited 'skin' or an
+     out-of-season choice falls back to Classic instead of skipping the lock. Keep in step with
+     SKINS in app.js. -->
+<script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||(sk==='frost'&&(mo===11||mo<2)))document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
   <!-- GA4. app.js already fires a `deeplink_open` event through gtag() when a
        /guide/ page or a shared link lands here with ?loc= — that call was guarded by
        `typeof gtag === 'function'`, so with no loader on the page it silently did
@@ -406,6 +412,13 @@ You can <b>FIND</b> without an account. Sign in to <b>RATE</b>, <b>SHARE</b>, an
   </div>
 </div>
 
+<!-- Looks. Lives in the passport rather than Settings: themes are a reward for using the app,
+     so they sit next to the stamps that earn them, and the hamburger menu stays about settings. -->
+<div class="looks" id="looksSection">
+  <div class="pb-title">Looks</div>
+  <!-- Rows are rendered by app.js from SKINS, so adding a look never touches this markup. -->
+  <div class="ss-card looks-card" id="looksList"></div>
+</div>
 <p id="passportSyncNote" style="color:var(--muted);font-size:11.5px;margin:0 0 8px;display:none;">
 This is tracked on this device only. Log in to sync it across devices.
 </p>
@@ -524,14 +537,6 @@ This is tracked on this device only. Log in to sync it across devices.
           <span class="ss-lab">Hide confirmed step-only</span><span class="d-switch"><b></b></span>
         </button>
         <div class="d-gate-note" id="prefsGateNote" hidden>Sign in to change these</div>
-      </div>
-
-      <div class="ss-sec">Look</div>
-      <div class="ss-card">
-        <button id="skinToggle" class="d-toggle" aria-pressed="false">
-          <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 15a7 7 0 0114 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 15h18M6 18.5h12M9 21.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-          <span class="ss-lab">Neon sunset look</span><span class="d-switch"><b></b></span>
-        </button>
       </div>
 
       <div class="ss-sec" id="ssPlateRecovery">Account</div>
