@@ -11,14 +11,28 @@
 
 /* ---------- Palettes ---------- */
 
-/* Retro diner — the one LIGHT look: cream counter, cherry-red chrome, mint trim. */
+/* Every look has both halves and follows Settings ▸ Dark mode: the plain selector is the DARK
+   palette, [data-theme="light"] swaps in the light one. Accents and flourishes stay the same,
+   so a look is recognisable either way. */
+
+/* Retro diner — dark: the diner after close. Black-cherry booths, neon red, mint trim. */
 html[data-skin="diner"]{
+  --sk-bg:#170d0c; --sk-bg2:#23140f; --sk-bg3:#321c16;
+  --sk-ink:#fbefe0; --sk-muted:#c3a594; --sk-line:rgba(255,80,90,.22);
+  --sk-chrome:#a8121f; --sk-chrome-ink:#fffaf0; --sk-chrome-edge:#6d0a14;
+  --sk-accent:#ff4655; --sk-accent-ink:#ffffff;
+  --sk-accent2:#3fd6c4;
+  --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sk-scheme:dark;
+  --sk-switch-off:#4a2a24;
+}
+/* Retro diner — light: cream counter, cherry-red chrome, mint trim. */
+html[data-theme="light"][data-skin="diner"]{
   --sk-bg:#fbf4e6; --sk-bg2:#fffaf0; --sk-bg3:#f3e7cf;
   --sk-ink:#2b1a14; --sk-muted:#7a6458; --sk-line:rgba(43,26,20,.14);
   --sk-chrome:#c8202f; --sk-chrome-ink:#fffaf0; --sk-chrome-edge:#8f1420;
   --sk-accent:#c8202f; --sk-accent-ink:#fffaf0;
-  --sk-accent2:#2bb3a3;                      /* mint, for the secondary/controls */
-  --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sk-accent2:#1f9e90;
   --sk-scheme:light;
   --sk-switch-off:#e2d6c0;
 }
@@ -43,6 +57,26 @@ html[data-skin="frost"]{
   --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
   --sk-scheme:dark;
   --sk-switch-off:#26405f;
+}
+
+/* Truck stop — light: the same rig at noon. Kraft-paper page, dark cab header, deep amber. */
+html[data-theme="light"][data-skin="truckstop"]{
+  --sk-bg:#f6efe3; --sk-bg2:#fffaf2; --sk-bg3:#ece1cf;
+  --sk-ink:#2a2117; --sk-muted:#7b6a55; --sk-line:rgba(120,80,20,.20);
+  --sk-accent:#e08a00; --sk-accent-ink:#1a1209;
+  --sk-accent2:#ff7a1a;
+  --sk-scheme:light;
+  --sk-switch-off:#dccdb5;
+}
+/* Winter frost — light: a snow day. White page, ice-blue chrome, deep winter-blue accent. */
+html[data-theme="light"][data-skin="frost"]{
+  --sk-bg:#f1f7fd; --sk-bg2:#ffffff; --sk-bg3:#e2eefa;
+  --sk-ink:#0f2238; --sk-muted:#58728f; --sk-line:rgba(40,110,180,.20);
+  --sk-chrome:#dff0ff; --sk-chrome-ink:#0f2238; --sk-chrome-edge:#7cc4f5;
+  --sk-accent:#1f6fbf; --sk-accent-ink:#ffffff;
+  --sk-accent2:#1f6fbf;
+  --sk-scheme:light;
+  --sk-switch-off:#c9dbee;
 }
 
 /* ---------- Shared: re-point the app's own tokens ---------- */
@@ -162,17 +196,15 @@ html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .list-i
 /* Settings sheet + Looks switches */
 html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-sec{ color:var(--sk-accent) !important; }
 html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-tile{ color:var(--sk-accent); }
-html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle .d-switch,
-html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .looks .d-switch{ background:var(--sk-switch-off); }
-html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle.on .d-switch,
-html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .looks .look-row.on .d-switch{ background:var(--sk-accent); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle .d-switch{ background:var(--sk-switch-off); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle.on .d-switch{ background:var(--sk-accent); }
 html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) :focus-visible{ outline:2px solid var(--sk-accent); outline-offset:2px; }
 
 /* Open / closed: the base greens are tuned for a light card and go muddy on the dark looks. */
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-dot{ background:#4fd18b; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-word{ color:#86e6b0; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-dot{ background:#ff5a6e; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-word{ color:#ff94a2; }
+html:not([data-theme="light"]):is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .status-open .status-dot{ background:#4fd18b; }
+html:not([data-theme="light"]):is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .status-open .status-word{ color:#86e6b0; }
+html:not([data-theme="light"]):is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-dot{ background:#ff5a6e; }
+html:not([data-theme="light"]):is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-word{ color:#ff94a2; }
 
 /* ---------- Flourishes ---------- */
 
@@ -180,10 +212,10 @@ html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-word{ 
 html[data-skin="diner"] #header{ position:relative; box-shadow:0 2px 10px rgba(0,0,0,.18) !important; }
 html[data-skin="diner"] #header::after{
   content:""; position:absolute; left:0; right:0; bottom:0; height:8px; pointer-events:none; z-index:2;
-  background:repeating-conic-gradient(#1b1b1b 0 25%, #fffaf0 0 50%) 0 0 / 16px 16px;
+  background:repeating-conic-gradient(#1b1b1b 0 25%, #fffaf0 0 50%) 0 0 / 16px 16px;  /* same in both halves: it's chrome */
 }
 html[data-skin="diner"] #headerBrand h1{ font-weight:700 !important; letter-spacing:.02em !important; }
-html[data-skin="diner"] #locateBtn{ border-radius:999px !important; box-shadow:0 0 0 3px #fffaf0, 0 0 0 5px var(--sk-chrome), 0 10px 24px rgba(0,0,0,.2) !important; }
+html[data-skin="diner"] #locateBtn{ border-radius:999px !important; box-shadow:0 0 0 3px var(--sk-bg2), 0 0 0 5px var(--sk-chrome), 0 10px 24px rgba(0,0,0,.2) !important; }
 html[data-skin="diner"] .btn-secondary,
 html[data-skin="diner"] #whereAmIBtn,
 html[data-skin="diner"] #listViewToggle,
@@ -196,6 +228,15 @@ html[data-skin="truckstop"] #map.dark-map-tiles .leaflet-tile-pane{
   filter:invert(1) hue-rotate(180deg) sepia(.55) saturate(1.3) brightness(.72) contrast(1.05);
 }
 html[data-skin="truckstop"] #map{ background:#14100c !important; }
+html[data-theme="light"][data-skin="truckstop"] #map .leaflet-tile-pane,
+html[data-theme="light"][data-skin="truckstop"] #map.dark-map-tiles .leaflet-tile-pane{ filter:sepia(.4) saturate(1.15) brightness(1.02); }
+html[data-theme="light"][data-skin="truckstop"] #map{ background:#efe6d6 !important; }
+html[data-theme="light"][data-skin="truckstop"] #headerBrand h1{ text-shadow:0 0 6px rgba(255,176,46,.35); }
+html[data-theme="light"][data-skin="truckstop"] #header{ background:#16120e !important; }
+html[data-theme="light"][data-skin="truckstop"] #headerBrand h1,
+html[data-theme="light"][data-skin="truckstop"] #menuBtn,
+html[data-theme="light"][data-skin="truckstop"] #accountToggle,
+html[data-theme="light"][data-skin="truckstop"] #addressSearchToggle{ color:#ffb02e !important; }
 html[data-skin="truckstop"] #locateBtn{
   text-transform:uppercase; letter-spacing:.05em; font-weight:800 !important;
   box-shadow:0 0 22px rgba(255,176,46,.45), 0 10px 28px rgba(0,0,0,.5) !important;
@@ -216,8 +257,44 @@ html[data-skin="frost"] #map.dark-map-tiles .leaflet-tile-pane{
   filter:invert(1) hue-rotate(190deg) brightness(.82) contrast(1.05) saturate(.8);
 }
 html[data-skin="frost"] #map{ background:#0e1b2e !important; }
+html[data-theme="light"][data-skin="frost"] #map .leaflet-tile-pane,
+html[data-theme="light"][data-skin="frost"] #map.dark-map-tiles .leaflet-tile-pane{ filter:saturate(.55) brightness(1.06) hue-rotate(-8deg); }
+html[data-theme="light"][data-skin="frost"] #map{ background:#eef5fc !important; }
+html[data-theme="light"][data-skin="frost"] #mapWrap::after{ background:linear-gradient(180deg, rgba(159,216,255,.35), transparent); }
+html[data-theme="light"][data-skin="frost"] #header::after{ box-shadow:0 0 8px rgba(124,196,245,.6); }
 html[data-skin="frost"] #mapWrap::after{
   content:""; position:absolute; left:0; right:0; top:0; height:90px; z-index:450; pointer-events:none;
   background:linear-gradient(180deg, rgba(217,239,255,.16), transparent);
 }
 html[data-skin="frost"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 24px rgba(159,216,255,.45), 0 10px 28px rgba(0,0,0,.45) !important; }
+
+/* ============================================================
+   Looks on the back of the passport card (shown in every look)
+
+   Swatches, not settings rows: the back of the card holds the record, and a look is part of
+   that record — earned like a stamp. Compact on purpose: both faces share one grid cell, so
+   whatever height the back grows, the front grows too.
+   ============================================================ */
+.looks{ margin-top:16px; padding-top:14px; border-top:1px solid var(--panel-border); }
+.looks .pb-title{ margin-bottom:10px; }
+.looks-grid{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px 6px; }
+.look-chip{
+  appearance:none; border:0; background:none; padding:0; margin:0; cursor:pointer; min-width:0;
+  display:flex; flex-direction:column; align-items:center; gap:5px; color:inherit; font:inherit;
+}
+.look-sw{
+  position:relative; width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
+  box-shadow:0 0 0 1px var(--panel-border);
+  display:grid; place-items:center;
+}
+.look-chip.on .look-sw{ box-shadow:0 0 0 2px var(--panel-bg, #000), 0 0 0 4px var(--accent); }
+.look-chip.is-locked .look-sw{ filter:grayscale(.85) brightness(.75); }
+.look-sw svg{ width:16px; height:16px; color:#fff; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.look-name{
+  font-size:10px; font-weight:700; line-height:1.15; text-align:center; color:var(--muted);
+  overflow:hidden; text-overflow:ellipsis; max-width:100%;
+}
+.look-chip.on .look-name{ color:var(--accent); }
+.look-prog{ font-size:9.5px; font-weight:700; color:var(--muted); opacity:.8; font-variant-numeric:tabular-nums; margin-top:-3px; }
+.look-chip:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:10px; }

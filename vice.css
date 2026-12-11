@@ -2,7 +2,7 @@
    vice.css — TEMPORARY "Vice City" skin (sunset neon, night drive)
 
    Everything here is scoped under html[data-skin="vice"], so with the skin off this file
-   matches nothing and Classic renders exactly as before. The switch lives in Passport ▸ Looks
+   matches nothing and Classic renders exactly as before. The swatch lives on the back of the Passport card
    and is saved per device (localStorage 'skin').
 
    The skin is a single night look on purpose: anonymous users can't change the theme (they
@@ -258,3 +258,48 @@ html[data-skin="vice"] .hiw-body a{ color:var(--vc-cyan); }
 
 /* Focus stays obvious on the darker surfaces */
 html[data-skin="vice"] :focus-visible{ outline:2px solid var(--vc-cyan); outline-offset:2px; }
+
+/* ============================================================
+   Neon sunset — LIGHT (Dark mode off in Settings)
+   "Neon day": the same sunset accents on a blush-white page. Only surfaces and ink change;
+   the pink/orange/gold accents and the sunset gradient stay, so it still reads as Neon.
+   ============================================================ */
+html[data-theme="light"][data-skin="vice"]{
+  --vc-night:#fff4f9;
+  --vc-night2:#ffffff;
+  --vc-night3:#ffe4f0;
+  --vc-ink:#2a0a22;
+  --vc-muted:#8a5a7a;
+  --vc-line:rgba(216,27,110,.22);
+  --vc-cyan:#0fa3a8;
+  --accent-ink:#ffffff;
+  --panel-bg:rgba(255,255,255,.96);
+  --placeholder:#b48aa4;
+  --shell-shadow:0 12px 40px rgba(120,20,70,.16);
+  --popup-bg:#ffffff; --popup-report-bg:#ffe3ea; --popup-tip-input-bg:#fff4f9; --popup-star-empty:#f1c9dc;
+  --popup-divider:rgba(216,27,110,.16);
+  --answer-yes-text:#13834d; --answer-no-text:#c4163a;
+  --ss-ink3:#a07890;
+  color-scheme:light;
+}
+html[data-theme="light"][data-skin="vice"] #header{ background:linear-gradient(180deg, #ffffff 0%, #ffeef6 100%) !important; }
+html[data-theme="light"][data-skin="vice"] #headerBrand h1{ color:#2a0a22 !important; text-shadow:0 0 8px rgba(255,46,136,.25); }
+html[data-theme="light"][data-skin="vice"] #map{ background:#fff0f6 !important; }
+html[data-theme="light"][data-skin="vice"] #map .leaflet-tile-pane,
+html[data-theme="light"][data-skin="vice"] #map.dark-map-tiles .leaflet-tile-pane{
+  filter:sepia(.25) hue-rotate(290deg) saturate(1.25) brightness(1.03);
+}
+html[data-theme="light"][data-skin="vice"] #mapWrap::after{
+  background:linear-gradient(180deg, rgba(255,46,136,.14), rgba(255,138,61,.05) 55%, transparent);
+}
+html[data-theme="light"][data-skin="vice"] #whereAmIBtn,
+html[data-theme="light"][data-skin="vice"] #listViewToggle,
+html[data-theme="light"][data-skin="vice"] #cardDropBtn,
+html[data-theme="light"][data-skin="vice"] #missingBtn,
+html[data-theme="light"][data-skin="vice"] #legend,
+html[data-theme="light"][data-skin="vice"] #chainFilter,
+html[data-theme="light"][data-skin="vice"] #chainKeyPill{ background:rgba(255,255,255,.95) !important; }
+html[data-theme="light"][data-skin="vice"] .status-open .status-word{ color:#13834d; }
+html[data-theme="light"][data-skin="vice"] .status-shut .status-word{ color:#c4163a; }
+html[data-theme="light"][data-skin="vice"] .status-open .status-dot,
+html[data-theme="light"][data-skin="vice"] .status-shut .status-dot{ box-shadow:none; }
