@@ -207,7 +207,8 @@ html[data-skin="highway"] .hiw-card{
 }
 html[data-skin="highway"] .hiw-head h2,
 html[data-skin="highway"] #onboardingTitle{ font-family:var(--font-hw); font-weight:800; text-transform:uppercase; }
-html[data-skin="highway"] .hiw-body p{ color:#cfe0d6; }
+html[data-skin="highway"] .hiw-body p,
+html[data-skin="highway"] #onboardingCard p{ color:#cfe0d6; }   /* base sets #444 — unreadable on green */
 html[data-skin="highway"] .hiw-body h3,
 html[data-skin="highway"] .hiw-faq b{ color:var(--hw-yellow); }
 html[data-skin="highway"] .hiw-body a{ color:#9fd0ff; }
