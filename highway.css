@@ -1,7 +1,7 @@
 /* ============================================================
    highway.css — "Rest Stop" skin (interstate guide-sign green)
 
-   An UNLOCKABLE look: it appears in Settings ▸ Look for everyone, locked, and opens once the
+   An UNLOCKABLE look: it appears under Looks in the Passport, locked, and opens once the
    person has rated HIGHWAY_UNLOCK_RATINGS bathrooms (app.js, "Skins" block). The unlock is
    remembered per device in localStorage 'skinUnlocks', so it never re-locks if stats load late.
 
@@ -214,10 +214,29 @@ html[data-skin="highway"] .hiw-body a{ color:#9fd0ff; }
 
 html[data-skin="highway"] :focus-visible{ outline:2px solid var(--hw-yellow); outline-offset:2px; }
 
-/* ---------- The locked row in Settings ▸ Look (shown in every skin) ---------- */
-.d-toggle.is-locked{ opacity:.62; }
-.d-toggle.is-locked .d-switch{ display:none; }
-.skin-lock{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; white-space:nowrap; }
+html[data-skin="highway"] .looks .d-switch{ background:#234a35; }
+html[data-skin="highway"] .looks .look-row.on .d-switch{ background:var(--hw-green); box-shadow:inset 0 0 0 2px var(--hw-white); }
+
+/* ---------- Looks section in the passport (shown in every skin) ----------
+   Rows reuse the settings sheet's .ss-row geometry; the switch is declared here because the
+   sheet's switch rules are scoped to .ss-body / .ss-screen. */
+.looks{ margin:18px 0 16px; }
+.looks .pb-title{ margin-bottom:8px; }
+.looks-card{ border:1px solid var(--panel-border); }
+.looks .look-row + .look-row::before{
+  content:''; position:absolute; top:0; left:var(--ss-divider); right:0; height:1px; background:var(--ss-line); }
+.looks .d-switch{ margin-left:auto; width:50px; height:30px; border-radius:999px; background:#26333f;
+  position:relative; flex:none; transition:background .18s; }
+html[data-theme="light"]:not([data-skin]) .looks .d-switch{ background:#d6dde3; }
+.looks .d-switch b{ position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+  background:#fff; transition:transform .18s; }
+.looks .look-row.on .d-switch{ background:var(--accent); }
+.looks .look-row.on .d-switch b{ transform:translateX(20px); }
+.looks .look-row.is-locked{ cursor:pointer; }
+.looks .look-row.is-locked .ss-tile,
+.looks .look-row.is-locked .ss-main{ opacity:.6; }
+.looks .look-row.is-locked .d-switch{ display:none; }
+.skin-lock{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700;
+  white-space:nowrap; color:var(--ss-ink2); }
 .skin-lock[hidden]{ display:none; }
 .skin-lock svg{ width:13px; height:13px; }
-.d-toggle .ss-main{ display:flex; flex-direction:column; min-width:0; }

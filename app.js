@@ -270,8 +270,8 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   applyTheme(next);
 });
 
-// Skins — Settings ▸ Look. Purely cosmetic and saved per device, so the switches are open to
-// everyone, signed in or not. The <head> script already applied the saved choice before first
+// Skins — Passport ▸ Looks. Purely cosmetic and saved per device. They sit in the passport, next
+// to the stamps that earn them, so the hamburger menu stays about settings. The <head> script already applied the saved choice before first
 // paint; this block only syncs the switches and flips them. One skin at a time: turning one on
 // turns the other off. ('vice' is TEMPORARY — see the removal steps at the top of vice.css.)
 //
@@ -343,7 +343,7 @@ function updateSkinUnlocks(stats){
     u.highway = Date.now();
     saveSkinUnlocks(u);
     showAchievementToast({ icon: '\u{1F6E3}\uFE0F', title: 'New look unlocked!',
-      name: 'Rest stop — turn it on in Settings ▸ Look' });
+      name: 'Rest stop — turn it on under Looks in your Passport' });
     try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: 'highway' }); }catch(e){}
   }
   renderSkinLocks(rated);

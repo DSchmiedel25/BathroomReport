@@ -2,7 +2,7 @@
    vice.css — TEMPORARY "Vice City" skin (sunset neon, night drive)
 
    Everything here is scoped under html[data-skin="vice"], so with the skin off this file
-   matches nothing and Classic renders exactly as before. The switch lives in Settings ▸ Look
+   matches nothing and Classic renders exactly as before. The switch lives in Passport ▸ Looks
    and is saved per device (localStorage 'skin').
 
    The skin is a single night look on purpose: anonymous users can't change the theme (they
