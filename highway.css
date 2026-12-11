@@ -2,7 +2,7 @@
    highway.css — "Rest Stop" skin (interstate guide-sign green)
 
    An UNLOCKABLE look: it appears under Looks in the Passport, locked, and opens once the
-   person has rated HIGHWAY_UNLOCK_RATINGS bathrooms (app.js, "Skins" block). The unlock is
+   person has rated 10 bathrooms (app.js, SKINS). The unlock is
    remembered per device in localStorage 'skinUnlocks', so it never re-locks if stats load late.
 
    Everything here is scoped under html[data-skin="highway"], so with the skin off this file

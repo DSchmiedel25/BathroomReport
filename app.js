@@ -270,83 +270,111 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   applyTheme(next);
 });
 
-// Skins — Passport ▸ Looks. Purely cosmetic and saved per device. They sit in the passport, next
-// to the stamps that earn them, so the hamburger menu stays about settings. The <head> script already applied the saved choice before first
-// paint; this block only syncs the switches and flips them. One skin at a time: turning one on
-// turns the other off. ('vice' is TEMPORARY — see the removal steps at the top of vice.css.)
+// Looks — Passport ▸ Looks. Purely cosmetic and saved per device. They sit in the passport,
+// next to the stamps that earn them, so the hamburger menu stays about settings. The <head>
+// script already applied the saved choice before first paint (keep its allow-list in step with
+// SKINS); this block renders the rows, syncs the switches and flips them. One look at a time.
 //
-// 'highway' (Rest stop) is an UNLOCKABLE: locked until the person has rated
-// HIGHWAY_UNLOCK_RATINGS bathrooms. checkAndUnlockAchievements() feeds it the live count via
-// updateSkinUnlocks(); the unlock is then remembered in localStorage so it never re-locks while
-// stats are still loading, offline, or on a later visit.
-const HIGHWAY_UNLOCK_RATINGS = 10;
+// Three kinds:
+//   always    — open to every signed-in person ('vice' is TEMPORARY, see the top of vice.css)
+//   unlock    — earned from the passport stats. checkAndUnlockAchievements() feeds the live
+//               stats in through updateSkinUnlocks(); an unlock is remembered in localStorage
+//               so it never re-locks while stats are loading, offline, or on a later visit.
+//   seasonal  — open to everyone during its months, hidden outside them. If it is on when the
+//               season ends, the <head> script quietly drops back to Classic.
+const TILE_ICONS = {
+  vice:      '<path d="M5 15a7 7 0 0114 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 15h18M6 18.5h12M9 21.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  highway:   '<rect x="3" y="4" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M12 12.5V7m0 0l-2.4 2.4M12 7l2.4 2.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  diner:     '<path d="M6 10h12l-1.2 9.2a1.6 1.6 0 01-1.6 1.4H8.8a1.6 1.6 0 01-1.6-1.4L6 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10h14M13 10l2-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  truckstop: '<path d="M2.5 6h11v9h-11zM13.5 9h4l3 3.2V15h-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.2" r="1.8" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.2" r="1.8" stroke="currentColor" stroke-width="1.8"/>',
+  frost:     '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const SKINS = [
+  { id:'vice',      name:'Neon sunset', blurb:'Night drive, sunset glow', kind:'always' },
+  { id:'highway',   name:'Rest stop',   blurb:'Interstate green',         kind:'unlock',
+    stat:'bathroomRatedCount', need:10, goal:n => `Rate ${n} bathroom${n === 1 ? '' : 's'}`, emoji:'\u{1F6E3}️' },
+  { id:'diner',     name:'Retro diner', blurb:'Cherry red and checkerboard', kind:'unlock',
+    stat:'chainCount', need:5, goal:n => `Rate at ${n} different chain${n === 1 ? '' : 's'}`, emoji:'\u{1F354}' },
+  { id:'truckstop', name:'Truck stop',  blurb:'Amber dash lights',         kind:'unlock',
+    stat:'stateCount', need:3, goal:n => `Rate in ${n} state${n === 1 ? '' : 's'}`, emoji:'\u{1F69A}' },
+  { id:'frost',     name:'Winter frost', blurb:'Seasonal — December to February', kind:'seasonal',
+    months:[11, 0, 1] },
+];
+let _skinStats = null;    // latest passport stats, for the locked rows' progress counters
 function loadSkinUnlocks(){ try{ return JSON.parse(localStorage.getItem('skinUnlocks') || '{}') || {}; }catch(e){ return {}; } }
 function saveSkinUnlocks(u){ try{ localStorage.setItem('skinUnlocks', JSON.stringify(u)); }catch(e){} }
-let syncSkinSwitches = () => {};
+function skinInSeason(sk){ return sk.kind !== 'seasonal' || sk.months.includes(new Date().getMonth()); }
+function skinAvailable(sk){
+  if(sk.kind === 'always') return true;
+  if(sk.kind === 'seasonal') return skinInSeason(sk);
+  return !!loadSkinUnlocks()[sk.id];
+}
 function setSkin(name){
   if(name) document.documentElement.setAttribute('data-skin', name);
   else document.documentElement.removeAttribute('data-skin');
   try{ localStorage.setItem('skin', name || 'classic'); }catch(e){}
-  syncSkinSwitches();
+  renderLooks();
+}
+function renderLooks(){
+  const list = document.getElementById('looksList');
+  if(!list) return;
+  const cur = document.documentElement.getAttribute('data-skin');
+  list.innerHTML = SKINS.filter(skinInSeason).map(sk => {
+    const open = skinAvailable(sk);
+    const on = open && cur === sk.id;
+    let desc = sk.blurb, lock = '';
+    if(!open){
+      const have = (_skinStats && _skinStats[sk.stat]) || 0;
+      desc = `${sk.goal(sk.need)} to unlock`;
+      lock = `<span class="skin-lock"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" stroke-width="1.6"/></svg>${Math.min(have, sk.need)}/${sk.need}</span>`;
+    }else if(sk.kind === 'unlock'){
+      desc = `Unlocked — ${sk.blurb.charAt(0).toLowerCase()}${sk.blurb.slice(1)}`;
+    }
+    return `<button type="button" class="ss-row look-row${open ? '' : ' is-locked'}${on ? ' on' : ''}" data-skin-id="${sk.id}"
+        aria-pressed="${on}" aria-disabled="${!open}">
+      <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${TILE_ICONS[sk.id] || ''}</svg></span>
+      <span class="ss-main"><span class="ss-lab">${sk.name}</span><span class="ss-desc">${desc}</span></span>
+      ${lock}<span class="d-switch"><b></b></span>
+    </button>`;
+  }).join('');
 }
 (function(){
-  const vice = document.getElementById('skinToggle');
-  const hwy  = document.getElementById('skinToggleHighway');
-  syncSkinSwitches = () => {
-    const cur = document.documentElement.getAttribute('data-skin');
-    [[vice, 'vice'], [hwy, 'highway']].forEach(([btn, name]) => {
-      if(!btn) return;
-      const on = cur === name;
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-pressed', String(on));
-    });
-  };
-  syncSkinSwitches();
-  if(vice) vice.addEventListener('click', () => {
-    setSkin(document.documentElement.getAttribute('data-skin') === 'vice' ? null : 'vice');
-  });
-  if(hwy) hwy.addEventListener('click', () => {
-    if(!loadSkinUnlocks().highway){
+  const list = document.getElementById('looksList');
+  if(!list) return;
+  list.addEventListener('click', e => {
+    const row = e.target.closest('.look-row');
+    if(!row) return;
+    const sk = SKINS.find(s => s.id === row.dataset.skinId);
+    if(!sk) return;
+    if(!skinAvailable(sk)){
       // Locked: a nudge rather than a dead button.
-      const n = Math.max(0, HIGHWAY_UNLOCK_RATINGS - (window._skinRatedCount || 0));
-      showAchievementToast({ icon: '\u{1F512}', title: 'Rest stop look',
-        name: `Rate ${n} more bathroom${n === 1 ? '' : 's'} to unlock it` });
+      const n = Math.max(0, sk.need - ((_skinStats && _skinStats[sk.stat]) || 0));
+      showAchievementToast({ icon: '\u{1F512}', title: `${sk.name} look`, name: `${sk.goal(n)} more to unlock it` });
       return;
     }
-    setSkin(document.documentElement.getAttribute('data-skin') === 'highway' ? null : 'highway');
+    setSkin(document.documentElement.getAttribute('data-skin') === sk.id ? null : sk.id);
   });
-  renderSkinLocks(0);
+  renderLooks();
 })();
 
-/* Paints the locked/unlocked state of the Rest stop row. `rated` is the live count when known. */
-function renderSkinLocks(rated){
-  const hwy = document.getElementById('skinToggleHighway');
-  if(!hwy) return;
-  const unlocked = !!loadSkinUnlocks().highway;
-  hwy.classList.toggle('is-locked', !unlocked);
-  hwy.setAttribute('aria-disabled', String(!unlocked));
-  const desc  = document.getElementById('skinHighwayDesc');
-  const lock  = document.getElementById('skinHighwayLock');
-  const count = document.getElementById('skinHighwayCount');
-  if(desc) desc.textContent = unlocked ? 'Unlocked \u2014 interstate green' : `Rate ${HIGHWAY_UNLOCK_RATINGS} bathrooms to unlock`;
-  if(lock) lock.hidden = unlocked;
-  if(count) count.textContent = `${Math.min(rated, HIGHWAY_UNLOCK_RATINGS)}/${HIGHWAY_UNLOCK_RATINGS}`;
-}
-
 /* Called with the achievement stats every time they are recomputed. Unlocks once, celebrates
- * once, and never takes an unlock away. */
+ * once per look, and never takes an unlock away. */
 function updateSkinUnlocks(stats){
-  const rated = (stats && stats.bathroomRatedCount) || 0;
-  window._skinRatedCount = rated;
+  _skinStats = stats || null;
   const u = loadSkinUnlocks();
-  if(!u.highway && rated >= HIGHWAY_UNLOCK_RATINGS){
-    u.highway = Date.now();
-    saveSkinUnlocks(u);
-    showAchievementToast({ icon: '\u{1F6E3}\uFE0F', title: 'New look unlocked!',
-      name: 'Rest stop — turn it on under Looks in your Passport' });
-    try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: 'highway' }); }catch(e){}
-  }
-  renderSkinLocks(rated);
+  let changed = false;
+  SKINS.forEach(sk => {
+    if(sk.kind !== 'unlock' || u[sk.id]) return;
+    if(((stats && stats[sk.stat]) || 0) >= sk.need){
+      u[sk.id] = Date.now();
+      changed = true;
+      showAchievementToast({ icon: sk.emoji, title: 'New look unlocked!',
+        name: `${sk.name} — turn it on under Looks in your Passport` });
+      try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: sk.id }); }catch(e){}
+    }
+  });
+  if(changed) saveSkinUnlocks(u);
+  renderLooks();
 }
 
 // (The old always-rendered legend was replaced by the chain key — see the Chain key module

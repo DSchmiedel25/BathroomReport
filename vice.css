@@ -14,8 +14,8 @@
 
    TO REMOVE THE SKIN ENTIRELY:
      1. delete this file
-     2. index.html: remove the vice.css <link>, the early "skin" <script>, and the #skinToggle card
-     3. app.js:    remove the "Vice skin toggle" block
+     2. index.html: remove the vice.css <link>, the vice check in the early "skin" <script>, and the vice entry in SKINS (app.js)
+     3. app.js:    (covered by step 2 — the row is rendered from SKINS)
      4. sw.js:     remove './vice.css' from APP_SHELL and bump CACHE_NAME
    ============================================================ */
 

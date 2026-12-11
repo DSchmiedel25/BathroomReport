@@ -1,0 +1,223 @@
+/* ============================================================
+   skins.css — the token-driven Looks: Retro diner, Truck stop, Winter frost
+
+   Each look below declares only a palette (--sk-*). The component rules further down are
+   shared: they read those variables, so a new look is a new palette block plus, if it wants
+   one, a small flourish section — not another 200 lines.
+
+   Unlock rules live in app.js (SKINS). Everything here is scoped to html[data-skin="…"], so a
+   look that is off matches nothing. Visual only: no positions, sizes or behaviour change.
+   ============================================================ */
+
+/* ---------- Palettes ---------- */
+
+/* Retro diner — the one LIGHT look: cream counter, cherry-red chrome, mint trim. */
+html[data-skin="diner"]{
+  --sk-bg:#fbf4e6; --sk-bg2:#fffaf0; --sk-bg3:#f3e7cf;
+  --sk-ink:#2b1a14; --sk-muted:#7a6458; --sk-line:rgba(43,26,20,.14);
+  --sk-chrome:#c8202f; --sk-chrome-ink:#fffaf0; --sk-chrome-edge:#8f1420;
+  --sk-accent:#c8202f; --sk-accent-ink:#fffaf0;
+  --sk-accent2:#2bb3a3;                      /* mint, for the secondary/controls */
+  --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sk-scheme:light;
+  --sk-switch-off:#e2d6c0;
+}
+/* Truck stop — dashboard at 2 a.m.: near-black, amber gauges, sodium-lamp orange. */
+html[data-skin="truckstop"]{
+  --sk-bg:#0f0d0a; --sk-bg2:#1a1612; --sk-bg3:#241e18;
+  --sk-ink:#f6eadb; --sk-muted:#b39d84; --sk-line:rgba(255,176,46,.20);
+  --sk-chrome:#16120e; --sk-chrome-ink:#ffb02e; --sk-chrome-edge:#ffb02e;
+  --sk-accent:#ffb02e; --sk-accent-ink:#1a1209;
+  --sk-accent2:#ff7a1a;
+  --sk-font:'Overpass', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sk-scheme:dark;
+  --sk-switch-off:#3a3026;
+}
+/* Winter frost — seasonal: deep navy night, ice blue, snow white. */
+html[data-skin="frost"]{
+  --sk-bg:#0b1626; --sk-bg2:#112036; --sk-bg3:#182b45;
+  --sk-ink:#eef6ff; --sk-muted:#a5bad3; --sk-line:rgba(173,216,255,.22);
+  --sk-chrome:#13243c; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#9fd8ff;
+  --sk-accent:#9fd8ff; --sk-accent-ink:#0b1626;
+  --sk-accent2:#9fd8ff;
+  --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sk-scheme:dark;
+  --sk-switch-off:#26405f;
+}
+
+/* ---------- Shared: re-point the app's own tokens ---------- */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]){
+  --accent:var(--sk-accent);
+  --accent-deep:var(--sk-accent);
+  --accent-ink:var(--sk-accent-ink);
+  --amber:var(--sk-accent);
+  --charcoal:var(--sk-bg);
+  --cream:var(--sk-ink);
+  --header-grad-top:var(--sk-chrome);
+  --muted:var(--sk-muted);
+  --placeholder:var(--sk-muted);
+  --panel-bg:var(--sk-bg2);
+  --panel-border:var(--sk-line);
+
+  --shell-bg:var(--sk-bg); --shell-chrome:var(--sk-bg2); --shell-chrome2:var(--sk-bg3);
+  --shell-line:var(--sk-line); --shell-ink:var(--sk-ink); --shell-muted:var(--sk-muted);
+
+  --popup-bg:var(--sk-bg2); --popup-text:var(--sk-ink); --popup-muted:var(--sk-muted);
+  --popup-border:var(--sk-line); --popup-divider:var(--sk-line);
+  --popup-tip-input-bg:var(--sk-bg); --popup-star-empty:var(--sk-switch-off);
+
+  --ss-bg:var(--sk-bg); --ss-card:var(--sk-bg2); --ss-card2:var(--sk-bg3);
+  --ss-line:var(--sk-line); --ss-ink:var(--sk-ink); --ss-ink2:var(--sk-muted); --ss-ink3:var(--sk-muted);
+  --ss-tile-bg:color-mix(in srgb, var(--sk-accent) 14%, transparent);
+
+  color-scheme:var(--sk-scheme);
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) body{ background:var(--sk-bg); color:var(--sk-ink); }
+
+/* Header */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #header{
+  background:var(--sk-chrome) !important; border-bottom:0 !important;
+  box-shadow:inset 0 -2px 0 0 var(--sk-chrome-edge), 0 2px 10px rgba(0,0,0,.25) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #headerBrand h1{
+  font-family:var(--sk-font) !important; color:var(--sk-chrome-ink) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #headerBrand h1 .wm-accent{ color:var(--sk-accent2) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #menuBtn{ color:var(--sk-chrome-ink); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #accountToggle,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #addressSearchToggle{
+  background:color-mix(in srgb, var(--sk-chrome-ink) 12%, transparent) !important;
+  color:var(--sk-chrome-ink) !important; border:1px solid color-mix(in srgb, var(--sk-chrome-ink) 45%, transparent) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #addressSearchInput{ background:var(--sk-bg) !important; color:var(--sk-ink) !important; border-color:var(--sk-line) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #addressSearchSubmit{ background:var(--sk-accent) !important; color:var(--sk-accent-ink) !important; border:0 !important; }
+
+/* Map controls */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #whereAmIBtn,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #listViewToggle,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #cardDropBtn{
+  background:var(--sk-bg2) !important; color:var(--sk-accent) !important;
+  border:1px solid var(--sk-line) !important; box-shadow:0 8px 22px rgba(0,0,0,.28) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #missingBtn,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #legend,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #chainFilter,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #chainKeyPill{
+  background:var(--sk-bg2) !important; color:var(--sk-ink) !important; border:1px solid var(--sk-line) !important;
+}
+
+/* The big button */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #locateBtn{
+  background:var(--sk-accent) !important; color:var(--sk-accent-ink) !important;
+  font-family:var(--sk-font) !important; border:0 !important;
+  box-shadow:0 10px 28px rgba(0,0,0,.3) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .bathroom-now-card .now-title{ color:var(--sk-accent); }
+
+/* Pills, banners, panels */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .stat-pill,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #communityBanner,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #installBanner,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #accountPanel,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #missingPanel,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #onboardingCard,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .hiw-card{
+  background:var(--sk-bg2) !important; color:var(--sk-ink) !important; border:1px solid var(--sk-line) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #onboardingCard p,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .hiw-body p{ color:var(--sk-muted); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .hiw-body h3,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .hiw-faq b{ color:var(--sk-accent); }
+
+/* Popups */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .leaflet-popup-content-wrapper{
+  background:var(--popup-bg) !important; color:var(--popup-text) !important;
+  border:1px solid var(--sk-line); border-radius:14px !important; overflow:hidden;
+  box-shadow:0 14px 40px rgba(0,0,0,.35) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .leaflet-popup-content-wrapper::before{
+  content:""; display:block; height:4px; background:var(--sk-accent);
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .leaflet-popup-tip{ background:var(--popup-bg) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .leaflet-popup-close-button{ color:var(--sk-muted) !important; }
+
+/* Buttons */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .btn-primary,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .btn-primary:visited,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .btn-primary:hover{
+  background:var(--sk-accent) !important; color:var(--sk-accent-ink) !important; border:0 !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .btn-secondary{
+  background:var(--sk-bg3) !important; color:var(--sk-ink) !important; border:1px solid var(--sk-line) !important;
+}
+
+/* List view */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #listViewPanel{ background:var(--sk-bg) !important; color:var(--sk-ink) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #listViewHeader{
+  background:var(--sk-chrome) !important; color:var(--sk-chrome-ink) !important; border-bottom:2px solid var(--sk-chrome-edge) !important;
+}
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .list-item{ border-color:var(--sk-line) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .list-item .list-item-name{ color:var(--sk-ink) !important; }
+
+/* Settings sheet + Looks switches */
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-sec{ color:var(--sk-accent) !important; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-tile{ color:var(--sk-accent); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle .d-switch,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .looks .d-switch{ background:var(--sk-switch-off); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .ss-body .d-toggle.on .d-switch,
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .looks .look-row.on .d-switch{ background:var(--sk-accent); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) :focus-visible{ outline:2px solid var(--sk-accent); outline-offset:2px; }
+
+/* Open / closed: the base greens are tuned for a light card and go muddy on the dark looks. */
+html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-dot{ background:#4fd18b; }
+html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-word{ color:#86e6b0; }
+html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-dot{ background:#ff5a6e; }
+html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-word{ color:#ff94a2; }
+
+/* ---------- Flourishes ---------- */
+
+/* Diner: a black-and-white checkerboard strip under the header, like the counter trim. */
+html[data-skin="diner"] #header{ position:relative; box-shadow:0 2px 10px rgba(0,0,0,.18) !important; }
+html[data-skin="diner"] #header::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:8px; pointer-events:none; z-index:2;
+  background:repeating-conic-gradient(#1b1b1b 0 25%, #fffaf0 0 50%) 0 0 / 16px 16px;
+}
+html[data-skin="diner"] #headerBrand h1{ font-weight:700 !important; letter-spacing:.02em !important; }
+html[data-skin="diner"] #locateBtn{ border-radius:999px !important; box-shadow:0 0 0 3px #fffaf0, 0 0 0 5px var(--sk-chrome), 0 10px 24px rgba(0,0,0,.2) !important; }
+html[data-skin="diner"] .btn-secondary,
+html[data-skin="diner"] #whereAmIBtn,
+html[data-skin="diner"] #listViewToggle,
+html[data-skin="diner"] #cardDropBtn{ color:var(--sk-accent2) !important; }
+
+/* Truck stop: amber gauge glow, dashboard type. */
+html[data-skin="truckstop"] #headerBrand h1{ font-weight:800 !important; text-transform:uppercase; text-shadow:0 0 8px rgba(255,176,46,.45); }
+html[data-skin="truckstop"] #map .leaflet-tile-pane,
+html[data-skin="truckstop"] #map.dark-map-tiles .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(180deg) sepia(.55) saturate(1.3) brightness(.72) contrast(1.05);
+}
+html[data-skin="truckstop"] #map{ background:#14100c !important; }
+html[data-skin="truckstop"] #locateBtn{
+  text-transform:uppercase; letter-spacing:.05em; font-weight:800 !important;
+  box-shadow:0 0 22px rgba(255,176,46,.45), 0 10px 28px rgba(0,0,0,.5) !important;
+}
+html[data-skin="truckstop"] #whereAmIBtn,
+html[data-skin="truckstop"] #listViewToggle,
+html[data-skin="truckstop"] #cardDropBtn{ box-shadow:0 0 12px rgba(255,176,46,.25), 0 8px 22px rgba(0,0,0,.5) !important; }
+
+/* Frost: icy edge on the header, cool-tinted night map, a faint frosted haze at the top. */
+html[data-skin="frost"] #header{ position:relative; }
+html[data-skin="frost"] #header::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:2px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #9fd8ff 20%, #ffffff 50%, #9fd8ff 80%, transparent);
+  box-shadow:0 0 10px rgba(159,216,255,.7);
+}
+html[data-skin="frost"] #map .leaflet-tile-pane,
+html[data-skin="frost"] #map.dark-map-tiles .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(190deg) brightness(.82) contrast(1.05) saturate(.8);
+}
+html[data-skin="frost"] #map{ background:#0e1b2e !important; }
+html[data-skin="frost"] #mapWrap::after{
+  content:""; position:absolute; left:0; right:0; top:0; height:90px; z-index:450; pointer-events:none;
+  background:linear-gradient(180deg, rgba(217,239,255,.16), transparent);
+}
+html[data-skin="frost"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 24px rgba(159,216,255,.45), 0 10px 28px rgba(0,0,0,.45) !important; }
