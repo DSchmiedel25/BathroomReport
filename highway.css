@@ -1,7 +1,7 @@
 /* ============================================================
    highway.css — "Rest Stop" skin (interstate guide-sign green)
 
-   An UNLOCKABLE look: it appears under Looks in the Passport, locked, and opens once the
+   An UNLOCKABLE look: it appears on the back of the Passport card, locked, and opens once the
    person has rated 10 bathrooms (app.js, SKINS). The unlock is
    remembered per device in localStorage 'skinUnlocks', so it never re-locks if stats load late.
 
@@ -215,29 +215,62 @@ html[data-skin="highway"] .hiw-body a{ color:#9fd0ff; }
 
 html[data-skin="highway"] :focus-visible{ outline:2px solid var(--hw-yellow); outline-offset:2px; }
 
-html[data-skin="highway"] .looks .d-switch{ background:#234a35; }
-html[data-skin="highway"] .looks .look-row.on .d-switch{ background:var(--hw-green); box-shadow:inset 0 0 0 2px var(--hw-white); }
-
-/* ---------- Looks section in the passport (shown in every skin) ----------
-   Rows reuse the settings sheet's .ss-row geometry; the switch is declared here because the
-   sheet's switch rules are scoped to .ss-body / .ss-screen. */
-.looks{ margin:18px 0 16px; }
-.looks .pb-title{ margin-bottom:8px; }
-.looks-card{ border:1px solid var(--panel-border); }
-.looks .look-row + .look-row::before{
-  content:''; position:absolute; top:0; left:var(--ss-divider); right:0; height:1px; background:var(--ss-line); }
-.looks .d-switch{ margin-left:auto; width:50px; height:30px; border-radius:999px; background:#26333f;
-  position:relative; flex:none; transition:background .18s; }
-html[data-theme="light"]:not([data-skin]) .looks .d-switch{ background:#d6dde3; }
-.looks .d-switch b{ position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
-  background:#fff; transition:transform .18s; }
-.looks .look-row.on .d-switch{ background:var(--accent); }
-.looks .look-row.on .d-switch b{ transform:translateX(20px); }
-.looks .look-row.is-locked{ cursor:pointer; }
-.looks .look-row.is-locked .ss-tile,
-.looks .look-row.is-locked .ss-main{ opacity:.6; }
-.looks .look-row.is-locked .d-switch{ display:none; }
-.skin-lock{ margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700;
-  white-space:nowrap; color:var(--ss-ink2); }
-.skin-lock[hidden]{ display:none; }
-.skin-lock svg{ width:13px; height:13px; }
+/* ============================================================
+   Rest stop — LIGHT (Dark mode off in Settings)
+   "Daytime": the signs stay sign-green with white borders (that's the look), but the pages
+   around them turn to a pale roadside mint with dark-green ink. --hw-white keeps meaning "sign
+   white", so this block re-points only the surfaces and the text that sits on them.
+   ============================================================ */
+html[data-theme="light"][data-skin="highway"]{
+  --hw-green-night:#eef5f0;
+  --hw-green-night2:#ffffff;
+  --hw-green-night3:#e1ede5;
+  --hw-ink:#0b2419;
+  --hw-muted:#4f6e5c;
+  --hw-line:rgba(0,77,45,.18);
+  --accent:#00693e;               /* yellow text is unreadable on white; stats and links go green */
+  --accent-deep:#004d2d;
+  --accent-ink:#ffffff;
+  --charcoal:var(--hw-green-night);
+  --cream:var(--hw-ink);
+  --muted:var(--hw-muted);
+  --placeholder:#7f9a8a;
+  --panel-bg:rgba(255,255,255,.96);
+  --shell-ink:var(--hw-ink); --shell-shadow:0 12px 40px rgba(0,40,20,.16);
+  --popup-bg:#ffffff; --popup-text:var(--hw-ink); --popup-divider:rgba(0,77,45,.14);
+  --popup-report-bg:#fde7e7; --popup-tip-input-bg:#eef5f0; --popup-star-empty:#cfe0d6;
+  --answer-yes-text:#0d7a43; --answer-no-text:#b3132c;
+  --ss-line:rgba(0,77,45,.12); --ss-ink:var(--hw-ink); --ss-ink3:#7f9a8a;
+  --ss-tile-bg:rgba(0,105,62,.10);
+  color-scheme:light;
+}
+html[data-theme="light"][data-skin="highway"] body{ color:var(--hw-ink); }
+html[data-theme="light"][data-skin="highway"] #addressSearchInput{ color:var(--hw-ink) !important; background:#fff !important; }
+html[data-theme="light"][data-skin="highway"] #missingBtn,
+html[data-theme="light"][data-skin="highway"] #legend,
+html[data-theme="light"][data-skin="highway"] #chainFilter,
+html[data-theme="light"][data-skin="highway"] #chainKeyPill{ background:rgba(255,255,255,.96) !important; color:var(--hw-ink) !important; }
+html[data-theme="light"][data-skin="highway"] #communityBanner,
+html[data-theme="light"][data-skin="highway"] #installBanner,
+html[data-theme="light"][data-skin="highway"] #accountPanel,
+html[data-theme="light"][data-skin="highway"] #missingPanel,
+html[data-theme="light"][data-skin="highway"] #onboardingCard,
+html[data-theme="light"][data-skin="highway"] .hiw-card,
+html[data-theme="light"][data-skin="highway"] #listViewPanel{ color:var(--hw-ink) !important; }
+html[data-theme="light"][data-skin="highway"] .btn-secondary{ background:#e1ede5 !important; color:var(--hw-ink) !important; }
+html[data-theme="light"][data-skin="highway"] .btn-primary,
+html[data-theme="light"][data-skin="highway"] .btn-primary:visited,
+html[data-theme="light"][data-skin="highway"] .btn-primary:hover{ background:var(--hw-yellow) !important; color:#0b2419 !important; }
+html[data-theme="light"][data-skin="highway"] .list-item .list-item-name{ color:var(--hw-ink) !important; }
+html[data-theme="light"][data-skin="highway"] .leaflet-popup-content-wrapper{ border-color:var(--hw-green); }
+html[data-theme="light"][data-skin="highway"] #onboardingCard p,
+html[data-theme="light"][data-skin="highway"] .hiw-body p{ color:var(--hw-muted); }
+html[data-theme="light"][data-skin="highway"] .hiw-body h3,
+html[data-theme="light"][data-skin="highway"] .hiw-faq b,
+html[data-theme="light"][data-skin="highway"] .ss-sec,
+html[data-theme="light"][data-skin="highway"] .ss-tile,
+html[data-theme="light"][data-skin="highway"] .bathroom-now-card .now-title{ color:var(--hw-green) !important; }
+html[data-theme="light"][data-skin="highway"] .hiw-body a{ color:#0b4ea2; }
+html[data-theme="light"][data-skin="highway"] .status-open .status-word{ color:#0d7a43; }
+html[data-theme="light"][data-skin="highway"] .status-shut .status-word{ color:#b3132c; }
+html[data-theme="light"][data-skin="highway"] .ss-body .d-toggle .d-switch{ background:#cfe0d6; }

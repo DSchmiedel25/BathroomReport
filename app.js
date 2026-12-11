@@ -270,7 +270,7 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   applyTheme(next);
 });
 
-// Looks — Passport ▸ Looks. Purely cosmetic and saved per device. They sit in the passport,
+// Looks — on the back of the passport card. Purely cosmetic and saved per device. They sit in the passport,
 // next to the stamps that earn them, so the hamburger menu stays about settings. The <head>
 // script already applied the saved choice before first paint (keep its allow-list in step with
 // SKINS); this block renders the rows, syncs the switches and flips them. One look at a time.
@@ -290,14 +290,14 @@ const TILE_ICONS = {
   frost:     '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 };
 const SKINS = [
-  { id:'vice',      name:'Neon sunset', blurb:'Night drive, sunset glow', kind:'always' },
-  { id:'highway',   name:'Rest stop',   blurb:'Interstate green',         kind:'unlock',
+  { id:'vice', sw:['#ff2e88','#12061f'],      name:'Neon sunset', blurb:'Night drive, sunset glow', kind:'always' },
+  { id:'highway', sw:['#00693e','#ffcc00'],   name:'Rest stop',   blurb:'Interstate green',         kind:'unlock',
     stat:'bathroomRatedCount', need:10, goal:n => `Rate ${n} bathroom${n === 1 ? '' : 's'}`, emoji:'\u{1F6E3}️' },
-  { id:'diner',     name:'Retro diner', blurb:'Cherry red and checkerboard', kind:'unlock',
+  { id:'diner', sw:['#c8202f','#fbf4e6'],     name:'Retro diner', blurb:'Cherry red and checkerboard', kind:'unlock',
     stat:'chainCount', need:5, goal:n => `Rate at ${n} different chain${n === 1 ? '' : 's'}`, emoji:'\u{1F354}' },
-  { id:'truckstop', name:'Truck stop',  blurb:'Amber dash lights',         kind:'unlock',
+  { id:'truckstop', sw:['#16120e','#ffb02e'], name:'Truck stop',  blurb:'Amber dash lights',         kind:'unlock',
     stat:'stateCount', need:3, goal:n => `Rate in ${n} state${n === 1 ? '' : 's'}`, emoji:'\u{1F69A}' },
-  { id:'frost',     name:'Winter frost', blurb:'Seasonal — December to February', kind:'seasonal',
+  { id:'frost', sw:['#13243c','#9fd8ff'],     name:'Winter frost', blurb:'Seasonal — December to February', kind:'seasonal',
     months:[11, 0, 1] },
 ];
 let _skinStats = null;    // latest passport stats, for the locked rows' progress counters
@@ -319,22 +319,20 @@ function renderLooks(){
   const list = document.getElementById('looksList');
   if(!list) return;
   const cur = document.documentElement.getAttribute('data-skin');
+  const lockSvg = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" stroke-width="1.8"/></svg>';
+  const checkSvg = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   list.innerHTML = SKINS.filter(skinInSeason).map(sk => {
     const open = skinAvailable(sk);
     const on = open && cur === sk.id;
-    let desc = sk.blurb, lock = '';
-    if(!open){
-      const have = (_skinStats && _skinStats[sk.stat]) || 0;
-      desc = `${sk.goal(sk.need)} to unlock`;
-      lock = `<span class="skin-lock"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" stroke-width="1.6"/></svg>${Math.min(have, sk.need)}/${sk.need}</span>`;
-    }else if(sk.kind === 'unlock'){
-      desc = `Unlocked — ${sk.blurb.charAt(0).toLowerCase()}${sk.blurb.slice(1)}`;
-    }
-    return `<button type="button" class="ss-row look-row${open ? '' : ' is-locked'}${on ? ' on' : ''}" data-skin-id="${sk.id}"
-        aria-pressed="${on}" aria-disabled="${!open}">
-      <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${TILE_ICONS[sk.id] || ''}</svg></span>
-      <span class="ss-main"><span class="ss-lab">${sk.name}</span><span class="ss-desc">${desc}</span></span>
-      ${lock}<span class="d-switch"><b></b></span>
+    const have = (_skinStats && _skinStats[sk.stat]) || 0;
+    const label = open
+      ? `${sk.name} look${on ? ', on' : ''}. ${sk.blurb}`
+      : `${sk.name} look, locked. ${sk.goal(sk.need)} to unlock, ${Math.min(have, sk.need)} of ${sk.need} so far`;
+    return `<button type="button" class="look-chip${open ? '' : ' is-locked'}${on ? ' on' : ''}" data-skin-id="${sk.id}"
+        aria-pressed="${on}" aria-label="${label}">
+      <span class="look-sw" style="--a:${sk.sw[0]};--b:${sk.sw[1]}">${open ? (on ? checkSvg : '') : lockSvg}</span>
+      <span class="look-name">${sk.name}</span>
+      ${open ? '' : `<span class="look-prog">${Math.min(have, sk.need)}/${sk.need}</span>`}
     </button>`;
   }).join('');
 }
@@ -342,7 +340,8 @@ function renderLooks(){
   const list = document.getElementById('looksList');
   if(!list) return;
   list.addEventListener('click', e => {
-    const row = e.target.closest('.look-row');
+    e.stopPropagation();                 // the card turns on any tap; choosing a look must not
+    const row = e.target.closest('.look-chip');
     if(!row) return;
     const sk = SKINS.find(s => s.id === row.dataset.skinId);
     if(!sk) return;
@@ -369,7 +368,7 @@ function updateSkinUnlocks(stats){
       u[sk.id] = Date.now();
       changed = true;
       showAchievementToast({ icon: sk.emoji, title: 'New look unlocked!',
-        name: `${sk.name} — turn it on under Looks in your Passport` });
+        name: `${sk.name} — flip your Passport card to turn it on` });
       try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: sk.id }); }catch(e){}
     }
   });
@@ -8208,9 +8207,12 @@ function toggleFlip(){
 
 document.getElementById('flipToBack')?.addEventListener('click', e => { e.stopPropagation(); toggleFlip(); });
 document.getElementById('flipToFront')?.addEventListener('click', e => { e.stopPropagation(); toggleFlip(); });
-/* Tapping the card turns it too — the bar is the signpost, not the only way in. The back holds
- * no controls now, so there is nothing to exclude from this. */
-document.getElementById('flipCard')?.addEventListener('click', () => toggleFlip());
+/* Tapping the card turns it too — the bar is the signpost, not the only way in. The look
+ * swatches on the back are the one exception: they stop their own clicks (see renderLooks). */
+document.getElementById('flipCard')?.addEventListener('click', e => {
+  if(e.target.closest('.looks')) return;
+  toggleFlip();
+});
 flipSync();
 
 /* Add or change the recovery address. A prompt rather than an inline form: this is a rare,
