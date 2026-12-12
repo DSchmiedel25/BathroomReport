@@ -99,8 +99,41 @@
      out-of-season choice falls back to Classic instead of skipping the lock. Keep in step with
      SKINS in app.js. -->
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
-<script>try{var hd=new Date(),hm=hd.getMonth();if(hm===11||(hm===0&&hd.getDate()<=6))document.documentElement.setAttribute('data-holiday','lights');}catch(e){}</script>
-<script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||(sk==='frost'&&(mo===11||mo<2)))document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
+<!-- Seasonal look: which season and holiday it shows, worked out from today's date so nothing
+     ever has to be switched by hand. Sets data-season (winter|spring|summer|fall) and, when one
+     is on, data-holiday. Runs before first paint. Preview any of them with ?season=fall or
+     ?holiday=halloween. The CSS only acts on these while the Seasonal look is on. -->
+<script>try{(function(){
+  var d=new Date(), y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
+  var md=m*100+day;                                  /* 1031 = Oct 31 */
+  var season = m===12||m<=2 ? 'winter' : m<=5 ? 'spring' : m<=8 ? 'summer' : 'fall';
+  function key(dt){ return (dt.getMonth()+1)*100+dt.getDate(); }
+  /* Easter Sunday (anonymous Gregorian algorithm), shown the six days before it too. */
+  var a=y%19,b=Math.floor(y/100),c=y%100,dd=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
+      g=Math.floor((b-f+1)/3),h=(19*a+b-dd-g+15)%30,i=Math.floor(c/4),k=c%4,
+      l=(32+2*e+2*i-h-k)%7,mm=Math.floor((a+11*h+22*l)/451),
+      em=Math.floor((h+l-7*mm+114)/31),ed=((h+l-7*mm+114)%31)+1;
+  var easter=new Date(y,em-1,ed), easterStart=new Date(y,em-1,ed-6);
+  /* Thanksgiving: fourth Thursday of November, from the Monday before to the Friday after. */
+  var nov1=new Date(y,10,1).getDay(), tday=1+((4-nov1+7)%7)+21;
+  var holiday =
+      (md>=1231 || md<=101)          ? 'newyear'      :
+      (md>=1201 || md<=106)          ? 'lights'       :
+      (md>=210 && md<=214)           ? 'valentine'    :
+      (md>=314 && md<=317)           ? 'stpatrick'    :
+      (md>=key(easterStart) && md<=key(easter)) ? 'easter' :
+      (md>=628 && md<=705)           ? 'july4'        :
+      (md>=1024 && md<=1031)         ? 'halloween'    :
+      (m===11 && day>=tday-3 && day<=tday+1) ? 'thanksgiving' : '';
+  var q=new URLSearchParams(location.search);
+  var S=['winter','spring','summer','fall'], H=['newyear','lights','valentine','stpatrick','easter','july4','halloween','thanksgiving','none'];
+  if(S.indexOf(q.get('season'))>-1) season=q.get('season');
+  if(H.indexOf(q.get('holiday'))>-1) holiday=q.get('holiday')==='none'?'':q.get('holiday');
+  var r=document.documentElement;
+  r.setAttribute('data-season',season);
+  if(holiday) r.setAttribute('data-holiday',holiday);
+})();}catch(e){}</script>
+<script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||sk==='frost')document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
   <!-- GA4. app.js already fires a `deeplink_open` event through gtag() when a
        /guide/ page or a shared link lands here with ?loc= — that call was guarded by
        `typeof gtag === 'function'`, so with no loader on the page it silently did
@@ -172,8 +205,9 @@
 </div>
 </div>
 <div id="mapWrap">
-<!-- Holiday lights along the top of the map. Shown only by the Seasonal look, and only from
-     Dec 1 to Jan 6 (data-holiday, set in <head>); decorative, so hidden from screen readers. -->
+<!-- Holiday garland along the top of the map: lights, hearts, shamrocks, eggs, bunting, bats or
+     leaves depending on data-holiday (set in <head> from the date). Seasonal look only;
+     decorative, so hidden from screen readers. -->
 <div class="holiday-lights" aria-hidden="true"><i></i><i></i></div>
 <!-- Shown only when the browser reports no connection. Not a permanent notice — a status that
      appears when it is true and leaves when it is not. It says what still works and what happens
@@ -638,7 +672,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.53.1">v2.53.1 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.54.0">v2.54.0 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>

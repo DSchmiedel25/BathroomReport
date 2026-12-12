@@ -287,7 +287,8 @@ const TILE_ICONS = {
   highway:   '<rect x="3" y="4" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M12 12.5V7m0 0l-2.4 2.4M12 7l2.4 2.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   diner:     '<path d="M6 10h12l-1.2 9.2a1.6 1.6 0 01-1.6 1.4H8.8a1.6 1.6 0 01-1.6-1.4L6 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10h14M13 10l2-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   truckstop: '<path d="M2.5 6h11v9h-11zM13.5 9h4l3 3.2V15h-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.2" r="1.8" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.2" r="1.8" stroke="currentColor" stroke-width="1.8"/>',
-  frost:     '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  /* A calendar with a star: the look is about the date, not any one season. */
+  frost:     '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 11.8l1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 17.3l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z" fill="currentColor"/>',
 };
 const SKINS = [
   { id:'vice',      name:'Neon sunset', blurb:'Night drive, sunset glow', kind:'always' },
@@ -297,8 +298,10 @@ const SKINS = [
     stat:'chainCount', need:5, goal:n => `Rate at ${n} different chain${n === 1 ? '' : 's'}`, emoji:'\u{1F354}' },
   { id:'truckstop', name:'Truck stop',  blurb:'Amber dash lights',         kind:'unlock',
     stat:'stateCount', need:3, goal:n => `Rate in ${n} state${n === 1 ? '' : 's'}`, emoji:'\u{1F69A}' },
-  { id:'frost',     name:'Seasonal', blurb:'Snow and holiday lights — December to February', kind:'seasonal',
-    months:[11, 0, 1] },
+  /* Year-round now. The look itself follows the calendar — winter / spring / summer / fall and
+   * the holidays — from data-season and data-holiday, which the <head> script sets from the
+   * date. The id stays 'frost' so anyone who already had it on keeps it. */
+  { id:'frost',     name:'Seasonal', blurb:'Changes with the seasons and holidays', kind:'always' },
 ];
 let _skinStats = null;    // latest passport stats, for the locked rows' progress counters
 function loadSkinUnlocks(){ try{ return JSON.parse(localStorage.getItem('skinUnlocks') || '{}') || {}; }catch(e){ return {}; } }
@@ -3369,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.53.1';
+const BUILD = 'v2.54.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';

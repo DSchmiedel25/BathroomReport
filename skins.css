@@ -330,43 +330,187 @@ html[data-skin="frost"][data-theme="light"] #cardDropBtn{ border-color:rgba(91,7
 
 
 /* ============================================================
-   Holiday lights — Seasonal look, Dec 1 to Jan 6
-   A scalloped wire across the top of the map with red / green / gold / blue bulbs hanging from
-   each dip. Two layers (the two <i>) carry alternate bulbs and twinkle out of step. Sits above
-   the tiles and the snow but below the pins and controls, and never takes a tap.
+   SEASONAL — spring, summer, fall
+   ------------------------------------------------------------
+   Winter is everything above (the original Frost). These blocks swap in each other season's
+   palette, header, map tint and falling particles when data-season says so; the <head>
+   script sets it from the date. Order matters: [skin][season] blocks, then
+   [skin][season][theme=light] blocks, so each light version wins over its dark one.
+   Particles reuse the snow layer and its keyframes. Each season's two layers are 180px tiles,
+   so the 180px-across / 540px-down travel stays a whole number of tiles and still loops
+   without a jump.
+   ============================================================ */
+
+/* ---------- spring ---------- */
+html[data-skin="frost"][data-season="spring"]{
+  --sk-bg:#0f2a22; --sk-bg2:#15362c; --sk-bg3:#1d4438;
+  --sk-ink:#f0fff6; --sk-muted:#a9d4c0; --sk-line:rgba(180,240,210,.2);
+  --sk-chrome:#123329; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#ff8fc8;
+  --sk-accent:#ff8fc8; --sk-accent-ink:#2a0f1e; --sk-accent2:#9ff0b8;
+  --sk-switch-off:#2d5446;
+}
+html[data-skin="frost"][data-season="spring"] #header{ background:linear-gradient(100deg, #0f4a35 0%, #1f6b4a 40%, #8a3a6a 80%, #b8477e 100%) !important; }
+html[data-skin="frost"][data-season="spring"] #header::after{ background:linear-gradient(90deg, #9ff0b8, #ffd6e8 50%, #ff8fc8); box-shadow:0 0 12px rgba(255,143,200,.45); }
+html[data-skin="frost"][data-season="spring"] #map .leaflet-tile-pane,
+html[data-skin="frost"][data-season="spring"] #map.dark-map-tiles .leaflet-tile-pane{ filter:invert(1) grayscale(1) brightness(.62) sepia(1) hue-rotate(110deg) saturate(1.9) contrast(1.08); }
+html[data-skin="frost"][data-season="spring"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,143,200,.12), transparent); }
+html[data-skin="frost"][data-season="spring"] #mapWrap::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23ffb8da' opacity='.85'%3E%3Cellipse cx='30' cy='40' rx='5' ry='3' transform='rotate(30 30 40)'/%3E%3Cellipse cx='120' cy='95' rx='4.5' ry='2.6' transform='rotate(-20 120 95)'/%3E%3Cellipse cx='70' cy='150' rx='5' ry='3' transform='rotate(60 70 150)'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23ffd9ea' opacity='.75'%3E%3Cellipse cx='150' cy='30' rx='4' ry='2.4' transform='rotate(-40 150 30)'/%3E%3Cellipse cx='60' cy='100' rx='3.6' ry='2.2' transform='rotate(15 60 100)'/%3E%3Cellipse cx='165' cy='140' rx='4' ry='2.4' transform='rotate(75 165 140)'/%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px, 180px 180px; opacity:1; }
+html[data-skin="frost"][data-season="spring"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.5) inset, 0 0 24px rgba(255,143,200,.45), 0 10px 28px rgba(0,0,0,.5) !important; }
+html[data-skin="frost"][data-season="spring"] .stat-pill,
+html[data-skin="frost"][data-season="spring"] #whereAmIBtn,
+html[data-skin="frost"][data-season="spring"] #listViewToggle,
+html[data-skin="frost"][data-season="spring"] #cardDropBtn{ border-color:var(--sk-line) !important; }
+html[data-skin="frost"][data-season="spring"][data-theme="light"]{
+  --sk-bg:#f5fbf6; --sk-bg2:#ffffff; --sk-bg3:#e6f4ea;
+  --sk-ink:#14352a; --sk-muted:#4f7464; --sk-line:rgba(20,90,60,.14);
+  --sk-chrome:#eef9f1; --sk-chrome-ink:#14352a; --sk-chrome-edge:#d6457f;
+  --sk-accent:#d6457f; --sk-accent-ink:#ffffff; --sk-accent2:#2f9e5f;
+  --sk-switch-off:#d3e6da;
+}
+html[data-skin="frost"][data-season="spring"][data-theme="light"] #header{ background:linear-gradient(100deg, #dff6e7 0%, #eef9f1 45%, #fde6f0 100%) !important; }
+html[data-skin="frost"][data-season="spring"][data-theme="light"] #map .leaflet-tile-pane{ filter:saturate(.85) brightness(1.05) sepia(.12) hue-rotate(22deg); }
+html[data-skin="frost"][data-season="spring"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,230,240,.6), transparent); }
+html[data-skin="frost"][data-season="spring"][data-theme="light"] #mapWrap::before{ display:block; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23f39bc2' opacity='.85'%3E%3Cellipse cx='30' cy='40' rx='5' ry='3' transform='rotate(30 30 40)'/%3E%3Cellipse cx='120' cy='95' rx='4.5' ry='2.6' transform='rotate(-20 120 95)'/%3E%3Cellipse cx='70' cy='150' rx='5' ry='3' transform='rotate(60 70 150)'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23f7b6d2' opacity='.75'%3E%3Cellipse cx='150' cy='30' rx='4' ry='2.4' transform='rotate(-40 150 30)'/%3E%3Cellipse cx='60' cy='100' rx='3.6' ry='2.2' transform='rotate(15 60 100)'/%3E%3Cellipse cx='165' cy='140' rx='4' ry='2.4' transform='rotate(75 165 140)'/%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px, 180px 180px; opacity:1; }
+html[data-skin="frost"][data-season="spring"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 0 18px rgba(214,69,127,.3), 0 10px 24px rgba(0,0,0,.18) !important; }
+
+/* ---------- summer ---------- */
+html[data-skin="frost"][data-season="summer"]{
+  --sk-bg:#06262e; --sk-bg2:#0b323c; --sk-bg3:#11404c;
+  --sk-ink:#fff7ec; --sk-muted:#a8cfd6; --sk-line:rgba(160,230,240,.2);
+  --sk-chrome:#08303a; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#ffa23a;
+  --sk-accent:#ffa23a; --sk-accent-ink:#2a1405; --sk-accent2:#ffd25e;
+  --sk-switch-off:#1f4c57;
+}
+html[data-skin="frost"][data-season="summer"] #header{ background:linear-gradient(100deg, #054a57 0%, #0b6f7a 35%, #d9662a 75%, #f2a23a 100%) !important; }
+html[data-skin="frost"][data-season="summer"] #header::after{ background:linear-gradient(90deg, #4fd8e8, #ffe08a 50%, #ff8a3d); box-shadow:0 0 12px rgba(255,162,58,.45); }
+html[data-skin="frost"][data-season="summer"] #map .leaflet-tile-pane,
+html[data-skin="frost"][data-season="summer"] #map.dark-map-tiles .leaflet-tile-pane{ filter:invert(1) grayscale(1) brightness(.66) sepia(1) hue-rotate(150deg) saturate(1.8) contrast(1.06); }
+html[data-skin="frost"][data-season="summer"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,162,58,.14), transparent); }
+html[data-skin="frost"][data-season="summer"] #mapWrap::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23ffe08a'%3E%3Ccircle cx='40' cy='50' r='1.8'/%3E%3Ccircle cx='130' cy='120' r='1.4'/%3E%3Ccircle cx='80' cy='165' r='2'/%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23ffe08a' opacity='.7'%3E%3Ccircle cx='150' cy='40' r='1.3'/%3E%3Ccircle cx='20' cy='110' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px, 180px 180px; opacity:1; }
+html[data-skin="frost"][data-season="summer"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.5) inset, 0 0 24px rgba(255,162,58,.45), 0 10px 28px rgba(0,0,0,.5) !important; }
+html[data-skin="frost"][data-season="summer"] .stat-pill,
+html[data-skin="frost"][data-season="summer"] #whereAmIBtn,
+html[data-skin="frost"][data-season="summer"] #listViewToggle,
+html[data-skin="frost"][data-season="summer"] #cardDropBtn{ border-color:var(--sk-line) !important; }
+html[data-skin="frost"][data-season="summer"][data-theme="light"]{
+  --sk-bg:#fffaf0; --sk-bg2:#ffffff; --sk-bg3:#fdeed6;
+  --sk-ink:#2b2111; --sk-muted:#6e5d40; --sk-line:rgba(120,80,20,.16);
+  --sk-chrome:#fff6e6; --sk-chrome-ink:#2b2111; --sk-chrome-edge:#f2702a;
+  --sk-accent:#e8641f; --sk-accent-ink:#ffffff; --sk-accent2:#0f8ea6;
+  --sk-switch-off:#f0dfc2;
+}
+html[data-skin="frost"][data-season="summer"][data-theme="light"] #header{ background:linear-gradient(100deg, #cdf2fb 0%, #fff4df 55%, #ffe0bd 100%) !important; }
+html[data-skin="frost"][data-season="summer"][data-theme="light"] #map .leaflet-tile-pane{ filter:saturate(1.15) brightness(1.06) sepia(.18); }
+html[data-skin="frost"][data-season="summer"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,236,200,.55), transparent); }
+html[data-skin="frost"][data-season="summer"][data-theme="light"] #mapWrap::before{ display:none; }
+html[data-skin="frost"][data-season="summer"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 0 18px rgba(232,100,31,.3), 0 10px 24px rgba(0,0,0,.18) !important; }
+
+/* ---------- fall ---------- */
+html[data-skin="frost"][data-season="fall"]{
+  --sk-bg:#24130b; --sk-bg2:#2f1a0f; --sk-bg3:#3c2214;
+  --sk-ink:#fff3e6; --sk-muted:#d6b49a; --sk-line:rgba(255,190,140,.2);
+  --sk-chrome:#2a160c; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#ff8c2a;
+  --sk-accent:#ff8c2a; --sk-accent-ink:#2a1405; --sk-accent2:#ffcf6b;
+  --sk-switch-off:#4d3020;
+}
+html[data-skin="frost"][data-season="fall"] #header{ background:linear-gradient(100deg, #4a1a0c 0%, #8a2f12 35%, #c2641c 70%, #d99a2b 100%) !important; }
+html[data-skin="frost"][data-season="fall"] #header::after{ background:linear-gradient(90deg, #ffcf6b, #ff8c2a 50%, #c2361c); box-shadow:0 0 12px rgba(255,140,42,.45); }
+html[data-skin="frost"][data-season="fall"] #map .leaflet-tile-pane,
+html[data-skin="frost"][data-season="fall"] #map.dark-map-tiles .leaflet-tile-pane{ filter:invert(1) grayscale(1) brightness(.6) sepia(1) hue-rotate(-12deg) saturate(1.7) contrast(1.08); }
+html[data-skin="frost"][data-season="fall"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,140,42,.14), transparent); }
+html[data-skin="frost"][data-season="fall"] #mapWrap::before{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(35 40) rotate(25)' fill='%23ff8c2a' stroke='%23ff8c2a' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(125 110) rotate(-35)' fill='%23d9452a' stroke='%23d9452a' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(70 160) rotate(70)' fill='%23ffcf6b' stroke='%23ffcf6b' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(150 35) rotate(-60)' fill='%23ffcf6b' stroke='%23ffcf6b' stroke-width='.6' opacity='.85'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(55 95) rotate(10)' fill='%23ff8c2a' stroke='%23ff8c2a' stroke-width='.6' opacity='.85'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px, 180px 180px; opacity:1; }
+html[data-skin="frost"][data-season="fall"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.5) inset, 0 0 24px rgba(255,140,42,.45), 0 10px 28px rgba(0,0,0,.5) !important; }
+html[data-skin="frost"][data-season="fall"] .stat-pill,
+html[data-skin="frost"][data-season="fall"] #whereAmIBtn,
+html[data-skin="frost"][data-season="fall"] #listViewToggle,
+html[data-skin="frost"][data-season="fall"] #cardDropBtn{ border-color:var(--sk-line) !important; }
+html[data-skin="frost"][data-season="fall"][data-theme="light"]{
+  --sk-bg:#fbf4ea; --sk-bg2:#ffffff; --sk-bg3:#f4e4cf;
+  --sk-ink:#3a1f0f; --sk-muted:#7a5638; --sk-line:rgba(120,60,20,.16);
+  --sk-chrome:#fdf0dd; --sk-chrome-ink:#3a1f0f; --sk-chrome-edge:#c4541c;
+  --sk-accent:#c4541c; --sk-accent-ink:#ffffff; --sk-accent2:#8a3b12;
+  --sk-switch-off:#ead6bd;
+}
+html[data-skin="frost"][data-season="fall"][data-theme="light"] #header{ background:linear-gradient(100deg, #fde9cf 0%, #f9d9b0 55%, #f3c08c 100%) !important; }
+html[data-skin="frost"][data-season="fall"][data-theme="light"] #map .leaflet-tile-pane{ filter:sepia(.45) saturate(1.2) brightness(1.03); }
+html[data-skin="frost"][data-season="fall"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(253,220,180,.6), transparent); }
+html[data-skin="frost"][data-season="fall"][data-theme="light"] #mapWrap::before{ display:block; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(35 40) rotate(25)' fill='%23d9741f' stroke='%23d9741f' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(125 110) rotate(-35)' fill='%23b8361c' stroke='%23b8361c' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(70 160) rotate(70)' fill='%23e0a531' stroke='%23e0a531' stroke-width='.6'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg transform='translate(150 35) rotate(-60)' fill='%23e0a531' stroke='%23e0a531' stroke-width='.6' opacity='.85'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3Cg transform='translate(55 95) rotate(10)' fill='%23d9741f' stroke='%23d9741f' stroke-width='.6' opacity='.85'%3E%3Cpath d='M0 -7 C5 -4 5 4 0 7 C-5 4 -5 -4 0 -7 Z M0 -7 L0 7' /%3E%3C/g%3E%3C/svg%3E"); background-size:180px 180px, 180px 180px; opacity:1; }
+html[data-skin="frost"][data-season="fall"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 0 18px rgba(196,84,28,.3), 0 10px 24px rgba(0,0,0,.18) !important; }
+
+
+/* ============================================================
+   HOLIDAY GARLANDS — Seasonal look, by date (data-holiday from <head>)
+   ------------------------------------------------------------
+   One strip across the top of the map. Three holidays are strings of bulbs that twinkle
+   (Christmas lights, New Year's gold and silver, Halloween orange and purple, with bats); the
+   rest are SVG garlands on the same scalloped wire: hearts, shamrocks, eggs, July 4 bunting,
+   autumn leaves. Above the tiles and the falling particles, below pins and controls, never
+   takes a tap. Bulbs stop twinkling under prefers-reduced-motion.
    ============================================================ */
 .holiday-lights{ display:none; }
-html[data-skin="frost"][data-holiday="lights"] .holiday-lights{
+html[data-skin="frost"][data-holiday] .holiday-lights{
   display:block; position:absolute; left:0; right:0; top:0; height:34px; z-index:455;
   pointer-events:none;
+}
+html[data-skin="frost"][data-holiday] .holiday-lights i{ display:none; }
+/* --- bulb holidays: wire + sockets on the container, bulbs on the two <i> --- */
+html[data-skin="frost"]:is([data-holiday="lights"],[data-holiday="newyear"],[data-holiday="halloween"]) .holiday-lights{
   --wire:#2e4a3c;
-  /* wire: one shallow dip every 48px; a dark socket at the bottom of each dip */
+  --b1:#ff3b4a; --b2:#ffc93c; --b3:#2fd36b; --b4:#4aa8ff;
+  --g1:rgba(255,200,150,.9); --g2:rgba(170,220,255,.9);
   background:
     radial-gradient(ellipse 3px 3px at 24px 13px, var(--wire) 0 100%, transparent 101%) 0 0 / 48px 34px repeat-x,
     radial-gradient(ellipse 24px 12px at 24px 0, transparent 80%, var(--wire) 83%, var(--wire) 100%, transparent 101%) 0 0 / 48px 34px repeat-x;
 }
-html[data-skin="frost"][data-theme="light"][data-holiday="lights"] .holiday-lights{ --wire:#55665c; }
-.holiday-lights i{ position:absolute; inset:0; }
-/* Bulbs: 4 colours over a 192px repeat (4 dips), split across the two layers so they twinkle
-   out of step. Each bulb hangs from its socket at x = 24, 72, 120, 168. */
-html[data-skin="frost"][data-holiday="lights"] .holiday-lights i:first-child{
+html[data-skin="frost"][data-theme="light"]:is([data-holiday="lights"],[data-holiday="newyear"],[data-holiday="halloween"]) .holiday-lights{ --wire:#55665c; }
+html[data-skin="frost"][data-holiday="newyear"] .holiday-lights{
+  --b1:#ffd66b; --b2:#e9edf5; --b3:#ffd66b; --b4:#e9edf5;
+  --g1:rgba(255,225,140,.95); --g2:rgba(235,240,255,.95);
+}
+html[data-skin="frost"][data-holiday="halloween"] .holiday-lights{
+  --wire:#1b0f24;
+  --b1:#ff7a1a; --b2:#a64dff; --b3:#ff7a1a; --b4:#a64dff;
+  --g1:rgba(255,140,40,.95); --g2:rgba(170,90,255,.95);
+}
+html[data-skin="frost"][data-theme="light"][data-holiday="halloween"] .holiday-lights{ --wire:#3a2a44; }
+html[data-skin="frost"]:is([data-holiday="lights"],[data-holiday="newyear"],[data-holiday="halloween"]) .holiday-lights i{
+  display:block; position:absolute; inset:0;
+}
+html[data-skin="frost"]:is([data-holiday="lights"],[data-holiday="newyear"],[data-holiday="halloween"]) .holiday-lights i:first-child{
   background:
-    radial-gradient(ellipse 5px 8px at 24px 23px, #ff3b4a 0 72%, transparent 100%),
-    radial-gradient(ellipse 5px 8px at 120px 23px, #ffc93c 0 72%, transparent 100%);
-  background-size:192px 34px;
-  background-repeat:repeat-x;
-  filter:drop-shadow(0 0 4px rgba(255,200,150,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+    radial-gradient(ellipse 5px 8px at 24px 23px, var(--b1) 0 72%, transparent 100%),
+    radial-gradient(ellipse 5px 8px at 120px 23px, var(--b2) 0 72%, transparent 100%);
+  background-size:192px 34px; background-repeat:repeat-x;
+  filter:drop-shadow(0 0 4px var(--g1)) drop-shadow(0 0 1px rgba(255,255,255,.6));
   animation:holiday-twinkle 2.4s ease-in-out infinite alternate;
 }
-html[data-skin="frost"][data-holiday="lights"] .holiday-lights i:last-child{
+html[data-skin="frost"]:is([data-holiday="lights"],[data-holiday="newyear"],[data-holiday="halloween"]) .holiday-lights i:last-child{
   background:
-    radial-gradient(ellipse 5px 8px at 72px 23px, #2fd36b 0 72%, transparent 100%),
-    radial-gradient(ellipse 5px 8px at 168px 23px, #4aa8ff 0 72%, transparent 100%);
+    radial-gradient(ellipse 5px 8px at 72px 23px, var(--b3) 0 72%, transparent 100%),
+    radial-gradient(ellipse 5px 8px at 168px 23px, var(--b4) 0 72%, transparent 100%);
   background-size:192px 34px; background-repeat:repeat-x;
-  filter:drop-shadow(0 0 4px rgba(170,220,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+  filter:drop-shadow(0 0 4px var(--g2)) drop-shadow(0 0 1px rgba(255,255,255,.6));
   animation:holiday-twinkle 2.4s ease-in-out -1.2s infinite alternate;
+}
+/* Halloween: a couple of bats flit along between the lanterns. */
+html[data-skin="frost"][data-holiday="halloween"] .holiday-lights::after{
+  content:""; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='34' viewBox='0 0 192 34'%3E%3Cg transform='translate(48 27) scale(.9)'%3E%3Cpath d='M0 0 C-3 -3 -7 -3 -10 0 C-8 0 -7 2 -6 3 C-5 1 -3 1 -2 2 L0 4 L2 2 C3 1 5 1 6 3 C7 2 8 0 10 0 C7 -3 3 -3 0 0 Z' fill='%231b0f24'/%3E%3C/g%3E%3Cg transform='translate(144 30) scale(.75) rotate(-10)'%3E%3Cpath d='M0 0 C-3 -3 -7 -3 -10 0 C-8 0 -7 2 -6 3 C-5 1 -3 1 -2 2 L0 4 L2 2 C3 1 5 1 6 3 C7 2 8 0 10 0 C7 -3 3 -3 0 0 Z' fill='%231b0f24'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 192px 34px repeat-x;
+}
+html[data-skin="frost"]:not([data-theme="light"])[data-holiday="halloween"] .holiday-lights::after{
+  filter:drop-shadow(0 0 2px rgba(200,140,255,.9));
 }
 @keyframes holiday-twinkle{ from{ opacity:1; } to{ opacity:.45; } }
 @media (prefers-reduced-motion: reduce){
-  html[data-skin="frost"][data-holiday="lights"] .holiday-lights i{ animation:none; }
+  html[data-skin="frost"][data-holiday] .holiday-lights i{ animation:none; }
+}
+/* --- garland holidays --- */
+
+html[data-skin="frost"][data-holiday="valentine"] .holiday-lights{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34' viewBox='0 0 96 34'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3Cg transform='translate(48 0)'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(24 19)' fill='%23ff4d6d' stroke='none'%3E%3Cpath d='M0 4 C-7 -1 -6 -8 0 -5 C6 -8 7 -1 0 4 Z'/%3E%3C/g%3E%3Cg transform='translate(72 19)' fill='%23ff9ab0' stroke='none'%3E%3Cpath d='M0 4 C-7 -1 -6 -8 0 -5 C6 -8 7 -1 0 4 Z'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 34px repeat-x; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+html[data-skin="frost"][data-holiday="stpatrick"] .holiday-lights{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34' viewBox='0 0 96 34'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3Cg transform='translate(48 0)'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(24 19)' fill='%232fbf5a' stroke='%231d7a3a'%3E%3Cg%3E%3Ccircle cx='-3.2' cy='-2' r='3.4'/%3E%3Ccircle cx='3.2' cy='-2' r='3.4'/%3E%3Ccircle cx='0' cy='-6.6' r='3.4'/%3E%3Cpath d='M0 0 Q1.5 5 3 8' fill='none' stroke-width='1.4'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(72 19)' fill='%237ee08f' stroke='%232a9a4a'%3E%3Cg%3E%3Ccircle cx='-3.2' cy='-2' r='3.4'/%3E%3Ccircle cx='3.2' cy='-2' r='3.4'/%3E%3Ccircle cx='0' cy='-6.6' r='3.4'/%3E%3Cpath d='M0 0 Q1.5 5 3 8' fill='none' stroke-width='1.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 34px repeat-x; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+html[data-skin="frost"][data-holiday="easter"] .holiday-lights{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34' viewBox='0 0 96 34'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3Cg transform='translate(48 0)'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(24 20)' fill='none' stroke='none'%3E%3Cellipse rx='5.2' ry='7' fill='%23b9a7ff'/%3E%3Cpath d='M-5 0 H5' stroke='%23ffd6e8' stroke-width='2'/%3E%3Cpath d='M-4.6 -3 L-2 -5 L0 -3 L2 -5 L4.6 -3' fill='none' stroke='%23ffffff' stroke-width='1.1' opacity='.8'/%3E%3C/g%3E%3Cg transform='translate(72 20)' fill='none' stroke='none'%3E%3Cellipse rx='5.2' ry='7' fill='%239ee6c6'/%3E%3Cpath d='M-5 0 H5' stroke='%23fff3a8' stroke-width='2'/%3E%3Cpath d='M-4.6 -3 L-2 -5 L0 -3 L2 -5 L4.6 -3' fill='none' stroke='%23ffffff' stroke-width='1.1' opacity='.8'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 34px repeat-x; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+html[data-skin="frost"][data-holiday="july4"] .holiday-lights{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34' viewBox='0 0 72 34'%3E%3Cpath d='M0 3 H72' stroke='%233a3a3a' stroke-width='1.6'/%3E%3Cpath d='M2 3 L22 3 L12 18 Z' fill='%23d7263d' stroke='rgba(0,0,0,.25)' stroke-width='.6'/%3E%3Cpath d='M26 3 L46 3 L36 18 Z' fill='%23ffffff' stroke='rgba(0,0,0,.25)' stroke-width='.6'/%3E%3Cpath d='M50 3 L70 3 L60 18 Z' fill='%231f4fbf' stroke='rgba(0,0,0,.25)' stroke-width='.6'/%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='60' cy='7' r='1'/%3E%3Ccircle cx='56' cy='9.5' r='.9'/%3E%3Ccircle cx='64' cy='9.5' r='.9'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 72px 34px repeat-x; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+html[data-skin="frost"][data-holiday="thanksgiving"] .holiday-lights{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='34' viewBox='0 0 96 34'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3Cg transform='translate(48 0)'%3E%3Cpath d='M0 1 Q24.0 18 48 1' fill='none' stroke='%232e4a3c' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(24 18)' fill='%23e0641f' stroke='none'%3E%3Cpath d='M0 -8 C6 -4 6 4 0 8 C-6 4 -6 -4 0 -8 Z'/%3E%3C/g%3E%3Cg transform='translate(72 18)' fill='%23c2361c' stroke='none'%3E%3Cpath d='M0 -8 C6 -4 6 4 0 8 C-6 4 -6 -4 0 -8 Z'/%3E%3C/g%3E%3Cg transform='translate(48 12)' fill='%23d9a12b' stroke='none'%3E%3Ccircle r='2.6'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 96px 34px repeat-x; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+/* Dark mode: a faint rim so the green wire reads against a dark map. */
+html[data-skin="frost"]:not([data-theme="light"]):is([data-holiday="valentine"],[data-holiday="stpatrick"],[data-holiday="easter"],[data-holiday="thanksgiving"]) .holiday-lights{
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 1px 1.5px rgba(0,0,0,.35));
 }
