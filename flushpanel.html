@@ -276,6 +276,8 @@
     <button class="nav-link" data-page="addloc">➕ Add location</button>
     <button class="nav-link" data-page="bakereview">🕐 Bake review</button>
     <button class="nav-link" data-page="ovreview">📝 Override review</button>
+    <div class="side-label">Money</div>
+    <button class="nav-link" data-page="supporters">♥ Supporters</button>
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
@@ -400,6 +402,29 @@
     </section>
 
     <!-- Weekly Bake Review (read-only) -->
+    <!-- Supporters: Ko-fi webhook token + money Ko-fi never sees -->
+    <section class="page" data-view="supporters">
+      <article class="card">
+        <h3 class="card-title">Ko-fi connection</h3>
+        <div class="sub" style="margin-bottom:12px">On Ko-fi: More &rsaquo; API &rsaquo; Webhooks. Paste the URL below into Ko-fi, then copy Ko-fi&rsquo;s verification token into the box and save. The token is stored where only the server can read it; this page can&rsquo;t show it again.</div>
+        <div class="fld"><label>Webhook URL (paste this into Ko-fi)</label>
+          <input id="kf_url" class="add-select" readonly value="https://us-central1-stewarts-map.cloudfunctions.net/kofiWebhook" onclick="this.select()"></div>
+        <div class="fld"><label>Ko-fi verification token</label>
+          <input id="kf_token" class="add-select" type="password" autocomplete="off" placeholder="Paste from Ko-fi"></div>
+        <button class="btn primary" id="kf_save">Save token</button>
+        <span class="sub" id="kf_msg" style="margin-left:10px"></span>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Money Ko-fi doesn&rsquo;t see</h3>
+        <div class="sub" style="margin-bottom:12px">Shirt profit, Cash App, anything else. This sets the extra amount added to <b id="mm_month"></b>&rsquo;s &ldquo;covered&rdquo; total (it replaces, not adds).</div>
+        <div class="fld"><label>Extra this month, in dollars</label>
+          <input id="mm_dollars" class="add-select" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+        <button class="btn primary" id="mm_save">Save</button>
+        <span class="sub" id="mm_msg" style="margin-left:10px"></span>
+        <div class="sub" id="mm_now" style="margin-top:10px"></div>
+      </article>
+    </section>
+
     <section class="page" data-view="bakereview">
       <div class="hint" style="margin-bottom:8px">Community-verified hours waiting to bake, conflicts to resolve, and active admin overrides. Read-only: after reviewing, run <code>node fetch-and-bake-hours.js</code> to bake pending hours into the static files, then push (bump <code>sw.js</code>).</div>
       <div id="bakeReviewList"><div class="loading">Open to load…</div></div>
@@ -697,15 +722,52 @@ document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('clic
   const page = btn.dataset.page;
   document.querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n === btn));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.view === page));
-  const _titles = { reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review' };
-  const _subs = { reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.' };
+  const _titles = { reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
+  const _subs = { reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
   $('#pageTitle').textContent = _titles[page] || 'Reports';
   $('#pageSub').textContent = _subs[page] || '';
   if(page === 'tips') loadTips();
   if(page === 'bakereview') loadBakeReview();
   if(page === 'ovreview') loadOverrideReview();
+  if(page === 'supporters') loadSupporterPanel();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }));
+
+// ================= SUPPORTERS =================
+// Writes go to config/kofi (server-only read) and supportStats/{month}.manualCents. Both are
+// admin-only in firestore.rules; the meter in the app reads supportStats.
+function supportMonthKey(){
+  try{ return new Date().toLocaleString('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit'}).slice(0,7); }
+  catch(e){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+}
+async function loadSupporterPanel(){
+  const key = supportMonthKey();
+  $('#mm_month').textContent = new Date(key+'-15T12:00:00').toLocaleString(undefined,{month:'long',year:'numeric'});
+  try{
+    const s = await getDoc(doc(db,'supportStats',key));
+    const d = s.exists() ? s.data() : {};
+    const k = Number(d.kofiCents)||0, m = Number(d.manualCents)||0;
+    $('#mm_dollars').value = m ? String(Math.round(m/100)) : '';
+    $('#mm_now').textContent = `So far: $${Math.round(k/100)} from Ko-fi (${Number(d.count)||0} payment${d.count===1?'':'s'}) + $${Math.round(m/100)} extra = $${Math.round((k+m)/100)} of $${Math.round((Number(d.goalCents)||3500)/100)}.`;
+  }catch(e){ $('#mm_now').textContent = 'Could not read this month yet.'; }
+}
+$('#kf_save')?.addEventListener('click', async () => {
+  const t = $('#kf_token').value.trim();
+  if(t.length < 8 || t.length > 200){ $('#kf_msg').textContent = 'That doesn’t look like a Ko-fi token.'; return; }
+  try{
+    await setDoc(doc(db,'config','kofi'), { token: t, updatedAt: Date.now() });
+    $('#kf_token').value = '';
+    $('#kf_msg').textContent = 'Saved ✓ — now press “Send test” on Ko-fi.';
+  }catch(e){ $('#kf_msg').textContent = 'Save failed: ' + (e && e.code || e); }
+});
+$('#mm_save')?.addEventListener('click', async () => {
+  const v = Math.max(0, Math.round((parseFloat($('#mm_dollars').value)||0)*100));
+  try{
+    await setDoc(doc(db,'supportStats',supportMonthKey()), { manualCents: v, updatedAt: Date.now() }, { merge:true });
+    $('#mm_msg').textContent = 'Saved ✓';
+    loadSupporterPanel();
+  }catch(e){ $('#mm_msg').textContent = 'Save failed: ' + (e && e.code || e); }
+});
 
 // ================= DATA LOAD =================
 // The entire session read budget lives here: both collections are small (they only

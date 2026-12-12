@@ -813,11 +813,19 @@ exports.creditVerifiedHours = onDocumentWritten('hourStatus/{storeId}', async (e
  *    public/supporters       public read. {names: {usernameLower: untilMillis}} — the one small
  *                            document the app reads to put a badge beside a supporter's name.
  *
- *  Set once:  firebase functions:secrets:set KOFI_VERIFICATION_TOKEN
- *             (Ko-fi ▸ More ▸ API ▸ Webhooks shows the token; the webhook URL is this function's.)
+ *  The Ko-fi verification token lives in config/kofi, pasted in FlushPanel ▸ Supporters. Clients
+ *  can write it (admin only) but nothing on the client can read it back. Keeping it out of Secret
+ *  Manager means changing it never needs a redeploy.
  * ========================================================================= */
 const {onRequest} = require('firebase-functions/v2/https');
-const KOFI_VERIFICATION_TOKEN = defineSecret('KOFI_VERIFICATION_TOKEN');
+let _kofiToken = null, _kofiTokenAt = 0;
+async function kofiToken(){
+  if (_kofiToken && Date.now() - _kofiTokenAt < 5 * 60 * 1000) return _kofiToken;
+  const s = await db.doc('config/kofi').get();
+  _kofiToken = (s.exists && typeof s.data().token === 'string') ? s.data().token : null;
+  _kofiTokenAt = Date.now();
+  return _kofiToken;
+}
 const SUPPORTER_GRACE_MS = 35 * 24 * 60 * 60 * 1000;
 const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -867,10 +875,10 @@ async function usernameForUid(uid) {
   return null;
 }
 
-exports.kofiWebhook = onRequest({secrets: [KOFI_VERIFICATION_TOKEN, RESEND_API_KEY]}, async (req, res) => {
+exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
   const d = parseKofi(req);
-  const expected = KOFI_VERIFICATION_TOKEN.value();
+  const expected = await kofiToken();
   if (!d || !expected || d.verification_token !== expected) { res.status(401).send('bad token'); return; }
 
   const msgId = String(d.message_id || d.kofi_transaction_id || '').slice(0, 120);

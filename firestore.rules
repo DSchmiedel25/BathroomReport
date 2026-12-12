@@ -937,7 +937,22 @@ service cloud.firestore {
     // ============================================================
     match /supportStats/{month} {
       allow read: if true;
-      allow write: if false;
+      // Admin may set only the hand-entered extra (shirt profit, Cash App) from FlushPanel.
+      allow create, update: if isAdmin()
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['manualCents','updatedAt'])
+        && request.resource.data.manualCents is int
+        && request.resource.data.manualCents >= 0
+        && request.resource.data.manualCents <= 10000000;
+      allow delete: if false;
+    }
+    // The Ko-fi verification token. Set from FlushPanel, read only by the kofiWebhook function.
+    match /config/{docId} {
+      allow read: if false;
+      allow write: if isAdmin() && docId == 'kofi'
+        && request.resource.data.keys().hasOnly(['token','updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 8
+        && request.resource.data.token.size() <= 200;
     }
     match /public/{docId} {
       allow read: if docId == 'supporters';
