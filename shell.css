@@ -1198,6 +1198,11 @@ html[data-theme="light"]{
 .ss-chev{width:7px;height:12px;flex:none;color:var(--ss-ink3)}
 .ss-danger{color:#f08a86}
 .ss-shop{text-decoration:none}
+/* Shop row: three overlapping shirt thumbnails stand in for the icon tile. */
+.ss-merch-imgs{display:flex;flex:none;padding-left:2px}
+.ss-merch-imgs img{width:40px;height:43px;object-fit:cover;border-radius:8px;background:#fff;
+  border:2px solid var(--ss-card);margin-left:-14px;display:block}
+.ss-merch-imgs img:first-child{margin-left:0}
 
 .ss-acct{display:flex;align-items:center;gap:var(--ss-s4);padding:var(--ss-s4);width:100%;
   background:none;border:0;font-family:inherit;text-align:left;color:var(--ss-ink);cursor:pointer}
