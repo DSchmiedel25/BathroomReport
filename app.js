@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.58.0';
+const BUILD = 'v2.58.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -3620,6 +3620,46 @@ function buildNavUrl(app, lat, lng){
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${walking ? '&travelmode=walking' : ''}`;
 }
 
+/* Open directions straight in the maps app.
+ *
+ * window.open(https://maps.apple.com/…) from the installed app (iOS home-screen PWA) opens an
+ * in-app browser sheet, which then hands off to Maps — and the blank white sheet is still sitting
+ * there when you come back. Each maps app has its own link that opens the app itself with no
+ * browser step: maps:// (Apple Maps, always present on iOS), comgooglemaps:// and waze:// on iOS,
+ * google.navigation: on Android. Those are used on phones; if one isn't installed (the page never
+ * goes to the background), the ordinary web link opens after a moment as before. Desktop keeps the
+ * web link in a new tab. */
+function openNav(app, lat, lng){
+  const walking = travelMode === 'foot';
+  const web = buildNavUrl(app, lat, lng);
+  const ua = navigator.userAgent || '';
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  const android = /Android/i.test(ua);
+  let scheme = null, sure = false;
+  if(iOS){
+    if(app === 'apple'){ scheme = `maps://?daddr=${lat},${lng}${walking ? '&dirflg=w' : ''}`; sure = true; }
+    else if(app === 'google') scheme = `comgooglemaps://?daddr=${lat},${lng}&directionsmode=${walking ? 'walking' : 'driving'}`;
+    else if(app === 'waze') scheme = `waze://?ll=${lat},${lng}&navigate=yes`;
+  } else if(android){
+    if(app === 'google') scheme = `google.navigation:q=${lat},${lng}${walking ? '&mode=w' : ''}`;
+    else if(app === 'waze') scheme = `waze://?ll=${lat},${lng}&navigate=yes`;
+  }
+  if(!scheme){ window.open(web, '_blank', 'noopener'); return; }
+  try{ track('directions_open', { app, via:'app' }); }catch(e){}
+  if(sure){ location.href = scheme; return; }
+  // Fall back to the web link only if the app didn't take over the screen.
+  let left = false;
+  const onHide = () => { if(document.visibilityState === 'hidden') left = true; };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onHide);
+  location.href = scheme;
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onHide);
+    if(!left && document.visibilityState === 'visible') window.open(web, '_blank', 'noopener');
+  }, 1400);
+}
+
 // Best default when the user hasn't explicitly chosen: Apple Maps on Apple hardware
 // (iPhone/iPad/Mac — iPadOS 13+ reports as "Macintosh", so also check touch points),
 // Google Maps everywhere else. Lets logged-out users get the right app with zero setup.
@@ -3645,7 +3685,7 @@ function attachDirectionsHandler(loc){
   btn.addEventListener('click', () => {
     // Opens with the user's saved maps-app preference (set in the drawer), else the device
     // default (Apple on Apple hardware, Google elsewhere). The per-popup gear picker was removed.
-    window.open(buildNavUrl(resolveNavApp(), btn.dataset.lat, btn.dataset.lng), '_blank', 'noopener');
+    openNav(resolveNavApp(), btn.dataset.lat, btn.dataset.lng);
   });
 }
 
@@ -8863,7 +8903,7 @@ function showBathroomNowResult(result,fallback=false){
     if(m) zoomToMarker(m);
     else map.setView([result.loc.lat,result.loc.lng],16,{animate:false});  // marker not built yet — center the map anyway
   };
-  document.getElementById('bathroom-now-directions').onclick=()=>{window.open(buildNavUrl(resolveNavApp(),result.loc.lat,result.loc.lng),'_blank','noopener');};
+  document.getElementById('bathroom-now-directions').onclick=()=>{openNav(resolveNavApp(),result.loc.lat,result.loc.lng);};
   // Center the map on the result, but DON'T auto-open its pin popup — the Bathroom Now card is the
   // primary readout (it carries the "nothing selected nearby" callout). Opening the popup on top
   // duplicated the info and buried the card. "View pin" still opens the full popup on demand.
