@@ -33,16 +33,18 @@ html[data-skin="truckstop"]{
   --sk-scheme:dark;
   --sk-switch-off:#3a3026;
 }
-/* Winter frost — seasonal: deep navy night, ice blue, snow white. */
+/* Winter frost — seasonal. Night version is "Aurora night": deep violet sky, northern-lights
+   header, aurora-green actions, lavender wordmark. Deliberately NOT navy + blue: Classic dark is
+   already navy with a teal accent, and the first Frost was close enough to read as Classic. */
 html[data-skin="frost"]{
-  --sk-bg:#0b1626; --sk-bg2:#112036; --sk-bg3:#182b45;
-  --sk-ink:#eef6ff; --sk-muted:#a5bad3; --sk-line:rgba(173,216,255,.22);
-  --sk-chrome:#13243c; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#9fd8ff;
-  --sk-accent:#9fd8ff; --sk-accent-ink:#0b1626;
-  --sk-accent2:#9fd8ff;
+  --sk-bg:#120f2e; --sk-bg2:#1a1640; --sk-bg3:#241f55;
+  --sk-ink:#f3f0ff; --sk-muted:#b8b2e0; --sk-line:rgba(200,190,255,.20);
+  --sk-chrome:#16123a; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#5ff2c8;
+  --sk-accent:#5ff2c8; --sk-accent-ink:#120f2e;
+  --sk-accent2:#c7b8ff;
   --sk-font:'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
   --sk-scheme:dark;
-  --sk-switch-off:#26405f;
+  --sk-switch-off:#3a3470;
 }
 
 /* ---------- Shared: re-point the app's own tokens ---------- */
@@ -204,23 +206,55 @@ html[data-skin="truckstop"] #whereAmIBtn,
 html[data-skin="truckstop"] #listViewToggle,
 html[data-skin="truckstop"] #cardDropBtn{ box-shadow:0 0 12px rgba(255,176,46,.25), 0 8px 22px rgba(0,0,0,.5) !important; }
 
-/* Frost: icy edge on the header, cool-tinted night map, a faint frosted haze at the top. */
-html[data-skin="frost"] #header{ position:relative; }
+/* Frost: northern lights across the header, a violet night map, and snow falling over it. */
+html[data-skin="frost"] #header{
+  position:relative;
+  background:linear-gradient(100deg, #0d4f52 0%, #1d3a86 38%, #4a2a8c 70%, #7a2f86 100%) !important;
+}
 html[data-skin="frost"] #header::after{
   content:""; position:absolute; left:0; right:0; bottom:0; height:2px; pointer-events:none;
-  background:linear-gradient(90deg, transparent, #9fd8ff 20%, #ffffff 50%, #9fd8ff 80%, transparent);
-  box-shadow:0 0 10px rgba(159,216,255,.7);
+  background:linear-gradient(90deg, #5ff2c8, #8fb8ff 40%, #c7b8ff 70%, #ff9be0);
+  box-shadow:0 0 12px rgba(95,242,200,.6);
 }
 html[data-skin="frost"] #map .leaflet-tile-pane,
 html[data-skin="frost"] #map.dark-map-tiles .leaflet-tile-pane{
-  filter:invert(1) hue-rotate(190deg) brightness(.82) contrast(1.05) saturate(.8);
+  /* Grey it first, then tint: the whole map goes one violet night colour instead of a rotated
+     version of the street map's own greens, which is what made it read as Classic. */
+  filter:invert(1) grayscale(1) brightness(.62) sepia(1) hue-rotate(218deg) saturate(2.4) contrast(1.1);
 }
-html[data-skin="frost"] #map{ background:#0e1b2e !important; }
+html[data-skin="frost"] #map{ background:#17123a !important; }
 html[data-skin="frost"] #mapWrap::after{
-  content:""; position:absolute; left:0; right:0; top:0; height:90px; z-index:450; pointer-events:none;
-  background:linear-gradient(180deg, rgba(217,239,255,.16), transparent);
+  content:""; position:absolute; left:0; right:0; top:0; height:110px; z-index:450; pointer-events:none;
+  background:linear-gradient(180deg, rgba(95,242,200,.14), rgba(199,184,255,.08) 50%, transparent);
 }
-html[data-skin="frost"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 24px rgba(159,216,255,.45), 0 10px 28px rgba(0,0,0,.45) !important; }
+/* Snowfall. Two layers of soft dots drifting at different speeds; pointer-events off so it never
+   gets in the way of the map, and it stops for anyone who has asked their phone for less motion. */
+html[data-skin="frost"] #mapWrap::before{
+  content:""; position:absolute; inset:0; z-index:449; pointer-events:none;
+  --flake:rgba(255,255,255,.9);
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--flake) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 70% 60%, var(--flake) 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 45% 85%, var(--flake) 0 2.3px, transparent 3px),
+    radial-gradient(circle at 85% 15%, var(--flake) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 10% 70%, var(--flake) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 55% 40%, var(--flake) 0 1px, transparent 1.6px);
+  background-size:180px 180px, 180px 180px, 180px 180px, 120px 120px, 120px 120px, 120px 120px;
+  animation:frost-snow 14s linear infinite;
+  opacity:.8;
+}
+@keyframes frost-snow{
+  from{ background-position:0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to{ background-position:30px 180px, -20px 180px, 10px 180px, 25px 240px, -15px 240px, 5px 240px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="frost"] #mapWrap::before{ animation:none; }
+}
+html[data-skin="frost"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.55) inset, 0 0 26px rgba(95,242,200,.5), 0 10px 28px rgba(0,0,0,.5) !important; }
+html[data-skin="frost"] .stat-pill,
+html[data-skin="frost"] #whereAmIBtn,
+html[data-skin="frost"] #listViewToggle,
+html[data-skin="frost"] #cardDropBtn{ border-color:rgba(199,184,255,.35) !important; }
 
 
 /* ============================================================
@@ -264,17 +298,27 @@ html[data-skin="truckstop"][data-theme="light"] #whereAmIBtn,
 html[data-skin="truckstop"][data-theme="light"] #listViewToggle,
 html[data-skin="truckstop"][data-theme="light"] #cardDropBtn{ box-shadow:0 8px 20px rgba(60,40,10,.18) !important; }
 
-/* Winter frost, snow day: bright white, ice-blue accents, the navy header kept as the sky. */
+/* Winter frost, "Fresh powder": snow-white surfaces, indigo ink, a pale icy sky for the header
+   with the aurora line kept along its edge, and the snow still falling — in blue-grey, so it
+   shows on a light map. Indigo/violet rather than Classic light's teal. */
 html[data-skin="frost"][data-theme="light"]{
-  --sk-bg:#f2f7fc; --sk-bg2:#ffffff; --sk-bg3:#e3eef8;
-  --sk-ink:#0b1626; --sk-muted:#4d6580; --sk-line:rgba(11,22,38,.12);
-  --sk-chrome:#13243c; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#9fd8ff;
-  --sk-accent:#1f6fb2; --sk-accent-ink:#ffffff;
-  --sk-accent2:#1f6fb2;
+  --sk-bg:#f6f7ff; --sk-bg2:#ffffff; --sk-bg3:#e8ebfb;
+  --sk-ink:#1c1946; --sk-muted:#5d5a8a; --sk-line:rgba(60,50,140,.14);
+  --sk-chrome:#eef1ff; --sk-chrome-ink:#1c1946; --sk-chrome-edge:#7a5cf0;
+  --sk-accent:#5b4bd6; --sk-accent-ink:#ffffff;
+  --sk-accent2:#7a5cf0;
   --sk-scheme:light;
-  --sk-switch-off:#cdd9e6;
+  --sk-switch-off:#d6d8f0;
 }
-html[data-skin="frost"][data-theme="light"] #map .leaflet-tile-pane{ filter:saturate(.75) hue-rotate(-8deg) brightness(1.04); }
-html[data-skin="frost"][data-theme="light"] #map{ background:#e8f1fa !important; }
-html[data-skin="frost"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,255,255,.55), transparent); }
-html[data-skin="frost"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 18px rgba(31,111,178,.3), 0 10px 24px rgba(11,22,38,.2) !important; }
+html[data-skin="frost"][data-theme="light"] #header{
+  background:linear-gradient(100deg, #d9f7ef 0%, #e2e8ff 42%, #ece0ff 75%, #fbe3f4 100%) !important;
+}
+/* Snow-covered map: mostly white, roads and labels kept, everything washed a cold lavender-blue. */
+html[data-skin="frost"][data-theme="light"] #map .leaflet-tile-pane{ filter:grayscale(1) brightness(1.1) contrast(.92) sepia(.45) hue-rotate(195deg) saturate(1.7); }
+html[data-skin="frost"][data-theme="light"] #map{ background:#eef0fb !important; }
+html[data-skin="frost"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(230,235,255,.25) 50%, transparent); }
+html[data-skin="frost"][data-theme="light"] #mapWrap::before{ --flake:rgba(110,115,200,.6); opacity:1; }
+html[data-skin="frost"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.7) inset, 0 0 20px rgba(91,75,214,.3), 0 10px 24px rgba(28,25,70,.2) !important; }
+html[data-skin="frost"][data-theme="light"] #whereAmIBtn,
+html[data-skin="frost"][data-theme="light"] #listViewToggle,
+html[data-skin="frost"][data-theme="light"] #cardDropBtn{ border-color:rgba(91,75,214,.25) !important; box-shadow:0 8px 20px rgba(28,25,70,.14) !important; }
