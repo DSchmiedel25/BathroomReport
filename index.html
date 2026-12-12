@@ -101,8 +101,9 @@
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <!-- Seasonal look: which season and holiday it shows, worked out from today's date so nothing
      ever has to be switched by hand. Sets data-season (winter|spring|summer|fall) and, when one
-     is on, data-holiday. Runs before first paint. Preview any of them with ?season=fall or
-     ?holiday=halloween. The CSS only acts on these while the Seasonal look is on. -->
+     is on, data-holiday. Runs before first paint. Preview with ?season=fall. The CSS only acts on
+     data-season while the Seasonal look is on; data-holiday has no styling right now (the map
+     garland was removed in v2.54.1), it is kept so a holiday touch can come back later. -->
 <script>try{(function(){
   var d=new Date(), y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
   var md=m*100+day;                                  /* 1031 = Oct 31 */
@@ -205,10 +206,6 @@
 </div>
 </div>
 <div id="mapWrap">
-<!-- Holiday garland along the top of the map: lights, hearts, shamrocks, eggs, bunting, bats or
-     leaves depending on data-holiday (set in <head> from the date). Seasonal look only;
-     decorative, so hidden from screen readers. -->
-<div class="holiday-lights" aria-hidden="true"><i></i><i></i></div>
 <!-- Shown only when the browser reports no connection. Not a permanent notice — a status that
      appears when it is true and leaves when it is not. It says what still works and what happens
      to anything you write, because the useful information offline is not "you are offline" (the
@@ -672,7 +669,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.54.0">v2.54.0 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.54.1">v2.54.1 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
