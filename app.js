@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.57.1';
+const BUILD = 'v2.58.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6039,14 +6039,22 @@ const supportersReady = (async () => {
     _supporterSince = new Map(Object.entries(since).map(([k, v]) => [String(k).toLowerCase(), Number(v) || 0]));
   }catch(e){ _supporterNames = new Map(); }
 })();
+/* The person who built the app. Matched by username, the only thing other people's screens
+ * know about a rater, and usernames are unique. Gets a CREATOR mark wherever a supporter would
+ * get a SUPPORTER one, in its own colour so the two never read as the same thing. */
+const CREATOR_NAMES = new Set(['dave']);
+const CREATOR_SINCE = '2025';
+function isCreator(name){ return !!name && CREATOR_NAMES.has(String(name).trim().toLowerCase()); }
 function isSupporter(name){
   if(!name || !_supporterNames) return false;
   const until = _supporterNames.get(String(name).trim().toLowerCase());
   return !!until && until > Date.now();
 }
+const ROLL_G = '<g transform="translate(5.4 6.2) scale(0.55)"><path d="M8 3h9a5 8.5 0 0 1 0 17H8z" fill="#FAC775"/><path d="M15.5 20h6.5v2.4h-6.5z" fill="#FAC775"/><ellipse cx="8" cy="11.5" rx="5" ry="8.5" fill="#EF9F27"/><ellipse cx="8" cy="11.5" rx="2" ry="3.4" fill="#633806"/></g>';
 function supporterBadge(name){
+  if(isCreator(name)) return `<span class="sup-badge creator-badge" role="img" title="Creator of Bathroom Report" aria-label="Creator"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 5.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L12 15.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#EF9F27"/></svg></span>`;
   return isSupporter(name)
-    ? `<span class="sup-badge" role="img" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="2.2"/><g transform="translate(5.4 6.2) scale(0.55)"><path d="M8 3h9a5 8.5 0 0 1 0 17H8z" fill="#FAC775"/><path d="M15.5 20h6.5v2.4h-6.5z" fill="#FAC775"/><ellipse cx="8" cy="11.5" rx="5" ry="8.5" fill="#EF9F27"/><ellipse cx="8" cy="11.5" rx="2" ry="3.4" fill="#633806"/></g></svg></span>`
+    ? `<span class="sup-badge" role="img" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="2.2"/>${ROLL_G}</svg></span>`
     : '';
 }
 /* The signed-in person's own mark. In Settings it is the small seal beside the name, like
@@ -6054,7 +6062,8 @@ function supporterBadge(name){
  * SUPPORTER stamp — big there, because the passport is where stamps belong. */
 function applyOwnSupporterBadge(){
   const me = isLoggedIn() ? displayNameFor() : '';
-  const on = !!(me && isSupporter(me));
+  const creator = !!(me && isCreator(me));
+  const on = creator || !!(me && isSupporter(me));
   const ss = document.getElementById('ssName');
   if(ss){
     ss.querySelectorAll('.sup-badge').forEach(b => b.remove());
@@ -6066,22 +6075,38 @@ function applyOwnSupporterBadge(){
   if(seal){
     if(!seal.dataset.plain) seal.dataset.plain = seal.innerHTML;
     seal.classList.toggle('dp-seal-supporter', on);
-    seal.innerHTML = on ? 'Supporter' : seal.dataset.plain;
+    seal.innerHTML = on ? (creator ? 'Creator' : 'Supporter') : seal.dataset.plain;
+    seal.classList.toggle('dp-seal-creator', creator);
     seal.setAttribute('aria-hidden', on ? 'false' : 'true');
-    if(on) seal.setAttribute('aria-label', 'Monthly supporter'); else seal.removeAttribute('aria-label');
+    if(on) seal.setAttribute('aria-label', creator ? 'Creator' : 'Monthly supporter'); else seal.removeAttribute('aria-label');
   }
-  applySupporterStamp(on ? me : '');
+  applySupporterStamp(on ? me : '', creator);
 }
 
 /* The Supporter stamp: first on the passport's stamp wall, with the month it began and how many
  * months it has run. It is added here rather than in ACHIEVEMENT_DEFS because it is not earned by
  * using the app and must not count toward "x / 37", and it goes away when the membership lapses. */
 const ROLL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h9a5 8.5 0 0 1 0 17H8z" fill="#FAC775"/><path d="M15.5 20h6.5v2.4h-6.5z" fill="#FAC775"/><ellipse cx="8" cy="11.5" rx="5" ry="8.5" fill="#EF9F27"/><ellipse cx="8" cy="11.5" rx="2" ry="3.4" fill="#633806"/></svg>';
-function applySupporterStamp(me){
+function applySupporterStamp(me, creator){
   const list = document.getElementById('achievementsList');
   if(!list) return;
   list.querySelectorAll('.stamp-supporter').forEach(el => el.remove());
   if(!me) { const g = list.querySelector('.stamp-grid'); if(g && !g.children.length) g.remove(); return; }
+  if(creator){
+    const html = `<button type="button" class="stamp stamp-supporter stamp-creator" style="--tilt:-3deg" data-stamp="creator" aria-pressed="false"
+        aria-label="Creator — built Bathroom Report, est. ${CREATOR_SINCE}">
+        <span class="stamp-face stamp-front">
+          <span class="stamp-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.1l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="#EF9F27" stroke="#9a6206" stroke-width=".8"/></svg></span>
+          <span class="stamp-name">Creator</span>
+          <span class="stamp-date">EST. ${CREATOR_SINCE}</span>
+        </span>
+        <span class="stamp-face stamp-back"><span class="stamp-how">Built Bathroom Report. Every pin, every stamp, every roll.</span></span>
+      </button>`;
+    let grid = list.querySelector('.stamp-grid');
+    if(!grid){ list.insertAdjacentHTML('afterbegin', '<div class="stamp-grid"></div>'); grid = list.querySelector('.stamp-grid'); }
+    grid.insertAdjacentHTML('afterbegin', html);
+    return;
+  }
   const since = _supporterSince.get(me.toLowerCase()) || 0;
   const months = since ? Math.max(1, Math.floor((Date.now() - since) / (30.44 * 864e5)) + 1) : 0;
   const sinceStr = since ? new Date(since).toLocaleDateString('en-US', { month:'short', year:'2-digit' }).toUpperCase().replace(' ', " '") : '';
@@ -6157,7 +6182,7 @@ function supportAskAllowed(){
     if(Date.now() - (Number(localStorage.getItem('brSupportAskAt')) || 0) < SUPPORT_ASK_COOLDOWN_MS) return false;
     if((Number(localStorage.getItem('brSupportWins')) || 0) < SUPPORT_ASK_MIN_WINS) return false;
   }catch(e){ return false; }
-  if(isLoggedIn() && isSupporter(displayNameFor())) return false;
+  if(isLoggedIn() && (isSupporter(displayNameFor()) || isCreator(displayNameFor()))) return false;
   if(document.querySelector('.overlay.show, #onboardingOverlay.show')) return false;
   return true;
 }

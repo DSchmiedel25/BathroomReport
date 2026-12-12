@@ -1570,3 +1570,19 @@ html[data-theme="light"] .sup-badge{ --stamp:#0f7a56; }
 }
 .passport-datapage .dp-seal.dp-seal-supporter b{ display:inline-block; font-size:8.5px; letter-spacing:.02em; margin:1px 0 0; }
 #mostRecentBadge .sup-badge{ --stamp:currentColor; }
+
+/* Supporter / Creator stamp icons (the golden roll, the star) — sized like the emoji icons. */
+.stamp-supporter .stamp-ico svg{ width:24px; height:24px; display:block; margin:0 auto; }
+.stamp-supporter .stamp-face{ border-color:#c98a17; color:#8a5a06; background:color-mix(in srgb, #EF9F27 12%, transparent); }
+html[data-theme="dark"] .stamp-supporter .stamp-face{ color:#f3c066; border-color:#e0a43a; }
+.stamp-supporter .stamp-back,
+html[data-theme="dark"] .stamp-supporter .stamp-back{ background:#EF9F27; color:#3b2503; border-color:#c98a17; }
+/* Creator: same shapes as the supporter marks, in red ink so the two never read alike. */
+html .sup-badge.creator-badge, html[data-theme="light"] .sup-badge.creator-badge{ --stamp:#b3261e; }
+html[data-theme="dark"] .sup-badge.creator-badge, html:not([data-theme]) .sup-badge.creator-badge{ --stamp:#ff8a80; }
+html #mostRecentBadge .sup-badge.creator-badge, html[data-theme] #mostRecentBadge .sup-badge.creator-badge{ --stamp:currentColor; }
+.passport-datapage .dp-seal.dp-seal-supporter.dp-seal-creator{ border-color:rgba(130,18,12,.9); color:#7d140d; }
+html .stamp-supporter.stamp-creator .stamp-face{ border-color:#b3261e; color:#8f1d16; background:color-mix(in srgb, #b3261e 8%, transparent); }
+html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-face{ border-color:#ff8a80; color:#ffb4ab; }
+html .stamp-supporter.stamp-creator .stamp-back,
+html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#b3261e; color:#fff; border-color:#7d140d; }
