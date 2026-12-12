@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.57.0';
+const BUILD = 'v2.57.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6066,7 +6066,7 @@ function applyOwnSupporterBadge(){
   if(seal){
     if(!seal.dataset.plain) seal.dataset.plain = seal.innerHTML;
     seal.classList.toggle('dp-seal-supporter', on);
-    seal.innerHTML = on ? '<span class="dps-in">MONTHLY<br><b>SUPPORTER</b><br><svg class="dps-roll" viewBox="0 0 24 24" aria-hidden="true"><g transform=\"translate(0 0) scale(1)\"><path d=\"M8 3h9a5 8.5 0 0 1 0 17H8z\" fill=\"#FAC775\"/><path d=\"M15.5 20h6.5v2.4h-6.5z\" fill=\"#FAC775\"/><ellipse cx=\"8\" cy=\"11.5\" rx=\"5\" ry=\"8.5\" fill=\"#EF9F27\"/><ellipse cx=\"8\" cy=\"11.5\" rx=\"2\" ry=\"3.4\" fill=\"#633806\"/></g></svg></span>' : seal.dataset.plain;
+    seal.innerHTML = on ? 'Supporter' : seal.dataset.plain;
     seal.setAttribute('aria-hidden', on ? 'false' : 'true');
     if(on) seal.setAttribute('aria-label', 'Monthly supporter'); else seal.removeAttribute('aria-label');
   }

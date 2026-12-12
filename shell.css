@@ -1560,18 +1560,13 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 .sup-badge svg{ width:100%; height:100%; display:block; }
 html[data-theme="dark"] .sup-badge, html:not([data-theme]) .sup-badge{ --stamp:#5fdcae; }
 html[data-theme="light"] .sup-badge{ --stamp:#0f7a56; }
-/* Passport: the data page's seal becomes an inked stamp. Solid double ring instead of the dashed
-   placeholder, darker ink, a touch more tilt — stamped, not printed. */
+/* Passport: the data page's round seal is replaced by the rectangular SUPPORTER stamp — the
+   original inked-outline stamp, tilted, at full size here because the passport is where stamps go. */
 .passport-datapage .dp-seal.dp-seal-supporter{
-  border:2.5px solid rgba(4,33,31,.85); box-shadow:inset 0 0 0 2px transparent, inset 0 0 0 3.5px rgba(4,33,31,.55);
-  opacity:.92; transform:rotate(-12deg); font-size:6.5px; letter-spacing:.1em; color:#04211f;
+  width:auto; height:auto; border-radius:4px; border:2.5px solid rgba(4,33,31,.85);
+  padding:5px 9px 3px; font-family:var(--font-display); font-size:14px; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; line-height:1; color:#04211f;
+  opacity:.9; transform:rotate(-8deg); align-self:center;
 }
-.stamp-supporter .stamp-ico svg{ width:24px; height:24px; display:block; margin:0 auto; }
-.stamp-supporter .stamp-face{ border-color:#c98a17; color:#8a5a06; background:color-mix(in srgb, #EF9F27 12%, transparent); }
-html[data-theme="dark"] .stamp-supporter .stamp-face{ color:#f3c066; border-color:#e0a43a; }
-.stamp-supporter .stamp-back,
-html[data-theme="dark"] .stamp-supporter .stamp-back{ background:#EF9F27; color:#3b2503; border-color:#c98a17; }
-.passport-datapage .dp-seal.dp-seal-supporter .dps-in{ display:block; line-height:1.12; margin-top:1px; }
-.passport-datapage .dp-seal.dp-seal-supporter .dps-roll{ display:block; width:14px; height:14px; margin:1px auto 0; }
 .passport-datapage .dp-seal.dp-seal-supporter b{ display:inline-block; font-size:8.5px; letter-spacing:.02em; margin:1px 0 0; }
 #mostRecentBadge .sup-badge{ --stamp:currentColor; }
