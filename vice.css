@@ -329,3 +329,11 @@ html[data-skin="vice"][data-theme="light"] :focus-visible{ outline-color:#8b3dff
 /* The off-state colour above outranks the shared "on" rule, so the on state is restated here. */
 html[data-skin="vice"][data-theme="light"] .looks .look-row.on .d-switch,
 html[data-skin="vice"][data-theme="light"] .ss-body .d-toggle.on .d-switch{ background:var(--vc-pink) !important; }
+
+/* Rated-pin ✓ in Neon: glowing cyan instead of plain white. */
+html[data-skin="vice"] .br-tick{
+  background:var(--vc-night); color:var(--vc-cyan); border-color:var(--vc-cyan);
+  box-shadow:0 0 6px rgba(45,226,230,.8), 0 0 2px rgba(45,226,230,.9);
+}
+/* Daytime Neon: the dark badge still reads on a pastel map; the glow is toned down. */
+html[data-skin="vice"][data-theme="light"] .br-tick{ box-shadow:0 0 4px rgba(45,226,230,.6), 0 1px 2px rgba(0,0,0,.3); }

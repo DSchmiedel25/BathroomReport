@@ -616,22 +616,35 @@ function pinOpenState(loc){
   return 'unknown';
 }
 
+/* Has this person rated this place? Bathroom or store stars both count. Reads myVoteCache, which
+ * the startup vote load already fills (and refills on sign-in/out, re-icon-ing every pin whose
+ * vote changed), so the tick costs no reads or writes of its own. */
+function isRatedByMe(id){
+  const v = (typeof myVoteCache !== 'undefined') ? myVoteCache[id] : null;
+  return !!(v && ((v.bathroom || 0) > 0 || (v.store || 0) > 0));
+}
+
 function makeIcon(id){
   const loc = locationsById[id];
   const chainKey = (loc && loc.chain) || DEFAULT_CHAIN_KEY;
   const chain = chainFor(loc);
   const size = sizesForZoom(map.getZoom()).rated; // one uniform size per zoom level
   const state = loc ? pinOpenState(loc) : 'open';
+  /* The ✓ for places this person has rated. Hidden below 20px, where it would be too small to
+   * read and would crowd the pin. A SIBLING of the pin, not a child: diamond pins are a rotated
+   * square, and the faded hours states set opacity on the pin — the tick should be neither. */
+  const mine = isRatedByMe(id) && size >= 20;
   const marker = markers[id];
-  if(marker) marker._brPinState = state;
-  // Three states x chains x five size buckets — still a small fixed set of shared descriptors.
-  const cacheKey = chainKey + '|' + size + '|' + state;
+  if(marker){ marker._brPinState = state; marker._brMine = isRatedByMe(id); }
+  // Two tick states x three hour states x chains x five size buckets — still a small fixed set.
+  const cacheKey = chainKey + '|' + size + '|' + state + (mine ? '|mine' : '');
   let icon = _iconCache[cacheKey];
   if(!icon){
     const cls = 'br-pin br-pin--' + state + (chain.shape === 'diamond' ? ' br-pin--diamond' : '');
     icon = L.divIcon({
       className:'',
-      html:`<div class="${cls}" style="${pinShapeStyle(chain, size)}"></div>`,
+      html:`<div class="${cls}" style="${pinShapeStyle(chain, size)}"></div>` +
+           (mine ? '<span class="br-tick" aria-hidden="true">\u2713</span>' : ''),
       iconSize:[size, size],
       iconAnchor:[size/2, size/2]
     });
@@ -694,7 +707,7 @@ function ratingConfidenceHtml(count){
  * onboarding panel, and the FAQ — which is exactly why they drifted apart (July 14 / July 21 /
  * actually July 30). Set this ONE value on each release; everything that shows a date reads it.
  * Format is YYYY-MM-DD so it sorts and can't be misread. */
-const BUILD_DATE = '2026-11-29';
+const BUILD_DATE = '2026-12-12';
 
 // "2026-07-30" -> "July 30, 2026" for prose. Parsed as UTC parts rather than new Date(str) so it
 // can't shift a day backwards for users west of GMT.
@@ -3356,7 +3369,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.52.1';
+const BUILD = 'v2.53.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6112,13 +6125,17 @@ function refreshPinOpenStates(){
     const m = markers[id];
     const loc = m.locationData || locationsById[id];
     if(!loc || !area.contains(m.getLatLng())) continue;
-    if(pinOpenState(loc) === m._brPinState) continue;
+    if(pinOpenState(loc) === m._brPinState && isRatedByMe(id) === !!m._brMine) continue;
     changed = true;
     if(!m.isPopupOpen()) m.setIcon(makeIcon(id));
   }
   if(changed) applyFilters();
 }
 setInterval(refreshPinOpenStates, 60000);
+/* A rating made with the card open can't add its ✓ then — swapping the icon under an open popup
+ * closes it on some phones. So check again the moment the card closes. Next tick, because
+ * isPopupOpen() is still true while popupclose handlers run. */
+map.on('popupclose', () => setTimeout(refreshPinOpenStates, 0));
 document.addEventListener('visibilitychange', refreshPinOpenStates);
 map.on('moveend', () => { clearTimeout(refreshPinOpenStates._t); refreshPinOpenStates._t = setTimeout(refreshPinOpenStates, 400); });
 
