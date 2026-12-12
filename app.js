@@ -3506,7 +3506,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.61.1';
+const BUILD = 'v2.62.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8109,10 +8109,9 @@ var _listTab = 'near';
 function syncListTabs(){
   const tabs = document.getElementById('listTabs');
   if(!tabs) return;
-  tabs.hidden = false;
-  const savedTab = tabs.querySelector('[data-tab="saved"]');
-  if(savedTab) savedTab.hidden = !isLoggedIn();
   if(!isLoggedIn() && _listTab === 'saved') _listTab = 'near';
+  // Only Closest and Saved are tabs; the trip's stops open on their own from the trip bar.
+  tabs.hidden = !isLoggedIn() || _listTab === 'trip';
   tabs.querySelectorAll('button[data-tab]').forEach(b => {
     const on = b.dataset.tab === _listTab;
     b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
@@ -8203,12 +8202,33 @@ function tripPickStops(stops, totalMin, everyMin){
 function clearTrip(){
   if(_trip && _trip.layer){ try{ map.removeLayer(_trip.layer); }catch(e){} }
   _trip = null; _tripShowAll = false;
+  renderTripBar();
 }
-async function planTrip(query){
-  if(_tripBusy) return;
+/* The bar on the map while a trip is active: what the trip is, and the way to its stops. */
+function renderTripBar(){
+  const bar = document.getElementById('tripBar');
+  if(!bar) return;
+  const t = _trip;
+  bar.hidden = !t;
+  if(!t) return;
+  bar.querySelector('.tb-main').textContent = `${Math.round(t.miles)} mi \u00b7 ${tripDurText(t.mins)} to ${t.to.label}`;
+  const n = t.picks.length;
+  bar.querySelector('.tb-sub').textContent = (n ? `${n} suggested stop${n === 1 ? '' : 's'} \u00b7 ` : '') + `${t.stops.length} along the way`;
+}
+function openTripList(){
+  if(!_trip) return;
+  _listTab = 'trip';
+  buildListView();
+  document.getElementById('listViewPanel').classList.add('show');
+  document.body.classList.add('list-open');
+}
+/* Started from the header search in "Plan a trip" mode. Reports progress through `status`
+ * (the search's own status line) and resolves true once the route is on the map. */
+async function planTrip(query, status){
+  if(_tripBusy) return false;
   _tripBusy = true;
-  const container = document.getElementById('listViewItems');
-  const status = (msg, err) => { const el = document.getElementById('tripStatus'); if(el){ el.textContent = msg || ''; el.classList.toggle('err', !!err); } };
+  status = status || (() => {});
+  let ok = false;
   try{
     status('Finding where you are…');
     const from = (lastKnownPos && Date.now() - lastKnownPos.ts < 10 * 60 * 1000) ? lastKnownPos : await getVerifiedPosition();
@@ -8269,20 +8289,22 @@ async function planTrip(query){
     const line = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#2ea1aa', weight:6, opacity:.85, interactive:false });
     const casing = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#ffffff', weight:10, opacity:.7, interactive:false });
     const layer = L.layerGroup([casing, line]).addTo(map);
-    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer };
+    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer, line };
     tripRepick();
     track('trip_plan', { outcome:'ok', miles: Math.round(totalMi), stops: stops.length });
+    ok = true;
   }catch(e){
     status("Couldn't plan that trip right now. Check your connection and try again.", true);
     track('trip_plan', { outcome:'error' });
   }finally{
     _tripBusy = false;
   }
-  if(_listTab === 'trip') renderTripTab(container);
+  return ok;
 }
 function tripRepick(){
   if(!_trip) return;
   _trip.picks = tripPickStops(_trip.stops, _trip.mins, _tripKids ? 60 : 90);
+  renderTripBar();
   // Numbered markers for the picks, on top of the route.
   _trip.layer.eachLayer(l => { if(l._brTripPick) _trip.layer.removeLayer(l); });
   _trip.picks.forEach((st, i) => {
@@ -8311,18 +8333,13 @@ function tripRowHtml(st, n){
 function renderTripTab(container){
   document.getElementById('listViewHeader').querySelector('span').textContent = 'Bathrooms along your route';
   const t = _trip;
-  const form = `<form id="tripForm" class="trip-form" autocomplete="off">
-      <input id="tripTo" type="search" enterkeyhint="go" placeholder="Where to? City or address" value="${t ? escapeHtml(t.to.label) : ''}" aria-label="Destination">
-      <button type="submit" class="btn btn-primary">Go</button>
-    </form>
-    <div id="tripStatus" class="trip-status" aria-live="polite"></div>`;
   if(!t){
-    container.innerHTML = form + `<div class="list-empty">Starts from where you are now. You'll get the places within a mile of the road, in order, with when you'd reach each one and whether it will be open then.</div>`;
+    container.innerHTML = `<div class="list-empty">No trip planned. Tap the search icon, choose <b>Plan a trip</b>, and enter where you're going.</div>`;
     return;
   }
   const picks = t.picks;
   const shown = _tripShowAll ? t.stops.slice(0, 300) : [];
-  container.innerHTML = form +
+  container.innerHTML =
     `<div class="trip-summary"><b>${Math.round(t.miles)} mi &middot; ${tripDurText(t.mins)}</b> to ${escapeHtml(t.to.label)}<br>${t.stops.length} place${t.stops.length === 1 ? '' : 's'} within a mile of the road</div>` +
     `<label class="trip-kids"><input type="checkbox" id="tripKids"${_tripKids ? ' checked' : ''}> Stopping more often (kids, pets) &mdash; every hour instead of 90 min</label>` +
     (picks.length
@@ -8332,14 +8349,12 @@ function renderTripTab(container){
     shown.map(st => tripRowHtml(st, 0)).join('') +
     (_tripShowAll && t.stops.length > 300 ? `<div class="list-empty">Showing the first 300.</div>` : '') +
     `<div class="trip-foot">Times are estimates from the route and your phone's clock. Public restrooms show only in areas you've viewed on the map.</div>` +
+    `<button type="button" class="trip-all-btn" id="tripChange">Change destination</button>` +
     `<button type="button" class="trip-clear" id="tripClear">Clear trip</button>`;
 }
-document.getElementById('listViewItems')?.addEventListener('submit', (e) => {
-  if(e.target.id !== 'tripForm') return;
-  e.preventDefault();
-  const q = (document.getElementById('tripTo').value || '').trim();
-  if(q) planTrip(q);
-});
+document.getElementById('tripBarStops')?.addEventListener('click', () => { track('trip_plan', { outcome:'bar_stops' }); openTripList(); });
+document.getElementById('tripBarList')?.addEventListener('click', () => { track('trip_plan', { outcome:'bar_stops' }); openTripList(); });
+document.getElementById('tripBarClear')?.addEventListener('click', () => { clearTrip(); track('trip_plan', { outcome:'cleared' }); });
 document.getElementById('listViewItems')?.addEventListener('change', (e) => {
   if(e.target.id !== 'tripKids') return;
   _tripKids = e.target.checked;
@@ -8348,7 +8363,8 @@ document.getElementById('listViewItems')?.addEventListener('change', (e) => {
 });
 document.getElementById('listViewItems')?.addEventListener('click', (e) => {
   if(e.target.closest('#tripAll')){ _tripShowAll = !_tripShowAll; renderTripTab(document.getElementById('listViewItems')); return; }
-  if(e.target.closest('#tripClear')){ clearTrip(); track('trip_plan', { outcome:'cleared' }); renderTripTab(document.getElementById('listViewItems')); }
+  if(e.target.closest('#tripClear')){ clearTrip(); track('trip_plan', { outcome:'cleared' }); closeListPanel(); return; }
+  if(e.target.closest('#tripChange')){ closeListPanel(); setSearchMode('trip'); setAddressSearchOpen(true, true); }
 });
 
 async function buildSavedList(container){
@@ -8430,7 +8446,11 @@ function listRowHtml(loc, dist){
     return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div></div>`;
 }
 
-document.getElementById('listViewToggle').addEventListener('click',()=>{buildListView();document.getElementById('listViewPanel').classList.add('show');document.body.classList.add('list-open');});
+function closeListPanel(){
+  document.getElementById('listViewPanel').classList.remove('show');
+  document.body.classList.remove('list-open');
+}
+document.getElementById('listViewToggle').addEventListener('click',()=>{if(_listTab==='trip')_listTab='near';buildListView();document.getElementById('listViewPanel').classList.add('show');document.body.classList.add('list-open');});
 document.getElementById('listViewClose').addEventListener('click',()=>{document.getElementById('listViewPanel').classList.remove('show');document.body.classList.remove('list-open');suppressNextLocateClick=true;setTimeout(()=>{suppressNextLocateClick=false;},400);});
 
 // Account panel
@@ -9746,7 +9766,28 @@ function setAddressSearchStatus(msg, isError){
  * the header never carries more than one control for this. Closing (by tap, Escape, or after a
  * successful search) clears the field itself; it's a fresh search next time it opens, not a
  * reopened one. */
-function setAddressSearchOpen(open){
+/* Two jobs share the search box: find a place (the original) or plan a trip to it. The switch
+ * under the box picks one; it starts on "Find a place" each time the search opens, unless it
+ * was opened on purpose for a trip (Change destination). */
+var _searchMode = 'place';
+function setSearchMode(mode){
+  _searchMode = mode === 'trip' ? 'trip' : 'place';
+  document.querySelectorAll('#searchModes [data-smode]').forEach(b => {
+    const on = b.dataset.smode === _searchMode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+  });
+  const ph = _searchMode === 'trip' ? 'Where to? City or address' : 'Search an address or city';
+  addressSearchInput.placeholder = ph; addressSearchInput.setAttribute('aria-label', ph);
+  addressSearchSubmit.setAttribute('aria-label', _searchMode === 'trip' ? 'Plan trip' : 'Search');
+  setAddressSearchStatus(null);
+}
+document.getElementById('searchModes')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-smode]');
+  if(!b) return;
+  setSearchMode(b.dataset.smode);
+  addressSearchInput.focus();
+});
+function setAddressSearchOpen(open, keepMode){
+  if(open && !keepMode) setSearchMode('place');
   addressSearchForm.classList.toggle('open', open);
   addressSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   addressSearchToggle.setAttribute('aria-label', open ? 'Close address search' : 'Search an address');
@@ -9785,6 +9826,20 @@ addressSearchForm.addEventListener('submit', async (e)=>{
   e.preventDefault();
   const query=addressSearchInput.value.trim();
   if(!query){ addressSearchInput.focus(); return; }
+
+  /* Plan a trip: route from here to there, then straight back to the map with the route drawn
+   * and the trip bar showing. The search stays open (with the reason) only if something failed. */
+  if(_searchMode === 'trip'){
+    addressSearchSubmit.disabled = true;
+    addressSearchInput.blur();
+    const ok = await planTrip(query, (msg, err) => setAddressSearchStatus(msg, err));
+    addressSearchSubmit.disabled = false;
+    if(!ok) return;
+    setAddressSearchOpen(false);
+    closeListPanel();
+    try{ map.closePopup(); map.fitBounds(_trip.line.getBounds(), { padding:[40, 40], maxZoom: 13 }); }catch(_){}
+    return;
+  }
 
   track('address_search',{outcome:'submit'});
 

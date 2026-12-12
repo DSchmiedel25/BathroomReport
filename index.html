@@ -190,6 +190,10 @@
 </div>
 <button type="submit" id="addressSearchSubmit" aria-label="Search">Go</button>
 </form>
+<div id="searchModes" role="radiogroup" aria-label="Search for">
+<button type="button" role="radio" data-smode="place" class="on" aria-checked="true">Find a place</button>
+<button type="button" role="radio" data-smode="trip" aria-checked="false">Plan a trip</button>
+</div>
 <div id="addressSearchStatus" role="status" aria-live="polite" hidden></div>
 <span id="chainBadge">🚽 Regional convenience-store bathrooms</span>
 <div id="statPillRow">
@@ -312,7 +316,6 @@
 <div id="listTabs" role="tablist" aria-label="List" hidden>
 <button type="button" role="tab" data-tab="near" class="on" aria-selected="true">Closest</button>
 <button type="button" role="tab" data-tab="saved" aria-selected="false">Saved <span id="listSavedCount"></span></button>
-<button type="button" role="tab" data-tab="trip" aria-selected="false">Trip</button>
 </div>
 <div id="listViewItems"></div>
 </div>
@@ -692,7 +695,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.61.1">v2.61.1 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.62.0">v2.62.0 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
@@ -947,6 +950,12 @@ This is tracked on this device only. Log in to sync it across devices.
   </div>
   <div class="vc-msg" aria-live="polite"></div>
   <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
+</div>
+<!-- Active trip, on the map. Logic in app.js (search: Trip). -->
+<div id="tripBar" hidden>
+  <button type="button" class="tb-info" id="tripBarStops" aria-label="Show the stops on this trip"><span class="tb-main"></span><span class="tb-sub"></span></button>
+  <button type="button" class="tb-go" id="tripBarList">Stops</button>
+  <button type="button" class="tb-x" id="tripBarClear" aria-label="Clear trip">&times;</button>
 </div>
 <!-- "How was it?" — a stop the app saw you at, not rated yet. Logic in app.js (search: Rate it later). -->
 <div id="rateLater" role="dialog" aria-modal="false" aria-labelledby="rateLaterTitle" aria-hidden="true">
