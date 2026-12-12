@@ -9,6 +9,7 @@ const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 
 initializeApp();
 const db = getFirestore();
+const derived = require('./derived');
 
 /* Firestore treats '/' as a path separator, so aggregates/node/123 is a three-segment path and
  * db.doc() throws. 6,595 location ids were OSM-derived and contained a slash, so this trigger
@@ -150,6 +151,7 @@ exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (
   if (!locId) return;
 
   const ref = db.doc(`aggregates/${fsId(locId)}`);
+  let pinTotals = null, pinChanged = false;
 
   /* One transaction that READS every vote for this location and writes the exact totals.
    *
@@ -228,12 +230,36 @@ exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (
      * this function owns, with amen replaced outright. Fields written by anything else are
      * preserved by the spread rather than by merge semantics, which is the same guarantee stated
      * out loud instead of assumed. */
+    pinTotals = totals; pinChanged = changed || !curSnap.exists;
     const next = { ...cur, ...patch, amen: totals.amen || {} };
     /* A full set cannot carry a delete sentinel — an absent value simply must not be present. */
     if (!next.lastRatedAt) delete next.lastRatedAt;
     if (!next.lastRatedBy) delete next.lastRatedBy;
     tx.set(ref, next);
   });
+
+  /* The map summary (public/pins) and the leaderboard. Both outside the transaction and both
+   * non-fatal: they are derived views, and the aggregate above is the record that matters.
+   * A failure here is repaired by the next vote at that place, or by tools/rebuild-derived.js. */
+  if (pinTotals && pinChanged) {
+    try {
+      const entry = derived.pinEntry(pinTotals);
+      await db.doc('public/pins').set(
+        { l: { [fsId(locId)]: entry || FieldValue.delete() }, updatedAt: Date.now() },
+        { merge: true });
+    } catch (e) {
+      console.warn('pins summary update failed (non-fatal)', locId, e && e.message);
+    }
+  }
+  /* Only a change to the overall rating moves a count. Answering an amenity question writes a
+   * vote too, and recounting someone's ratings for that would be wasted reads. */
+  const bBefore = before ? (before.bathroom || 0) : 0;
+  const bAfter  = after  ? (after.bathroom  || 0) : 0;
+  const rater = (after && after.clientId) || (before && before.clientId);
+  if (rater && ((bBefore > 0) !== (bAfter > 0))) {
+    try { await updateRaterStats(rater); }
+    catch (e) { console.warn('leaderboard update failed (non-fatal)', rater, e && e.message); }
+  }
 
   /* When a vote is DELETED, remove the activity entries it backed.
    *
@@ -998,4 +1024,50 @@ exports.claimSupporter = onCall({cors: true}, async (req) => {
   const name = await usernameForUid(uid);
   if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until, sup.firstPaidAt || sup.lastPaidAt || Date.now());
   return {ok: true, until: sup.until || 0};
+});
+
+
+// ============================================================
+//  Leaderboard — userStats/{uid} and leaderboard/top
+// ============================================================
+/* Recounts one person's ratings from their votes and moves them on the board. Runs only when
+ * a vote gains or loses an overall rating, so it costs one query per new rating, not per tap.
+ *
+ * The name comes from users/{uid} (what they are called now), falling back to the name on the
+ * vote. A board entry is keyed by that name; if someone renames, their old entry is dropped
+ * when the name on file no longer matches (see placeInList's caller below). */
+async function updateRaterStats(uid) {
+  const snap = await db.collection('votes').where('clientId', '==', uid)
+    .select('bathroom', 'ratedAt', 'lastUpdated', 'username').get();
+  const stats = derived.countRatings(snap.docs.map(d => d.data()), Date.now());
+  let name = null;
+  try { const u = await db.doc('users/' + uid).get(); if (u.exists && u.get('username')) name = String(u.get('username')).slice(0, 40); }
+  catch (e) { /* fall back below */ }
+  name = name || stats.voteName;
+  if (!name) return;   // nothing public to show
+  const statsRef = db.doc('userStats/' + uid);
+  const boardRef = db.doc('leaderboard/top');
+  await db.runTransaction(async (tx) => {
+    const [prevSnap, boardSnap] = await Promise.all([tx.get(statsRef), tx.get(boardRef)]);
+    const prevName = prevSnap.exists ? prevSnap.get('username') : null;
+    const board = boardSnap.exists ? (boardSnap.data() || {}) : {};
+    let all = board.all || [];
+    let month = (board.month && board.month.key === stats.month) ? (board.month.list || []) : [];
+    if (prevName && String(prevName).toLowerCase() !== name.toLowerCase()) {
+      all = derived.placeInList(all, prevName, 0);
+      month = derived.placeInList(month, prevName, 0);
+    }
+    all = derived.placeInList(all, name, stats.count);
+    month = derived.placeInList(month, name, stats.monthCount);
+    tx.set(statsRef, { username: name, count: stats.count, month: stats.month, monthCount: stats.monthCount, updatedAt: Date.now() });
+    tx.set(boardRef, { all, month: { key: stats.month, list: month }, updatedAt: Date.now() });
+  });
+}
+
+/* Admin-only: rebuild public/pins and the leaderboard from scratch. For the first run after
+ * this ships (everything rated before it is missing from both) and as a repair button. The same
+ * work can be done from Cloud Shell with tools/rebuild-derived.js. */
+exports.rebuildDerived = onCall({ cors: true, timeoutSeconds: 300, memory: '512MiB' }, async (req) => {
+  if (!req.auth || !(await isAdminUid(req.auth.uid))) throw new HttpsError('permission-denied', 'Admins only.');
+  return await derived.rebuildAll(db);
 });

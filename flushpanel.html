@@ -428,6 +428,12 @@
         <div class="sub" style="margin-bottom:12px">Members at $10+/month who didn&rsquo;t choose private on Ko-fi appear on the support page automatically, and drop off about 5 weeks after their last payment. Remove a name here if it shouldn&rsquo;t be shown.</div>
         <div id="th_list" class="sub">Loading…</div>
       </article>
+      <article class="card">
+        <h3 class="card-title">Map dots &amp; leaderboard</h3>
+        <div class="sub" style="margin-bottom:12px">Both update by themselves on every rating. Rebuild only if they look wrong &mdash; it recounts every rating from scratch (a few seconds, a few thousand reads).</div>
+        <button class="btn" id="rd_go">Rebuild map dots &amp; leaderboard</button>
+        <span class="sub" id="rd_msg" style="margin-left:10px"></span>
+      </article>
     </section>
 
     <section class="page" data-view="bakereview">
@@ -541,6 +547,7 @@ import {
 import {
   initializeAppCheck, ReCaptchaV3Provider
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 // Same project as the public app (public client config — safe to ship).
 const firebaseConfig = {
@@ -779,6 +786,16 @@ async function loadThanksList(){
     });
   }catch(e){ box.textContent = 'Could not load the list.'; }
 }
+$('#rd_go')?.addEventListener('click', async () => {
+  const btn = $('#rd_go'), msg = $('#rd_msg');
+  btn.disabled = true; msg.textContent = 'Rebuilding…';
+  try{
+    const r = await httpsCallable(getFunctions(app, 'us-central1'), 'rebuildDerived')({});
+    const d = (r && r.data) || {};
+    msg.textContent = `Done: ${d.places ?? '?'} places on the map summary, ${d.people ?? '?'} people on the leaderboard.`;
+  }catch(e){ msg.textContent = 'Failed: ' + ((e && (e.message || e.code)) || 'unknown error'); }
+  btn.disabled = false;
+});
 $('#kf_save')?.addEventListener('click', async () => {
   const t = $('#kf_token').value.trim();
   if(t.length < 8 || t.length > 200){ $('#kf_msg').textContent = 'That doesn’t look like a Ko-fi token.'; return; }

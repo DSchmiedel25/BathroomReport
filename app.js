@@ -565,6 +565,34 @@ function setMapTilesForTheme(theme){
 })();
 
 let ratingsCache = {};
+/* Declared up here, not with the code that uses them: pins are drawn (makeIcon) and the map
+ * filtered (applyFilters) during startup, long before that code is reached — a `let` there
+ * would be in its temporal dead zone and stop the whole script. See "Map summary" below. */
+let _pins = {};
+const SCORE_STALE_MS = 180 * 864e5;
+try{ const c = JSON.parse(localStorage.getItem('brPins') || 'null'); if(c && c.l && typeof c.l === 'object') _pins = c.l; }catch(e){}
+const MUST_HAVES = [
+  { key:'open',       label:'Open now' },
+  { key:'walkin',     label:'Walk right in' },
+  { key:'wheelchair', label:'\u267F Wheelchair' },
+  { key:'changing',   label:'Changing table' },
+  { key:'good',       label:'4\u2605 and up' },
+];
+let mustHaves = new Set();
+try{ const a = JSON.parse(localStorage.getItem('brMust') || '[]'); if(Array.isArray(a)) a.forEach(k => { if(MUST_HAVES.some(m => m.key === k)) mustHaves.add(k); }); }catch(e){}
+const MUST_HAVE_TESTS = {
+  open: loc => isLocationOpenNow(loc) === true,
+  walkin: loc => {
+    const lead = communityLeading(loc, 'access');
+    if(lead) return lead[0] === 'open';
+    // Public restrooms and rest areas are walk-in by nature until somebody says otherwise.
+    return isPublicRestroomChain(loc.chain) || loc.chain === 'restarea';
+  },
+  wheelchair: loc => yesFrom(loc, 'accessible',
+    (loc.conf && loc.conf.accessible) || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated'),
+  changing: loc => yesFrom(loc, 'changing', (loc.conf && loc.conf.changing) || (loc.osm && loc.osm.changing)),
+  good: loc => { const sc = pinScore(loc.id); return !!sc && sc.r >= 4; },
+};
 
 function starsHtml(id, type, current){
   let s = '<span class="stars" data-id="'+id+'" data-type="'+type+'">';
@@ -637,17 +665,21 @@ function makeIcon(id){
    * read and would crowd the pin. A SIBLING of the pin, not a child: diamond pins are a rotated
    * square, and the faded hours states set opacity on the pin — the tick should be neither. */
   const mine = isRatedByMe(id) && size >= 20;
+  /* Score dot, top right: green 4★+, amber 3★+, red below — faded when nobody has rated it in
+   * six months. Same size rule as the tick. */
+  const score = size >= 20 ? scoreClass(id) : '';
   const marker = markers[id];
   if(marker){ marker._brPinState = state; marker._brMine = isRatedByMe(id); }
   // Two tick states x three hour states x chains x five size buckets — still a small fixed set.
-  const cacheKey = chainKey + '|' + size + '|' + state + (mine ? '|mine' : '');
+  const cacheKey = chainKey + '|' + size + '|' + state + (mine ? '|mine' : '') + (score ? '|' + score : '');
   let icon = _iconCache[cacheKey];
   if(!icon){
     const cls = 'br-pin br-pin--' + state + (chain.shape === 'diamond' ? ' br-pin--diamond' : '');
     icon = L.divIcon({
       className:'',
       html:`<div class="${cls}" style="${pinShapeStyle(chain, size)}"></div>` +
-           (mine ? '<span class="br-tick" aria-hidden="true">\u2713</span>' : ''),
+           (mine ? '<span class="br-tick" aria-hidden="true">\u2713</span>' : '') +
+           (score ? `<span class="br-score br-score--${score.replace(' ', ' br-score--')}" aria-hidden="true"></span>` : ''),
       iconSize:[size, size],
       iconAnchor:[size/2, size/2]
     });
@@ -3181,6 +3213,11 @@ function refreshOpenPopupStrip(){
  * read before its line throws and stops the whole script (the v2.50.0 pin bug, same cause). */
 var hiddenSpots = new Set();
 const HIDDEN_SPOTS_MAX = 500;   // matches the cap in firestore.rules
+/* Saved places: the other half of the same idea — your own short list of places you go to.
+ * Stored beside hiddenSpots in settings/{uid}, private to you, read in the same one read. */
+var savedSpots = new Set();
+const SAVED_SPOTS_MAX = 200;    // matches the cap in firestore.rules
+function isSavedSpot(id){ return !!(savedSpots && savedSpots.size && savedSpots.has(String(id)) && isLoggedIn()); }
 
 function isHiddenSpot(loc){
   return !!(loc && hiddenSpots && hiddenSpots.size && hiddenSpots.has(loc.id) && isLoggedIn());
@@ -3189,6 +3226,7 @@ function isHiddenSpot(loc){
 async function loadHiddenSpotsFromAccount(){
   if(!isLoggedIn()){
     if(hiddenSpots.size){ hiddenSpots = new Set(); applyFilters(); }
+    savedSpots = new Set();
     ssRenderHiddenSpots();
     return;
   }
@@ -3197,6 +3235,8 @@ async function loadHiddenSpotsFromAccount(){
     const snap = await getDoc(doc(db, 'settings', getEffectiveId()));
     const raw = snap.exists() ? snap.data().hiddenSpots : null;
     hiddenSpots = new Set(Array.isArray(raw) ? raw.filter(x => typeof x === 'string') : []);
+    const rawSaved = snap.exists() ? snap.data().savedSpots : null;
+    savedSpots = new Set(Array.isArray(rawSaved) ? rawSaved.filter(x => typeof x === 'string') : []);
     if(hiddenSpots.size) applyFilters();
   }catch(e){ console.error('loading hidden spots failed', e && (e.code || e.message)); }
   ssRenderHiddenSpots();
@@ -3228,6 +3268,50 @@ async function setSpotHidden(loc, hide){
     return false;
   }
 }
+
+function saveSpotButtonHtml(loc){
+  if(!isLoggedIn()) return '';
+  const on = isSavedSpot(loc.id);
+  return `<button type="button" class="save-spot-btn${on ? ' on' : ''}" data-save-spot="${escapeHtml(String(loc.id))}" aria-pressed="${on}"` +
+         ` aria-label="${on ? 'Saved. Tap to remove from your saved places' : 'Save this place'}">${ico('star')} ${on ? 'Saved' : 'Save'}</button>`;
+}
+async function setSpotSaved(loc, save){
+  if(!loc || !isLoggedIn()) return false;
+  const before = new Set(savedSpots);
+  savedSpots.delete(String(loc.id));
+  if(save){
+    savedSpots.add(String(loc.id));
+    while(savedSpots.size > SAVED_SPOTS_MAX) savedSpots.delete(savedSpots.values().next().value);
+  }
+  try{
+    const {db, doc, setDoc} = await fb();
+    await setDoc(doc(db, 'settings', getEffectiveId()), { savedSpots: [...savedSpots] }, { merge: true });
+    track(save ? 'spot_saved' : 'spot_unsaved', { chain: loc.n || '' });
+    return true;
+  }catch(e){
+    console.error('saving saved places failed', e && (e.code || e.message));
+    savedSpots = before;
+    return false;
+  }
+}
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest && e.target.closest('[data-save-spot]');
+  if(!btn) return;
+  const id = btn.dataset.saveSpot;
+  const loc = locationsById[id] || { id, n: '' };
+  const save = !isSavedSpot(id);
+  btn.disabled = true;
+  const ok = await setSpotSaved(loc, save);
+  btn.disabled = false;
+  if(!ok){ showHideToast(save ? "Couldn't save that place. Try again." : "Couldn't remove it. Try again."); return; }
+  const refresh = () => document.querySelectorAll(`[data-save-spot="${CSS.escape(String(id))}"]`).forEach(b => { b.outerHTML = saveSpotButtonHtml(loc); });
+  refresh();
+  if(navigator.vibrate) navigator.vibrate(8);
+  if(save) showHideToast('Saved. Find it under Saved in the list.', () => setSpotSaved(loc, false).then(() => {
+    refresh(); if(_listTab === 'saved') buildListView();
+  }));
+  if(_listTab === 'saved' && document.getElementById('listViewPanel').classList.contains('show')) buildListView();
+});
 
 function hideSpotButtonHtml(loc){
   if(!isLoggedIn()) return '';
@@ -3378,6 +3462,7 @@ function metroPopupHtml(loc, agg, myVote){
          labelled pill — sat in a row built for icons. -->
     <div class="popup-subactions">
       <button class="share-btn" data-shareurl="${shareUrl}" data-sharename="${(loc.n||'').replace(/"/g,'&quot;')}">${ico('link')} Share</button>
+      ${saveSpotButtonHtml(loc)}
       ${reportButtonHtml(loc)}
       ${hideSpotButtonHtml(loc)}
     </div>
@@ -3421,7 +3506,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.60.0';
+const BUILD = 'v2.61.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -3553,6 +3638,7 @@ function popupHtml(loc, agg, myVote){
          three co-equal ones. -->
     <div class="popup-subactions">
       <button class="share-btn" data-shareurl="${shareUrl}" data-sharename="${loc.n.replace(/"/g,'&quot;')}">${ico('link')} Share</button>
+      ${saveSpotButtonHtml(loc)}
       ${reportButtonHtml(loc)}
       ${hideSpotButtonHtml(loc)}
     </div>
@@ -5039,60 +5125,87 @@ async function saveStoredAchievements(achievements){
   }
 }
 
-// ---- Leaderboard ("Top Reviewers") — 2 reads total: the top-10 doc + your own userStats doc.
-// Both maintained server-side by the Cloud Function, so cost is constant regardless of user count.
-let _leaderboardLoaded = false;
-/* NOTE (audit 2026-07-30): #leaderboardList does not exist in index.html, so this returns
- * immediately and the leaderboard never renders. The whole path is inert by design for now —
- * no Cloud Function writes the `leaderboard` collection either (see firestore.rules). Kept
- * rather than deleted because Community/leaderboard is a planned feature and this is the
- * working reader; the missing piece is the UI. The same applies to updateMyProgressBadge()
- * and the support-prompt overlay below. */
+// ---- Leaderboard ("Top raters") ---------------------------------------------------------
+/* Two reads at most, once per session: leaderboard/top (both lists, kept by the rating trigger)
+ * and, only if you are not on the list you are looking at, your own userStats doc.
+ *
+ * This existed once before and never worked: the reader shipped in July 2026, but nothing on
+ * the server ever wrote the board, so it could only say "No ratings yet" and the section was
+ * taken out. The counting now lives in recomputeBathroomAggregate (updateRaterStats).
+ *
+ * Counts are bathrooms rated, which already requires an account and being at the place, so
+ * the board cannot be climbed from a couch. "This month" is New York time and starts empty
+ * on the 1st, which gives a newcomer a real shot every month. */
+let _lbData = null, _lbMe = undefined, _lbTab = 'month', _lbLoading = false;
+function lbMonthKey(){
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', year:'numeric', month:'2-digit' }).formatToParts(new Date());
+  return parts.find(p => p.type === 'year').value + '-' + parts.find(p => p.type === 'month').value;
+}
 async function loadLeaderboard(){
+  const sec = document.getElementById('leaderboardSection');
+  if(!sec) return;
+  sec.hidden = !isLoggedIn();
+  if(!isLoggedIn()) return;
+  if(!_lbData && !_lbLoading){
+    _lbLoading = true;
+    try{
+      const {db, doc, getDoc} = await fb();
+      const snap = await getDoc(doc(db, 'leaderboard', 'top'));
+      _lbData = snap.exists() ? (snap.data() || {}) : {};
+    }catch(e){ _lbData = null; }
+    _lbLoading = false;
+  }
+  renderLeaderboard();
+}
+function lbList(tab){
+  if(!_lbData) return null;
+  if(tab === 'all') return Array.isArray(_lbData.all) ? _lbData.all : [];
+  const m = _lbData.month;
+  return (m && m.key === lbMonthKey() && Array.isArray(m.list)) ? m.list : [];
+}
+async function renderLeaderboard(){
   const listEl = document.getElementById('leaderboardList');
   const youEl = document.getElementById('leaderboardYou');
   if(!listEl) return;
-  if(_leaderboardLoaded) return;           // once per session
-  _leaderboardLoaded = true;
-  try{
-    const {db, doc, getDoc} = await fb();
-    const snap = await getDoc(doc(db, 'leaderboard', 'top'));   // 1 read: whole board
-    const top = (snap.exists() && Array.isArray(snap.data().top)) ? snap.data().top : [];
-    if(!top.length){
-      listEl.innerHTML = '<div class="lb-empty">No ratings yet — be the first to make the board.</div>';
-      if(youEl) youEl.textContent = '';
-      return;
-    }
-    const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
-    const myUid = getEffectiveId();
-    listEl.innerHTML = top.map((e, i) => {
-      const mine = e.uid === myUid ? ' lb-mine' : '';
-      const n = esc(e.username || 'anon');
-      const cnt = e.count === 1 ? '1 rating' : `${e.count} ratings`;
-      return `<div class="lb-row${mine}"><span class="lb-rank">${medal(i)}</span><span class="lb-name">${n}</span><span class="lb-count">${cnt}</span></div>`;
-    }).join('');
-
-    // Your own rank line — only if logged in and NOT already visible in the top 10.
-    if(youEl){
-      youEl.textContent = '';
-      if(isLoggedIn() && !top.some(e => e.uid === myUid)){
-        try{
-          const meSnap = await getDoc(doc(db, 'userStats', myUid));   // 1 read: your rank
-          if(meSnap.exists()){
-            const me = meSnap.data();
-            if(me && me.count > 0){
-              const cnt = me.count === 1 ? '1 rating' : `${me.count} ratings`;
-              youEl.innerHTML = `<div class="lb-row lb-mine lb-you"><span class="lb-rank">You</span><span class="lb-name">${esc(me.username||'')}</span><span class="lb-count">${cnt}</span></div>`;
-            }
-          }
-        }catch(e){/* your-rank is a nice-to-have; skip on failure */}
-      }
-    }
-  }catch(e){
-    _leaderboardLoaded = false;   // allow retry
-    if(listEl) listEl.innerHTML = '<div class="lb-empty">Leaderboard unavailable right now.</div>';
+  document.querySelectorAll('#leaderboardSection [data-lb]').forEach(b => {
+    const on = b.dataset.lb === _lbTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+  });
+  const list = lbList(_lbTab);
+  if(list === null){ listEl.innerHTML = '<div class="lb-empty">The leaderboard is unavailable right now.</div>'; if(youEl) youEl.innerHTML = ''; return; }
+  const me = (displayNameFor() || '').toLowerCase();
+  const word = n => n === 1 ? '1 rating' : `${n} ratings`;
+  const rank = i => i < 3 ? `<span class="lb-medal lb-medal-${i + 1}">${i + 1}</span>` : `<span class="lb-rank">${i + 1}</span>`;
+  listEl.innerHTML = list.length
+    ? list.slice(0, 10).map((e, i) => {
+        const mine = String(e.n || '').toLowerCase() === me;
+        return `<div class="lb-row${mine ? ' lb-mine' : ''}">${rank(i)}<span class="lb-name">${escapeHtml(e.n || '')}${typeof supporterBadge === 'function' ? supporterBadge(e.n) : ''}</span><span class="lb-count">${word(e.c)}</span></div>`;
+      }).join('')
+    : `<div class="lb-empty">${_lbTab === 'month' ? 'Nobody has rated a bathroom yet this month. The first one to rate tops the board.' : 'No ratings yet.'}</div>`;
+  if(!youEl) return;
+  youEl.innerHTML = '';
+  if(list.slice(0, 10).some(e => String(e.n || '').toLowerCase() === me)) return;
+  if(_lbMe === undefined){
+    _lbMe = null;
+    try{
+      const {db, doc, getDoc} = await fb();
+      const snap = await getDoc(doc(db, 'userStats', getEffectiveId()));
+      _lbMe = snap.exists() ? snap.data() : null;
+    }catch(e){ _lbMe = null; }
   }
+  const n = !_lbMe ? 0 : _lbTab === 'all' ? (_lbMe.count || 0) : (_lbMe.month === lbMonthKey() ? (_lbMe.monthCount || 0) : 0);
+  const pos = list.findIndex(e => String(e.n || '').toLowerCase() === me);
+  youEl.innerHTML = `<div class="lb-row lb-mine lb-you"><span class="lb-rank">${pos >= 0 ? pos + 1 : '&ndash;'}</span><span class="lb-name">You</span><span class="lb-count">${word(n)}</span></div>` +
+    (n === 0 ? `<div class="lb-hint">Rate a bathroom you've used to get on the board.</div>` : '');
 }
+document.getElementById('leaderboardSection')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lb]');
+  if(!b || b.dataset.lb === _lbTab) return;
+  _lbTab = b.dataset.lb;
+  track('leaderboard_tab', { tab: _lbTab });
+  renderLeaderboard();
+});
+/* A new rating changes your own numbers, so the next look re-reads them (still once). */
+function leaderboardDirty(){ _lbData = null; _lbMe = undefined; }
 
 function showAchievementToast(def){
   const toast = document.createElement('div');
@@ -5316,6 +5429,7 @@ function renderBathroomPassport(stats, results){
      * The verbs group what is LEFT, which is where grouping actually helps — it turns a list of
      * thirty-odd unearned trophies into "you have done nothing under SHARE", which is a far
      * more useful thing to learn than the alphabetical order they used to sit in. */
+    const todoCount = rest.filter(d => !d.retired).length;
     const sections = STAMP_GROUPS.map(g => {
       const mine = earned.filter(d => stampGroup(d) === g.id);
       const left = rest.filter(d => stampGroup(d) === g.id && !d.retired);
@@ -5334,7 +5448,15 @@ function renderBathroomPassport(stats, results){
 
     listEl.innerHTML =
       (earned.length ? `<div class="stamp-grid">${earned.map(stampHtml).join('')}</div>` : '')
-      + (sections ? `<div class="plate stamp-todo"><span>${earned.length ? 'Still to earn' : 'Collect your first'}</span><i></i></div>${sections}` : '');
+      /* Not-yet-earned stamps fold away. They used to be listed in full under the earned ones —
+       * a long scroll of locked rows between someone and the bottom of their own passport.
+       * Closed by default; opening it is remembered on this device. */
+      + (sections ? `<details class="stamp-todo-wrap"${(() => { try{ return localStorage.getItem('brTodoOpen') === '1' ? ' open' : ''; }catch(e){ return ''; } })()}>` +
+          `<summary class="plate stamp-todo"><span>${earned.length ? 'Still to earn' : 'Collect your first'} <b class="todo-count">${todoCount}</b></span><i></i><svg class="todo-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>` +
+          `${sections}</details>` : '');
+    listEl.querySelector('.stamp-todo-wrap')?.addEventListener('toggle', (e) => {
+      try{ localStorage.setItem('brTodoOpen', e.target.open ? '1' : '0'); }catch(_){}
+    });
     if(typeof applyOwnSupporterBadge === 'function') applyOwnSupporterBadge();
   }
 }
@@ -5949,6 +6071,7 @@ function attachStarHandlers(loc){
         /* Captured here because this is the one moment the location is guaranteed loaded. */
         if(okVote) rememberRatedMeta(loc);
         if(okVote && type === 'bathroom') logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
+        if(okVote && type === 'bathroom' && !(rollback.vote > 0)) leaderboardDirty();
         /* The conversion that matters. Everything else on the analytics board measures people
          * arriving; this measures the app doing its job. Fired only after the write is confirmed,
          * so a rejected vote never counts.
@@ -7055,6 +7178,115 @@ function relativeTimeFromNow(ts){
 let showAllLocations = false; // map hides confirmed-closed by default; the ☰ "Show all" toggle flips this
 let hideInaccessible = false;  // opt-in: when true, hide only pins CONFIRMED not wheelchair-accessible
 
+/* ---------- Map summary: score dots and the facts the filters need ----------
+ *
+ * public/pins is one document, maintained by the rating trigger, listing every place with a
+ * rating or a community answer: { r: average, c: count, t: last rated, f: leading answers }.
+ * One read per visit, cached on the device so the dots appear instantly next time and offline.
+ * Before this the map knew a place's score only once its card had been opened. */
+function pinInfo(id){ return _pins[fsId(id)] || null; }
+/* The best score we have: the live aggregate if this session loaded it (fresher — it includes a
+ * rating made a moment ago), otherwise the summary. */
+function pinScore(id){
+  const a = ratingsCache[id];
+  if(a && a.bathroomCount > 0) return { r: a.bathroomSum / a.bathroomCount, c: a.bathroomCount, t: a.lastRatedAt || a.lastUpdated || 0 };
+  const p = pinInfo(id);
+  return (p && p.c > 0) ? { r: p.r, c: p.c, t: p.t || 0 } : null;
+}
+function scoreClass(id){
+  const sc = pinScore(id);
+  if(!sc) return '';
+  const tone = sc.r >= 4 ? 'good' : sc.r >= 3 ? 'ok' : 'poor';
+  return tone + ((sc.t && Date.now() - sc.t > SCORE_STALE_MS) ? ' stale' : '');
+}
+/* The leading community answer for one question: the live tally when this session has it,
+ * otherwise the summary's. [state, count] or null. */
+function communityLeading(loc, key){
+  const live = amenityCache[loc.id] && amenityCache[loc.id][key];
+  if(live){
+    let best = null, bestN = 0, tied = false;
+    for(const [k, n] of Object.entries(live)){
+      if(!(n > 0)) continue;
+      if(n > bestN){ best = k; bestN = n; tied = false; } else if(n === bestN) tied = true;
+    }
+    if(best && !tied) return [best, bestN];
+    if(bestN > 0) return null;   // a live tie is an answer too: nobody is sure
+  }
+  const p = pinInfo(loc.id);
+  return (p && p.f && Array.isArray(p.f[key])) ? p.f[key] : null;
+}
+async function loadPinSummary(){
+  try{
+    const {db, doc, getDoc} = await fb();
+    const snap = await getDoc(doc(db, 'public', 'pins'));
+    _pins = (snap.exists() && snap.data().l) || {};
+    try{ localStorage.setItem('brPins', JSON.stringify({ l: _pins, at: Date.now() })); }catch(e){}
+  }catch(e){ return; }   // offline: keep the cached copy
+  // Redraw only pins the summary mentions; the rest look exactly as they did.
+  for(const k of Object.keys(_pins)){
+    const id = k.replace(/__/g, '/');
+    const m = markers[id] || markers[k];
+    if(m && !(m.isPopupOpen && m.isPopupOpen())) m.setIcon(makeIcon(m.locationData ? m.locationData.id : id));
+  }
+  if(mustHaves.size) applyFilters();
+}
+setTimeout(loadPinSummary, 1200);
+
+/* ---------- Must have: feature filters ----------
+ *
+ * Strict filters: turn one on and only places that match stay on the map. Unknown does not
+ * match — "Wheelchair" means somebody has said it is accessible, not that nobody said it isn't
+ * (the drawer's accessibility switch is the lenient version: hide only confirmed no).
+ *
+ * Signed in only, like the rest of the Filter panel (the pill is hidden signed out — see
+ * applyAuthVisibility's note). Signed out they simply do not apply, so a visitor is never
+ * left with a filter they cannot see or clear. */
+function yesFrom(loc, key, staticYes){
+  const lead = communityLeading(loc, key);
+  if(lead) return lead[0] === 'yes';      // what visitors say wins over imported data
+  return !!staticYes;
+}
+function passesMustHaves(loc){
+  if(!mustHaves.size || !isLoggedIn()) return true;
+  for(const k of mustHaves){ const t = MUST_HAVE_TESTS[k]; if(!t || !t(loc)) return false; }
+  return true;
+}
+function saveMustHaves(){ try{ localStorage.setItem('brMust', JSON.stringify([...mustHaves])); }catch(e){} }
+function renderMustHaves(){
+  const list = document.getElementById('mustHaveList');
+  if(list && !list.childElementCount){
+    list.innerHTML = MUST_HAVES.map(m =>
+      `<button type="button" class="mh-chip" data-must="${m.key}" aria-pressed="false">${m.label}</button>`).join('');
+  }
+  list && list.querySelectorAll('.mh-chip').forEach(b => {
+    const on = mustHaves.has(b.dataset.must);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
+  const n = isLoggedIn() ? mustHaves.size : 0;
+  const badge = document.getElementById('mustBadge');
+  if(badge){ badge.hidden = !n; badge.textContent = n ? String(n) : ''; }
+  const bar = document.getElementById('mustBar');
+  if(bar){
+    const labels = MUST_HAVES.filter(m => mustHaves.has(m.key)).map(m => m.label);
+    bar.hidden = !n;
+    bar.querySelector('.mb-text').textContent = n ? 'Only: ' + labels.join(' \u00b7 ') : '';
+  }
+}
+document.getElementById('mustHaveList')?.addEventListener('click', (e) => {
+  const b = e.target.closest('.mh-chip');
+  if(!b) return;
+  const k = b.dataset.must;
+  if(mustHaves.has(k)) mustHaves.delete(k); else mustHaves.add(k);
+  saveMustHaves(); renderMustHaves(); applyFilters();
+  track('must_have', { key: k, on: mustHaves.has(k) });
+  if(navigator.vibrate) navigator.vibrate(5);
+});
+document.getElementById('mustBarClear')?.addEventListener('click', () => {
+  mustHaves.clear(); saveMustHaves(); renderMustHaves(); applyFilters();
+  track('must_have', { key:'clear' });
+});
+setTimeout(renderMustHaves, 0);
+
 // A location counts as "confirmed not accessible" only when there's a negative signal AND no
 // positive one. Unknown/untagged locations are never hidden — absence of data is not evidence of
 // inaccessibility. All signals are baked (zero Firestore reads), so this is safe to run over every
@@ -7147,7 +7379,8 @@ function applyFilters(){
                   && (!isRestLoc || map.getZoom() >= REST_MIN_ZOOM);
       const popupOpen = m.isPopupOpen && m.isPopupOpen();
       const notHidden = !isHiddenSpot(loc);   // "Hide this spot" — this person's own list
-      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden) || popupOpen){
+      const mustOk = passesMustHaves(loc);
+      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden && mustOk) || popupOpen){
         if(!markerCluster.hasLayer(m)) markerCluster.addLayer(m);
       } else if(markerCluster.hasLayer(m)){
         markerCluster.removeLayer(m);
@@ -7870,8 +8103,273 @@ let currentListPosition = null;
 // (accessible-scan removed — the List is distance-only and reads nothing)
 
 const NEAREST_COUNT = 10; // List shows only the closest few — a quick launcher into the map
+/* Two tabs: Closest (the original list) and Saved. `var` so the save button's handler can read
+ * it even if a card is opened before this line has run. */
+var _listTab = 'near';
+function syncListTabs(){
+  const tabs = document.getElementById('listTabs');
+  if(!tabs) return;
+  tabs.hidden = false;
+  const savedTab = tabs.querySelector('[data-tab="saved"]');
+  if(savedTab) savedTab.hidden = !isLoggedIn();
+  if(!isLoggedIn() && _listTab === 'saved') _listTab = 'near';
+  tabs.querySelectorAll('button[data-tab]').forEach(b => {
+    const on = b.dataset.tab === _listTab;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+  });
+  const n = document.getElementById('listSavedCount');
+  if(n) n.textContent = savedSpots.size ? String(savedSpots.size) : '';
+}
+document.getElementById('listTabs')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]');
+  if(!b || b.dataset.tab === _listTab) return;
+  _listTab = b.dataset.tab;
+  track('list_tab', { tab: _listTab });
+  buildListView();
+});
+/* ---------- Trip: bathrooms along your route ----------
+ *
+ * Type a destination; the app asks the same free routing service Bathroom Now uses (OSRM) for
+ * the driving route, draws it, and lists every place within a mile of the road in trip order:
+ * how far in, roughly when you'd get there, whether it will be open then, and its score.
+ *
+ * "Suggested stops" picks one good place about every 90 minutes (60 with kids). Good means, in
+ * order: not closed when you arrive, a solid score, easy to get into, close to the road.
+ *
+ * Nothing leaves the device but the two endpoints (to the geocoder and the router), and nothing
+ * is stored. Only loaded places can be listed — the chain files are all loaded up front, so
+ * this covers everything except public restrooms in regions you haven't panned to yet. */
+const TRIP_CORRIDOR_MI = 1;
+const TRIP_SAMPLE_MI = 0.25;
+var _trip = null;          // { to, from, miles, mins, startAt, stops:[...], picks:[...], layer }
+var _tripKids = false, _tripBusy = false, _tripShowAll = false;
+function tripClockText(ms){
+  return new Date(ms).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+}
+function tripDurText(min){
+  min = Math.round(min);
+  if(min < 60) return min + ' min';
+  const h = Math.floor(min / 60), m = min % 60;
+  return h + ' hr' + (m ? ' ' + m + ' min' : '');
+}
+/* isLocationOpenNow, but for a given moment. Same rules, same per-day hours, phone's clock. */
+function isLocationOpenAt(loc, when){
+  let hrs = null;
+  if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length){
+    const v = loc.hours[HRS_DAY_KEYS[when.getDay()]];
+    hrs = (v === undefined || v === null) ? null : v;
+  } else if(loc && loc.hrs != null) hrs = loc.hrs;
+  if(!hrs) return null;
+  if(hrs === 'closed') return false;
+  if(hrs === '24') return true;
+  const parts = String(hrs).split('-');
+  if(parts.length !== 2) return null;
+  const open = parseInt(parts[0], 10), close = parseInt(parts[1], 10);
+  if(isNaN(open) || isNaN(close)) return null;
+  const t = when.getHours() * 100 + when.getMinutes();
+  return close > open ? (t >= open && t < close) : (t >= open || t < close);
+}
+function tripStopScore(st){
+  let sc = 0;
+  if(st.open === true) sc += 3; else if(st.open === null) sc += 1; else sc -= 10;
+  const p = pinScore(st.loc.id);
+  if(p) sc += (p.r - 3) * 1.2 + Math.min(p.c, 5) * 0.1;
+  const lead = communityLeading(st.loc, 'access');
+  if(lead && lead[0] === 'open') sc += 1;
+  if(lead && lead[0] !== 'open') sc -= 0.5;
+  if(isPublicRestroomChain(st.loc.chain) || st.loc.chain === 'restarea') sc += 0.8;
+  if(isConfirmedNoRestroom(st.loc)) sc -= 10;
+  sc -= st.off * 2;   // a mile off the road is a real detour
+  return sc;
+}
+function tripPickStops(stops, totalMin, everyMin){
+  const picks = [];
+  if(totalMin < everyMin * 0.9) return picks;
+  for(let target = everyMin; target < totalMin - 15; target += everyMin){
+    let best = null, bestSc = -Infinity;
+    for(const widen of [20, 35]){
+      for(const st of stops){
+        if(Math.abs(st.atMin - target) > widen) continue;
+        if(picks.some(p => p.loc.id === st.loc.id)) continue;
+        const sc = tripStopScore(st) - Math.abs(st.atMin - target) / 30;
+        if(sc > bestSc){ best = st; bestSc = sc; }
+      }
+      if(best && bestSc > -5) break;
+    }
+    if(best && bestSc > -5) picks.push(best);
+  }
+  return picks;
+}
+function clearTrip(){
+  if(_trip && _trip.layer){ try{ map.removeLayer(_trip.layer); }catch(e){} }
+  _trip = null; _tripShowAll = false;
+}
+async function planTrip(query){
+  if(_tripBusy) return;
+  _tripBusy = true;
+  const container = document.getElementById('listViewItems');
+  const status = (msg, err) => { const el = document.getElementById('tripStatus'); if(el){ el.textContent = msg || ''; el.classList.toggle('err', !!err); } };
+  try{
+    status('Finding where you are…');
+    const from = (lastKnownPos && Date.now() - lastKnownPos.ts < 10 * 60 * 1000) ? lastKnownPos : await getVerifiedPosition();
+    if(!from){ status('Turn on location so the trip can start from where you are.', true); track('trip_plan', { outcome:'no_location' }); return; }
+    status('Looking up ' + query + '…');
+    const gRes = await fetchWithTimeout('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us,ca&q=' + encodeURIComponent(query), 9000);
+    const g = gRes.ok ? await gRes.json() : [];
+    if(!Array.isArray(g) || !g.length){ status("Couldn't find that place. Try a city and state, like \"Albany, NY\".", true); track('trip_plan', { outcome:'not_found' }); return; }
+    const to = { lat: parseFloat(g[0].lat), lng: parseFloat(g[0].lon), label: ((g[0].display_name || query).split(',').slice(0, 2).join(',')).trim() };
+    status('Getting the route…');
+    const rRes = await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`, 15000);
+    const r = rRes.ok ? await rRes.json() : null;
+    const route = r && r.routes && r.routes[0];
+    if(!route || !route.geometry || !Array.isArray(route.geometry.coordinates) || route.geometry.coordinates.length < 2){
+      status("Couldn't get a driving route there right now. Try again in a minute.", true); track('trip_plan', { outcome:'no_route' }); return;
+    }
+    status('Finding bathrooms along the way…');
+    const coords = route.geometry.coordinates;          // [lng, lat]
+    const totalMi = route.distance / 1609.344, totalMin = route.duration / 60;
+    // Resample to a point every quarter mile, each knowing how far into the trip it is.
+    const samples = [];
+    let cum = 0, nextAt = 0;
+    for(let i = 0; i < coords.length; i++){
+      if(i > 0) cum += milesBetween(coords[i-1][1], coords[i-1][0], coords[i][1], coords[i][0]);
+      if(cum >= nextAt || i === coords.length - 1){ samples.push({ lat: coords[i][1], lng: coords[i][0], mi: cum }); nextAt = cum + TRIP_SAMPLE_MI; }
+    }
+    const scale = cum > 0 ? totalMi / cum : 1;          // geometry length vs router's own distance
+    const CELL = 0.05;
+    const grid = new Map();
+    const key = (la, ln) => Math.floor(la / CELL) + ':' + Math.floor(ln / CELL);
+    let minLa = 90, maxLa = -90, minLn = 180, maxLn = -180;
+    for(const sp of samples){
+      const k = key(sp.lat, sp.lng); if(!grid.has(k)) grid.set(k, []); grid.get(k).push(sp);
+      minLa = Math.min(minLa, sp.lat); maxLa = Math.max(maxLa, sp.lat); minLn = Math.min(minLn, sp.lng); maxLn = Math.max(maxLn, sp.lng);
+    }
+    const pad = 0.03;
+    const startAt = Date.now();
+    const stops = [];
+    for(const loc of seedLocations){
+      if(!loc) continue;
+      const la = +loc.lat, ln = +loc.lng;
+      if(!(la >= minLa - pad && la <= maxLa + pad && ln >= minLn - pad && ln <= maxLn + pad)) continue;
+      if(isHiddenSpot(loc) || isConfirmedNoRestroom(loc) || !activeChains.has(loc.chain || DEFAULT_CHAIN_KEY) || !passesMustHaves(loc)) continue;
+      const gi = Math.floor(la / CELL), gj = Math.floor(ln / CELL);
+      let best = null, bestD = Infinity;
+      for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++){
+        const cell = grid.get((gi + a) + ':' + (gj + b)); if(!cell) continue;
+        for(const sp of cell){ const d = milesBetween(la, ln, sp.lat, sp.lng); if(d < bestD){ bestD = d; best = sp; } }
+      }
+      if(!best || bestD > TRIP_CORRIDOR_MI) continue;
+      const atMi = best.mi * scale;
+      const atMin = totalMi > 0 ? totalMin * (atMi / totalMi) : 0;
+      const arrive = startAt + atMin * 60000;
+      stops.push({ loc, atMi, atMin, off: bestD, arrive, open: isLocationOpenAt(loc, new Date(arrive)) });
+    }
+    stops.sort((a, b) => a.atMi - b.atMi);
+    clearTrip();
+    const line = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#2ea1aa', weight:6, opacity:.85, interactive:false });
+    const casing = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#ffffff', weight:10, opacity:.7, interactive:false });
+    const layer = L.layerGroup([casing, line]).addTo(map);
+    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer };
+    tripRepick();
+    track('trip_plan', { outcome:'ok', miles: Math.round(totalMi), stops: stops.length });
+  }catch(e){
+    status("Couldn't plan that trip right now. Check your connection and try again.", true);
+    track('trip_plan', { outcome:'error' });
+  }finally{
+    _tripBusy = false;
+  }
+  if(_listTab === 'trip') renderTripTab(container);
+}
+function tripRepick(){
+  if(!_trip) return;
+  _trip.picks = tripPickStops(_trip.stops, _trip.mins, _tripKids ? 60 : 90);
+  // Numbered markers for the picks, on top of the route.
+  _trip.layer.eachLayer(l => { if(l._brTripPick) _trip.layer.removeLayer(l); });
+  _trip.picks.forEach((st, i) => {
+    const m = L.marker([+st.loc.lat, +st.loc.lng], {
+      icon: L.divIcon({ className:'', html:`<div class="trip-pick-pin"><span style="transform:rotate(45deg)">${i + 1}</span></div>`, iconSize:[24, 24], iconAnchor:[12, 30] }),
+      zIndexOffset: 1000, keyboard:false,
+    });
+    m._brTripPick = true;
+    m.on('click', () => { if(markers[st.loc.id]) zoomToMarker(markers[st.loc.id]); });
+    _trip.layer.addLayer(m);
+  });
+}
+function tripRowHtml(st, n){
+  const loc = st.loc;
+  const ch = CHAIN_REGISTRY[loc.chain || ''];
+  const chip = ch ? `<span class="list-item-chain" style="background:${ch.color};color:${ch.textColor};">${escapeHtml(ch.name)}</span>` : '';
+  const sc = pinScore(loc.id);
+  const score = sc ? `<span class="trip-score trip-score--${sc.r >= 4 ? 'good' : sc.r >= 3 ? 'ok' : 'poor'}">${sc.r.toFixed(1)}★</span>` : '';
+  const open = st.open === true ? '<span class="trip-open">Open then</span>' : st.open === false ? '<span class="trip-shut">Closed then</span>' : '<span>Hours unknown</span>';
+  const off = st.off < 0.15 ? 'on the route' : `${st.off.toFixed(1)} mi off`;
+  return `<div class="list-item trip-item" data-locid="${escapeHtml(String(loc.id))}">` +
+    (n ? `<span class="trip-num">${n}</span>` : '') + chip +
+    `<div class="list-item-name">${escapeHtml(loc.addr || (ch && loc.n === ch.name ? '' : (loc.n || '')))}</div>` +
+    `<div class="list-item-meta"><span>Mile ${Math.round(st.atMi)}</span><span>~${tripClockText(st.arrive)}</span>${open}${score}<span>${off}</span></div></div>`;
+}
+function renderTripTab(container){
+  document.getElementById('listViewHeader').querySelector('span').textContent = 'Bathrooms along your route';
+  const t = _trip;
+  const form = `<form id="tripForm" class="trip-form" autocomplete="off">
+      <input id="tripTo" type="search" enterkeyhint="go" placeholder="Where to? City or address" value="${t ? escapeHtml(t.to.label) : ''}" aria-label="Destination">
+      <button type="submit" class="btn btn-primary">Go</button>
+    </form>
+    <div id="tripStatus" class="trip-status" aria-live="polite"></div>`;
+  if(!t){
+    container.innerHTML = form + `<div class="list-empty">Starts from where you are now. You'll get the places within a mile of the road, in order, with when you'd reach each one and whether it will be open then.</div>`;
+    return;
+  }
+  const picks = t.picks;
+  const shown = _tripShowAll ? t.stops.slice(0, 300) : [];
+  container.innerHTML = form +
+    `<div class="trip-summary"><b>${Math.round(t.miles)} mi &middot; ${tripDurText(t.mins)}</b> to ${escapeHtml(t.to.label)}<br>${t.stops.length} place${t.stops.length === 1 ? '' : 's'} within a mile of the road</div>` +
+    `<label class="trip-kids"><input type="checkbox" id="tripKids"${_tripKids ? ' checked' : ''}> Stopping more often (kids, pets) &mdash; every hour instead of 90 min</label>` +
+    (picks.length
+      ? `<div class="trip-head">Suggested stops</div>` + picks.map((st, i) => tripRowHtml(st, i + 1)).join('')
+      : `<div class="list-empty">${t.mins < 80 ? 'A short trip, so no planned stops. Everything along the way is below.' : 'No good stops found at the usual spacing. Everything along the way is below.'}</div>`) +
+    `<button type="button" class="trip-all-btn" id="tripAll">${_tripShowAll ? 'Hide' : 'Show'} all ${t.stops.length} along the way</button>` +
+    shown.map(st => tripRowHtml(st, 0)).join('') +
+    (_tripShowAll && t.stops.length > 300 ? `<div class="list-empty">Showing the first 300.</div>` : '') +
+    `<div class="trip-foot">Times are estimates from the route and your phone's clock. Public restrooms show only in areas you've viewed on the map.</div>` +
+    `<button type="button" class="trip-clear" id="tripClear">Clear trip</button>`;
+}
+document.getElementById('listViewItems')?.addEventListener('submit', (e) => {
+  if(e.target.id !== 'tripForm') return;
+  e.preventDefault();
+  const q = (document.getElementById('tripTo').value || '').trim();
+  if(q) planTrip(q);
+});
+document.getElementById('listViewItems')?.addEventListener('change', (e) => {
+  if(e.target.id !== 'tripKids') return;
+  _tripKids = e.target.checked;
+  tripRepick();
+  renderTripTab(document.getElementById('listViewItems'));
+});
+document.getElementById('listViewItems')?.addEventListener('click', (e) => {
+  if(e.target.closest('#tripAll')){ _tripShowAll = !_tripShowAll; renderTripTab(document.getElementById('listViewItems')); return; }
+  if(e.target.closest('#tripClear')){ clearTrip(); track('trip_plan', { outcome:'cleared' }); renderTripTab(document.getElementById('listViewItems')); }
+});
+
+async function buildSavedList(container){
+  const ids = [...savedSpots].reverse();   // newest first until we know where you are
+  document.getElementById('listViewHeader').querySelector('span').textContent = 'Saved places';
+  if(!ids.length){
+    container.innerHTML = `<div class="list-empty">Nothing saved yet. Open a place and tap <b>${ico('star')} Save</b> to keep it here &mdash; handy for the stops you use every week.</div>`;
+    return;
+  }
+  const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos : currentListPosition;
+  let rows = ids.map(id => locationsById[id]).filter(Boolean).map(loc => ({ loc, dist: pos ? milesBetween(pos.lat, pos.lng, loc.lat, loc.lng) : null }));
+  if(pos) rows.sort((a, b) => a.dist - b.dist);
+  const missing = ids.length - rows.length;
+  container.innerHTML = rows.map(({loc, dist}) => listRowHtml(loc, dist)).join('') +
+    (missing ? `<div class="list-empty">${missing} saved place${missing === 1 ? ' is' : 's are'} in an area that hasn't loaded yet &mdash; pan the map there and it will show.</div>` : '');
+}
 async function buildListView(){
   const container = document.getElementById('listViewItems');
+  syncListTabs();
+  if(_listTab === 'saved'){ await buildSavedList(container); return; }
+  if(_listTab === 'trip'){ renderTripTab(container); return; }
   container.innerHTML = '<div style="padding:16px;color:#999;">Finding your location…</div>';
 
   // Nearest-first, so it needs the user's location. Reuse a recent fix, else request one.
@@ -7894,7 +8392,9 @@ async function buildListView(){
     .slice(0, NEAREST_COUNT);
 
   document.getElementById('listViewHeader').querySelector('span').textContent = 'Closest bathrooms';
-  container.innerHTML = nearest.map(({loc,dist}) => {
+  container.innerHTML = nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
+}
+function listRowHtml(loc, dist){
     const open = isLocationOpenNow(loc);
     /* null covers two different things and they must not read the same. Either we have no hours
      * at all, or we have hours but the location is too far away for the device clock to judge
@@ -7924,9 +8424,9 @@ async function buildListView(){
      * which is the only job the name was doing. Where a record has no address, the name is the
      * fallback rather than leaving the row with nothing but a chip. */
     const primary = loc.addr || loc.n || '';
-    return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta"><span>📍 ${dist.toFixed(1)} mi</span><span>${status}</span></div></div>`;
-  }).join('');
+    return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div></div>`;
 }
+
 document.getElementById('listViewToggle').addEventListener('click',()=>{buildListView();document.getElementById('listViewPanel').classList.add('show');document.body.classList.add('list-open');});
 document.getElementById('listViewClose').addEventListener('click',()=>{document.getElementById('listViewPanel').classList.remove('show');document.body.classList.remove('list-open');suppressNextLocateClick=true;setTimeout(()=>{suppressNextLocateClick=false;},400);});
 
@@ -7985,6 +8485,8 @@ function applyAuthVisibility(){
   }
 
   renderChainKey();
+  // Must-have filters follow the same gate: they apply, and show, only when signed in.
+  if(typeof renderMustHaves === 'function'){ renderMustHaves(); if(mustHaves.size) applyFilters(); }
 }
 
 function updateAccountUI(){
@@ -8025,6 +8527,7 @@ function openAccountPanel(mode){
 
   if(isLoggedIn()){
     renderAccountSheet();
+    loadLeaderboard();
     /* Always open on the front. Without this the card keeps whichever face it was left on, so
      * reopening the passport could land you on the stats reverse with no explanation. No height
      * call any more — the grid sizes both faces on its own. */

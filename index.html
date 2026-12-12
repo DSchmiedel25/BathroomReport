@@ -216,8 +216,12 @@
 </div>
 <div id="topLeftControls">
 <div id="chainKey">
-<button id="chainKeyPill" aria-expanded="false" aria-controls="chainKeyPanel"><svg class="ico" aria-hidden="true"><use href="#i-filter"></use></svg> Filter <span id="chainKeyCount"></span> <span id="chainKeyArrow" aria-hidden="true">▾</span></button>
+<button id="chainKeyPill" aria-expanded="false" aria-controls="chainKeyPanel"><svg class="ico" aria-hidden="true"><use href="#i-filter"></use></svg> Filter <span id="chainKeyCount"></span> <span id="mustBadge" hidden></span> <span id="chainKeyArrow" aria-hidden="true">▾</span></button>
+<div id="mustBar" hidden><span class="mb-text"></span><button type="button" id="mustBarClear" aria-label="Clear filters">&times;</button></div>
 <div id="chainKeyPanel">
+<div class="ck-head">Must have</div>
+<div id="mustHaveList" class="ck-must" role="group" aria-label="Must have"></div>
+<div class="ck-dots-key" aria-hidden="true"><i class="br-score br-score--good"></i>4&#9733;+ <i class="br-score br-score--ok"></i>3&#9733;+ <i class="br-score br-score--poor"></i>under 3&#9733; <span>faded: not rated in 6 months</span></div>
 <div class="ck-head" id="chainKeyAreaHead">In this area</div>
 <div class="ck-scrollwrap" id="chainKeyScrollWrap"><div id="chainKeyAreaList"></div></div>
 <div class="ck-signin-note" id="chainKeySigninNote" hidden>Sign in to filter by place</div>
@@ -304,6 +308,11 @@
 <div id="listViewHeader">
 <span>All Locations</span>
 <button id="listViewClose" aria-label="Close list">✕</button>
+</div>
+<div id="listTabs" role="tablist" aria-label="List" hidden>
+<button type="button" role="tab" data-tab="near" class="on" aria-selected="true">Closest</button>
+<button type="button" role="tab" data-tab="saved" aria-selected="false">Saved <span id="listSavedCount"></span></button>
+<button type="button" role="tab" data-tab="trip" aria-selected="false">Trip</button>
 </div>
 <div id="listViewItems"></div>
 </div>
@@ -457,10 +466,19 @@ This is tracked on this device only. Log in to sync it across devices.
 </p>
 <div id="recentStops" hidden></div>
 <div id="bathroomPassportBody"></div>
+<!-- Top raters. Logic in app.js (search: Top raters). -->
+<div id="leaderboardSection" hidden>
+<div class="plate lb-plate"><span>Top raters</span><i></i></div>
+<div class="lb-tabs" role="tablist" aria-label="Leaderboard period">
+<button type="button" role="tab" data-lb="month" class="on" aria-selected="true">This month</button>
+<button type="button" role="tab" data-lb="all" aria-selected="false">All time</button>
+</div>
+<div id="leaderboardList"></div>
+<div id="leaderboardYou"></div>
+</div>
 <div id="achievementsSection">
 <div id="achievementsList"></div>
 </div>
-
 <button class="acct-signout" id="logOutBtn">Log out</button>
 </div>
 </div>
@@ -674,7 +692,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.60.0">v2.60.0 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.61.0">v2.61.0 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
@@ -848,6 +866,7 @@ This is tracked on this device only. Log in to sync it across devices.
 <span class="br-pin br-pin--legend" aria-hidden="true"></span><b>Solid: open now</b>
 <span class="br-pin br-pin--legend br-pin--unknown" aria-hidden="true"></span><b>Faded with a dashed ring: we don't have today's hours</b>
 <span class="br-pin br-pin--legend br-pin--closed" aria-hidden="true"></span><b>Slashed: closed now (hidden unless you turn off "Hide confirmed closed")</b>
+<span class="br-pin br-pin--legend" aria-hidden="true"><i class="br-score br-score--good"></i></span><b>Dot in the corner: the community rating. Green 4&#9733; and up, amber 3&#9733;, red under 3&#9733;. Faded if nobody has rated it in six months.</b>
 </div>
 <p>We never mark a place closed on a guess.</p>
 </section>

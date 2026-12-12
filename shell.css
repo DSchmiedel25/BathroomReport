@@ -1618,3 +1618,131 @@ html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#
 #recentStops .rs-name b, #recentStops .rs-name small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #recentStops .rs-name small{ font-size:12px; opacity:.7; }
 #recentStops .rs-go{ font-size:12px; font-weight:800; padding:4px 10px; border-radius:99px; background:#00c244; color:#fff; }
+
+/* ===== Score dots and Must-have filters (app.js ▸ Map summary / Must have) ================ */
+.br-score{
+  position:absolute; right:-4px; top:-4px; width:11px; height:11px; box-sizing:border-box;
+  border-radius:50%; border:2px solid #fff; box-shadow:0 1px 2px rgba(0,0,0,.5);
+  pointer-events:none; z-index:2;
+}
+.br-score--good{ background:#00c244; }
+.br-score--ok{ background:#f5b301; }
+.br-score--poor{ background:#e0533d; }
+.br-score--stale{ opacity:.5; }
+/* The diamond's dot sits inside the rotated square in the legend, so un-rotate it there. */
+.br-pin--legend .br-score{ right:-5px; top:-5px; }
+.ck-must{ display:flex; flex-wrap:wrap; gap:6px; padding:6px 10px 8px; }
+.mh-chip{
+  border:1px solid var(--shell-line); background:transparent; color:var(--shell-ink);
+  border-radius:99px; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  min-height:32px;
+}
+.mh-chip.on{ background:#00c244; border-color:#00c244; color:#fff; }
+.ck-dots-key{
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:0 12px 8px;
+  font-size:11px; color:var(--shell-muted); font-weight:700;
+}
+.ck-dots-key .br-score{ position:static; display:inline-block; width:10px; height:10px; box-shadow:0 0 2px rgba(0,0,0,.5); }
+.ck-dots-key span{ flex-basis:100%; font-weight:600; }
+#mustBadge{
+  display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px;
+  border-radius:99px; background:#00c244; color:#fff; font-size:11.5px; font-weight:800;
+}
+#mustBadge[hidden]{ display:none; }
+#mustBar{
+  display:flex; align-items:center; gap:6px; margin-top:6px; max-width:min(260px, calc(100vw - 24px));
+  background:#00c244; color:#fff; border-radius:12px; padding:4px 4px 4px 10px;
+  font-size:12px; font-weight:800; box-shadow:var(--shell-shadow);
+}
+#mustBar[hidden], #chainKeyPill[aria-expanded="true"] ~ #mustBar{ display:none; }
+#mustBar .mb-text{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#mustBarClear{ border:0; background:rgba(255,255,255,.22); color:#fff; width:26px; height:26px; border-radius:50%; font-size:17px; line-height:1; cursor:pointer; flex:none; }
+
+/* ===== Saved places (app.js ▸ Saved places) ============================================== */
+.popup-subactions .save-spot-btn .ico{ width:16px; height:16px; }
+.popup-subactions .save-spot-btn.on{ color:#c98a00; border-color:#f5b301; }
+.popup-subactions .save-spot-btn.on .ico{ fill:#f5b301; color:#f5b301; }
+#listTabs{ display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--shell-line, rgba(127,127,127,.25)); }
+#listTabs[hidden]{ display:none; }
+#listTabs button{
+  flex:1; min-height:36px; border-radius:10px; border:1px solid var(--shell-line, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+}
+#listTabs button.on{ background:#00c244; border-color:#00c244; color:#fff; }
+#listSavedCount:empty{ display:none; }
+#listSavedCount{ display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:99px; background:rgba(127,127,127,.25); font-size:11.5px; }
+#listTabs button.on #listSavedCount{ background:rgba(255,255,255,.28); }
+.list-empty{ padding:20px 18px; color:var(--muted); line-height:1.5; font-size:13.5px; text-align:center; }
+.list-empty .ico{ width:14px; height:14px; vertical-align:-2px; }
+.list-saved{ color:#c98a00; font-weight:800; }
+.list-saved .ico{ width:12px; height:12px; vertical-align:-1px; fill:#f5b301; }
+/* Four sub-actions (Save, Share, Report, Hide — signed in) do not fit one row on a phone card;
+   "Hide" was cut off. Two by two instead. Signed out there are two, and they stay in one row. */
+.popup-subactions:has(> :nth-child(4)){ display:grid; grid-template-columns:1fr 1fr; }
+
+/* ===== Top raters (app.js ▸ Leaderboard) ================================================== */
+#leaderboardSection[hidden]{ display:none; }
+#leaderboardSection .lb-plate{ margin-top:16px; }
+#leaderboardSection{ margin-bottom:6px; }
+.lb-tabs{ display:flex; gap:6px; margin:6px 0 8px; }
+.lb-tabs button{
+  flex:1; min-height:34px; border-radius:10px; border:1px solid var(--panel-border, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:800; cursor:pointer;
+}
+.lb-tabs button.on{ background:var(--accent, #2ea1aa); border-color:var(--accent, #2ea1aa); color:#fff; }
+.lb-row{ display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--panel-border, rgba(127,127,127,.2)); font-size:14px; }
+.lb-rank, .lb-medal{ flex:none; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:800; font-size:12.5px; }
+.lb-rank{ opacity:.65; }
+.lb-medal-1{ background:#f5b301; color:#3a2a00; }
+.lb-medal-2{ background:#c9ced6; color:#2a2f36; }
+.lb-medal-3{ background:#d08a4e; color:#3a1f08; }
+.lb-name{ flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-count{ flex:none; font-size:12.5px; opacity:.75; font-weight:700; }
+.lb-mine{ background:rgba(0,194,68,.12); border-radius:10px; }
+.lb-you{ margin-top:8px; border-bottom:0; }
+.lb-empty, .lb-hint{ padding:10px 4px; font-size:13px; opacity:.75; line-height:1.45; }
+.lb-hint{ padding-top:4px; }
+
+/* ===== Trip: bathrooms along your route (app.js ▸ Trip) =================================== */
+#listTabs button[hidden]{ display:none; }
+.trip-form{ display:flex; gap:8px; padding:12px 12px 4px; }
+.trip-form input{
+  flex:1; min-width:0; font:inherit; font-size:16px; padding:10px 12px; border-radius:10px;
+  border:1px solid var(--shell-line, rgba(127,127,127,.35)); background:var(--shell-chrome, #fff); color:inherit;
+}
+.trip-form .btn{ flex:none; min-width:64px; }
+.trip-status{ min-height:1.2em; padding:2px 14px 4px; font-size:13px; font-weight:600; color:var(--muted); }
+.trip-status.err{ color:#e0533d; }
+.trip-summary{ padding:4px 14px 8px; font-size:13.5px; line-height:1.45; }
+.trip-kids{ display:flex; gap:8px; align-items:flex-start; padding:4px 14px 10px; font-size:13px; line-height:1.35; }
+.trip-kids input{ width:18px; height:18px; flex:none; margin-top:1px; accent-color:#00c244; }
+.trip-head{ padding:10px 14px 4px; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.trip-item{ position:relative; }
+.trip-num{
+  float:right; width:24px; height:24px; border-radius:50%; background:#2ea1aa; color:#fff;
+  display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; margin-left:8px;
+}
+.trip-open{ color:#00a83a; font-weight:700; }
+.trip-shut{ color:#e0533d; font-weight:700; }
+.trip-score{ font-weight:800; }
+.trip-score--good{ color:#00a83a; } .trip-score--ok{ color:#c98a00; } .trip-score--poor{ color:#e0533d; }
+.trip-all-btn, .trip-clear{
+  display:block; width:calc(100% - 24px); margin:10px 12px; min-height:40px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--shell-line, rgba(127,127,127,.35)); background:transparent; color:inherit; font:inherit; font-size:13.5px; font-weight:800;
+}
+.trip-clear{ color:#e0533d; border-color:rgba(224,83,61,.5); margin-bottom:18px; }
+.trip-foot{ padding:6px 14px; font-size:11.5px; color:var(--muted); line-height:1.4; }
+.trip-pick-pin{
+  width:24px; height:24px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:#2ea1aa;
+  border:2px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center;
+  color:#fff; font:800 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.trip-pick-pin{ text-indent:0; }
+.trip-pick-pin::before{ content:none; }
+
+/* ===== Still to earn: folded (app.js ▸ renderBathroomPassport) ============================ */
+.stamp-todo-wrap > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; -webkit-tap-highlight-color:transparent; min-height:40px; }
+.stamp-todo-wrap > summary::-webkit-details-marker{ display:none; }
+.stamp-todo-wrap .todo-count{ display:inline-block; min-width:18px; padding:0 6px; margin-left:4px; border-radius:99px; background:rgba(127,127,127,.2); font-size:11px; letter-spacing:0; }
+.stamp-todo-wrap .todo-chev{ width:12px; height:8px; flex:none; opacity:.7; transition:transform .2s ease; }
+.stamp-todo-wrap[open] .todo-chev{ transform:rotate(180deg); }

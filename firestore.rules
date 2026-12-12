@@ -472,10 +472,15 @@ service cloud.firestore {
        * 500. Entries can't be type-checked (rules can't loop over a list), and don't need to be:
        * an id that matches no location simply hides nothing. */
       allow write: if signedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['travelMode', 'stripPicks', 'hiddenSpots'])
+        && request.resource.data.keys().hasOnly(['travelMode', 'stripPicks', 'hiddenSpots', 'savedSpots'])
         && (!('hiddenSpots' in request.resource.data) || (
              request.resource.data.hiddenSpots is list
              && request.resource.data.hiddenSpots.size() <= 500
+           ))
+        // savedSpots: the places this person saved ("Save" on a card). Same shape as hiddenSpots.
+        && (!('savedSpots' in request.resource.data) || (
+             request.resource.data.savedSpots is list
+             && request.resource.data.savedSpots.size() <= 200
            ))
         && (!('travelMode' in request.resource.data)
             || request.resource.data.travelMode in ['road', 'foot'])
@@ -740,10 +745,8 @@ service cloud.firestore {
     // ============================================================
     //  Leaderboard + user stats (server-derived, read-only to clients)
     // ============================================================
-    // Reserved for a server-derived leaderboard. NOTE: no Cloud Function currently writes these —
-    // only recomputeBathroomAggregate and recomputeHourStatus are deployed. The rules stay closed
-    // (write:false) so that when a writer is added it must be server-side with admin privileges,
-    // and no client can populate them in the meantime.
+    // Written only by recomputeBathroomAggregate (updateRaterStats) and the admin rebuild, both
+    // with the Admin SDK. leaderboard/top publishes usernames and counts only, never uids.
     match /leaderboard/{id} {
       allow read: if true;
       allow write: if false;
@@ -957,7 +960,8 @@ service cloud.firestore {
         && request.resource.data.token.size() <= 200;
     }
     match /public/{docId} {
-      allow read: if docId in ['supporters', 'thanks'];
+      // pins: the map summary (score dots + filter facts), written only by the rating trigger.
+      allow read: if docId in ['supporters', 'thanks', 'pins'];
       // An admin may take a name off the thank-you list (FlushPanel ▸ Supporters). Removal only:
       // the update may touch nothing but `names`, and may not add a key that was not there.
       allow update: if isAdmin() && docId == 'thanks'
