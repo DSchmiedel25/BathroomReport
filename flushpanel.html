@@ -423,6 +423,11 @@
         <span class="sub" id="mm_msg" style="margin-left:10px"></span>
         <div class="sub" id="mm_now" style="margin-top:10px"></div>
       </article>
+      <article class="card">
+        <h3 class="card-title">Thank-you list</h3>
+        <div class="sub" style="margin-bottom:12px">Members at $10+/month who didn&rsquo;t choose private on Ko-fi appear on the support page automatically, and drop off about 5 weeks after their last payment. Remove a name here if it shouldn&rsquo;t be shown.</div>
+        <div id="th_list" class="sub">Loading…</div>
+      </article>
     </section>
 
     <section class="page" data-view="bakereview">
@@ -528,7 +533,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, collectionGroup, getDocs, getDoc, doc, addDoc, setDoc, updateDoc, deleteDoc, arrayRemove, arrayUnion, query, where
+  getFirestore, collection, collectionGroup, getDocs, getDoc, doc, addDoc, setDoc, updateDoc, deleteDoc, arrayRemove, arrayUnion, query, where, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -729,7 +734,7 @@ document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('clic
   if(page === 'tips') loadTips();
   if(page === 'bakereview') loadBakeReview();
   if(page === 'ovreview') loadOverrideReview();
-  if(page === 'supporters') loadSupporterPanel();
+  if(page === 'supporters'){ loadSupporterPanel(); loadThanksList(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }));
 
@@ -750,6 +755,29 @@ async function loadSupporterPanel(){
     $('#mm_dollars').value = m ? String(Math.round(m/100)) : '';
     $('#mm_now').textContent = `So far: $${Math.round(k/100)} from Ko-fi (${Number(d.count)||0} payment${d.count===1?'':'s'}) + $${Math.round(m/100)} extra = $${Math.round((k+m)/100)} of $${Math.round((Number(d.goalCents)||3500)/100)}.`;
   }catch(e){ $('#mm_now').textContent = 'Could not read this month yet.'; }
+}
+async function loadThanksList(){
+  const box = $('#th_list');
+  try{
+    const s = await getDoc(doc(db,'public','thanks'));
+    const names = (s.exists() && s.data().names) || {};
+    const now = Date.now();
+    const rows = Object.entries(names).filter(([k,v]) => v && v.until > now);
+    if(!rows.length){ box.textContent = 'Nobody yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(([k,v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)';
+      const label = document.createElement('span'); label.textContent = '♥ ' + v.n;
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Remove';
+      btn.onclick = async () => {
+        if(!confirm('Take "' + v.n + '" off the thank-you list?')) return;
+        try{ await updateDoc(doc(db,'public','thanks'), { ['names.' + k]: deleteField() }); loadThanksList(); }
+        catch(e){ toast('Remove failed: ' + (e && e.code || e), true); }
+      };
+      row.append(label, btn); box.appendChild(row);
+    });
+  }catch(e){ box.textContent = 'Could not load the list.'; }
 }
 $('#kf_save')?.addEventListener('click', async () => {
   const t = $('#kf_token').value.trim();

@@ -955,8 +955,13 @@ service cloud.firestore {
         && request.resource.data.token.size() <= 200;
     }
     match /public/{docId} {
-      allow read: if docId == 'supporters';
-      allow write: if false;
+      allow read: if docId in ['supporters', 'thanks'];
+      // An admin may take a name off the thank-you list (FlushPanel ▸ Supporters). Removal only:
+      // the update may touch nothing but `names`, and may not add a key that was not there.
+      allow update: if isAdmin() && docId == 'thanks'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['names'])
+        && resource.data.names.keys().hasAll(request.resource.data.names.keys());
+      allow create, delete: if false;
     }
 
     // ============================================================

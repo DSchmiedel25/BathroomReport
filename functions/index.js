@@ -875,6 +875,23 @@ async function usernameForUid(uid) {
   return null;
 }
 
+
+/* The thank-you list on support.html: members paying $10/month or more, by the name they gave
+ * Ko-fi, unless they ticked Ko-fi's "make this private". Same 35-day lapse as the badge, and an
+ * admin can remove a name from FlushPanel. public/thanks = {names: {key: {n, until}}}. */
+const THANKS_MIN_CENTS = 1000;
+async function setPublicThanks(key, name, until) {
+  const ref = db.doc('public/thanks');
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const names = (snap.exists && snap.data().names) || {};
+    const now = Date.now();
+    for (const [k, v] of Object.entries(names)) if (!(v && v.until > now)) delete names[k];
+    names[key] = {n: String(name).trim().slice(0, 40), until};
+    tx.set(ref, {names, updatedAt: now});
+  });
+}
+
 exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) => {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
   const d = parseKofi(req);
@@ -904,8 +921,14 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
   if (!fresh || !isSub) { res.status(200).send('ok'); return; }
 
   const email = typeof d.email === 'string' ? d.email.trim().toLowerCase() : '';
-  if (!looksLikeEmail(email)) { res.status(200).send('ok'); return; }
   const until = paidAt + SUPPORTER_GRACE_MS;
+  const isPublic = !(d.is_public === false || d.is_public === 'false');
+  const shownName = typeof d.from_name === 'string' ? d.from_name.trim() : '';
+  if (cents >= THANKS_MIN_CENTS && isPublic && shownName) {
+    try { await setPublicThanks(hashToken(email || shownName.toLowerCase()).slice(0, 16), shownName, until); }
+    catch (e) { console.error('thanks list update failed', e && e.message); }
+  }
+  if (!looksLikeEmail(email)) { res.status(200).send('ok'); return; }
   const supRef = db.doc(`kofiSupporters/${hashToken(email)}`);
   const snap = await supRef.get();
   const cur = snap.exists ? snap.data() : {};

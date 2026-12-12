@@ -138,6 +138,13 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 .meter .m-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:10px}
 .meter .m-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#0f7a52,#3ed89a);transition:width .8s ease}
 .meter .m-note{margin-top:8px;font-size:13px;opacity:.8}
+.thanks{margin:26px 0 8px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.thanks[hidden]{display:none}
+.thanks h3{margin:0 0 4px}
+.thanks p{margin:0 0 12px;font-size:14px;opacity:.8}
+.thanks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.thanks li{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px}
+.thanks li::before{content:"\2665";color:#ff4d6d;margin-right:6px}
 </style>
 <!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
      same session as the map — this page is where the shop and tip links live, and without a
@@ -269,6 +276,32 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 </div>
 
 <p class="pledge"><b>Rather not spend anything?</b> Tell someone. A share does more than a tip &mdash; a tip buys a thousand addresses, a person who tells three friends builds the thing that makes them worth having. Then rate a bathroom, confirm a store&rsquo;s hours, send in a place that&rsquo;s missing. That&rsquo;s the part I can&rsquo;t buy.</p>
+
+<div class="thanks" id="thanks" hidden>
+  <h3>Thank you, Map Makers</h3>
+  <p>These people chip in $10 or more every month to keep the map checked and free.</p>
+  <ul id="thanksList"></ul>
+</div>
+<script>
+fetch('https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/thanks')
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(j){
+    var m = j && j.fields && j.fields.names && j.fields.names.mapValue && j.fields.names.mapValue.fields;
+    if(!m) return;
+    var now = Date.now(), out = [];
+    Object.keys(m).forEach(function(k){
+      var f = m[k].mapValue && m[k].mapValue.fields; if(!f) return;
+      var until = Number(f.until && (f.until.integerValue || f.until.doubleValue)) || 0;
+      var n = f.n && f.n.stringValue;
+      if(n && until > now) out.push(n);
+    });
+    if(!out.length) return;
+    out.sort(function(a,b){ return a.localeCompare(b); });
+    var ul = document.getElementById('thanksList');
+    out.forEach(function(n){ var li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+    document.getElementById('thanks').hidden = false;
+  }).catch(function(){});
+</script>
 
 <h2>The promise</h2>
 <p><b>No ads, ever.</b> Not banners, not sponsored pins, not a chain paying to look cleaner than it is. The moment a business can pay to change what the map says, the map is worthless. That&rsquo;s the whole reason this page exists.</p>
