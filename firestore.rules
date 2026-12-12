@@ -930,6 +930,21 @@ service cloud.firestore {
 
 
     // ============================================================
+    //  Supporters (Ko-fi). Written only by the kofiWebhook / claimSupporter Cloud Functions.
+    //  supportStats/{YYYY-MM} feeds the "this month: $X of $Y" meter; public/supporters is the
+    //  list of usernames that get the supporter badge. kofiSupporters and kofiPayments hold
+    //  payment records and are covered by the default deny below: no client can read them.
+    // ============================================================
+    match /supportStats/{month} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /public/{docId} {
+      allow read: if docId == 'supporters';
+      allow write: if false;
+    }
+
+    // ============================================================
     //  Default deny — anything not listed above is inaccessible
     // ============================================================
     match /{document=**} {

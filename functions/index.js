@@ -787,3 +787,169 @@ exports.creditVerifiedHours = onDocumentWritten('hourStatus/{storeId}', async (e
   ]);
   await ledgerRef.set({ uids: winners, updatedAt: Date.now() }, { merge: true });
 });
+
+/* ===========================================================================
+ *  SUPPORTERS — Ko-fi payments feed the "Keep this free" meter and the supporter badge.
+ *
+ *  kofiWebhook   Ko-fi POSTs here on every tip, membership payment and shop order. It
+ *                  1. adds the amount to supportStats/{YYYY-MM}, which the support page and the
+ *                     in-app ask read to draw "this month: $X of $Y covered";
+ *                  2. for a MEMBERSHIP payment, extends that member's supporter status to 35
+ *                     days from the payment. Ko-fi only reports payments, never cancellations, so
+ *                     the badge lapses on its own a few days after a missed month.
+ *                  3. the first time it sees a member (or while they have not claimed yet), it
+ *                     emails them a one-tap link that attaches the badge to their app account.
+ *                     App accounts are usernames, not emails, so the email Ko-fi has cannot be
+ *                     matched to an account any other way — and the link proves the person
+ *                     tapping it reads that inbox.
+ *  claimSupporter  The app calls this with the token from that link while signed in.
+ *
+ *  Data:
+ *    supportStats/{YYYY-MM}  public read. kofiCents, count, and manualCents (set by hand in the
+ *                            console for shirt profit or Cash App, which Ko-fi never sees).
+ *    kofiSupporters/{hash}   server only. Keyed by sha256 of the lower-cased email, so the
+ *                            address itself is never stored.
+ *    kofiPayments/{msgId}    server only. Dedupe: Ko-fi retries with the same message_id.
+ *    public/supporters       public read. {names: {usernameLower: untilMillis}} — the one small
+ *                            document the app reads to put a badge beside a supporter's name.
+ *
+ *  Set once:  firebase functions:secrets:set KOFI_VERIFICATION_TOKEN
+ *             (Ko-fi ▸ More ▸ API ▸ Webhooks shows the token; the webhook URL is this function's.)
+ * ========================================================================= */
+const {onRequest} = require('firebase-functions/v2/https');
+const KOFI_VERIFICATION_TOKEN = defineSecret('KOFI_VERIFICATION_TOKEN');
+const SUPPORTER_GRACE_MS = 35 * 24 * 60 * 60 * 1000;
+const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+const monthKey = (ms) => {
+  const d = new Date(ms);
+  // Eastern time, so "this month" flips when it does for the person running the app.
+  const s = d.toLocaleString('en-CA', {timeZone: 'America/New_York', year: 'numeric', month: '2-digit'});
+  return s.slice(0, 7);   // "2026-12"
+};
+
+function parseKofi(req) {
+  const b = req.body || {};
+  let raw = typeof b.data === 'string' ? b.data : null;
+  if (!raw && typeof b === 'string') {
+    try { raw = new URLSearchParams(b).get('data'); } catch (e) { raw = null; }
+  }
+  if (raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
+  return (b && typeof b === 'object' && b.verification_token) ? b : null;
+}
+
+/* Who is a supporter right now, by username. Expired entries are dropped whenever the list is
+ * rewritten, so it stays the size of the current supporter count. */
+async function setPublicSupporter(username, until) {
+  const ref = db.doc('public/supporters');
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const names = (snap.exists && snap.data().names) || {};
+    const now = Date.now();
+    for (const [k, v] of Object.entries(names)) if (!(v > now)) delete names[k];
+    if (username) names[String(username).toLowerCase().slice(0, 40)] = until;
+    tx.set(ref, {names, updatedAt: now});
+  });
+}
+
+async function usernameForUid(uid) {
+  try {
+    const u = await db.doc(`users/${uid}`).get();
+    const n = u.exists && u.data().username;
+    if (typeof n === 'string' && n.trim()) return n.trim();
+  } catch (e) { /* fall through */ }
+  try {
+    const {getAuth} = require('firebase-admin/auth');
+    const rec = await getAuth().getUser(uid);
+    if (rec.displayName) return rec.displayName;
+    if (rec.email) return rec.email.split('@')[0];
+  } catch (e) { /* none */ }
+  return null;
+}
+
+exports.kofiWebhook = onRequest({secrets: [KOFI_VERIFICATION_TOKEN, RESEND_API_KEY]}, async (req, res) => {
+  if (req.method !== 'POST') { res.status(405).send('POST only'); return; }
+  const d = parseKofi(req);
+  const expected = KOFI_VERIFICATION_TOKEN.value();
+  if (!d || !expected || d.verification_token !== expected) { res.status(401).send('bad token'); return; }
+
+  const msgId = String(d.message_id || d.kofi_transaction_id || '').slice(0, 120);
+  if (!msgId) { res.status(400).send('no id'); return; }
+  const payRef = db.doc(`kofiPayments/${fsId(msgId)}`);
+
+  const paidAt = Date.parse(d.timestamp) || Date.now();
+  const cents = Math.max(0, Math.round(parseFloat(d.amount) * 100) || 0);
+  const isSub = d.is_subscription_payment === true || d.is_subscription_payment === 'true' || d.type === 'Subscription';
+
+  // Count each Ko-fi message exactly once, however often it is retried.
+  const fresh = await db.runTransaction(async (tx) => {
+    const seen = await tx.get(payRef);
+    if (seen.exists) return false;
+    tx.set(payRef, {at: paidAt, cents, currency: d.currency || null, type: d.type || null, sub: isSub});
+    tx.set(db.doc(`supportStats/${monthKey(paidAt)}`), {
+      kofiCents: FieldValue.increment(cents),
+      count: FieldValue.increment(1),
+      updatedAt: Date.now(),
+    }, {merge: true});
+    return true;
+  });
+  if (!fresh || !isSub) { res.status(200).send('ok'); return; }
+
+  const email = typeof d.email === 'string' ? d.email.trim().toLowerCase() : '';
+  if (!looksLikeEmail(email)) { res.status(200).send('ok'); return; }
+  const until = paidAt + SUPPORTER_GRACE_MS;
+  const supRef = db.doc(`kofiSupporters/${hashToken(email)}`);
+  const snap = await supRef.get();
+  const cur = snap.exists ? snap.data() : {};
+  const patch = {until: Math.max(until, cur.until || 0), tier: d.tier_name || cur.tier || null, lastPaidAt: paidAt};
+
+  if (cur.claimedUid) {
+    await supRef.set(patch, {merge: true});
+    const name = await usernameForUid(cur.claimedUid);
+    if (name) await setPublicSupporter(name, patch.until);
+    res.status(200).send('ok');
+    return;
+  }
+
+  // Not linked to an app account yet: (re)send the one-tap link, at most once a week.
+  const lastMail = cur.claimMailedAt || 0;
+  if (Date.now() - lastMail > 7 * 24 * 60 * 60 * 1000) {
+    const token = crypto.randomBytes(24).toString('base64url');
+    patch.claimHash = hashToken(token);
+    patch.claimExpires = Date.now() + CLAIM_TTL_MS;
+    patch.claimMailedAt = Date.now();
+    await supRef.set(patch, {merge: true});
+    const name = escapeHtml(String(d.from_name || 'there').slice(0, 60));
+    const link = `${SITE}/?supporter=${encodeURIComponent(token)}`;
+    try {
+      await sendMail(RESEND_API_KEY.value(), email, 'Thanks for keeping Bathroom Report free',
+        `<p>Hi ${name},</p>
+         <p>Thank you for becoming a monthly supporter. It goes straight into checking addresses and keeping the map right.</p>
+         <p>Want the supporter badge next to your name in the app? Open this link on the phone you use Bathroom Report on, signed in to your account:</p>
+         <p><a href="${link}">${link}</a></p>
+         <p>The link works for 30 days. The badge stays as long as your membership does.</p>
+         <p>— Dave, Bathroom Report</p>`);
+    } catch (e) { /* logged in sendMail; the payment is still counted */ }
+  } else {
+    await supRef.set(patch, {merge: true});
+  }
+  res.status(200).send('ok');
+});
+
+exports.claimSupporter = onCall({cors: true}, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid || req.auth.token.firebase?.sign_in_provider === 'anonymous') {
+    throw new HttpsError('unauthenticated', 'Sign in first');
+  }
+  const token = req.data && typeof req.data.token === 'string' ? req.data.token : '';
+  if (!token || token.length > 100) throw new HttpsError('invalid-argument', 'Bad link');
+  const q = await db.collection('kofiSupporters').where('claimHash', '==', hashToken(token)).limit(1).get();
+  if (q.empty) throw new HttpsError('not-found', 'This link has already been used or is not valid');
+  const ref = q.docs[0].ref;
+  const sup = q.docs[0].data();
+  if (!(sup.claimExpires > Date.now())) throw new HttpsError('deadline-exceeded', 'This link has expired');
+  await ref.set({claimedUid: uid, claimedAt: Date.now(), claimHash: FieldValue.delete(), claimExpires: FieldValue.delete()}, {merge: true});
+  const name = await usernameForUid(uid);
+  if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until);
+  return {ok: true, until: sup.until || 0};
+});

@@ -129,6 +129,15 @@ html[data-theme="dark"] .rrow.cost .amt{color:#4fd18b}
 html[data-theme="dark"] .btn.quiet,
 html[data-theme="dark"] .back{color:var(--ink)}
 html[data-theme="dark"] .tees a{color:var(--ink)}
+/* This month's meter. Drawn only when supportStats/{month} exists (the Ko-fi webhook makes it),
+   so it never shows $0 just because nothing is connected. */
+.meter{margin:22px 0 6px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.meter[hidden]{display:none}
+.meter .m-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.meter .m-top small{font-weight:500;opacity:.75}
+.meter .m-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:10px}
+.meter .m-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#0f7a52,#3ed89a);transition:width .8s ease}
+.meter .m-note{margin-top:8px;font-size:13px;opacity:.8}
 </style>
 <!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
      same session as the map — this page is where the shop and tip links live, and without a
@@ -202,6 +211,33 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 
 <p>Nothing here is bulk-imported and left alone. Casey&rsquo;s went from 1,500 records to 2,400 real ones. Kwik Trip went <em>down</em> by 500 when double-counted stores got cleaned out. That work is the product, and it&rsquo;s the only part with a bill attached.</p>
 
+<div class="meter" id="monthMeter" hidden>
+  <div class="m-top"><span id="mmLabel">This month</span><small id="mmGoal"></small></div>
+  <div class="m-bar"><div class="m-fill" id="mmFill"></div></div>
+  <div class="m-note">The goal is roughly what it takes to check the next thousand places and keep the lights on: about $30 in address checks, plus hosting and the domain.</div>
+</div>
+<script>
+(function(){
+  var d=new Date(), key;
+  try{ key=d.toLocaleString('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit'}).slice(0,7); }
+  catch(e){ key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+  var month=new Date(key+'-15T12:00:00').toLocaleString(undefined,{month:'long'});
+  fetch('https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/supportStats/'+key)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if(!j || !j.fields) return;
+      var n=function(f){ if(!f) return 0; return Number(f.integerValue!=null?f.integerValue:f.doubleValue)||0; };
+      var cents=n(j.fields.kofiCents)+n(j.fields.manualCents);
+      var goal=n(j.fields.goalCents)||3500;
+      var pct=Math.max(0,Math.min(100,Math.round(cents/goal*100)));
+      document.getElementById('mmLabel').textContent=month+': $'+Math.round(cents/100)+' of $'+Math.round(goal/100)+' covered';
+      document.getElementById('mmGoal').textContent=pct>=100?'Covered. Thank you.':pct+'%';
+      document.getElementById('monthMeter').hidden=false;
+      requestAnimationFrame(function(){ document.getElementById('mmFill').style.width=pct+'%'; });
+    }).catch(function(){});
+})();
+</script>
+
 <h2>Three ways to help</h2>
 
 <div class="opt">
@@ -219,9 +255,11 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 </div>
 
 <div class="opt">
-  <h3>Leave a tip</h3>
+  <h3>Leave a tip, or make it monthly</h3>
   <p>One-time, no account needed, Apple Pay works. $30 funds the next thousand verified addresses &mdash; and I&rsquo;ll post which ones.</p>
+  <p>Go monthly and you get a <b style="color:#ff4d6d">&hearts;</b> beside your name in the app, on your passport and on every place you rate. After your first payment you&rsquo;ll get an email with a link that adds it to your account.</p>
   <a class="btn teal" href="https://ko-fi.com/bathroomreport" target="_blank" rel="noopener noreferrer">Tip on Ko-fi</a>
+  <a class="btn quiet" href="https://ko-fi.com/bathroomreport/tiers" target="_blank" rel="noopener noreferrer">Support monthly</a>
 </div>
 
 <div class="opt">

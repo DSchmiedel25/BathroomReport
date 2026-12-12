@@ -1614,7 +1614,7 @@ function seasonalNoteHtml(loc){
  * Escaped because it is user-chosen text. */
 function ratedByHtml(agg){
   const who = agg && typeof agg.lastRatedBy === 'string' ? agg.lastRatedBy.trim() : '';
-  return who ? ` by ${escapeHtml(who.slice(0, 40))}` : '';
+  return who ? ` by ${escapeHtml(who.slice(0, 40))}${supporterBadge(who)}` : '';
 }
 
 function accessState(loc){
@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.54.1';
+const BUILD = 'v2.55.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5093,6 +5093,7 @@ function renderBathroomPassport(stats, results){
 
   const setTxt = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
   setTxt('dpName', displayNameFor() || 'You');
+  if(typeof applyOwnSupporterBadge === 'function') applyOwnSupporterBadge();
   setTxt('dpIssued', issued);
   setTxt('dpStamps', `${unlockedCount} / ${OBTAINABLE_COUNT}`);
   setTxt('dpRated', stats.bathroomRatedCount);
@@ -5369,7 +5370,8 @@ async function updateMostRecentBadge(){
      * a handle, carry no username and simply read as they did before rather than showing a
      * placeholder. */
     const who = rec.username ? String(rec.username).slice(0, 40) : '';
-    const credit = who ? `${escapeHtml(who)} rated` : 'Just rated:';
+    try{ await supportersReady; }catch(e){}
+    const credit = who ? `${escapeHtml(who)}${supporterBadge(who)} rated` : 'Just rated:';
     el.innerHTML = `${credit} ${escapeHtml(headline)} — ${relativeTimeFromNow(rec.ts)}`
       + (tappable ? ` ${ico('arrow')}` : '');
     el.classList.toggle('is-tappable', tappable);
@@ -5859,7 +5861,7 @@ function attachStarHandlers(loc){
           is_change: rollback.vote > 0
         });
         if(note) note.textContent = okVote ? 'Saved ✓ — visible to everyone' : 'Save failed — nothing was recorded';
-        if(okVote) maybeShowSupportPrompt();
+        if(okVote) maybeShowSupportPrompt(type);
         /* Advance to the next question, after a beat so the tick and the saved note are seen.
          * Redrawing instantly would make a successful save look like the control had reset. */
         if(okVote && RATING_DIMS.some(d => d.key === type)){
@@ -5981,38 +5983,200 @@ loadAllRatings();
  * handled where the deletion happens, so this is a single query. */
 loadWeeklyRecap();
 
-// One-time support prompt — shown after this identity has rated five different locations.
-// The permanent support link remains available in the Account panel.
-function reviewedLocationCount(){
-  return Object.values(myVoteCache).filter(vote =>
-    vote && ((vote.bathroom || 0) > 0 || (vote.store || 0) > 0)
-  ).length;
+/* ===========================================================================
+ *  SUPPORT — the ask, the monthly meter, and the supporter badge.
+ *
+ *  The old one-time prompt fired after five rated places, but its overlay had dropped out of
+ *  index.html, so it opened nothing and nobody was ever asked. It is replaced by a small card
+ *  that appears at the moments the app has just been useful:
+ *    - a rating has saved, or
+ *    - someone comes BACK to the app after "Find me the closest bathroom" found them one. Never
+ *      on top of the result itself: in that moment they need directions, not a request.
+ *  It waits for the third useful moment, then shows at most once every 45 days. "Not now"
+ *  respects the 45 days; "Don't ask again" ends it. Supporters are never asked.
+ *
+ *  The meter reads supportStats/{YYYY-MM}, kept by the kofiWebhook Cloud Function. It is only
+ *  drawn when that month's document exists, so the app never shows "$0" because the webhook
+ *  is not set up rather than because nobody gave.
+ * ========================================================================= */
+const SUPPORT_GOAL_CENTS = 3500;   // ≈ $30 to check the next 1,000 places + hosting + domain
+const SUPPORT_ASK_COOLDOWN_MS = 45 * 24 * 60 * 60 * 1000;
+const SUPPORT_ASK_MIN_WINS = 3;
+const SUPPORT_PAGE = 'support.html?utm_source=bathroomreport.app&utm_medium=app&utm_campaign=support_ask';
+
+function supportMonthKey(){
+  try{ return new Date().toLocaleString('en-CA', { timeZone:'America/New_York', year:'numeric', month:'2-digit' }).slice(0, 7); }
+  catch(e){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 }
 
-function closeSupportPrompt(){
-  const overlay = document.getElementById('supportPromptOverlay');
-  if(!overlay) return;
-  overlay.classList.remove('show');
-  overlay.setAttribute('aria-hidden', 'true');
+let _supportStatsP = null;
+function getSupportStats(){
+  if(!_supportStatsP) _supportStatsP = (async () => {
+    try{
+      const {db, doc, getDoc} = await fb();
+      const s = await getDoc(doc(db, 'supportStats', supportMonthKey()));
+      if(!s.exists()) return null;
+      const d = s.data() || {};
+      const cents = (Number(d.kofiCents) || 0) + (Number(d.manualCents) || 0);
+      const goal = Number(d.goalCents) > 0 ? Number(d.goalCents) : SUPPORT_GOAL_CENTS;
+      return { cents, goal };
+    }catch(e){ return null; }
+  })();
+  return _supportStatsP;
 }
 
-function maybeShowSupportPrompt(){
-  if(localStorage.getItem('supportPromptShown') === '1') return;
-  if(reviewedLocationCount() < 5) return;
-
-  const overlay = document.getElementById('supportPromptOverlay');
-  if(!overlay) return;
-
-  // Mark it before opening so it never becomes a repeated interruption.
-  localStorage.setItem('supportPromptShown', '1');
-  overlay.classList.add('show');
-  overlay.setAttribute('aria-hidden', 'false');
+/* ---- Supporter badge -------------------------------------------------- */
+let _supporterNames = null;   // Map lower-cased username -> until (ms)
+const supportersReady = (async () => {
+  try{
+    const {db, doc, getDoc} = await fb();
+    const s = await getDoc(doc(db, 'public', 'supporters'));
+    const names = (s.exists() && s.data().names) || {};
+    _supporterNames = new Map(Object.entries(names).map(([k, v]) => [String(k).toLowerCase(), Number(v) || 0]));
+  }catch(e){ _supporterNames = new Map(); }
+})();
+function isSupporter(name){
+  if(!name || !_supporterNames) return false;
+  const until = _supporterNames.get(String(name).trim().toLowerCase());
+  return !!until && until > Date.now();
 }
+function supporterBadge(name){
+  return isSupporter(name)
+    ? `<span class="sup-badge" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter">${ico('heart')}</span>`
+    : '';
+}
+/* Put the badge beside the signed-in person's own name wherever it is shown as plain text. */
+function applyOwnSupporterBadge(){
+  const me = isLoggedIn() ? displayNameFor() : '';
+  ['dpName', 'ssName'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.querySelectorAll('.sup-badge').forEach(b => b.remove());
+    if(me && isSupporter(me)) el.insertAdjacentHTML('beforeend', ' ' + supporterBadge(me));
+  });
+}
+supportersReady.then(applyOwnSupporterBadge);
 
-document.getElementById('supportPromptLater')?.addEventListener('click', closeSupportPrompt);
-document.getElementById('supportPromptLink')?.addEventListener('click', closeSupportPrompt);
-document.getElementById('supportPromptOverlay')?.addEventListener('click', (event) => {
-  if(event.target.id === 'supportPromptOverlay') closeSupportPrompt();
+/* ---- Claiming a badge from the Ko-fi thank-you email ------------------- */
+(function captureSupporterClaim(){
+  try{
+    const u = new URL(location.href);
+    const t = u.searchParams.get('supporter');
+    if(!t) return;
+    localStorage.setItem('brSupporterClaim', t.slice(0, 100));
+    u.searchParams.delete('supporter');
+    history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+  }catch(e){}
+})();
+let _claimBusy = false, _claimNudged = false;
+async function trySupporterClaim(){
+  let token = null;
+  try{ token = localStorage.getItem('brSupporterClaim'); }catch(e){}
+  if(!token || _claimBusy) return;
+  if(!isLoggedIn()){
+    if(!_claimNudged){ _claimNudged = true; showHideToast('Sign in to add your supporter badge — then open the link again or reload.'); }
+    return;
+  }
+  _claimBusy = true;
+  try{
+    const {functions, httpsCallable} = await fb();
+    await httpsCallable(functions, 'claimSupporter')({ token });
+    try{ localStorage.removeItem('brSupporterClaim'); }catch(e){}
+    const me = displayNameFor();
+    if(me){ if(!_supporterNames) _supporterNames = new Map(); _supporterNames.set(me.toLowerCase(), Date.now() + 35 * 864e5); }
+    applyOwnSupporterBadge();
+    track('supporter_claim', { outcome:'ok' });
+    showHideToast('Thank you! Your supporter badge is on.');
+  }catch(e){
+    const code = (e && e.code) || '';
+    const msg = code.includes('unauthenticated') ? 'Sign in to add your supporter badge.'
+      : code.includes('not-found') ? 'That supporter link was already used or is not valid.'
+      : code.includes('deadline') ? 'That supporter link has expired. Email dave@bathroomreport.app and I’ll sort it.'
+      : 'Couldn’t add the supporter badge right now. Try the link again in a bit.';
+    if(!code.includes('unauthenticated') && !code.includes('unavailable') && !code.includes('internal')){
+      try{ localStorage.removeItem('brSupporterClaim'); }catch(_){}
+    }
+    track('supporter_claim', { outcome: code || 'error' });
+    showHideToast(msg);
+  }finally{ _claimBusy = false; }
+}
+window.addEventListener('authStateReady', () => { trySupporterClaim(); supportersReady.then(applyOwnSupporterBadge); });
+if(window.__currentUser) trySupporterClaim();
+
+/* ---- The ask ---------------------------------------------------------- */
+function supportAskAllowed(){
+  try{
+    if(localStorage.getItem('brSupportAskOff') === '1') return false;
+    if(Date.now() - (Number(localStorage.getItem('brSupportAskAt')) || 0) < SUPPORT_ASK_COOLDOWN_MS) return false;
+    if((Number(localStorage.getItem('brSupportWins')) || 0) < SUPPORT_ASK_MIN_WINS) return false;
+  }catch(e){ return false; }
+  if(isLoggedIn() && isSupporter(displayNameFor())) return false;
+  if(document.querySelector('.overlay.show, #onboardingOverlay.show')) return false;
+  return true;
+}
+function noteSupportWin(){
+  try{ localStorage.setItem('brSupportWins', String((Number(localStorage.getItem('brSupportWins')) || 0) + 1)); }catch(e){}
+}
+function closeSupportAsk(){
+  const el = document.getElementById('supportAsk');
+  if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+}
+async function showSupportAsk(reason){
+  if(!supportAskAllowed()) return;
+  const el = document.getElementById('supportAsk');
+  if(!el) return;
+  try{ localStorage.setItem('brSupportAskAt', String(Date.now())); }catch(e){}
+  const title = el.querySelector('.sa-title');
+  if(title) title.textContent = reason === 'rating' ? 'Thanks for rating.' : 'Glad it found you one.';
+  const meter = el.querySelector('.sa-meter');
+  if(meter) meter.hidden = true;
+  el.classList.add('show');
+  el.setAttribute('aria-hidden', 'false');
+  track('support_ask', { action:'shown', reason });
+  const st = await getSupportStats();
+  if(st && meter){
+    const pct = Math.max(0, Math.min(100, Math.round(st.cents / st.goal * 100)));
+    meter.querySelector('.sa-fill').style.width = pct + '%';
+    meter.querySelector('.sa-meter-text').textContent =
+      `This month: $${Math.round(st.cents / 100)} of $${Math.round(st.goal / 100)} covered`;
+    meter.hidden = false;
+  }
+}
+/* Kept by name: the rating flow calls this after every confirmed save. Only an overall
+ * (bathroom) rating counts as a useful moment, so one place rated on four questions is one win,
+ * and the card waits until the place card is closed rather than covering the next question. */
+let _askAfterPopup = false;
+function maybeShowSupportPrompt(type){
+  if(type !== 'bathroom') return;
+  noteSupportWin();
+  _askAfterPopup = true;
+}
+try{
+  map.on('popupclose', () => {
+    if(!_askAfterPopup) return;
+    _askAfterPopup = false;
+    setTimeout(() => showSupportAsk('rating'), 700);
+  });
+}catch(e){}
+/* After a find: count it, and ask the next time they come back to the app — not now. */
+function noteBathroomFound(){
+  noteSupportWin();
+  try{ sessionStorage.setItem('brAskOnReturn', String(Date.now())); }catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible') return;
+  let at = 0;
+  try{ at = Number(sessionStorage.getItem('brAskOnReturn')) || 0; }catch(e){}
+  if(!at || Date.now() - at < 2 * 60 * 1000) return;   // a quick app switch is not "back from the bathroom"
+  try{ sessionStorage.removeItem('brAskOnReturn'); }catch(e){}
+  setTimeout(() => showSupportAsk('find'), 900);
+});
+document.getElementById('supportAskGo')?.addEventListener('click', () => { track('support_ask', { action:'go' }); closeSupportAsk(); });
+document.getElementById('supportAskLater')?.addEventListener('click', () => { track('support_ask', { action:'later' }); closeSupportAsk(); });
+document.getElementById('supportAskOff')?.addEventListener('click', () => {
+  try{ localStorage.setItem('brSupportAskOff', '1'); }catch(e){}
+  track('support_ask', { action:'off' });
+  closeSupportAsk();
 });
 
 /* Onboarding — one screen whose only job is the location prompt.
@@ -7464,6 +7628,7 @@ function ssSyncIdentity(){
   const inA = isLoggedIn();
   const who = inA ? displayNameFor() : '';
   if(name) name.textContent = inA ? who : 'Not signed in';
+  if(typeof applyOwnSupporterBadge === 'function') applyOwnSupporterBadge();
   if(sub)  sub.textContent  = inA ? 'Synced across your devices' : 'Sign in to sync across devices';
   if(av)   av.textContent   = inA ? (who.trim()[0] || '·').toUpperCase() : '·';
   if(signOut) signOut.hidden = !inA;
@@ -8734,11 +8899,13 @@ async function runBathroomNowFor(user){
     options.sort((a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
+    noteBathroomFound();
   }catch(e){
     const loc=candidates[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
     track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});
+    noteBathroomFound();
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
 
