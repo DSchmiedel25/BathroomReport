@@ -295,6 +295,77 @@ async function pullGA4(token, propertyId) {
   return out;
 }
 
+/* ============================================================
+ * SHOP — the Fourthwall store's own GA4 property
+ * ------------------------------------------------------------
+ * Fourthwall created this property itself (account "Fourthwall shops") and locks the
+ * measurement ID in its dashboard, so the store can't report into the app's property.
+ * Same service account, second property: it only needs Viewer on this one too.
+ * Fourthwall fires the standard ecommerce events on its own — page_view, view_item,
+ * add_to_cart, begin_checkout, purchase — so this is the funnel after shop_click.
+ * ==========================================================*/
+const SHOP_EVENTS = ["page_view", "view_item", "add_to_cart", "begin_checkout", "purchase"];
+
+async function pullShop(token, propertyId) {
+  const out = {};
+
+  // 1. Daily visits, so the dashboard can show 7-day numbers next to the app's.
+  const daily = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "date" }],
+    metrics: [{ name: "activeUsers" }, { name: "sessions" }],
+    orderBys: [{ dimension: { dimensionName: "date" } }],
+    limit: 400,
+  });
+  out.daily = {};
+  for (const r of rows(daily)) {
+    out.daily[isoDate(r.dims[0])] = { activeUsers: r.mets[0], sessions: r.mets[1] };
+  }
+
+  // 2. The funnel, as event totals over 90 days.
+  const funnel = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "eventName" }],
+    metrics: [{ name: "eventCount" }],
+    dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: SHOP_EVENTS } } },
+    limit: 20,
+  });
+  out.funnel = {};
+  for (const e of SHOP_EVENTS) out.funnel[e] = 0;
+  for (const r of rows(funnel)) out.funnel[r.dims[0]] = r.mets[0];
+
+  // 3. Where shop visitors came from. utm_source=bathroomreport.app marks the app's own links.
+  const sources = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "sessionSource" }, { name: "sessionMedium" }, { name: "sessionCampaignName" }],
+    metrics: [{ name: "sessions" }],
+    orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+    limit: 25,
+  });
+  out.sources = rows(sources).map((r) => ({
+    source: r.dims[0], medium: r.dims[1], campaign: r.dims[2], sessions: r.mets[0],
+  }));
+
+  // 4. Which products get looked at. Item-scoped; fails soft if Fourthwall sends no item data.
+  try {
+    const items = await runReport(token, propertyId, {
+      dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+      dimensions: [{ name: "itemName" }],
+      metrics: [{ name: "itemsViewed" }, { name: "itemsAddedToCart" }, { name: "itemsPurchased" }],
+      orderBys: [{ metric: { metricName: "itemsViewed" }, desc: true }],
+      limit: 15,
+    });
+    out.items = rows(items)
+      .filter((r) => r.dims[0] && r.dims[0] !== "(not set)")
+      .map((r) => ({ name: r.dims[0], viewed: r.mets[0], carted: r.mets[1], bought: r.mets[2] }));
+  } catch (e) {
+    console.warn("  ! shop item breakdown unavailable —", e.message.slice(0, 120));
+    out.items = null;
+  }
+
+  return out;
+}
+
 // GA4 hands back dates as "20260803".
 const isoDate = (yyyymmdd) =>
   `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
@@ -448,6 +519,25 @@ async function main() {
   } else {
     console.warn("GA4 skipped — GA4_PROPERTY_ID / GA4_SA_KEY not set");
     next.errors.push("ga4: credentials not configured");
+  }
+
+  // ---- Shop (separate GA4 property) -------------------------
+  // A failure here keeps last night's shop numbers and never touches the app's.
+  next.shop = prev.shop || null;
+  const shopId = process.env.GA4_SHOP_PROPERTY_ID;
+  if (shopId && rawKey) {
+    try {
+      const token = await googleAccessToken(JSON.parse(rawKey));
+      next.shop = await pullShop(token, shopId);
+      next.shop.propertyId = shopId;
+      console.log(`Shop: ok — ${Object.keys(next.shop.daily).length} days, ` +
+        `${next.shop.funnel.view_item} product views, ${next.shop.funnel.purchase} purchases`);
+    } catch (e) {
+      console.error("Shop failed:", e.message);
+      next.errors.push(/\b403\b|PERMISSION_DENIED/.test(e.message)
+        ? `shop: the service account can't read property ${shopId} — add it as a Viewer under Admin → Property access management in the "Fourthwall shops" account`
+        : `shop: ${e.message}`);
+    }
   }
 
   // ---- Clarity ---------------------------------------------

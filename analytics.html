@@ -1011,6 +1011,66 @@ function render(d, fs) {
   <p class="note" style="margin:12px 0 0">A dash means the event hasn't fired yet. New events
     take about 24 hours to appear after a deploy.</p></div>`);
 
+  /* ---- shop ---- */
+  /* The store reports to its own GA4 property (Fourthwall made it and locks the ID), so this
+     joins two sources: shop_click from the app, then the store's own ecommerce events. */
+  out.push(`<div class="band"><h2>The shop</h2><span>Fourthwall store · last 90 days</span></div>`);
+  const sh = d.shop;
+  if (!sh || !sh.funnel) {
+    out.push(`<div class="msg"><b>No shop data yet</b>
+      <span class="muted">The nightly job reads the store's GA4 property
+      (<code>547396369</code>, account "Fourthwall shops"). If this stays empty after a run,
+      check the error box at the top — the usual cause is the service account not yet being
+      a Viewer on that property.</span></div>`);
+  } else {
+    const f = sh.funnel;
+    const shopUsers = mapOf(sh.daily || {}, "activeUsers");
+    const shop7 = sumWindow(shopUsers, anchor, 7), shopPrev7 = sumWindow(shopUsers, anchor, 7, 7);
+    const ds = delta(shop7, shopPrev7);
+    const shop90 = Object.values(sh.daily || {}).reduce((t, v) => t + Number(v.sessions || 0), 0);
+    const fromApp = (sh.sources || []).filter(s => /bathroomreport/i.test(s.source))
+      .reduce((t, s) => t + s.sessions, 0);
+    out.push(`<div class="tiles">
+      <div class="tile"><p class="k">Shop visitors · 7d</p><p class="v">${n(shop7)}</p>
+        <p class="d ${ds.cls}">${ds.txt}</p></div>
+      <div class="tile t"><p class="k">Sent from the app</p><p class="v">${n(fromApp)}</p>
+        <p class="sub">of ${n(shop90)} shop sessions · 90d</p></div>
+      <div class="tile t"><p class="k">Orders</p><p class="v">${n(f.purchase)}</p>
+        <p class="sub">${n(f.add_to_cart)} added to cart</p></div>
+    </div>`);
+    const steps = [
+      ["Tapped a shop link in the app", ev.shop_click, "shop_click — app property"],
+      ["Shop sessions", shop90, "store property from here down"],
+      ["Viewed a product", f.view_item, "view_item"],
+      ["Added to cart", f.add_to_cart, "add_to_cart"],
+      ["Started checkout", f.begin_checkout, "begin_checkout"],
+      ["Bought", f.purchase, "purchase"],
+    ];
+    out.push(`<div class="panel"><h3>From the app to an order</h3>
+      <p class="note">The first row and the rest come from two GA4 properties, so they won't
+        line up exactly — read it for where the drop happens, not as one exact funnel.</p>
+      <table><thead><tr><th>Step</th><th class="n">Count</th></tr></thead><tbody>
+      ${steps.map(([k, v, note]) => `<tr><td>${esc(k)}
+        <div class="muted" style="font-size:.8rem">${esc(note)}</div></td>
+        <td class="n">${v == null ? '<span class="muted">—</span>' : n(v)}</td></tr>`).join("")}
+      </tbody></table></div>`);
+    const items = (sh.items || []).slice(0, 10);
+    if (items.length) {
+      out.push(`<div class="panel"><h3>Products people looked at</h3>
+        <table><thead><tr><th>Product</th><th class="n">Views</th><th class="n">Carts</th><th class="n">Sold</th></tr></thead>
+        <tbody>${items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${n(i.viewed)}</td>
+          <td class="n">${n(i.carted)}</td><td class="n">${n(i.bought)}</td></tr>`).join("")}</tbody></table></div>`);
+    }
+    const ss = (sh.sources || []).filter(s => s.sessions > 0).slice(0, 8);
+    if (ss.length) {
+      out.push(`<div class="panel"><h3>Where shop visitors came from</h3>
+        <table><thead><tr><th>Source</th><th>Campaign</th><th class="n">Sessions</th></tr></thead>
+        <tbody>${ss.map(s => `<tr><td>${esc(label(s.source))}<span class="muted"> / ${esc(s.medium || "—")}</span></td>
+          <td class="muted">${esc(s.campaign && s.campaign !== "(not set)" ? s.campaign : "—")}</td>
+          <td class="n">${n(s.sessions)}</td></tr>`).join("")}</tbody></table></div>`);
+    }
+  }
+
   /* ---- stale guide urls ---- */
   const res = ga.deeplinkResolved;
   if (res && Object.keys(res).length) {

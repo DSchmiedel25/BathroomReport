@@ -31,6 +31,9 @@ jobs:
         env:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA4_SA_KEY: ${{ secrets.GA4_SA_KEY }}
+          # The Fourthwall store's property (account "Fourthwall shops"). Not a secret —
+          # a property number grants nothing without the service account key.
+          GA4_SHOP_PROPERTY_ID: "547396369"
           CLARITY_TOKEN: ${{ secrets.CLARITY_TOKEN }}
         run: node scripts/pull-analytics.js
 
