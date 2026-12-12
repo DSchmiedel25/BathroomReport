@@ -1564,8 +1564,14 @@ html[data-theme="light"] .sup-badge{ --stamp:#0f7a56; }
    placeholder, darker ink, a touch more tilt — stamped, not printed. */
 .passport-datapage .dp-seal.dp-seal-supporter{
   border:2.5px solid rgba(4,33,31,.85); box-shadow:inset 0 0 0 2px transparent, inset 0 0 0 3.5px rgba(4,33,31,.55);
-  opacity:.92; transform:rotate(-12deg); font-size:7.5px; letter-spacing:.1em; color:#04211f;
+  opacity:.92; transform:rotate(-12deg); font-size:6.5px; letter-spacing:.1em; color:#04211f;
 }
-.passport-datapage .dp-seal.dp-seal-supporter .dps-in{ display:block; line-height:1.25; }
-.passport-datapage .dp-seal.dp-seal-supporter b{ display:inline-block; font-size:9.5px; letter-spacing:.02em; margin:1px 0; }
+.stamp-supporter .stamp-ico svg{ width:24px; height:24px; display:block; margin:0 auto; }
+.stamp-supporter .stamp-face{ border-color:#c98a17; color:#8a5a06; background:color-mix(in srgb, #EF9F27 12%, transparent); }
+html[data-theme="dark"] .stamp-supporter .stamp-face{ color:#f3c066; border-color:#e0a43a; }
+.stamp-supporter .stamp-back,
+html[data-theme="dark"] .stamp-supporter .stamp-back{ background:#EF9F27; color:#3b2503; border-color:#c98a17; }
+.passport-datapage .dp-seal.dp-seal-supporter .dps-in{ display:block; line-height:1.12; margin-top:1px; }
+.passport-datapage .dp-seal.dp-seal-supporter .dps-roll{ display:block; width:14px; height:14px; margin:1px auto 0; }
+.passport-datapage .dp-seal.dp-seal-supporter b{ display:inline-block; font-size:8.5px; letter-spacing:.02em; margin:1px 0 0; }
 #mostRecentBadge .sup-badge{ --stamp:currentColor; }

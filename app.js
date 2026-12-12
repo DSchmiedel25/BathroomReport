@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.56.1';
+const BUILD = 'v2.57.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5243,6 +5243,7 @@ function renderBathroomPassport(stats, results){
     listEl.innerHTML =
       (earned.length ? `<div class="stamp-grid">${earned.map(stampHtml).join('')}</div>` : '')
       + (sections ? `<div class="plate stamp-todo"><span>${earned.length ? 'Still to earn' : 'Collect your first'}</span><i></i></div>${sections}` : '');
+    if(typeof applyOwnSupporterBadge === 'function') applyOwnSupporterBadge();
   }
 }
 
@@ -6027,12 +6028,15 @@ function getSupportStats(){
 
 /* ---- Supporter badge -------------------------------------------------- */
 let _supporterNames = null;   // Map lower-cased username -> until (ms)
+let _supporterSince = new Map();   // lower-cased username -> when their membership began (ms)
 const supportersReady = (async () => {
   try{
     const {db, doc, getDoc} = await fb();
     const s = await getDoc(doc(db, 'public', 'supporters'));
     const names = (s.exists() && s.data().names) || {};
     _supporterNames = new Map(Object.entries(names).map(([k, v]) => [String(k).toLowerCase(), Number(v) || 0]));
+    const since = (s.exists() && s.data().since) || {};
+    _supporterSince = new Map(Object.entries(since).map(([k, v]) => [String(k).toLowerCase(), Number(v) || 0]));
   }catch(e){ _supporterNames = new Map(); }
 })();
 function isSupporter(name){
@@ -6042,7 +6046,7 @@ function isSupporter(name){
 }
 function supporterBadge(name){
   return isSupporter(name)
-    ? `<span class="sup-badge" role="img" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1.6"/><path d="M12 7.6l1.3 2.7 2.9.4-2.1 2 .5 2.9L12 14.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor"/></svg></span>`
+    ? `<span class="sup-badge" role="img" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="2.2"/><g transform="translate(5.4 6.2) scale(0.55)"><path d="M8 3h9a5 8.5 0 0 1 0 17H8z" fill="#FAC775"/><path d="M15.5 20h6.5v2.4h-6.5z" fill="#FAC775"/><ellipse cx="8" cy="11.5" rx="5" ry="8.5" fill="#EF9F27"/><ellipse cx="8" cy="11.5" rx="2" ry="3.4" fill="#633806"/></g></svg></span>`
     : '';
 }
 /* The signed-in person's own mark. In Settings it is the small seal beside the name, like
@@ -6062,10 +6066,41 @@ function applyOwnSupporterBadge(){
   if(seal){
     if(!seal.dataset.plain) seal.dataset.plain = seal.innerHTML;
     seal.classList.toggle('dp-seal-supporter', on);
-    seal.innerHTML = on ? '<span class="dps-in">MONTHLY<br><b>SUPPORTER</b><br>&#9733;</span>' : seal.dataset.plain;
+    seal.innerHTML = on ? '<span class="dps-in">MONTHLY<br><b>SUPPORTER</b><br><svg class="dps-roll" viewBox="0 0 24 24" aria-hidden="true"><g transform=\"translate(0 0) scale(1)\"><path d=\"M8 3h9a5 8.5 0 0 1 0 17H8z\" fill=\"#FAC775\"/><path d=\"M15.5 20h6.5v2.4h-6.5z\" fill=\"#FAC775\"/><ellipse cx=\"8\" cy=\"11.5\" rx=\"5\" ry=\"8.5\" fill=\"#EF9F27\"/><ellipse cx=\"8\" cy=\"11.5\" rx=\"2\" ry=\"3.4\" fill=\"#633806\"/></g></svg></span>' : seal.dataset.plain;
     seal.setAttribute('aria-hidden', on ? 'false' : 'true');
     if(on) seal.setAttribute('aria-label', 'Monthly supporter'); else seal.removeAttribute('aria-label');
   }
+  applySupporterStamp(on ? me : '');
+}
+
+/* The Supporter stamp: first on the passport's stamp wall, with the month it began and how many
+ * months it has run. It is added here rather than in ACHIEVEMENT_DEFS because it is not earned by
+ * using the app and must not count toward "x / 37", and it goes away when the membership lapses. */
+const ROLL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h9a5 8.5 0 0 1 0 17H8z" fill="#FAC775"/><path d="M15.5 20h6.5v2.4h-6.5z" fill="#FAC775"/><ellipse cx="8" cy="11.5" rx="5" ry="8.5" fill="#EF9F27"/><ellipse cx="8" cy="11.5" rx="2" ry="3.4" fill="#633806"/></svg>';
+function applySupporterStamp(me){
+  const list = document.getElementById('achievementsList');
+  if(!list) return;
+  list.querySelectorAll('.stamp-supporter').forEach(el => el.remove());
+  if(!me) { const g = list.querySelector('.stamp-grid'); if(g && !g.children.length) g.remove(); return; }
+  const since = _supporterSince.get(me.toLowerCase()) || 0;
+  const months = since ? Math.max(1, Math.floor((Date.now() - since) / (30.44 * 864e5)) + 1) : 0;
+  const sinceStr = since ? new Date(since).toLocaleDateString('en-US', { month:'short', year:'2-digit' }).toUpperCase().replace(' ', " '") : '';
+  const monthsStr = months ? (months === 1 ? '1st month' : months + ' months') : 'Monthly';
+  const back = months
+    ? `${months === 1 ? 'First month' : months + ' months'} keeping the map checked and free${sinceStr ? ' — since ' + sinceStr : ''}. Thank you.`
+    : 'Keeping the map checked and free. Thank you.';
+  const html = `<button type="button" class="stamp stamp-supporter" style="--tilt:-2deg" data-stamp="supporter" aria-pressed="false"
+      aria-label="Supporter — ${escapeHtml(monthsStr)}${sinceStr ? ', since ' + sinceStr : ''}">
+      <span class="stamp-face stamp-front">
+        <span class="stamp-ico" aria-hidden="true">${ROLL_SVG}</span>
+        <span class="stamp-name">Supporter</span>
+        <span class="stamp-date">${escapeHtml(monthsStr)}${sinceStr ? ' · ' + sinceStr : ''}</span>
+      </span>
+      <span class="stamp-face stamp-back"><span class="stamp-how">${escapeHtml(back)}</span></span>
+    </button>`;
+  let grid = list.querySelector('.stamp-grid');
+  if(!grid){ list.insertAdjacentHTML('afterbegin', '<div class="stamp-grid"></div>'); grid = list.querySelector('.stamp-grid'); }
+  grid.insertAdjacentHTML('afterbegin', html);
 }
 supportersReady.then(applyOwnSupporterBadge);
 

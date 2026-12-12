@@ -848,15 +848,22 @@ function parseKofi(req) {
 
 /* Who is a supporter right now, by username. Expired entries are dropped whenever the list is
  * rewritten, so it stays the size of the current supporter count. */
-async function setPublicSupporter(username, until) {
+async function setPublicSupporter(username, until, since) {
   const ref = db.doc('public/supporters');
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const names = (snap.exists && snap.data().names) || {};
+    // since: when each supporter's membership began — the app's Supporter stamp counts months from it.
+    const sinceMap = (snap.exists && snap.data().since) || {};
     const now = Date.now();
-    for (const [k, v] of Object.entries(names)) if (!(v > now)) delete names[k];
-    if (username) names[String(username).toLowerCase().slice(0, 40)] = until;
-    tx.set(ref, {names, updatedAt: now});
+    for (const [k, v] of Object.entries(names)) if (!(v > now)) { delete names[k]; delete sinceMap[k]; }
+    for (const k of Object.keys(sinceMap)) if (!(k in names)) delete sinceMap[k];
+    if (username) {
+      const key = String(username).toLowerCase().slice(0, 40);
+      names[key] = until;
+      if (since) sinceMap[key] = sinceMap[key] && sinceMap[key] < since ? sinceMap[key] : since;
+    }
+    tx.set(ref, {names, since: sinceMap, updatedAt: now});
   });
 }
 
@@ -936,12 +943,13 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
   const supRef = db.doc(`kofiSupporters/${hashToken(email)}`);
   const snap = await supRef.get();
   const cur = snap.exists ? snap.data() : {};
-  const patch = {until: Math.max(until, cur.until || 0), tier: d.tier_name || cur.tier || null, lastPaidAt: paidAt};
+  const patch = {until: Math.max(until, cur.until || 0), tier: d.tier_name || cur.tier || null, lastPaidAt: paidAt,
+    firstPaidAt: cur.firstPaidAt || paidAt};
 
   if (cur.claimedUid) {
     await supRef.set(patch, {merge: true});
     const name = await usernameForUid(cur.claimedUid);
-    if (name) await setPublicSupporter(name, patch.until);
+    if (name) await setPublicSupporter(name, patch.until, patch.firstPaidAt);
     res.status(200).send('ok');
     return;
   }
@@ -985,6 +993,6 @@ exports.claimSupporter = onCall({cors: true}, async (req) => {
   if (!(sup.claimExpires > Date.now())) throw new HttpsError('deadline-exceeded', 'This link has expired');
   await ref.set({claimedUid: uid, claimedAt: Date.now(), claimHash: FieldValue.delete(), claimExpires: FieldValue.delete()}, {merge: true});
   const name = await usernameForUid(uid);
-  if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until);
+  if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until, sup.firstPaidAt || sup.lastPaidAt || Date.now());
   return {ok: true, until: sup.until || 0};
 });
