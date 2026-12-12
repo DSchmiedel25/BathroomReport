@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.56.0';
+const BUILD = 'v2.56.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6042,18 +6042,30 @@ function isSupporter(name){
 }
 function supporterBadge(name){
   return isSupporter(name)
-    ? `<span class="sup-badge" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter">Supporter</span>`
+    ? `<span class="sup-badge" role="img" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1.6"/><path d="M12 7.6l1.3 2.7 2.9.4-2.1 2 .5 2.9L12 14.2l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="currentColor"/></svg></span>`
     : '';
 }
-/* Put the badge beside the signed-in person's own name wherever it is shown as plain text. */
+/* The signed-in person's own mark. In Settings it is the small seal beside the name, like
+ * everywhere else. On the passport it is the full stamp: the data page's seal turns into an inked
+ * SUPPORTER stamp — big there, because the passport is where stamps belong. */
 function applyOwnSupporterBadge(){
   const me = isLoggedIn() ? displayNameFor() : '';
-  ['dpName', 'ssName'].forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.querySelectorAll('.sup-badge').forEach(b => b.remove());
-    if(me && isSupporter(me)) el.insertAdjacentHTML('beforeend', ' ' + supporterBadge(me));
-  });
+  const on = !!(me && isSupporter(me));
+  const ss = document.getElementById('ssName');
+  if(ss){
+    ss.querySelectorAll('.sup-badge').forEach(b => b.remove());
+    if(on) ss.insertAdjacentHTML('beforeend', supporterBadge(me));
+  }
+  const dp = document.getElementById('dpName');
+  if(dp) dp.querySelectorAll('.sup-badge').forEach(b => b.remove());
+  const seal = document.querySelector('.passport-datapage .dp-seal');
+  if(seal){
+    if(!seal.dataset.plain) seal.dataset.plain = seal.innerHTML;
+    seal.classList.toggle('dp-seal-supporter', on);
+    seal.innerHTML = on ? '<span class="dps-in">MONTHLY<br><b>SUPPORTER</b><br>&#9733;</span>' : seal.dataset.plain;
+    seal.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if(on) seal.setAttribute('aria-label', 'Monthly supporter'); else seal.removeAttribute('aria-label');
+  }
 }
 supportersReady.then(applyOwnSupporterBadge);
 
