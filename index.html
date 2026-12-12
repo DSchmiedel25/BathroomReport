@@ -297,7 +297,7 @@
          they just have to pan to it themselves. -->
     <button type="button" class="ob-skip" id="onboardingClose">Not now &mdash; just show the map</button>
 
-    <p class="ob-fine">Your location is used on your device to sort what is nearby. It is never stored or sent anywhere.</p>
+    <p class="ob-fine">Your location is used on your device to sort what is nearby. It stays on your device and is never sent anywhere.</p>
   </div>
 </div>
 <div id="listViewPanel">
@@ -455,6 +455,7 @@ You can <b>FIND</b> without an account. Sign in to <b>RATE</b>, <b>SHARE</b>, an
 <p id="passportSyncNote" style="color:var(--muted);font-size:11.5px;margin:0 0 8px;display:none;">
 This is tracked on this device only. Log in to sync it across devices.
 </p>
+<div id="recentStops" hidden></div>
 <div id="bathroomPassportBody"></div>
 <div id="achievementsSection">
 <div id="achievementsList"></div>
@@ -673,7 +674,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.59.0">v2.59.0 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.60.0">v2.60.0 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
@@ -927,6 +928,14 @@ This is tracked on this device only. Log in to sync it across devices.
   </div>
   <div class="vc-msg" aria-live="polite"></div>
   <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
+</div>
+<!-- "How was it?" — a stop the app saw you at, not rated yet. Logic in app.js (search: Rate it later). -->
+<div id="rateLater" role="dialog" aria-modal="false" aria-labelledby="rateLaterTitle" aria-hidden="true">
+  <button type="button" class="sa-x" data-rl="later" aria-label="Not now">&times;</button>
+  <div class="sa-title" id="rateLaterTitle">How was it?</div>
+  <p class="sa-body"></p>
+  <button type="button" class="sa-go" data-rl="rate">Rate it</button>
+  <button type="button" class="sa-off" data-rl="no">I didn&rsquo;t use the bathroom</button>
 </div>
 <script defer src="app.js"></script>
 </body>

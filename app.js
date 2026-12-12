@@ -3421,7 +3421,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.59.0';
+const BUILD = 'v2.60.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4319,7 +4319,7 @@ async function attachAmenityHandlers(loc){
     allBtns.forEach(b => b.disabled = true);
     if(note){ note.style.color=''; note.textContent = nearbyWaitNote(); }
 
-    const verification = await verifyNearby(loc, { allowAdmin: true });
+    const verification = await verifyNearby(loc, { allowAdmin: true, recentStopMs: STOP_RATE_WINDOW_MS });
     if(!verification.ok){
       if(note){ note.style.color = '#c62828'; note.textContent = verifyFailMessage(verification); }
       allBtns.forEach(b => b.disabled = false);
@@ -4416,7 +4416,7 @@ async function attachStoreFeatureHandlers(loc){
     allBtns.forEach(b => b.disabled = true);
     if(note){ note.style.color=''; note.textContent = nearbyWaitNote(); }
 
-    const verification = await verifyNearby(loc, { allowAdmin: true });
+    const verification = await verifyNearby(loc, { allowAdmin: true, recentStopMs: STOP_RATE_WINDOW_MS });
     if(!verification.ok){
       if(note){ note.style.color = '#c62828'; note.textContent = verifyFailMessage(verification); }
       allBtns.forEach(b => b.disabled = false);
@@ -4537,6 +4537,7 @@ async function loadAllRatings(){
   updateMyProgressBadge();
   checkAndUnlockAchievements();
   maybeShowSupportPrompt();
+  try{ window.dispatchEvent(new Event('myRatingsLoaded')); }catch(e){}
   map.invalidateSize(); // header height just changed (badges filled in) — tell Leaflet to recalculate
   perfMark('my ratings applied');
 }
@@ -5201,6 +5202,7 @@ function renderBathroomPassport(stats, results){
     bar.setAttribute('aria-valuetext', `${unlockedCount} of ${OBTAINABLE_COUNT} stamps collected`);
   }
   container.innerHTML = '';
+  try{ renderRecentStops(); }catch(e){}
 
   const listEl = document.getElementById('achievementsList');
   if(listEl){
@@ -5717,14 +5719,23 @@ async function verifyNearby(loc, opts){
    * position, so anyone determined could already bypass it. This does not weaken a defence; it
    * makes an existing one skippable for the account that maintains the data. */
   if(opts.allowAdmin && window.__isAdmin) return { ok: true, admin: true, distance: 0, radius: 0, accuracy: 0 };
+  /* opts.recentStopMs: the caller accepts a recent stop here instead of being here now (see
+   * "Rate it later"). Checked only after the live check fails, so someone who IS there is
+   * recorded as being there again rather than coasting on an old stop. */
+  const viaStop = (res) => {
+    const s = opts.recentStopMs ? recentStopFor(loc.id, opts.recentStopMs) : null;
+    return s ? { ...res, ok: true, viaStop: true, stopAt: s.last } : res;
+  };
   const pos = await getVerifiedPosition();
-  if(!pos) return { ok: false, reason: 'no-location' };
+  if(!pos) return viaStop({ ok: false, reason: 'no-location' });
   const dist = milesBetween(pos.lat, pos.lng, loc.lat, loc.lng);
   const radius = verifyRadiusMiles(pos.accuracy);
   // `radius` and `accuracy` come back so the caller can say WHICH failure this was: too far, or
   // a fix too poor to tell. Those need different wording — one is "go closer", the other is
   // "step outside".
-  return { ok: dist <= radius, distance: dist, radius, accuracy: pos.accuracy };
+  const res = { ok: dist <= radius, distance: dist, radius, accuracy: pos.accuracy };
+  if(res.ok){ try{ recordStop(loc.id, 'did'); }catch(e){} return res; }
+  return viaStop(res);
 }
 
 // Transient rating messages (checking / distance errors) are shown OVER the star row via a
@@ -5838,7 +5849,7 @@ function attachStarHandlers(loc){
 
         /* No admin bypass here on purpose: a star rating is a claim about a visit, and an admin
          * ninety miles away has not made one. Facts get the exemption; opinions do not. */
-        const verification = await verifyNearby(loc);
+        const verification = await verifyNearby(loc, { recentStopMs: STOP_RATE_WINDOW_MS });
         if(!verification.ok){
           /* Three outcomes, not two. Telling someone standing inside the building that they are
            * "0.1 mi away" is both wrong and unhelpful; if the fix is that coarse, the remedy is
@@ -5855,7 +5866,7 @@ function attachStarHandlers(loc){
           return;
         }
         hideFlash(loc.id, type);
-        if(note){ note.style.color = ''; note.textContent = 'Saving…'; }
+        if(note){ note.style.color = ''; note.textContent = verification.viaStop ? `Saving — from your stop ${stopWhen(verification.stopAt)}…` : 'Saving…'; }
 
         const agg = ratingsCache[loc.id] || emptyAgg();
         const myVote = myVoteCache[loc.id] || emptyVote();
@@ -6339,6 +6350,7 @@ function noteBathroomFound(){
 const VISIT_CHECK_MIN_MS = 3 * 60 * 1000;
 const VISIT_CHECK_MAX_MS = 3 * 60 * 60 * 1000;
 function noteVisitCheck(locId){
+  noteHeadedTo(locId);
   try{ sessionStorage.setItem('brVisitCheck', JSON.stringify({ id: String(locId), at: Date.now() })); }catch(e){}
 }
 function pendingVisitCheck(){
@@ -6365,12 +6377,12 @@ function markVisitCheckAsked(id){
     m[id] = now; localStorage.setItem('brVisitAsked', JSON.stringify(m));
   }catch(e){}
 }
-let _visitCheckLoc = null, _afterVisitCheck = null;
+let _visitCheckLoc = null;   // _afterCard (declared with the rate-later card) runs when it closes
 function closeVisitCheck(){
   const el = document.getElementById('visitCheck');
   if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
   _visitCheckLoc = null;
-  const next = _afterVisitCheck; _afterVisitCheck = null;
+  const next = _afterCard; _afterCard = null;
   if(next) setTimeout(next, 900);
 }
 function showVisitCheck(loc){
@@ -6417,7 +6429,7 @@ document.getElementById('visitCheck')?.addEventListener('click', async (e) => {
   if(what === 'skip'){ track('visit_check', { action:'skip' }); closeVisitCheck(); return; }
   el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = true);
   msg.classList.remove('err'); msg.textContent = nearbyWaitNote();
-  const v = await verifyNearby(loc, { allowAdmin: true });
+  const v = await verifyNearby(loc, { allowAdmin: true, recentStopMs: VISIT_CHECK_MAX_MS });
   if(!v.ok){
     msg.classList.add('err');
     msg.textContent = "You're not near it any more, so this can't be saved — answer from the place's card next time you're there.";
@@ -6445,25 +6457,271 @@ document.getElementById('visitCheck')?.addEventListener('click', async (e) => {
   setTimeout(closeVisitCheck, 1300);
 });
 
+/* ---- Rate it later ---------------------------------------------------------------------
+ *
+ * A star rating means "I was there", which is why it is gated on being near the place. But the
+ * moment you are there is often the worst moment to rate: no signal in the back of a gas
+ * station, or you are just getting on with your day. Tapping the stars from the couch an hour
+ * later then said "you need to be at this Bathroom", and the rating was lost.
+ *
+ * So the app keeps a short list of STOPS — places it saw you at — on this device only (a place
+ * id and two times; never coordinates, never sent anywhere). For three days after a stop you can
+ * rate that place from anywhere. The rule is still "you were there"; it just no longer has to be
+ * "you are there right now". Places the app never saw you at stay exactly as gated as before.
+ *
+ * A stop is recorded when:
+ *   • any check of the geofence passes (you answered something or rated there) — 'did'
+ *   • the app gets a location fix while open and you are within the geofence of a place —
+ *     'seen', nearest place only. Checked on open, on coming back to the app, and every few
+ *     minutes while it is open, ONLY if location permission is already granted (never prompts)
+ *     and only when signed in, since only accounts can rate.
+ *
+ * A reminder ("You stopped at … yesterday. How was it?") is shown at most once per stop, never
+ * within 20 minutes of the stop (you may still be there), and only for stops that look like a
+ * visit rather than driving past: something done there, Directions to it, or two fixes there at
+ * least two minutes apart. Unrated stops are also listed in the passport until they expire. */
+const STOP_RATE_WINDOW_MS = 3 * 864e5;
+const STOP_REMIND_MIN_MS = 20 * 60 * 1000;
+const STOP_DWELL_MS = 2 * 60 * 1000;
+const STOP_MAX = 40;
+function loadStops(){
+  try{
+    const m = JSON.parse(localStorage.getItem('brStops') || '{}');
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }catch(e){ return {}; }
+}
+function saveStops(m){
+  const now = Date.now();
+  for(const k of Object.keys(m)) if(!m[k] || now - (m[k].last || 0) > STOP_RATE_WINDOW_MS) delete m[k];
+  Object.keys(m).sort((a, b) => m[b].last - m[a].last).slice(STOP_MAX).forEach(k => delete m[k]);
+  try{ localStorage.setItem('brStops', JSON.stringify(m)); }catch(e){}
+}
+function headedTo(id){
+  try{
+    const h = JSON.parse(localStorage.getItem('brHeaded') || '{}');
+    return (Date.now() - (h[id] || 0)) < 6 * 3600 * 1000;
+  }catch(e){ return false; }
+}
+function noteHeadedTo(id){
+  try{
+    const h = JSON.parse(localStorage.getItem('brHeaded') || '{}');
+    const now = Date.now();
+    for(const k of Object.keys(h)) if(now - h[k] > 864e5) delete h[k];
+    h[String(id)] = now; localStorage.setItem('brHeaded', JSON.stringify(h));
+  }catch(e){}
+}
+function recordStop(locId, how){
+  if(locId === undefined || locId === null || locId === '') return;
+  const id = String(locId);
+  const m = loadStops();
+  const now = Date.now();
+  const s = m[id] || { first: now, last: now, how: 'seen' };
+  /* A gap of more than six hours is a new visit, not the same one continuing — the dwell test
+   * and the reminder should be about this visit, not one from two days ago. */
+  if(now - (s.last || 0) > 6 * 3600 * 1000){ s.first = now; s.reminded = false; s.dismissed = false; s.how = 'seen'; s.headed = false; }
+  s.last = now;
+  if(how === 'did') s.how = 'did';
+  if(headedTo(id)) s.headed = true;
+  m[id] = s;
+  saveStops(m);
+  try{ renderRecentStops(); }catch(e){}
+}
+function recentStopFor(locId, maxAgeMs){
+  const s = loadStops()[String(locId)];
+  if(!s) return null;
+  return (Date.now() - (s.last || 0)) <= (maxAgeMs || STOP_RATE_WINDOW_MS) ? s : null;
+}
+function stopLooksLikeVisit(s){
+  return !!s && (s.how === 'did' || s.headed || ((s.last || 0) - (s.first || 0)) >= STOP_DWELL_MS);
+}
+function hasRatedHere(id){ const v = myVoteCache[id]; return !!(v && v.bathroom > 0); }
+/* "earlier today" / "yesterday" / "on Tuesday" — by calendar day, which is how people remember. */
+function stopWhen(ts){
+  const d = new Date(ts), now = new Date();
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if(diff <= 0) return 'earlier today';
+  if(diff === 1) return 'yesterday';
+  return 'on ' + d.toLocaleDateString(undefined, { weekday:'long' });
+}
+function stopDaysLeft(s){
+  return Math.max(1, Math.ceil((s.last + STOP_RATE_WINDOW_MS - Date.now()) / 864e5));
+}
+function stopPlaceName(loc){
+  const chain = CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : '';
+  return chain ? `${chain}${loc.n ? ' (' + loc.n + ')' : ''}` : (loc.n || 'that bathroom');
+}
+
+/* The place a fix puts you at, if any: the nearest one inside the geofence that a rating there
+ * would use. A fix too coarse to tell places apart records nothing. */
+function noteFixForStops(lat, lng, accuracy){
+  if(typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return;
+  if(typeof accuracy === 'number' && accuracy > 150) return;
+  const radius = verifyRadiusMiles(accuracy);
+  const dLat = radius / 69 + 0.001;
+  let best = null, bestD = Infinity;
+  // Coordinates are strings in most of the location files, hence the unary plus.
+  for(const loc of seedLocations){
+    if(!loc) continue;
+    const la = +loc.lat;
+    if(!(Math.abs(la - lat) <= dLat)) continue;
+    const d = milesBetween(lat, lng, la, +loc.lng);
+    if(d <= radius && d < bestD){ best = loc; bestD = d; }
+  }
+  if(best) recordStop(best.id, 'seen');
+}
+let _presenceBusy = false, _presenceAt = 0;
+async function presenceCheck(){
+  if(_presenceBusy || document.visibilityState !== 'visible' || !navigator.geolocation || !isLoggedIn()) return;
+  if(Date.now() - _presenceAt < 60 * 1000) return;
+  try{
+    if(!navigator.permissions || !navigator.permissions.query) return;
+    const st = await navigator.permissions.query({ name: 'geolocation' });
+    if(!st || st.state !== 'granted') return;   // never cause a permission prompt
+  }catch(e){ return; }
+  _presenceBusy = true; _presenceAt = Date.now();
+  navigator.geolocation.getCurrentPosition(pos => {
+    _presenceBusy = false;
+    const acc = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null;
+    lastKnownPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: acc, ts: Date.now() };
+    noteFixForStops(pos.coords.latitude, pos.coords.longitude, acc);
+  }, () => { _presenceBusy = false; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+}
+setInterval(presenceCheck, 3 * 60 * 1000);
+window.addEventListener('authStateReady', () => setTimeout(presenceCheck, 3000));
+
+/* ---- The reminder card ---- */
+let _rateLaterId = null, _afterCard = null, _myRatingsLoaded = false;
+function rateLaterCandidate(){
+  if(!isLoggedIn() || !_myRatingsLoaded) return null;
+  const now = Date.now();
+  // One reminder per half hour at most, however many stops are waiting: switching apps a few
+  // times should not turn into a queue of cards.
+  try{ if(now - (Number(localStorage.getItem('brRateLaterAt')) || 0) < 30 * 60 * 1000) return null; }catch(e){ return null; }
+  const m = loadStops();
+  const ids = Object.keys(m).sort((a, b) => m[b].last - m[a].last);
+  for(const id of ids){
+    const s = m[id];
+    if(s.reminded || s.dismissed || !stopLooksLikeVisit(s)) continue;
+    const age = now - s.last;
+    if(age < STOP_REMIND_MIN_MS || age > STOP_RATE_WINDOW_MS) continue;
+    if(!locationsById[id] || hasRatedHere(id)) continue;
+    return id;
+  }
+  return null;
+}
+function otherCardShowing(){
+  return !!document.querySelector('#visitCheck.show, #supportAsk.show, #rateLater.show, .overlay.show, #onboardingOverlay.show, .leaflet-popup');
+}
+function showRateLater(id){
+  const el = document.getElementById('rateLater');
+  const loc = locationsById[id];
+  const m = loadStops(), s = m[id];
+  if(!el || !loc || !s || otherCardShowing()) return false;
+  s.reminded = true; m[id] = s; saveStops(m);
+  try{ localStorage.setItem('brRateLaterAt', String(Date.now())); }catch(e){}
+  _rateLaterId = id;
+  el.querySelector('.sa-title').textContent = `How was ${stopPlaceName(loc)}?`;
+  const left = stopDaysLeft(s);
+  el.querySelector('.sa-body').textContent =
+    `You stopped there ${stopWhen(s.last)}. You can still rate it from anywhere for ${left === 1 ? 'another day' : left + ' more days'}.`;
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  track('rate_later', { action:'shown' });
+  return true;
+}
+/* Returns true if a reminder is going to show, so the caller can queue the support ask behind it. */
+function maybeShowRateLater(delay){
+  const id = rateLaterCandidate();
+  if(!id || otherCardShowing()) return false;
+  setTimeout(() => { if(!showRateLater(id)){ const next = _afterCard; _afterCard = null; if(next) next(); } }, delay || 0);
+  return true;
+}
+function closeRateLater(runNext){
+  const el = document.getElementById('rateLater');
+  if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+  _rateLaterId = null;
+  const next = _afterCard; _afterCard = null;
+  if(next && runNext !== false) setTimeout(next, 900);
+}
+function openStop(id){
+  const loc = locationsById[id];
+  if(!loc) return;
+  const panel = document.getElementById('accountPanel');
+  if(panel && panel.offsetParent !== null) document.getElementById('accountClose')?.click();
+  if(markers[id]) zoomToMarker(markers[id]);
+  else { try{ map.setView([loc.lat, loc.lng], 16); }catch(e){} }
+}
+document.getElementById('rateLater')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-rl]');
+  if(!btn) return;
+  const id = _rateLaterId;
+  const what = btn.dataset.rl;
+  track('rate_later', { action: what });
+  if(what === 'rate'){ closeRateLater(false); if(id) openStop(id); return; }
+  if(what === 'no' && id){
+    const m = loadStops(); if(m[id]){ m[id].dismissed = true; saveStops(m); }
+    try{ renderRecentStops(); }catch(_){}
+  }
+  closeRateLater();
+});
+
+/* ---- In the passport: stops not rated yet ---- */
+function renderRecentStops(){
+  const box = document.getElementById('recentStops');
+  if(!box) return;
+  const m = loadStops(), now = Date.now();
+  const ids = !isLoggedIn() ? [] : Object.keys(m)
+    .filter(id => !m[id].dismissed && now - m[id].last <= STOP_RATE_WINDOW_MS && locationsById[id] && !hasRatedHere(id))
+    .sort((a, b) => m[b].last - m[a].last).slice(0, 5);
+  if(!ids.length){ box.hidden = true; box.innerHTML = ''; return; }
+  const esc = (typeof escapeHtml === 'function') ? escapeHtml : (t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+  box.innerHTML = '<div class="rs-title">Recent stops <span>Rate them within 3 days</span></div>' +
+    ids.map(id => {
+      const loc = locationsById[id];
+      // Street first: the chain is the same on most rows and the street is what tells them apart.
+      const chain = CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : '';
+      const main = loc.n || chain || 'Bathroom';
+      const sub = [chain && chain !== main ? chain : '', stopWhen(m[id].last)].filter(Boolean).join(' · ');
+      return `<button type="button" class="rs-row" data-stop="${esc(id)}"><span class="rs-name"><b>${esc(main)}</b>` +
+             `<small>${esc(sub)}</small></span><span class="rs-go">Rate</span></button>`;
+    }).join('');
+  box.hidden = false;
+}
+document.getElementById('recentStops')?.addEventListener('click', (e) => {
+  const row = e.target.closest('.rs-row');
+  if(!row) return;
+  track('rate_later', { action:'passport' });
+  openStop(row.dataset.stop);
+});
+window.addEventListener('myRatingsLoaded', () => {
+  const first = !_myRatingsLoaded;
+  _myRatingsLoaded = true;
+  try{ renderRecentStops(); }catch(e){}
+  if(first) setTimeout(() => maybeShowRateLater(0), 2500);
+});
+
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible') return;
-  // 1) How did it go? Takes precedence; the support ask (if due) waits until it is closed.
+  presenceCheck();
+  // 1) How did it go? Takes precedence; then a stop waiting for a rating; the support ask (if
+  //    due) waits until whichever card showed is closed.
   const vc = pendingVisitCheck();
-  let showedCheck = false;
+  let showedCard = false;
   if(vc){
     try{ sessionStorage.removeItem('brVisitCheck'); }catch(e){}
     const loc = locationsById[vc.id];
     if(loc && isLoggedIn() && !visitCheckAskedToday(vc.id)){
       setTimeout(() => showVisitCheck(loc), 700);
-      showedCheck = true;
+      showedCard = true;
     }
   }
+  if(!showedCard) showedCard = maybeShowRateLater(700);
   // 2) The support ask after a find (see SUPPORT above).
   let at = 0;
   try{ at = Number(sessionStorage.getItem('brAskOnReturn')) || 0; }catch(e){}
   if(!at || Date.now() - at < 2 * 60 * 1000) return;
   try{ sessionStorage.removeItem('brAskOnReturn'); }catch(e){}
-  if(showedCheck) _afterVisitCheck = () => showSupportAsk('find');
+  if(showedCard) _afterCard = () => showSupportAsk('find');
   else setTimeout(() => showSupportAsk('find'), 900);
 });
 
@@ -8933,6 +9191,7 @@ whereAmIBtn.addEventListener('click',()=>{
   navigator.geolocation.getCurrentPosition(pos=>{
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
     lastKnownPos={lat,lng,ts:Date.now()};
+    if(isLoggedIn()) noteFixForStops(lat,lng,pos.coords.accuracy);
     currentListPosition=lastKnownPos;
     setUserLocationMarker(lat,lng);
     map.setView([lat,lng],16,{animate:true});
@@ -9115,6 +9374,7 @@ locateBtn.addEventListener('click',()=>{
   locateBtn.disabled=true;locateBtn.textContent='Finding the closest…';nearestInfo.style.display='none';
   navigator.geolocation.getCurrentPosition(async pos=>{
     const user={lat:pos.coords.latitude,lng:pos.coords.longitude};lastKnownPos={...user,ts:Date.now()};currentListPosition=lastKnownPos;
+    if(isLoggedIn()) noteFixForStops(user.lat,user.lng,pos.coords.accuracy);
     setUserLocationMarker(user.lat,user.lng);
     await runBathroomNowFor(user);
   },err=>{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;nearestInfo.style.display='block';nearestInfo.textContent=err.code===1?'Location access was denied. Enable location permission for this site to use Bathroom Now.':'Could not get your location. Check your connection and location settings.';
