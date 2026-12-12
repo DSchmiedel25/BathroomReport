@@ -28,8 +28,9 @@ const WRITE = process.argv.includes('--write');
 /* Must match AMENITY_KEYS_BY_FIELD in functions/index.js and the rules. The two sets are
  * DISJOINT: reading a key from the wrong field would let one vote be counted twice, which is
  * exactly the double-count the split exists to prevent. */
+const COUNTED_ANSWERS = new Set(['yes', 'no', 'single', 'multiple', 'multiPrivate', 'open', 'customers', 'key', 'code']);
 const AMENITY_KEYS_BY_FIELD = {
-  amenities:     new Set(['restroomType', 'accessible', 'changing', 'hasRestroom']),
+  amenities:     new Set(['restroomType', 'genderSplit', 'access', 'accessible', 'changing', 'hasRestroom']),
   storeFeatures: new Set(['evCharging', 'airPump', 'shower', 'indoorSeating', 'wifi', 'grabAndGo', 'hotFood']),
 };
 
@@ -75,9 +76,11 @@ const db = admin.firestore();
       for (const [key, val] of Object.entries(m)) {
         if (!AMENITY_KEYS_BY_FIELD[field].has(key)) continue;   // key must come from ITS OWN field
         const s = String(val);
-        if (s !== 'yes' && s !== 'no') continue;
+        // Same answer set as COUNTED_ANSWERS in functions/index.js. This used to count only
+        // yes/no, so a rebuild would have wiped every layout, "who can use it" and access answer.
+        if (!COUNTED_ANSWERS.has(s)) continue;
         const cell = (a.amen[key] = a.amen[key] || { yes: 0, no: 0 });
-        cell[s] += 1;
+        cell[s] = (cell[s] || 0) + 1;
       }
     }
   });

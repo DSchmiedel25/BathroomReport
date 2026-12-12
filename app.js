@@ -831,7 +831,9 @@ function confirmedState(a, x){
 // to LOW.
 const AMENITY_TIER = {
   hasRestroom: 4,                                               // CRITICAL — asked first where doubted
-  accessible: 3, changing: 3,                                   // HIGH
+  /* Access is HIGH: being sent to a locked door is the commonest complaint about restroom
+   * finders, and it is the one thing you cannot find out without being there. */
+  access: 3, accessible: 3, changing: 3,                        // HIGH
   indoorSeating: 2, wifi: 2, restroomType: 2, grabAndGo: 2, hotFood: 2, evCharging: 2, // MEDIUM
   /* Below restroomType on purpose. Stall count is what tells someone whether they can lock the
    * door behind them; gendered signage is useful context but rarely changes the decision, and
@@ -991,6 +993,33 @@ const BATHROOM_AMENITIES = [
       single:'Anyone',
       multiple:"Men's & women's"
     }},
+  /* How you get in. The commonest complaint about restroom finders is being sent to a door that
+   * turns out to be locked, so this answers it before anyone drives over. Codes themselves are
+   * deliberately NOT collected: they change, they belong to the store, and publishing them would
+   * turn the stores this map depends on against it. "There's a code — ask staff" is the useful
+   * fact. Multi-state like the layout question, so a confirmed answer names itself on the badge. */
+  {key:'access', label:'Getting in',
+    question:'How do you get in?',
+    states:['unknown','open','customers','key','code'],
+    stateLabels:{
+      unknown:'Not sure',
+      open:'Walk right in',
+      customers:'Customers only',
+      key:'Ask for a key',
+      code:'Door code (ask staff)'
+    },
+    stateHints:{
+      open:'No purchase, no asking',
+      customers:'Buy something first',
+      key:'Key from the counter',
+      code:'Keypad on the door'
+    },
+    stateIcons:{
+      open:'<svg class="ico" aria-hidden="true"><use href="#i-door"></use></svg>',
+      customers:'<svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg>',
+      key:'<svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg>',
+      code:'<svg class="ico" aria-hidden="true"><use href="#i-keypad"></use></svg>'
+    }},
   {key:'accessible', label:'Wheelchair accessible', stateIcons:{yes:'♿️'}},
   /* The one amenity whose ABSENCE is worth a badge — see showNegative in
    * communityConfirmedBadges. Add the flag to another key only if a reader would otherwise
@@ -1040,7 +1069,13 @@ const AMENITY_ANSWER_ICONS = {
    * fallback, so the new option rendered a bare bullet next to two properly iconed ones — which
    * reads as a rendering fault rather than a choice. Two locks side by side: the same lock as
    * "single private", twice, which is exactly what the option means. */
-  multiPrivate: `<svg class="ico" aria-hidden="true"><use href="#i-locks"></use></svg>`
+  multiPrivate: `<svg class="ico" aria-hidden="true"><use href="#i-locks"></use></svg>`,
+  /* The access question's answers. Buttons are drawn from this map by VALUE, so the four must
+   * live here as well as in the definition's stateIcons. */
+  open: `<svg class="ico" aria-hidden="true"><use href="#i-door"></use></svg>`,
+  customers: `<svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg>`,
+  key: `<svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg>`,
+  code: `<svg class="ico" aria-hidden="true"><use href="#i-keypad"></use></svg>`
 };
 
 function amenityAnswerIcon(a, val){
@@ -2969,6 +3004,20 @@ const STRIP_FACTS = {
       return null;
     }
   },
+  /* How you get in, from the access question. Short words so it fits a strip cell. */
+  entry: {
+    label: 'Entry',
+    read(loc){
+      const def = BATHROOM_AMENITIES.find(a => a.key === 'access');
+      const votes = (amenityCache[loc.id] || {}).access;
+      const short = { open:'Open', customers:'Buy first', key:'Key', code:'Code' };
+      const st = confirmedState(def, votes);
+      if(st) return { v: short[st] || '—', meta: '\u2605', tone: st === 'open' ? 'ok' : '' };
+      const rep = reportedState(def, votes);
+      if(rep) return { v: short[rep] || '—', meta: String((votes || {})[rep] || 1), tone: '' };
+      return null;
+    }
+  },
   changing: { label: 'Changing', read: (loc) => stripYesNo(loc, 'changing') },
   accessible: {
     label: 'Accessible',
@@ -3372,7 +3421,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.58.1';
+const BUILD = 'v2.59.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -3629,7 +3678,8 @@ function buildNavUrl(app, lat, lng){
  * google.navigation: on Android. Those are used on phones; if one isn't installed (the page never
  * goes to the background), the ordinary web link opens after a moment as before. Desktop keeps the
  * web link in a new tab. */
-function openNav(app, lat, lng){
+function openNav(app, lat, lng, locId){
+  if(locId) noteVisitCheck(locId);
   const walking = travelMode === 'foot';
   const web = buildNavUrl(app, lat, lng);
   const ua = navigator.userAgent || '';
@@ -3685,7 +3735,7 @@ function attachDirectionsHandler(loc){
   btn.addEventListener('click', () => {
     // Opens with the user's saved maps-app preference (set in the drawer), else the device
     // default (Apple on Apple hardware, Google elsewhere). The per-popup gear picker was removed.
-    openNav(resolveNavApp(), btn.dataset.lat, btn.dataset.lng);
+    openNav(resolveNavApp(), btn.dataset.lat, btn.dataset.lng, loc.id);
   });
 }
 
@@ -6275,14 +6325,148 @@ function noteBathroomFound(){
   noteSupportWin();
   try{ sessionStorage.setItem('brAskOnReturn', String(Date.now())); }catch(e){}
 }
+/* ---- "Did you get in?" -----------------------------------------------------------------
+ *
+ * Being sent to a locked or broken bathroom is the commonest complaint about apps like this one,
+ * and the only people who can tell us are the ones who just went. So: tap Directions (or get a
+ * "closest bathroom" result), come back to the app a few minutes later, and one card asks how it
+ * went. Every answer lands in data the app already keeps — the access question, the
+ * out-of-order report, or a "Wrong hours" report — so nothing new needs reviewing.
+ *
+ * Signed-in people only, because every one of those writes needs an account. Asked at most once
+ * per place per day, and never sooner than 3 minutes (a quick app switch is not a visit) nor
+ * later than 3 hours (by then nobody remembers). */
+const VISIT_CHECK_MIN_MS = 3 * 60 * 1000;
+const VISIT_CHECK_MAX_MS = 3 * 60 * 60 * 1000;
+function noteVisitCheck(locId){
+  try{ sessionStorage.setItem('brVisitCheck', JSON.stringify({ id: String(locId), at: Date.now() })); }catch(e){}
+}
+function pendingVisitCheck(){
+  try{
+    const v = JSON.parse(sessionStorage.getItem('brVisitCheck') || 'null');
+    if(!v || !v.id) return null;
+    const age = Date.now() - (v.at || 0);
+    if(age < VISIT_CHECK_MIN_MS) return null;
+    if(age > VISIT_CHECK_MAX_MS){ sessionStorage.removeItem('brVisitCheck'); return null; }
+    return v;
+  }catch(e){ return null; }
+}
+function visitCheckAskedToday(id){
+  try{
+    const m = JSON.parse(localStorage.getItem('brVisitAsked') || '{}');
+    return (Date.now() - (m[id] || 0)) < 20 * 3600 * 1000;
+  }catch(e){ return false; }
+}
+function markVisitCheckAsked(id){
+  try{
+    const m = JSON.parse(localStorage.getItem('brVisitAsked') || '{}');
+    const now = Date.now();
+    for(const k of Object.keys(m)) if(now - m[k] > 7 * 864e5) delete m[k];
+    m[id] = now; localStorage.setItem('brVisitAsked', JSON.stringify(m));
+  }catch(e){}
+}
+let _visitCheckLoc = null, _afterVisitCheck = null;
+function closeVisitCheck(){
+  const el = document.getElementById('visitCheck');
+  if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+  _visitCheckLoc = null;
+  const next = _afterVisitCheck; _afterVisitCheck = null;
+  if(next) setTimeout(next, 900);
+}
+function showVisitCheck(loc){
+  const el = document.getElementById('visitCheck');
+  if(!el || !loc) return false;
+  _visitCheckLoc = loc;
+  markVisitCheckAsked(loc.id);
+  // Chain name first ("Stewart's Shops"), the street second, as the place card does.
+  const chain = CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : '';
+  const where = chain ? `${chain}${loc.n ? ' (' + loc.n + ')' : ''}` : (loc.n || 'that bathroom');
+  el.querySelector('.sa-title').textContent = `Did you get in at ${where}?`;
+  const msg = el.querySelector('.vc-msg'); msg.textContent = ''; msg.classList.remove('err');
+  el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = false);
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  track('visit_check', { action:'shown' });
+  return true;
+}
+/* Record an access answer the same way the place card does: verify the person is there, update
+ * their vote, bump the local tally so the badge moves at once, and roll back if the save fails. */
+async function recordAccessAnswer(loc, value){
+  if(!myVoteCache[loc.id]) myVoteCache[loc.id] = await loadMyVote(loc.id);
+  const myVote = myVoteCache[loc.id] || emptyVote();
+  const prevAns = (myVote.amenities || {}).access;
+  const updated = { ...myVote, amenities: { ...(myVote.amenities || {}), access: value } };
+  const prevCache = JSON.parse(JSON.stringify(amenityCache[loc.id] || {}));
+  const s = amenityCache[loc.id] = amenityCache[loc.id] || {};
+  const cell = s.access = s.access || { yes: 0, no: 0 };
+  if(prevAns && cell[prevAns] > 0) cell[prevAns]--;
+  cell[value] = (cell[value] || 0) + 1;
+  const prevVote = myVote;
+  myVoteCache[loc.id] = updated;
+  const ok = await saveMyVote(loc.id, updated);
+  if(!ok){ myVoteCache[loc.id] = prevVote; amenityCache[loc.id] = prevCache; }
+  else { try{ refreshCommunityBlock(loc); refreshVoteViews(loc); }catch(e){} }
+  return ok;
+}
+document.getElementById('visitCheck')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-vc]');
+  if(!btn || !_visitCheckLoc) return;
+  const loc = _visitCheckLoc;
+  const what = btn.dataset.vc;
+  const el = document.getElementById('visitCheck');
+  const msg = el.querySelector('.vc-msg');
+  if(what === 'skip'){ track('visit_check', { action:'skip' }); closeVisitCheck(); return; }
+  el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = true);
+  msg.classList.remove('err'); msg.textContent = nearbyWaitNote();
+  const v = await verifyNearby(loc, { allowAdmin: true });
+  if(!v.ok){
+    msg.classList.add('err');
+    msg.textContent = "You're not near it any more, so this can't be saved — answer from the place's card next time you're there.";
+    el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = false);
+    track('visit_check', { action: what, outcome:'too_far' });
+    return;
+  }
+  let ok = true;
+  try{
+    if(['open','customers','key','code'].includes(what)) ok = await recordAccessAnswer(loc, what);
+    else if(what === 'ooo'){ await reportOutOfOrder(loc); try{ await loadOoo(loc.id); }catch(_){} }
+    else if(what === 'closed'){ const r = await logReport(loc, 'Wrong hours'); ok = r === true || r === 'duplicate'; }
+  }catch(err){ ok = false; }
+  track('visit_check', { action: what, outcome: ok ? 'saved' : 'failed' });
+  if(!ok){
+    msg.classList.add('err'); msg.textContent = 'Could not save — try again.';
+    el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = false);
+    return;
+  }
+  if(navigator.vibrate) navigator.vibrate(10);
+  msg.textContent = what === 'open' ? 'Thanks — marked as walk right in.'
+    : what === 'ooo' ? 'Thanks — others will be warned.'
+    : what === 'closed' ? 'Thanks — the hours will get a second look.'
+    : 'Thanks — saved.';
+  setTimeout(closeVisitCheck, 1300);
+});
+
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible') return;
+  // 1) How did it go? Takes precedence; the support ask (if due) waits until it is closed.
+  const vc = pendingVisitCheck();
+  let showedCheck = false;
+  if(vc){
+    try{ sessionStorage.removeItem('brVisitCheck'); }catch(e){}
+    const loc = locationsById[vc.id];
+    if(loc && isLoggedIn() && !visitCheckAskedToday(vc.id)){
+      setTimeout(() => showVisitCheck(loc), 700);
+      showedCheck = true;
+    }
+  }
+  // 2) The support ask after a find (see SUPPORT above).
   let at = 0;
   try{ at = Number(sessionStorage.getItem('brAskOnReturn')) || 0; }catch(e){}
-  if(!at || Date.now() - at < 2 * 60 * 1000) return;   // a quick app switch is not "back from the bathroom"
+  if(!at || Date.now() - at < 2 * 60 * 1000) return;
   try{ sessionStorage.removeItem('brAskOnReturn'); }catch(e){}
-  setTimeout(() => showSupportAsk('find'), 900);
+  if(showedCheck) _afterVisitCheck = () => showSupportAsk('find');
+  else setTimeout(() => showSupportAsk('find'), 900);
 });
+
 document.getElementById('supportAskGo')?.addEventListener('click', () => { track('support_ask', { action:'go' }); closeSupportAsk(); });
 document.getElementById('supportAskLater')?.addEventListener('click', () => { track('support_ask', { action:'later' }); closeSupportAsk(); });
 document.getElementById('supportAskOff')?.addEventListener('click', () => {
@@ -8903,7 +9087,7 @@ function showBathroomNowResult(result,fallback=false){
     if(m) zoomToMarker(m);
     else map.setView([result.loc.lat,result.loc.lng],16,{animate:false});  // marker not built yet — center the map anyway
   };
-  document.getElementById('bathroom-now-directions').onclick=()=>{openNav(resolveNavApp(),result.loc.lat,result.loc.lng);};
+  document.getElementById('bathroom-now-directions').onclick=()=>{openNav(resolveNavApp(),result.loc.lat,result.loc.lng,result.loc.id);};
   // Center the map on the result, but DON'T auto-open its pin popup — the Bathroom Now card is the
   // primary readout (it carries the "nothing selected nearby" callout). Opening the popup on top
   // duplicated the info and buried the card. "View pin" still opens the full popup on demand.
@@ -9011,13 +9195,13 @@ async function runBathroomNowFor(user){
     options.sort((a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
-    noteBathroomFound();
+    noteBathroomFound(); noteVisitCheck(options[0].loc.id);
   }catch(e){
     const loc=candidates[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
     track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});
-    noteBathroomFound();
+    noteBathroomFound(); noteVisitCheck(loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
 

@@ -157,7 +157,7 @@ service cloud.firestore {
          * convenience-store layout and had no valid value before. Spelled out rather than
          * reusing 'multiple' so stored data cannot confuse "two private rooms" with "one room
          * of stalls" — they are opposite answers to the privacy question. */
-        || request.resource.data[k] in ['yes','no','unknown','single','multiple','multiPrivate',''];
+        || request.resource.data[k] in ['yes','no','unknown','single','multiple','multiPrivate','open','customers','key','code',''];
     }
 
     function touchedIsAmenityValue(k) {
@@ -166,7 +166,7 @@ service cloud.firestore {
          * convenience-store layout and had no valid value before. Spelled out rather than
          * reusing 'multiple' so stored data cannot confuse "two private rooms" with "one room
          * of stalls" — they are opposite answers to the privacy question. */
-        || request.resource.data[k] in ['yes','no','unknown','single','multiple','multiPrivate',''];
+        || request.resource.data[k] in ['yes','no','unknown','single','multiple','multiPrivate','open','customers','key','code',''];
     }
 
     /* The two vote maps take DISJOINT key sets.
@@ -186,7 +186,7 @@ service cloud.firestore {
              * admin-override path. Missing it here meant every write containing the new value
              * was rejected even after the other two were updated, which is exactly the kind of
              * partial change that looks published and is not. */
-            && request.resource.data[k].values().hasOnly(['yes','no','unknown','single','multiple','multiPrivate','']));
+            && request.resource.data[k].values().hasOnly(['yes','no','unknown','single','multiple','multiPrivate','open','customers','key','code','']));
     }
 
     function boundedMapOrAbsent(k, maxKeys) {
@@ -260,7 +260,7 @@ service cloud.firestore {
          * means there is one definition of a valid rating. */
         && ratingOrAbsent('safe')
         && knownAmenityMap('amenities',
-             ['restroomType','genderSplit','accessible','changing','hasRestroom'])
+             ['restroomType','genderSplit','access','accessible','changing','hasRestroom'])
         && knownAmenityMap('storeFeatures',
              ['evCharging','airPump','shower','indoorSeating','wifi','grabAndGo','hotFood'])
         // amenityMeta holds per-key not-sure counters, shaped { key: { notSure: n } }, so its
@@ -547,9 +547,10 @@ service cloud.firestore {
     match /amenityOverrides/{storeId} {
       allow read: if true;
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['restroomType','genderSplit','accessible','changing','hasRestroom','evCharging','airPump','shower','indoorSeating','wifi','grabAndGo','hotFood'])
+        && request.resource.data.keys().hasOnly(['restroomType','genderSplit','access','accessible','changing','hasRestroom','evCharging','airPump','shower','indoorSeating','wifi','grabAndGo','hotFood'])
         && amenityValueOrAbsent('restroomType')
         && amenityValueOrAbsent('genderSplit')
+        && amenityValueOrAbsent('access')
         && amenityValueOrAbsent('accessible')
         && amenityValueOrAbsent('changing')
         && amenityValueOrAbsent('hasRestroom')
@@ -563,9 +564,10 @@ service cloud.firestore {
       // Merge updates: validate only what this write changes, so a legacy field
       // riding along untouched can never block an admin edit.
       allow update: if isAdmin()
-        && touchedKeys().hasOnly(['restroomType','genderSplit','accessible','changing','hasRestroom','evCharging','airPump','shower','indoorSeating','wifi','grabAndGo','hotFood'])
+        && touchedKeys().hasOnly(['restroomType','genderSplit','access','accessible','changing','hasRestroom','evCharging','airPump','shower','indoorSeating','wifi','grabAndGo','hotFood'])
         && touchedIsAmenityValue('restroomType')
         && touchedIsAmenityValue('genderSplit')
+        && touchedIsAmenityValue('access')
         && touchedIsAmenityValue('accessible')
         && touchedIsAmenityValue('changing')
         && touchedIsAmenityValue('hasRestroom')

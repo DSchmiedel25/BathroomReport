@@ -42,7 +42,7 @@ function fsId(id) {
  * Mirrors BATHROOM_AMENITIES and STORE_FEATURES in app.js. tools/audit-ui.js check 15 fails the
  * build if these drift from the rules or the client. */
 const AMENITY_KEYS_BY_FIELD = {
-  amenities:     new Set(['restroomType', 'genderSplit', 'accessible', 'changing', 'hasRestroom']),
+  amenities:     new Set(['restroomType', 'genderSplit', 'access', 'accessible', 'changing', 'hasRestroom']),
   storeFeatures: new Set(['evCharging', 'airPump', 'shower', 'indoorSeating', 'wifi', 'grabAndGo', 'hotFood']),
 };
 const AMENITY_KEYS = new Set([
@@ -65,7 +65,10 @@ const AMENITY_KEYS = new Set([
  * It must stay in sync with the value allowlist in firestore.rules and the `states` arrays in
  * app.js. 'unknown' and '' are excluded — they are not answers (the app deliberately does not
  * persist "Not sure"; it only bumps that person's local not-sure counter). */
-const COUNTED_ANSWERS = new Set(['yes', 'no', 'single', 'multiple']);
+/* multiPrivate was missing here, so every "several private rooms" answer since that option was
+ * added was stored but never counted — the layout could not confirm that way. Added with the
+ * access question's four values. */
+const COUNTED_ANSWERS = new Set(['yes', 'no', 'single', 'multiple', 'multiPrivate', 'open', 'customers', 'key', 'code']);
 
 /* Reduce every vote for one location into the exact aggregate.
  *

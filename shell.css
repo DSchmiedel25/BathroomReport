@@ -1518,7 +1518,7 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 /* ===== Support ask (app.js ▸ SUPPORT) =====================================================
    A card above the bottom button, not a full-screen overlay: it asks, it does not block. Uses
    the popup tokens so every look and both modes theme it without their own rules. */
-#supportAsk{
+#supportAsk, #visitCheck{
   position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);
   max-width:420px; margin:0 auto; z-index:2600;
   background:var(--popup-bg); color:var(--popup-text);
@@ -1527,12 +1527,12 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   transform:translateY(16px); opacity:0; visibility:hidden; pointer-events:none;
   transition:transform .25s ease, opacity .25s ease, visibility 0s linear .25s;
 }
-#supportAsk.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
-#supportAsk .sa-x{
+#supportAsk.show, #visitCheck.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
+#supportAsk .sa-x, #visitCheck .sa-x{
   position:absolute; top:6px; right:8px; width:36px; height:36px; border:0; background:none;
   color:var(--popup-muted); font-size:24px; line-height:1; cursor:pointer;
 }
-#supportAsk .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
+#supportAsk .sa-title, #visitCheck .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
 #supportAsk .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
 #supportAsk .sa-meter{ margin:0 0 12px; }
 #supportAsk .sa-meter[hidden]{ display:none; }
@@ -1543,11 +1543,11 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   display:block; text-align:center; text-decoration:none; font-weight:800; font-size:15px;
   padding:12px 14px; border-radius:12px; background:#00c244; color:#fff;
 }
-#supportAsk .sa-off{
+#supportAsk .sa-off, #visitCheck .sa-off{
   display:block; width:100%; margin-top:6px; padding:8px; border:0; background:none;
   color:var(--popup-muted); font-size:12.5px; cursor:pointer;
 }
-@media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show, #visitCheck, #visitCheck.show{ transition:none; } }
 
 /* Supporter badge: a small heart beside a supporter's name. */
 .sup-badge{
@@ -1586,3 +1586,18 @@ html .stamp-supporter.stamp-creator .stamp-face{ border-color:#b3261e; color:#8f
 html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-face{ border-color:#ff8a80; color:#ffb4ab; }
 html .stamp-supporter.stamp-creator .stamp-back,
 html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#b3261e; color:#fff; border-color:#7d140d; }
+
+/* "Did you get in?" card — shares the support ask's shell above. */
+#visitCheck .vc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+#visitCheck .vc-btn{
+  display:flex; align-items:center; gap:7px; min-height:46px; padding:8px 10px; border-radius:12px;
+  border:1px solid var(--popup-border); background:transparent; color:var(--popup-text);
+  font:inherit; font-size:13.5px; font-weight:700; text-align:left; cursor:pointer;
+}
+#visitCheck .vc-btn .ico{ width:18px; height:18px; flex:none; }
+#visitCheck .vc-btn.vc-good{ border-color:#00c244; }
+#visitCheck .vc-btn.vc-good .ico{ color:#00c244; }
+#visitCheck .vc-btn.vc-bad .ico{ color:#e0533d; }
+#visitCheck .vc-btn:disabled{ opacity:.5; }
+#visitCheck .vc-msg{ min-height:1.2em; margin-top:8px; font-size:13px; font-weight:600; color:var(--popup-muted); }
+#visitCheck .vc-msg.err{ color:#e0533d; }

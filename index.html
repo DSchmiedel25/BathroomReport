@@ -328,6 +328,9 @@
 <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.6h17M8.4 3v3.6M15.6 3v3.6"/></symbol>
 <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 20.5V5.2A2.2 2.2 0 016.2 3h5.6A2.2 2.2 0 0114 5.2v15.3"/><path d="M2.8 20.5h12.4"/><path d="M6.6 8.4h4.8"/><path d="M14 9.4h2.6a2 2 0 012 2v5.1a1.7 1.7 0 003.4 0V8.6l-2.4-2.4"/></symbol>
 <symbol id="i-locks" viewBox="0 0 24 24"><rect x="1.8" y="10.6" width="8.6" height="9.2" rx="2"/><path d="M4 10.6V8.4a2.1 2.1 0 014.2 0v2.2"/><rect x="13.6" y="10.6" width="8.6" height="9.2" rx="2"/><path d="M15.8 10.6V8.4a2.1 2.1 0 014.2 0v2.2"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16M14.5 12.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.8 12.2 20 3M16 7l2.5 2.5M18.5 4.5 21 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-keypad" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="9" cy="7.5" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/><circle cx="9" cy="11.5" r="1.2"/><circle cx="12" cy="11.5" r="1.2"/><circle cx="15" cy="11.5" r="1.2"/><circle cx="9" cy="15.5" r="1.2"/><circle cx="12" cy="15.5" r="1.2"/><circle cx="15" cy="15.5" r="1.2"/></g></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.4" width="15" height="10.1" rx="2.4"/><path d="M8.2 10.4V7.6a3.8 3.8 0 017.6 0v2.8"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.2s7-5.6 7-11.1A7 7 0 005 10.1c0 5.5 7 11.1 7 11.1z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M16.4 3.9l3.7 3.7L8.3 19.4l-4.6.9.9-4.6z"/><path d="M14.2 6.1l3.7 3.7"/></symbol>
@@ -670,7 +673,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.58.1">v2.58.1 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.59.0">v2.59.0 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
@@ -908,6 +911,22 @@ This is tracked on this device only. Log in to sync it across devices.
   </div>
   <a class="sa-go" id="supportAskGo" href="https://bathroomreport.app/support.html?utm_source=bathroomreport.app&amp;utm_medium=app&amp;utm_campaign=support_ask" target="_blank" rel="noopener">Help keep it free</a>
   <button type="button" class="sa-off" id="supportAskOff">Don&rsquo;t ask again</button>
+</div>
+<!-- "Did you get in?" — shown on coming back to the app a few minutes after Directions.
+     Logic in app.js (search: Did you get in). Styled with the support ask's card classes. -->
+<div id="visitCheck" class="br-card" role="dialog" aria-modal="false" aria-labelledby="visitCheckTitle" aria-hidden="true">
+  <button type="button" class="sa-x" data-vc="skip" aria-label="Skip">&times;</button>
+  <div class="sa-title" id="visitCheckTitle">Did you get in?</div>
+  <div class="vc-grid">
+    <button type="button" class="vc-btn vc-good" data-vc="open"><svg class="ico" aria-hidden="true"><use href="#i-door"></use></svg> Walked right in</button>
+    <button type="button" class="vc-btn" data-vc="customers"><svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg> Bought something first</button>
+    <button type="button" class="vc-btn" data-vc="key"><svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg> Needed a key</button>
+    <button type="button" class="vc-btn" data-vc="code"><svg class="ico" aria-hidden="true"><use href="#i-keypad"></use></svg> Door code</button>
+    <button type="button" class="vc-btn vc-bad" data-vc="closed"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg> It was closed</button>
+    <button type="button" class="vc-btn vc-bad" data-vc="ooo"><svg class="ico" aria-hidden="true"><use href="#i-warning"></use></svg> Out of order</button>
+  </div>
+  <div class="vc-msg" aria-live="polite"></div>
+  <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
 </div>
 <script defer src="app.js"></script>
 </body>
