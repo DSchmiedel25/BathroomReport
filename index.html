@@ -99,6 +99,7 @@
      out-of-season choice falls back to Classic instead of skipping the lock. Keep in step with
      SKINS in app.js. -->
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
+<script>try{var hd=new Date(),hm=hd.getMonth();if(hm===11||(hm===0&&hd.getDate()<=6))document.documentElement.setAttribute('data-holiday','lights');}catch(e){}</script>
 <script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||(sk==='frost'&&(mo===11||mo<2)))document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
   <!-- GA4. app.js already fires a `deeplink_open` event through gtag() when a
        /guide/ page or a shared link lands here with ?loc= — that call was guarded by
@@ -171,6 +172,9 @@
 </div>
 </div>
 <div id="mapWrap">
+<!-- Holiday lights along the top of the map. Shown only by the Seasonal look, and only from
+     Dec 1 to Jan 6 (data-holiday, set in <head>); decorative, so hidden from screen readers. -->
+<div class="holiday-lights" aria-hidden="true"><i></i><i></i></div>
 <!-- Shown only when the browser reports no connection. Not a permanent notice — a status that
      appears when it is true and leaves when it is not. It says what still works and what happens
      to anything you write, because the useful information offline is not "you are offline" (the
@@ -634,7 +638,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.53.0">v2.53.0 · 2026-12-12</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.53.1">v2.53.1 · 2026-12-12</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>

@@ -297,7 +297,7 @@ const SKINS = [
     stat:'chainCount', need:5, goal:n => `Rate at ${n} different chain${n === 1 ? '' : 's'}`, emoji:'\u{1F354}' },
   { id:'truckstop', name:'Truck stop',  blurb:'Amber dash lights',         kind:'unlock',
     stat:'stateCount', need:3, goal:n => `Rate in ${n} state${n === 1 ? '' : 's'}`, emoji:'\u{1F69A}' },
-  { id:'frost',     name:'Winter frost', blurb:'Seasonal — December to February', kind:'seasonal',
+  { id:'frost',     name:'Seasonal', blurb:'Snow and holiday lights — December to February', kind:'seasonal',
     months:[11, 0, 1] },
 ];
 let _skinStats = null;    // latest passport stats, for the locked rows' progress counters
@@ -3369,7 +3369,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.53.0';
+const BUILD = 'v2.53.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';

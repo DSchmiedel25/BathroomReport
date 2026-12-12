@@ -1,5 +1,5 @@
 /* ============================================================
-   skins.css — the token-driven Looks: Retro diner, Truck stop, Winter frost
+   skins.css — the token-driven Looks: Retro diner, Truck stop, Seasonal (id 'frost')
 
    Each look below declares only a palette (--sk-*). The component rules further down are
    shared: they read those variables, so a new look is a new palette block plus, if it wants
@@ -33,7 +33,7 @@ html[data-skin="truckstop"]{
   --sk-scheme:dark;
   --sk-switch-off:#3a3026;
 }
-/* Winter frost — seasonal. Night version is "Aurora night": deep violet sky, northern-lights
+/* Seasonal (id 'frost', formerly "Winter frost"). Night version is "Aurora night": deep violet sky, northern-lights
    header, aurora-green actions, lavender wordmark. Deliberately NOT navy + blue: Classic dark is
    already navy with a teal accent, and the first Frost was close enough to read as Classic. */
 html[data-skin="frost"]{
@@ -240,12 +240,17 @@ html[data-skin="frost"] #mapWrap::before{
     radial-gradient(circle at 10% 70%, var(--flake) 0 1.2px, transparent 1.8px),
     radial-gradient(circle at 55% 40%, var(--flake) 0 1px, transparent 1.6px);
   background-size:180px 180px, 180px 180px, 180px 180px, 120px 120px, 120px 120px, 120px 120px;
-  animation:frost-snow 14s linear infinite;
+  animation:frost-snow 30s linear infinite;
   opacity:.8;
 }
+/* Every layer travels a WHOLE number of its own tiles per loop — 180px tiles move 540 down and
+   180 across, 120px tiles move 480 down and 120 back — so the last frame lands exactly where
+   the first one started and the loop has no visible jump. (The first version moved them 30px
+   sideways against 180px tiles, which snapped back each loop.) Two drift directions give some
+   depth. */
 @keyframes frost-snow{
   from{ background-position:0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to{ background-position:30px 180px, -20px 180px, 10px 180px, 25px 240px, -15px 240px, 5px 240px; }
+  to{ background-position:180px 540px, 180px 540px, 180px 540px, -120px 480px, -120px 480px, -120px 480px; }
 }
 @media (prefers-reduced-motion: reduce){
   html[data-skin="frost"] #mapWrap::before{ animation:none; }
@@ -298,7 +303,7 @@ html[data-skin="truckstop"][data-theme="light"] #whereAmIBtn,
 html[data-skin="truckstop"][data-theme="light"] #listViewToggle,
 html[data-skin="truckstop"][data-theme="light"] #cardDropBtn{ box-shadow:0 8px 20px rgba(60,40,10,.18) !important; }
 
-/* Winter frost, "Fresh powder": snow-white surfaces, indigo ink, a pale icy sky for the header
+/* Seasonal, "Fresh powder": snow-white surfaces, indigo ink, a pale icy sky for the header
    with the aurora line kept along its edge, and the snow still falling — in blue-grey, so it
    shows on a light map. Indigo/violet rather than Classic light's teal. */
 html[data-skin="frost"][data-theme="light"]{
@@ -322,3 +327,46 @@ html[data-skin="frost"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgb
 html[data-skin="frost"][data-theme="light"] #whereAmIBtn,
 html[data-skin="frost"][data-theme="light"] #listViewToggle,
 html[data-skin="frost"][data-theme="light"] #cardDropBtn{ border-color:rgba(91,75,214,.25) !important; box-shadow:0 8px 20px rgba(28,25,70,.14) !important; }
+
+
+/* ============================================================
+   Holiday lights — Seasonal look, Dec 1 to Jan 6
+   A scalloped wire across the top of the map with red / green / gold / blue bulbs hanging from
+   each dip. Two layers (the two <i>) carry alternate bulbs and twinkle out of step. Sits above
+   the tiles and the snow but below the pins and controls, and never takes a tap.
+   ============================================================ */
+.holiday-lights{ display:none; }
+html[data-skin="frost"][data-holiday="lights"] .holiday-lights{
+  display:block; position:absolute; left:0; right:0; top:0; height:34px; z-index:455;
+  pointer-events:none;
+  --wire:#2e4a3c;
+  /* wire: one shallow dip every 48px; a dark socket at the bottom of each dip */
+  background:
+    radial-gradient(ellipse 3px 3px at 24px 13px, var(--wire) 0 100%, transparent 101%) 0 0 / 48px 34px repeat-x,
+    radial-gradient(ellipse 24px 12px at 24px 0, transparent 80%, var(--wire) 83%, var(--wire) 100%, transparent 101%) 0 0 / 48px 34px repeat-x;
+}
+html[data-skin="frost"][data-theme="light"][data-holiday="lights"] .holiday-lights{ --wire:#55665c; }
+.holiday-lights i{ position:absolute; inset:0; }
+/* Bulbs: 4 colours over a 192px repeat (4 dips), split across the two layers so they twinkle
+   out of step. Each bulb hangs from its socket at x = 24, 72, 120, 168. */
+html[data-skin="frost"][data-holiday="lights"] .holiday-lights i:first-child{
+  background:
+    radial-gradient(ellipse 5px 8px at 24px 23px, #ff3b4a 0 72%, transparent 100%),
+    radial-gradient(ellipse 5px 8px at 120px 23px, #ffc93c 0 72%, transparent 100%);
+  background-size:192px 34px;
+  background-repeat:repeat-x;
+  filter:drop-shadow(0 0 4px rgba(255,200,150,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+  animation:holiday-twinkle 2.4s ease-in-out infinite alternate;
+}
+html[data-skin="frost"][data-holiday="lights"] .holiday-lights i:last-child{
+  background:
+    radial-gradient(ellipse 5px 8px at 72px 23px, #2fd36b 0 72%, transparent 100%),
+    radial-gradient(ellipse 5px 8px at 168px 23px, #4aa8ff 0 72%, transparent 100%);
+  background-size:192px 34px; background-repeat:repeat-x;
+  filter:drop-shadow(0 0 4px rgba(170,220,255,.9)) drop-shadow(0 0 1px rgba(255,255,255,.6));
+  animation:holiday-twinkle 2.4s ease-in-out -1.2s infinite alternate;
+}
+@keyframes holiday-twinkle{ from{ opacity:1; } to{ opacity:.45; } }
+@media (prefers-reduced-motion: reduce){
+  html[data-skin="frost"][data-holiday="lights"] .holiday-lights i{ animation:none; }
+}
