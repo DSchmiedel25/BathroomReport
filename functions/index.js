@@ -880,14 +880,18 @@ async function usernameForUid(uid) {
  * Ko-fi, unless they ticked Ko-fi's "make this private". Same 35-day lapse as the badge, and an
  * admin can remove a name from FlushPanel. public/thanks = {names: {key: {n, until}}}. */
 const THANKS_MIN_CENTS = 1000;
-async function setPublicThanks(key, name, until) {
+async function setPublicThanks(key, name, until, sinceFallback) {
   const ref = db.doc('public/thanks');
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     const names = (snap.exists && snap.data().names) || {};
     const now = Date.now();
+    // `since` survives renewals and name changes: it is what "supporting for N months" counts from.
+    // Read it before expired entries are swept, so a renewal that lands a day late keeps its streak.
+    const prev = names[key];
+    const since = prev && prev.since ? prev.since : sinceFallback;
     for (const [k, v] of Object.entries(names)) if (!(v && v.until > now)) delete names[k];
-    names[key] = {n: String(name).trim().slice(0, 40), until};
+    names[key] = {n: String(name).trim().slice(0, 40), until, since};
     tx.set(ref, {names, updatedAt: now});
   });
 }
@@ -925,7 +929,7 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
   const isPublic = !(d.is_public === false || d.is_public === 'false');
   const shownName = typeof d.from_name === 'string' ? d.from_name.trim() : '';
   if (cents >= THANKS_MIN_CENTS && isPublic && shownName) {
-    try { await setPublicThanks(hashToken(email || shownName.toLowerCase()).slice(0, 16), shownName, until); }
+    try { await setPublicThanks(hashToken(email || shownName.toLowerCase()).slice(0, 16), shownName, until, paidAt); }
     catch (e) { console.error('thanks list update failed', e && e.message); }
   }
   if (!looksLikeEmail(email)) { res.status(200).send('ok'); return; }

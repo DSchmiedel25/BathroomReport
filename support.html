@@ -138,13 +138,33 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 .meter .m-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:10px}
 .meter .m-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#0f7a52,#3ed89a);transition:width .8s ease}
 .meter .m-note{margin-top:8px;font-size:13px;opacity:.8}
-.thanks{margin:26px 0 8px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+/* Map Makers, drawn as the app's passport: a data page on top, a stamp per supporter below.
+   Same tilt-from-key rule as the app's stamps, so a stamp keeps its angle as others join. */
+.thanks{margin:26px 0 8px}
 .thanks[hidden]{display:none}
-.thanks h3{margin:0 0 4px}
-.thanks p{margin:0 0 12px;font-size:14px;opacity:.8}
-.thanks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.thanks li{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px}
-.thanks li::before{content:"\2665";color:#ff4d6d;margin-right:6px}
+.mm-page{position:relative;overflow:hidden;border-radius:14px;padding:20px;color:var(--accent-ink);
+  background:linear-gradient(160deg,var(--accent) 0%,var(--accent-deep) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 12px rgba(0,0,0,.18)}
+html[data-theme="dark"] .mm-page{background:linear-gradient(160deg,#2ea1aa 0%,#26828a 100%)}
+.mm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mm-kind{font-family:var(--font-display);font-weight:600;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.mm-title{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.08;margin-top:4px}
+.mm-fields{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+.mm-f b{display:block;font-size:9px;letter-spacing:.13em;text-transform:uppercase;opacity:.66;font-weight:800}
+.mm-f span{font-family:var(--font-display);font-weight:600;font-size:17px}
+.mm-seal{width:66px;height:66px;flex:none;border-radius:50%;border:2px dashed rgba(4,33,31,.45);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-display);font-weight:600;font-size:9px;letter-spacing:.08em;line-height:1.2;opacity:.7;transform:rotate(-8deg)}
+.mm-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;margin:16px 0 0;padding:4px;list-style:none}
+.mm-stamp{aspect-ratio:1;border:2px solid var(--accent-deep);color:var(--accent-deep);border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 7%,transparent);transform:rotate(var(--tilt,0deg));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 8px;position:relative}
+.mm-stamp::before{content:"";position:absolute;inset:5px;border:1px dashed currentColor;border-radius:8px;opacity:.45}
+.mm-tier{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.mm-name{font-family:var(--font-display);font-weight:600;font-size:15px;line-height:1.1;margin:5px 0 6px;max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-transform:uppercase;letter-spacing:.03em}
+.mm-since{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mm-months{font-family:var(--font-display);font-weight:600;font-size:12px;margin-top:2px;opacity:.85}
+.mm-note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.stamp{display:inline-block;font-size:.7em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0f7a56;border:1.5px solid #0f7a56;border-radius:3px;padding:.05em .4em 0;transform:rotate(-6deg);vertical-align:.1em}
+html[data-theme="dark"] .stamp{color:#5fdcae;border-color:#5fdcae}
 </style>
 <!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
      same session as the map — this page is where the shop and tip links live, and without a
@@ -264,7 +284,7 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 <div class="opt">
   <h3>Leave a tip, or make it monthly</h3>
   <p>One-time, no account needed, Apple Pay works. $30 funds the next thousand verified addresses &mdash; and I&rsquo;ll post which ones.</p>
-  <p>Go monthly and you get a <b style="color:#ff4d6d">&hearts;</b> beside your name in the app, on your passport and on every place you rate. After your first payment you&rsquo;ll get an email with a link that adds it to your account.</p>
+  <p>Go monthly and you get a <span class="stamp">Supporter</span> stamp beside your name in the app, on your passport and on every place you rate. After your first payment you&rsquo;ll get an email with a link that adds it to your account.</p>
   <a class="btn teal" href="https://ko-fi.com/bathroomreport" target="_blank" rel="noopener noreferrer">Tip on Ko-fi</a>
   <a class="btn quiet" href="https://ko-fi.com/bathroomreport/tiers" target="_blank" rel="noopener noreferrer">Support monthly</a>
 </div>
@@ -278,29 +298,57 @@ html[data-theme="dark"] .tees a{color:var(--ink)}
 <p class="pledge"><b>Rather not spend anything?</b> Tell someone. A share does more than a tip &mdash; a tip buys a thousand addresses, a person who tells three friends builds the thing that makes them worth having. Then rate a bathroom, confirm a store&rsquo;s hours, send in a place that&rsquo;s missing. That&rsquo;s the part I can&rsquo;t buy.</p>
 
 <div class="thanks" id="thanks" hidden>
-  <h3>Thank you, Map Makers</h3>
-  <p>These people chip in $10 or more every month to keep the map checked and free.</p>
-  <ul id="thanksList"></ul>
+  <div class="mm-page">
+    <div class="mm-top">
+      <div>
+        <div class="mm-kind">Bathroom Report &middot; Map Makers</div>
+        <div class="mm-title">Thank you.</div>
+      </div>
+      <div class="mm-seal">KEEPS<br>THE MAP<br>FREE</div>
+    </div>
+    <div class="mm-fields">
+      <div class="mm-f"><b>Map Makers</b><span id="mmCount">—</span></div>
+      <div class="mm-f"><b>Months together</b><span id="mmMonths">—</span></div>
+    </div>
+  </div>
+  <ul class="mm-stamps" id="thanksList"></ul>
+  <p class="mm-note">Everyone here chips in $10 or more a month. Each stamp shows when they joined and how long they&rsquo;ve kept at it.</p>
 </div>
 <script>
-fetch('https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/thanks')
-  .then(function(r){ return r.ok ? r.json() : null; })
-  .then(function(j){
-    var m = j && j.fields && j.fields.names && j.fields.names.mapValue && j.fields.names.mapValue.fields;
-    if(!m) return;
-    var now = Date.now(), out = [];
-    Object.keys(m).forEach(function(k){
-      var f = m[k].mapValue && m[k].mapValue.fields; if(!f) return;
-      var until = Number(f.until && (f.until.integerValue || f.until.doubleValue)) || 0;
-      var n = f.n && f.n.stringValue;
-      if(n && until > now) out.push(n);
-    });
-    if(!out.length) return;
-    out.sort(function(a,b){ return a.localeCompare(b); });
-    var ul = document.getElementById('thanksList');
-    out.forEach(function(n){ var li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
-    document.getElementById('thanks').hidden = false;
-  }).catch(function(){});
+(function(){
+  // Months paid for: the first payment is month 1, each ~30 days after adds one.
+  function monthsSince(t, now){ return Math.max(1, Math.floor((now - t) / (30.44*864e5)) + 1); }
+  function tilt(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return ((Math.abs(h)%9)-4)*1.1; }
+  fetch('https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/thanks')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      var m = j && j.fields && j.fields.names && j.fields.names.mapValue && j.fields.names.mapValue.fields;
+      if(!m) return;
+      var now=Date.now(), out=[];
+      var num=function(f){ return f ? Number(f.integerValue!=null?f.integerValue:f.doubleValue)||0 : 0; };
+      Object.keys(m).forEach(function(k){
+        var f=m[k].mapValue && m[k].mapValue.fields; if(!f) return;
+        var until=num(f.until), n=f.n && f.n.stringValue, since=num(f.since)||now;
+        if(n && until>now) out.push({k:k,n:n,since:since});
+      });
+      if(!out.length) return;
+      out.sort(function(a,b){ return a.since-b.since; });   // longest-standing first
+      var ul=document.getElementById('thanksList'), total=0;
+      out.forEach(function(p){
+        var mo=monthsSince(p.since, now); total+=mo;
+        var li=document.createElement('li'); li.className='mm-stamp'; li.style.setProperty('--tilt', tilt(p.k)+'deg');
+        var t=document.createElement('div'); t.className='mm-tier'; t.textContent='Map Maker';
+        var nm=document.createElement('div'); nm.className='mm-name'; nm.textContent=p.n; nm.title=p.n; if(p.n.length>16) nm.style.fontSize='11px'; else if(p.n.length>10) nm.style.fontSize='12.5px';
+        var si=document.createElement('div'); si.className='mm-since';
+        si.textContent='Since '+new Date(p.since).toLocaleString('en-US',{month:'short',year:'numeric'});
+        var mn=document.createElement('div'); mn.className='mm-months'; mn.textContent=mo===1?'1st month':mo+' months';
+        li.append(t,nm,si,mn); ul.appendChild(li);
+      });
+      document.getElementById('mmCount').textContent=out.length;
+      document.getElementById('mmMonths').textContent=total;
+      document.getElementById('thanks').hidden=false;
+    }).catch(function(){});
+})();
 </script>
 
 <h2>The promise</h2>

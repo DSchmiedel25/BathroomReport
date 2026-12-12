@@ -3372,7 +3372,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.55.0';
+const BUILD = 'v2.56.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6042,7 +6042,7 @@ function isSupporter(name){
 }
 function supporterBadge(name){
   return isSupporter(name)
-    ? `<span class="sup-badge" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter">${ico('heart')}</span>`
+    ? `<span class="sup-badge" title="Monthly supporter — keeps the lights on" aria-label="Monthly supporter">Supporter</span>`
     : '';
 }
 /* Put the badge beside the signed-in person's own name wherever it is shown as plain text. */

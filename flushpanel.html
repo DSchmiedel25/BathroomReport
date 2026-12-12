@@ -277,7 +277,7 @@
     <button class="nav-link" data-page="bakereview">🕐 Bake review</button>
     <button class="nav-link" data-page="ovreview">📝 Override review</button>
     <div class="side-label">Money</div>
-    <button class="nav-link" data-page="supporters">♥ Supporters</button>
+    <button class="nav-link" data-page="supporters">Supporters</button>
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
@@ -768,7 +768,7 @@ async function loadThanksList(){
     rows.forEach(([k,v]) => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)';
-      const label = document.createElement('span'); label.textContent = '♥ ' + v.n;
+      const label = document.createElement('span'); label.textContent = v.n;
       const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Remove';
       btn.onclick = async () => {
         if(!confirm('Take "' + v.n + '" off the thank-you list?')) return;

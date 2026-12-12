@@ -1550,5 +1550,18 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 @media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show{ transition:none; } }
 
 /* Supporter badge: a small heart beside a supporter's name. */
-.sup-badge{ display:inline-flex; vertical-align:-2px; color:#ff4d6d; margin-left:3px; }
-.sup-badge .ico{ width:1em; height:1em; fill:currentColor; stroke:none; }
+.sup-badge{
+  /* A passport stamp, to match the Passport and its stamps: inked outline, slight tilt. Sized
+     in em so it scales with whatever name it sits beside (ticker, card line, passport). */
+  --stamp:#0f7a56;
+  display:inline-block; vertical-align:0.12em; margin-left:0.35em;
+  font-size:0.6em; font-weight:800; line-height:1.15; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--stamp); border:1.5px solid var(--stamp); border-radius:3px;
+  padding:0.08em 0.4em 0.02em; transform:rotate(-6deg); white-space:nowrap;
+  font-family:var(--font-body, inherit);
+}
+html[data-theme="dark"] .sup-badge, html:not([data-theme]) .sup-badge{ --stamp:#5fdcae; }
+html[data-theme="light"] .sup-badge{ --stamp:#0f7a56; }
+/* In the header banner the stamp takes the banner's own ink, so it reads on every look's chrome
+   (Rest stop's green banner swallowed a green stamp). */
+#mostRecentBadge .sup-badge{ --stamp:currentColor; }
