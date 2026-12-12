@@ -2,12 +2,9 @@
    vice.css — TEMPORARY "Vice City" skin (sunset neon, night drive)
 
    Everything here is scoped under html[data-skin="vice"], so with the skin off this file
-   matches nothing and Classic renders exactly as before. The switch lives in Passport ▸ Looks
+   matches nothing and Classic renders exactly as before. The switch lives in Settings ▸ App preferences ▸ Looks
    and is saved per device (localStorage 'skin').
-
-   The skin is a single night look on purpose: anonymous users can't change the theme (they
-   get Light), so a skin that only worked in dark mode would be invisible to most people.
-   It overrides both themes' tokens; the Dark mode switch has no visible effect while it's on.
+   It has a night version (Dark mode on) and a daytime version (Dark mode off) at the bottom.
 
    Visual only: no positions, sizes or behaviour change, so map controls, safe areas and
    tap targets stay exactly where Classic puts them.
@@ -258,3 +255,77 @@ html[data-skin="vice"] .hiw-body a{ color:var(--vc-cyan); }
 
 /* Focus stays obvious on the darker surfaces */
 html[data-skin="vice"] :focus-visible{ outline:2px solid var(--vc-cyan); outline-offset:2px; }
+
+/* ============================================================
+   Neon sunset by day (Dark mode off): Ocean Drive at noon.
+   Pastel pink stucco, dark violet ink, the sunset gradient kept for the big moments. Text that
+   was neon on night (cyan, gold) moves to deeper tones that stay readable on a light card.
+   ============================================================ */
+html[data-skin="vice"][data-theme="light"]{
+  --vc-ink:#2a0f3d;
+  --vc-muted:#7a5a8c;
+  --vc-line:rgba(216,27,110,.22);
+  --accent-ink:#ffffff;
+  --charcoal:#fff4f8; --cream:#2a0f3d; --placeholder:#a68cb4;
+  --header-grad-top:#ffffff;
+  --panel-bg:rgba(255,255,255,.96);
+  --shell-bg:#fff4f8; --shell-chrome:#ffffff; --shell-chrome2:#ffe6f0;
+  --shell-ink:#2a0f3d; --shell-muted:#7a5a8c; --shell-shadow:0 12px 40px rgba(120,20,80,.16);
+  --popup-bg:#ffffff; --popup-text:#2a0f3d; --popup-muted:#7a5a8c;
+  --popup-divider:rgba(216,27,110,.16); --popup-report-bg:#ffe4ec; --popup-tip-input-bg:#fff4f8; --popup-star-empty:#efd3e1;
+  --answer-yes-text:#0b7a45; --answer-no-text:#b0123a;
+  --ss-bg:#fff4f8; --ss-card:#ffffff; --ss-card2:#ffe6f0;
+  --ss-line:rgba(216,27,110,.12); --ss-ink:#2a0f3d; --ss-ink2:#7a5a8c; --ss-ink3:#a68cb4;
+  --ss-tile-bg:rgba(139,61,255,.10);
+  color-scheme:light;
+}
+html[data-skin="vice"][data-theme="light"] body{ background:#fff4f8; color:#2a0f3d; }
+html[data-skin="vice"][data-theme="light"] #header{ background:linear-gradient(180deg, #ffffff 0%, #ffeef5 100%) !important; }
+html[data-skin="vice"][data-theme="light"] #headerBrand h1{ color:#2a0f3d !important; text-shadow:none; }
+html[data-skin="vice"][data-theme="light"] #menuBtn{ color:#8b3dff; }
+html[data-skin="vice"][data-theme="light"] #addressSearchInput{ background:#fff !important; }
+html[data-skin="vice"][data-theme="light"] #map{ background:#fbe9f1 !important; }
+html[data-skin="vice"][data-theme="light"] #map .leaflet-tile-pane{ filter:saturate(1.2) hue-rotate(-14deg) brightness(1.03); }
+html[data-skin="vice"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,46,136,.12), rgba(255,138,61,.05) 55%, transparent); }
+html[data-skin="vice"][data-theme="light"] #whereAmIBtn,
+html[data-skin="vice"][data-theme="light"] #listViewToggle,
+html[data-skin="vice"][data-theme="light"] #cardDropBtn{
+  background:rgba(255,255,255,.95) !important; color:#8b3dff !important;
+  border:1px solid rgba(139,61,255,.35) !important; box-shadow:0 8px 22px rgba(120,20,80,.18) !important; }
+html[data-skin="vice"][data-theme="light"] #missingBtn,
+html[data-skin="vice"][data-theme="light"] #legend,
+html[data-skin="vice"][data-theme="light"] #chainFilter,
+html[data-skin="vice"][data-theme="light"] #chainKeyPill,
+html[data-skin="vice"][data-theme="light"] #communityBanner,
+html[data-skin="vice"][data-theme="light"] #installBanner,
+html[data-skin="vice"][data-theme="light"] #accountPanel,
+html[data-skin="vice"][data-theme="light"] #missingPanel,
+html[data-skin="vice"][data-theme="light"] #onboardingCard,
+html[data-skin="vice"][data-theme="light"] .hiw-card{ background:rgba(255,255,255,.97) !important; color:#2a0f3d !important; }
+html[data-skin="vice"][data-theme="light"] #locateBtn{ color:#2a0f3d !important; box-shadow:0 0 22px rgba(255,46,136,.35), 0 10px 26px rgba(255,138,61,.25) !important; animation:none; }
+html[data-skin="vice"][data-theme="light"] .leaflet-popup-content-wrapper{ box-shadow:0 14px 34px rgba(120,20,80,.2) !important; }
+html[data-skin="vice"][data-theme="light"] .btn-primary,
+html[data-skin="vice"][data-theme="light"] .btn-primary:visited,
+html[data-skin="vice"][data-theme="light"] .btn-primary:hover,
+html[data-skin="vice"][data-theme="light"] #addressSearchSubmit{ color:#2a0f3d !important; }
+html[data-skin="vice"][data-theme="light"] .btn-secondary{ background:rgba(139,61,255,.08) !important; border-color:rgba(139,61,255,.3) !important; }
+html[data-skin="vice"][data-theme="light"] .status-open .status-dot{ background:#16a35a; box-shadow:none; }
+html[data-skin="vice"][data-theme="light"] .status-shut .status-dot{ background:#d81b3c; box-shadow:none; }
+html[data-skin="vice"][data-theme="light"] .status-open .status-word{ color:#0b7a45; }
+html[data-skin="vice"][data-theme="light"] .status-shut .status-word{ color:#b0123a; }
+html[data-skin="vice"][data-theme="light"] #listViewPanel{ background:#fff4f8 !important; }
+html[data-skin="vice"][data-theme="light"] #listViewHeader{ background:#ffffff !important; }
+html[data-skin="vice"][data-theme="light"] .ss-sec{ color:#d81b6e !important; }
+html[data-skin="vice"][data-theme="light"] .ss-brand b i{ color:#e2601a; }
+html[data-skin="vice"][data-theme="light"] .ss-tile{ color:#8b3dff; }
+html[data-skin="vice"][data-theme="light"] .ss-body .d-toggle .d-switch,
+html[data-skin="vice"][data-theme="light"] .looks .d-switch{ background:#efd3e1; }
+html[data-skin="vice"][data-theme="light"] .bathroom-now-card .now-title,
+html[data-skin="vice"][data-theme="light"] .hiw-body h3,
+html[data-skin="vice"][data-theme="light"] .hiw-faq b{ color:#e2601a; }
+html[data-skin="vice"][data-theme="light"] .hiw-body p{ color:#4a3360; }
+html[data-skin="vice"][data-theme="light"] .hiw-body a{ color:#6b2bd9; }
+html[data-skin="vice"][data-theme="light"] :focus-visible{ outline-color:#8b3dff; }
+/* The off-state colour above outranks the shared "on" rule, so the on state is restated here. */
+html[data-skin="vice"][data-theme="light"] .looks .look-row.on .d-switch,
+html[data-skin="vice"][data-theme="light"] .ss-body .d-toggle.on .d-switch{ background:var(--vc-pink) !important; }

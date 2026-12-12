@@ -1497,3 +1497,11 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   #headerBrand h1{ font-size:clamp(9px, calc(100cqw / 10.6), 20px) !important; }
 }
 #accountToggle{ max-width:112px; overflow:hidden; text-overflow:ellipsis; }
+
+/* Looks, inside Settings ▸ App preferences. Collapsible; the chevron turns when open. */
+#looksToggle{border-top:1px solid var(--ss-line)}
+#looksToggle .ss-chev{transition:transform .18s}
+#looksToggle[aria-expanded="true"] .ss-chev{transform:rotate(90deg)}
+.looks.looks-in-settings{margin:0;background:var(--ss-card2)}
+.looks.looks-in-settings[hidden]{display:none}
+.looks-in-settings .look-row{padding-left:calc(var(--ss-s4, 16px) + 12px)}

@@ -1,7 +1,7 @@
 /* ============================================================
    highway.css — "Rest Stop" skin (interstate guide-sign green)
 
-   An UNLOCKABLE look: it appears under Looks in the Passport, locked, and opens once the
+   An UNLOCKABLE look: it appears under Settings ▸ Looks, locked, and opens once the
    person has rated 10 bathrooms (app.js, SKINS). The unlock is
    remembered per device in localStorage 'skinUnlocks', so it never re-locks if stats load late.
 
@@ -241,3 +241,58 @@ html[data-theme="light"]:not([data-skin]) .looks .d-switch{ background:#d6dde3; 
   white-space:nowrap; color:var(--ss-ink2); }
 .skin-lock[hidden]{ display:none; }
 .skin-lock svg{ width:13px; height:13px; }
+
+/* ============================================================
+   Rest stop by day (Dark mode off)
+   The signs stay signs — green field, white border, yellow tabs — but everything you read
+   text on becomes light paper with dark-green ink. Overrides only; the night look above is
+   untouched and is still what you get with Dark mode on.
+   ============================================================ */
+html[data-skin="highway"][data-theme="light"]{
+  --hw-muted:#4f6b5b;
+  --hw-line:rgba(0,77,45,.20);
+  --charcoal:#eef3ee; --cream:#0b2419; --placeholder:#7a9585;
+  --panel-bg:rgba(255,255,255,.96);
+  --shell-bg:#eef3ee; --shell-chrome:#ffffff; --shell-chrome2:#e2ebe4;
+  --shell-ink:#0b2419; --shell-muted:#4f6b5b; --shell-shadow:0 12px 40px rgba(0,40,20,.18);
+  --popup-bg:#ffffff; --popup-text:#0b2419; --popup-muted:#4f6b5b;
+  --popup-divider:rgba(0,77,45,.14); --popup-report-bg:#fde8e8; --popup-tip-input-bg:#eef3ee; --popup-star-empty:#cfdcd3;
+  --answer-yes-text:#0b6b3a; --answer-no-text:#a3122a;
+  --ss-bg:#eef3ee; --ss-card:#ffffff; --ss-card2:#e2ebe4;
+  --ss-line:rgba(0,77,45,.12); --ss-ink:#0b2419; --ss-ink2:#4f6b5b; --ss-ink3:#7a9585;
+  --ss-tile-bg:rgba(0,105,62,.10);
+  color-scheme:light;
+}
+html[data-skin="highway"][data-theme="light"] body{ background:#eef3ee; color:#0b2419; }
+html[data-skin="highway"][data-theme="light"] #addressSearchInput{ background:#fff !important; color:#0b2419 !important; }
+html[data-skin="highway"][data-theme="light"] #missingBtn,
+html[data-skin="highway"][data-theme="light"] #legend,
+html[data-skin="highway"][data-theme="light"] #chainFilter,
+html[data-skin="highway"][data-theme="light"] #chainKeyPill,
+html[data-skin="highway"][data-theme="light"] #communityBanner,
+html[data-skin="highway"][data-theme="light"] #installBanner,
+html[data-skin="highway"][data-theme="light"] #accountPanel,
+html[data-skin="highway"][data-theme="light"] #missingPanel,
+html[data-skin="highway"][data-theme="light"] #onboardingCard,
+html[data-skin="highway"][data-theme="light"] .hiw-card{ background:rgba(255,255,255,.97) !important; color:#0b2419 !important; }
+html[data-skin="highway"][data-theme="light"] .leaflet-popup-content-wrapper{ border-color:var(--hw-green); box-shadow:0 14px 34px rgba(0,40,20,.22) !important; }
+html[data-skin="highway"][data-theme="light"] #listViewPanel{ background:#eef3ee !important; color:#0b2419 !important; }
+html[data-skin="highway"][data-theme="light"] .list-item{ border-color:rgba(0,77,45,.12) !important; }
+html[data-skin="highway"][data-theme="light"] .list-item .list-item-name{ color:#0b2419 !important; }
+html[data-skin="highway"][data-theme="light"] .status-open .status-dot{ background:#16a35a; }
+html[data-skin="highway"][data-theme="light"] .status-shut .status-dot{ background:#c8102e; }
+html[data-skin="highway"][data-theme="light"] .status-open .status-word{ color:#0b6b3a; }
+html[data-skin="highway"][data-theme="light"] .status-shut .status-word{ color:#a3122a; }
+/* Yellow text is a sign colour; on paper it disappears, so text that was yellow goes green. */
+html[data-skin="highway"][data-theme="light"] .ss-sec,
+html[data-skin="highway"][data-theme="light"] .bathroom-now-card .now-title,
+html[data-skin="highway"][data-theme="light"] .hiw-body h3,
+html[data-skin="highway"][data-theme="light"] .hiw-faq b{ color:var(--hw-green) !important; }
+html[data-skin="highway"][data-theme="light"] .ss-brand b i,
+html[data-skin="highway"][data-theme="light"] .ss-tile{ color:var(--hw-green); }
+html[data-skin="highway"][data-theme="light"] .ss-body .d-toggle .d-switch,
+html[data-skin="highway"][data-theme="light"] .looks .d-switch{ background:#cfdcd3; }
+html[data-skin="highway"][data-theme="light"] .hiw-body p,
+html[data-skin="highway"][data-theme="light"] #onboardingCard p{ color:#3d5547; }
+html[data-skin="highway"][data-theme="light"] .hiw-body a{ color:var(--hw-blue); }
+html[data-skin="highway"][data-theme="light"] :focus-visible{ outline-color:var(--hw-green); }

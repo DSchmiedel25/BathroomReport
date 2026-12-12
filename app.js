@@ -270,8 +270,8 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   applyTheme(next);
 });
 
-// Looks — Passport ▸ Looks. Purely cosmetic and saved per device. They sit in the passport,
-// next to the stamps that earn them, so the hamburger menu stays about settings. The <head>
+// Looks — Settings ▸ App preferences ▸ Looks. Purely cosmetic and saved per device, next to
+// Dark mode, and every look has a light and a dark version that follow that switch. The <head>
 // script already applied the saved choice before first paint (keep its allow-list in step with
 // SKINS); this block renders the rows, syncs the switches and flips them. One look at a time.
 //
@@ -319,6 +319,11 @@ function renderLooks(){
   const list = document.getElementById('looksList');
   if(!list) return;
   const cur = document.documentElement.getAttribute('data-skin');
+  const curLabel = document.getElementById('looksCurrent');
+  if(curLabel){
+    const curSk = SKINS.find(s => s.id === cur);
+    curLabel.textContent = curSk ? curSk.name : 'Classic';
+  }
   list.innerHTML = SKINS.filter(skinInSeason).map(sk => {
     const open = skinAvailable(sk);
     const on = open && cur === sk.id;
@@ -341,6 +346,16 @@ function renderLooks(){
 (function(){
   const list = document.getElementById('looksList');
   if(!list) return;
+  // Settings ▸ App preferences ▸ Looks opens and closes like a drop-down.
+  const toggle = document.getElementById('looksToggle');
+  const section = document.getElementById('looksSection');
+  if(toggle && section){
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      section.hidden = !open;
+    });
+  }
   list.addEventListener('click', e => {
     const row = e.target.closest('.look-row');
     if(!row) return;
@@ -369,7 +384,7 @@ function updateSkinUnlocks(stats){
       u[sk.id] = Date.now();
       changed = true;
       showAchievementToast({ icon: sk.emoji, title: 'New look unlocked!',
-        name: `${sk.name} — turn it on under Looks in your Passport` });
+        name: `${sk.name} — turn it on in Settings › Looks` });
       try{ if(typeof gtag === 'function') gtag('event', 'skin_unlock', { skin: sk.id }); }catch(e){}
     }
   });
@@ -7127,7 +7142,7 @@ async function buildListView(){
     else currentListPosition = await getVerifiedPosition();
   }
   if(!currentListPosition){
-    container.innerHTML = '<div style="padding:22px 18px;color:#c7d5e2;text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.</div>';
+    container.innerHTML = '<div style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.</div>';
     return;
   }
   setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
@@ -7560,6 +7575,10 @@ function openSettingsSheet(){
  * put both on screen at once, with settings visible above and behind the passport — two panels
  * arguing about which one you are looking at. */
 function closeSettingsSheet(after){
+  /* The X and the scrim are wired straight to this as click listeners, so `after` arrives as the
+   * click event — and calling it threw "after is not a function" on every close. Only a real
+   * callback counts. */
+  if(typeof after !== 'function') after = null;
   const sheet = document.getElementById('settingsSheet');
   if(!sheet || sheet.hidden){ if(after) after(); return; }
   const panel = sheet.querySelector('.ss-panel');

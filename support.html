@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <style>
 /* Tokens lifted from shell.css so this page cannot drift from the app's chrome. */
 :root{
@@ -115,6 +116,19 @@ p{margin:0 0 14px}
 .tees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
 .tees a{display:block;color:var(--ink);font-size:.8rem;font-weight:600;text-align:center;line-height:1.3}
 .tees img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;margin-bottom:6px}
+/* Dark mode: the page reads the same saved setting as the app (localStorage 'theme'), applied in
+   <head> before first paint, so following a link from a dark app no longer lands on a white page. */
+html[data-theme="dark"]{
+  --paper:#0f1214; --card:#1a1e22; --line:#2b3237;
+  --ink:#eef2f1; --muted:#a3b0ae;
+  --accent-deep:#5cc8d0; --green:#1d7a52;
+  color-scheme:dark;
+}
+html[data-theme="dark"] .rnote{background:#20262b}
+html[data-theme="dark"] .rrow.cost .amt{color:#4fd18b}
+html[data-theme="dark"] .btn.quiet,
+html[data-theme="dark"] .back{color:var(--ink)}
+html[data-theme="dark"] .tees a{color:var(--ink)}
 </style>
 <!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
      same session as the map — this page is where the shop and tip links live, and without a

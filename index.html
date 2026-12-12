@@ -98,6 +98,7 @@
      recorded the unlock, and the seasonal look only in its season — so a hand-edited 'skin' or an
      out-of-season choice falls back to Classic instead of skipping the lock. Keep in step with
      SKINS in app.js. -->
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||(sk==='frost'&&(mo===11||mo<2)))document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
   <!-- GA4. app.js already fires a `deeplink_open` event through gtag() when a
        /guide/ page or a shared link lands here with ?loc= — that call was guarded by
@@ -412,13 +413,6 @@ You can <b>FIND</b> without an account. Sign in to <b>RATE</b>, <b>SHARE</b>, an
   </div>
 </div>
 
-<!-- Looks. Lives in the passport rather than Settings: themes are a reward for using the app,
-     so they sit next to the stamps that earn them, and the hamburger menu stays about settings. -->
-<div class="looks" id="looksSection">
-  <div class="pb-title">Looks</div>
-  <!-- Rows are rendered by app.js from SKINS, so adding a look never touches this markup. -->
-  <div class="ss-card looks-card" id="looksList"></div>
-</div>
 <p id="passportSyncNote" style="color:var(--muted);font-size:11.5px;margin:0 0 8px;display:none;">
 This is tracked on this device only. Log in to sync it across devices.
 </p>
@@ -554,6 +548,18 @@ This is tracked on this device only. Log in to sync it across devices.
           <span class="ss-lab">Hide confirmed step-only</span><span class="d-switch"><b></b></span>
         </button>
         <div class="d-gate-note" id="prefsGateNote" hidden>Sign in to change these</div>
+        <!-- Looks: moved here from the passport so everything about how the app looks is in one
+             place, next to Dark mode. Collapsed by default; the row shows the look that's on.
+             Rows are rendered by app.js from SKINS, so adding a look never touches this markup. -->
+        <button type="button" class="ss-row" id="looksToggle" aria-expanded="false" aria-controls="looksSection">
+          <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5a8.5 8.5 0 100 17c1.2 0 1.8-.9 1.4-1.9-.5-1.2.3-2.4 1.6-2.4H17a3.5 3.5 0 003.5-3.5c0-5-3.8-9.2-8.5-9.2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.3" fill="currentColor"/><circle cx="15.8" cy="9" r="1.3" fill="currentColor"/></svg></span>
+          <span class="ss-main"><span class="ss-lab">Looks</span>
+            <span class="ss-desc" id="looksCurrent">Classic</span></span>
+          <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="looks looks-in-settings" id="looksSection" hidden>
+          <div id="looksList"></div>
+        </div>
       </div>
 
       <div class="ss-sec" id="ssPlateRecovery">Account</div>

@@ -169,10 +169,10 @@ html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) .looks 
 html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) :focus-visible{ outline:2px solid var(--sk-accent); outline-offset:2px; }
 
 /* Open / closed: the base greens are tuned for a light card and go muddy on the dark looks. */
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-dot{ background:#4fd18b; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-open .status-word{ color:#86e6b0; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-dot{ background:#ff5a6e; }
-html:is([data-skin="truckstop"],[data-skin="frost"]) .status-shut .status-word{ color:#ff94a2; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]):not([data-theme="light"]) .status-open .status-dot{ background:#4fd18b; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]):not([data-theme="light"]) .status-open .status-word{ color:#86e6b0; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]):not([data-theme="light"]) .status-shut .status-dot{ background:#ff5a6e; }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]):not([data-theme="light"]) .status-shut .status-word{ color:#ff94a2; }
 
 /* ---------- Flourishes ---------- */
 
@@ -221,3 +221,60 @@ html[data-skin="frost"] #mapWrap::after{
   background:linear-gradient(180deg, rgba(217,239,255,.16), transparent);
 }
 html[data-skin="frost"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 24px rgba(159,216,255,.45), 0 10px 28px rgba(0,0,0,.45) !important; }
+
+
+/* ============================================================
+   Light / dark variants
+   ------------------------------------------------------------
+   Each look used to be one fixed scheme, so the Dark mode switch did nothing while a look was
+   on. Now every look has both: the palette blocks above are each look's ORIGINAL scheme, and
+   the blocks below swap in the other one when the switch says so. Diner was light, so it gets
+   a dark variant; Truck stop and Frost were dark, so they get light ones. Same --sk-* names,
+   so every shared component rule above follows automatically.
+   ============================================================ */
+
+/* Retro diner, after closing: dark booth, neon-red sign, mint trim. */
+html[data-skin="diner"]:not([data-theme="light"]){
+  --sk-bg:#1a0f0c; --sk-bg2:#241612; --sk-bg3:#2f1d17;
+  --sk-ink:#fbf4e6; --sk-muted:#c9b09f; --sk-line:rgba(251,244,230,.14);
+  --sk-chrome:#8f1420; --sk-chrome-ink:#fffaf0; --sk-chrome-edge:#ff4a57;
+  --sk-accent:#ff4a57; --sk-accent-ink:#1a0f0c;
+  --sk-scheme:dark;
+  --sk-switch-off:#3e2c25;
+}
+html[data-skin="diner"]:not([data-theme="light"]) #locateBtn{
+  box-shadow:0 0 0 3px #241612, 0 0 0 5px var(--sk-accent), 0 0 22px rgba(255,74,87,.35), 0 10px 24px rgba(0,0,0,.45) !important; }
+html[data-skin="diner"]:not([data-theme="light"]) #header::after{
+  background:repeating-conic-gradient(#0b0706 0 25%, #e9e0cf 0 50%) 0 0 / 16px 16px; }
+
+/* Truck stop by day: sun-bleached lot, the dash stays dark with amber gauges. */
+html[data-skin="truckstop"][data-theme="light"]{
+  --sk-bg:#f6efe4; --sk-bg2:#fffaf2; --sk-bg3:#ece1cf;
+  --sk-ink:#1a1209; --sk-muted:#6e5a44; --sk-line:rgba(120,80,20,.20);
+  --sk-chrome:#1a1612; --sk-chrome-ink:#ffb02e; --sk-chrome-edge:#ffb02e;
+  --sk-accent:#b86e00; --sk-accent-ink:#fffaf2;
+  --sk-accent2:#d9600f;
+  --sk-scheme:light;
+  --sk-switch-off:#dccdb6;
+}
+html[data-skin="truckstop"][data-theme="light"] #map .leaflet-tile-pane{ filter:sepia(.35) saturate(1.1) brightness(1.02); }
+html[data-skin="truckstop"][data-theme="light"] #map{ background:#efe6d6 !important; }
+html[data-skin="truckstop"][data-theme="light"] #locateBtn{ box-shadow:0 0 18px rgba(184,110,0,.3), 0 10px 24px rgba(60,40,10,.25) !important; }
+html[data-skin="truckstop"][data-theme="light"] #whereAmIBtn,
+html[data-skin="truckstop"][data-theme="light"] #listViewToggle,
+html[data-skin="truckstop"][data-theme="light"] #cardDropBtn{ box-shadow:0 8px 20px rgba(60,40,10,.18) !important; }
+
+/* Winter frost, snow day: bright white, ice-blue accents, the navy header kept as the sky. */
+html[data-skin="frost"][data-theme="light"]{
+  --sk-bg:#f2f7fc; --sk-bg2:#ffffff; --sk-bg3:#e3eef8;
+  --sk-ink:#0b1626; --sk-muted:#4d6580; --sk-line:rgba(11,22,38,.12);
+  --sk-chrome:#13243c; --sk-chrome-ink:#ffffff; --sk-chrome-edge:#9fd8ff;
+  --sk-accent:#1f6fb2; --sk-accent-ink:#ffffff;
+  --sk-accent2:#1f6fb2;
+  --sk-scheme:light;
+  --sk-switch-off:#cdd9e6;
+}
+html[data-skin="frost"][data-theme="light"] #map .leaflet-tile-pane{ filter:saturate(.75) hue-rotate(-8deg) brightness(1.04); }
+html[data-skin="frost"][data-theme="light"] #map{ background:#e8f1fa !important; }
+html[data-skin="frost"][data-theme="light"] #mapWrap::after{ background:linear-gradient(180deg, rgba(255,255,255,.55), transparent); }
+html[data-skin="frost"][data-theme="light"] #locateBtn{ box-shadow:0 0 0 1px rgba(255,255,255,.6) inset, 0 0 18px rgba(31,111,178,.3), 0 10px 24px rgba(11,22,38,.2) !important; }
