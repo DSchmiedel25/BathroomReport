@@ -3506,7 +3506,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.61.0';
+const BUILD = 'v2.61.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8377,6 +8377,9 @@ async function buildListView(){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
     else currentListPosition = await getVerifiedPosition();
   }
+  /* The location lookup can take seconds. If the person switched to Saved or Trip meanwhile,
+   * writing the Closest list now would replace that tab's content (it wiped the Trip form). */
+  if(_listTab !== 'near') return;
   if(!currentListPosition){
     container.innerHTML = '<div style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.</div>';
     return;
