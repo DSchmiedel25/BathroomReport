@@ -302,8 +302,9 @@ function jsonLd(loc, url) {
   if (loc.lat != null && loc.lng != null)
     d.geo = { "@type": "GeoCoordinates", latitude: loc.lat, longitude: loc.lng };
   if (loc.rating != null && loc.ratingCount > 0)
+    // ratingCount, not reviewCount: these are star ratings, not written reviews.
     d.aggregateRating = { "@type": "AggregateRating", ratingValue: loc.rating.toFixed(1),
-      reviewCount: loc.ratingCount, bestRating: 5, worstRating: 1 };
+      ratingCount: loc.ratingCount, bestRating: 5, worstRating: 1 };
   if (loc.amenities.length)
     d.amenityFeature = loc.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true }));
   if (loc.hours === "24/7") d.openingHours = "Mo-Su 00:00-23:59";
@@ -458,11 +459,12 @@ function locationPage(loc) {
   </div>
 </div>
 ${loc.outOfOrder ? `<div class="ooo">⚠ Recently reported out of order</div>` : ""}
+${loc.noRestroomReported ? `<div class="ooo">Visitors report there may be no public restroom here — check the live map.</div>` : ""}
 ${loc.amenities.length ? `<div class="card"><p class="eyebrow" style="margin-top:0">Amenities reported here</p>
   <ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
 <a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Open in ${esc(CONFIG.siteName)} →</a>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
-<div class="foot">${loc.updated ? `Last updated ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
+<div class="foot">${loc.updated ? `${loc.ratingCount > 0 ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
   <a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
   <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location" }) };
@@ -514,9 +516,78 @@ function writeFile(rel, contents) {
 }
 const relFromUrl = (url) => url.replace(CONFIG.baseUrl + "/", "").replace(/\/$/, "");
 
-function main() {
+/* ============================================================
+ * COMMUNITY DATA  (public/pins — the app's map summary)
+ *
+ * The same one document the app reads for its score dots: every place with a rating or a
+ * community answer. It is public (firestore.rules), so this needs no key — a plain HTTPS GET.
+ * Kept current by the rating trigger, so a nightly run of this workflow puts each new rating
+ * on its guide page the next morning.
+ *
+ * Never fatal: if the fetch fails the pages build exactly as before, without ratings.
+ * ==========================================================*/
+const PINS_URL = process.env.PINS_URL ||
+  "https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/pins";
+function fsValue(v) {
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsValue);
+  if ("mapValue" in v) {
+    const o = {};
+    for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = fsValue(x);
+    return o;
+  }
+  return null;
+}
+async function fetchPins() {
+  try {
+    const res = await fetch(PINS_URL, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) { console.warn(`Community data: HTTP ${res.status} — building without ratings`); return {}; }
+    const doc = await res.json();
+    const l = fsValue((doc.fields || {}).l) || {};
+    console.log(`Community data: ${Object.keys(l).length} places with ratings or answers`);
+    return l;
+  } catch (e) {
+    console.warn(`Community data unavailable (${e.message}) — building without ratings`);
+    return {};
+  }
+}
+/* What visitors said, as amenity chips. Only answers that lead; the app needs three agreeing
+ * to call one "confirmed", and these chips say "reported", which is what they are. */
+const PIN_FACT_CHIPS = {
+  access: { open: "Walk right in", customers: "Customers only", key: "Ask for a key", code: "Door code (ask staff)" },
+  accessible: { yes: "Wheelchair accessible" },
+  changing: { yes: "Changing table" },
+};
+function mergePins(loc, pins) {
+  const p = pins[String(loc.id).replace(/\//g, "__")];
+  if (!p) return loc;
+  const out = { ...loc };
+  if (typeof p.c === "number" && p.c > 0 && typeof p.r === "number") {
+    out.rating = p.r;
+    out.ratingCount = p.c;
+    if (p.t) out.updated = new Date(p.t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+  }
+  if (p.f && typeof p.f === "object") {
+    const chips = [];
+    for (const [key, map] of Object.entries(PIN_FACT_CHIPS)) {
+      const lead = p.f[key];
+      if (Array.isArray(lead) && map[lead[0]]) chips.push(map[lead[0]]);
+    }
+    if (p.f.hasRestroom && p.f.hasRestroom[0] === "no") out.noRestroomReported = true;
+    out.amenities = [...new Set([...(out.amenities || []), ...chips])];
+  }
+  return out;
+}
+
+async function main() {
   console.log("Reading *-locations.js files...");
-  const geoOk = readAllLocationFiles().map(normalize)
+  const pins = await fetchPins();
+  const geoOk = readAllLocationFiles().map(normalize).map((l) => mergePins(l, pins))
     .filter((l) => l.id && l.lat != null && l.lng != null);
 
   // Hold back coords-only records so we don't publish thin pages.
@@ -580,4 +651,4 @@ ${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
   console.log(`  + /robots.txt`);
   console.log(`  Your existing sitemap.xml was NOT modified.`);
 }
-main();
+main().catch((e) => { console.error(e); process.exit(1); });

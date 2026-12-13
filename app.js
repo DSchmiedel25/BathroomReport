@@ -579,6 +579,13 @@ const MUST_HAVES = [
   { key:'good',       label:'4\u2605 and up' },
 ];
 let mustHaves = new Set();
+/* The two that work signed out. Everything else in the row needs an account, like the rest of
+ * the Filter panel. */
+const MUST_HAVES_PUBLIC = new Set(['wheelchair', 'changing']);
+function activeMustHaves(){
+  if(isLoggedIn()) return [...mustHaves];
+  return [...mustHaves].filter(k => MUST_HAVES_PUBLIC.has(k));
+}
 try{ const a = JSON.parse(localStorage.getItem('brMust') || '[]'); if(Array.isArray(a)) a.forEach(k => { if(MUST_HAVES.some(m => m.key === k)) mustHaves.add(k); }); }catch(e){}
 const MUST_HAVE_TESTS = {
   open: loc => isLocationOpenNow(loc) === true,
@@ -3322,7 +3329,7 @@ function hideSpotButtonHtml(loc){
 
 /* One short-lived bar with Undo, built once. role=status so a screen reader hears it. */
 let _hideToastTimer = null;
-function showHideToast(text, undo){
+function showHideToast(text, undo, actionLabel){
   let el = document.getElementById('hideToast');
   if(!el){
     el = document.createElement('div');
@@ -3331,8 +3338,9 @@ function showHideToast(text, undo){
     el.setAttribute('aria-live', 'polite');
     document.body.appendChild(el);
   }
-  el.innerHTML = `<span class="ht-text"></span>${undo ? '<button type="button" class="ht-undo">Undo</button>' : ''}`;
+  el.innerHTML = `<span class="ht-text"></span>${undo ? '<button type="button" class="ht-undo"></button>' : ''}`;
   el.querySelector('.ht-text').textContent = text;
+  if(undo) el.querySelector('.ht-undo').textContent = actionLabel || 'Undo';
   if(undo) el.querySelector('.ht-undo').onclick = () => { hideHideToast(); undo(); };
   el.classList.add('show');
   clearTimeout(_hideToastTimer);
@@ -3450,6 +3458,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${(loc.metroInfo && loc.metroInfo.disposal) ? `<div class="hours-line">${ico('restroom')} Basic facilities (portable / chemical unit)</div>` : ''}
     ${hoursLine}
     ${hoursReport}
+    ${stillRightHtml(loc, raw)}
     ${seasonalLine}
     ${restroomDoubtLine}
     ${recencyLine}
@@ -3506,7 +3515,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.62.0';
+const BUILD = 'v2.63.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -3546,10 +3555,10 @@ function plate(label){
  * restroom's hours are exactly the blank this exists to fill, and the screenshot that
  * prompted this work showed it doing that job at a NY public restroom. Offered only where
  * hours are unknown; correcting wrong hours stays in Report-a-problem. */
-function hoursReportBlockHtml(loc, hoursText){
+function hoursReportBlockHtml(loc, hoursText, hideToggle){
   if(hoursText || !isLoggedIn()) return '';
   return `
-    <button type="button" class="btn btn-secondary hours-report-toggle" id="hours-report-toggle-${loc.id}" style="margin:6px 0;width:100%;">${ico('clock')} Report hours</button>
+    <button type="button" class="btn btn-secondary hours-report-toggle" id="hours-report-toggle-${loc.id}" style="margin:6px 0;width:100%;${hideToggle ? 'display:none;' : ''}">${ico('clock')} Report hours</button>
     <div class="hours-report-section" id="hours-report-section-${loc.id}" style="display:none;background:#141619;border:1px solid #2a2e35;border-radius:10px;padding:10px;margin-bottom:6px;">
       <div style="font-weight:600;font-size:14px;margin-bottom:8px;color:#f6f8fa;">${isMapAdmin() ? "You're an admin — the hours you set are applied to the map right away." : "What hours is this store open? Two travelers agreeing makes it official."}</div>
       <div id="hours-mode-${loc.id}">
@@ -3569,6 +3578,96 @@ function hoursReportBlockHtml(loc, hoursText){
       <div class="save-note" id="hours-note-${loc.id}" style="margin-top:6px;"></div>
     </div>`;
 }
+
+/* ---- "Still right?" — keeping known hours fresh ----
+ *
+ * Hours are the fact that goes stale fastest, and nothing in the location files says when they
+ * were last checked. So the person best placed to check — someone the app saw at this place in
+ * the last three hours (a stop, see "Rate it later") — is asked once: are these hours still right?
+ *
+ *   Yes → sent as an hours report of exactly what is listed. That is the existing hourReports
+ *         pipeline: two travelers agreeing makes hours verified, so confirmations count toward
+ *         the same thing corrections do, and a later bake has nothing to change.
+ *   No  → the hours form opens right there to enter what they actually are.
+ *
+ * Asked at most once per place every 120 days per person, never if they already reported hours
+ * there, and only for hours the report format can express (per-day hours with a closed day,
+ * for instance, are skipped rather than confirmed wrongly). */
+const STILL_RIGHT_WINDOW_MS = 3 * 3600 * 1000;
+const STILL_RIGHT_EVERY_MS = 120 * 864e5;
+function hoursConfirmValue(loc){
+  if(hasPerDayHours(loc)){
+    const out = {};
+    for(const d of HRS_DAY_KEYS){
+      const v = loc.hours[d];
+      if(v == null) continue;
+      const c = canonHrsOne(String(v));
+      if(!c) return null;
+      out[d] = c;
+    }
+    return Object.keys(out).length ? { value: out, kind: 'perday' } : null;
+  }
+  const c = loc.hrs ? canonHrsOne(String(loc.hrs)) : null;
+  return c ? { value: c, kind: 'single' } : null;
+}
+function stillRightAsked(id){
+  try{ const m = JSON.parse(localStorage.getItem('brHoursAsked') || '{}'); return (Date.now() - (m[id] || 0)) < STILL_RIGHT_EVERY_MS; }
+  catch(e){ return false; }
+}
+function markStillRightAsked(id){
+  try{
+    const m = JSON.parse(localStorage.getItem('brHoursAsked') || '{}');
+    const now = Date.now();
+    for(const k of Object.keys(m)) if(now - m[k] > STILL_RIGHT_EVERY_MS) delete m[k];
+    m[id] = now; localStorage.setItem('brHoursAsked', JSON.stringify(m));
+  }catch(e){}
+}
+function hoursAlreadyReported(id){
+  try{ return new Set(JSON.parse(localStorage.getItem('br_hours_reported') || '[]')).has(id); }catch(e){ return false; }
+}
+function stillRightHtml(loc, hoursText){
+  if(!hoursText || !isLoggedIn()) return '';
+  const id = String(loc.id);
+  if(!recentStopFor(id, STILL_RIGHT_WINDOW_MS) || stillRightAsked(id) || hoursAlreadyReported(id) || !hoursConfirmValue(loc)) return '';
+  return `<div class="still-right" id="still-right-${loc.id}" data-sr-loc="${escapeHtml(id)}">
+      <div class="sr-q">${ico('clock')} You were just here &mdash; are these hours still right?</div>
+      <div class="sr-btns"><button type="button" data-sr="yes">Yes</button><button type="button" data-sr="no">No, they changed</button></div>
+      <div class="sr-note" aria-live="polite"></div>
+    </div>` + hoursReportBlockHtml(loc, '', true);
+}
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest && e.target.closest('.still-right [data-sr]');
+  if(!btn) return;
+  const box = btn.closest('.still-right');
+  const id = box.dataset.srLoc;
+  const loc = locationsById[id];
+  const note = box.querySelector('.sr-note');
+  if(!loc) return;
+  if(btn.dataset.sr === 'no'){
+    markStillRightAsked(id);
+    track('hours_still_right', { answer:'no' });
+    box.querySelector('.sr-btns').hidden = true;
+    box.querySelector('.sr-q').textContent = 'What are the hours now?';
+    const section = document.getElementById('hours-report-section-' + loc.id);
+    if(section) section.style.display = 'block';
+    return;
+  }
+  box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  note.classList.remove('err'); note.textContent = 'Saving…';
+  const v = await verifyNearby(loc, { recentStopMs: STILL_RIGHT_WINDOW_MS });
+  const c = hoursConfirmValue(loc);
+  const ok = v.ok && c ? await saveHoursReport(loc.id, c.value, c.kind) : false;
+  if(ok){
+    markStillRightAsked(id);
+    track('hours_still_right', { answer:'yes' });
+    box.querySelector('.sr-btns').hidden = true;
+    note.textContent = '✓ Thanks — counted toward confirming these hours.';
+  } else {
+    box.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    note.classList.add('err');
+    note.textContent = v.ok ? "Couldn't save — check your connection and try again." : "You're not near it any more, so this can't be counted.";
+  }
+});
 
 function popupHtml(loc, agg, myVote){
   /* The "metro" popup is really the RESTROOM popup: leads with access, shows hours as text,
@@ -3629,6 +3728,7 @@ function popupHtml(loc, agg, myVote){
     <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
     ${recencyLine}
     ${hoursReportHtml}
+    ${stillRightHtml(loc, hoursText)}
     ${isMapAdmin() ? adminAmenityPanelHtml(loc) : ''}
     <div class="popup-actions">
       <button class="btn btn-primary directions-btn" id="directions-btn-${loc.id}" data-lat="${loc.lat}" data-lng="${loc.lng}">${ico('compass','ico-lg')} Directions</button>
@@ -3823,6 +3923,118 @@ function attachDirectionsHandler(loc){
     // default (Apple on Apple hardware, Google elsewhere). The per-popup gear picker was removed.
     openNav(resolveNavApp(), btn.dataset.lat, btn.dataset.lng, loc.id);
   });
+}
+
+/* ---- Share your rating ----
+ *
+ * After an overall rating saves, a notice at the bottom offers "Share": a portrait image
+ * (1080×1350 — fits a text, a story or a feed) of the place, your stars and the app's address.
+ *
+ * The image is drawn the moment the rating saves, not when the button is tapped: iOS only
+ * opens the share sheet straight from a tap, and drawing first would use that moment up. */
+let _ratingCard = null;   // { locId, file }
+const CARD_INK = '#04211F', CARD_TEAL = '#2EA1AA', CARD_DEEP = '#0C4E59', CARD_CREAM = '#F6F8FA', CARD_GOLD = '#F5B301';
+function cardFont(weight, px){
+  return `${weight} ${px}px Overpass, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+}
+function cardWrap(ctx, text, maxW, maxLines){
+  const words = String(text).split(/\s+/); const lines = []; let cur = '';
+  for(const w of words){
+    const t = cur ? cur + ' ' + w : w;
+    if(ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+  }
+  if(cur) lines.push(cur);
+  if(lines.length > maxLines){
+    const kept = lines.slice(0, maxLines);
+    let last = kept[maxLines - 1];
+    while(last.length && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+    kept[maxLines - 1] = last + '…';
+    return kept;
+  }
+  return lines;
+}
+function cardStar(ctx, cx, cy, r, fill){
+  ctx.beginPath();
+  for(let i = 0; i < 10; i++){
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+async function buildRatingCard(loc, stars){
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+  // Background: deep teal with a lighter band, the travel-poster palette of the cards.
+  ctx.fillStyle = CARD_DEEP; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CARD_TEAL; ctx.fillRect(0, H - 260, W, 260);
+  // The ticket.
+  const x = 70, y = 190, w = W - 140, h = 820, r = 40;
+  ctx.fillStyle = CARD_CREAM;
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();
+  // Logo + wordmark.
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'logo.png'; });
+    ctx.drawImage(img, W / 2 - 55, 60, 110, 112);
+  }catch(e){}
+  ctx.textAlign = 'center';
+  ctx.fillStyle = CARD_INK;
+  ctx.font = cardFont(800, 40); ctx.fillText('I RATED', W / 2, y + 110);
+  const ch = CHAIN_REGISTRY[loc.chain || ''];
+  const chain = ch ? ch.name : '';
+  const place = loc.addr || loc.n || '';
+  ctx.font = cardFont(900, 76);
+  const nameLines = cardWrap(ctx, chain || place || 'this bathroom', w - 100, 2);
+  nameLines.forEach((ln, i) => ctx.fillText(ln, W / 2, y + 215 + i * 84));
+  let yy = y + 215 + (nameLines.length - 1) * 84;
+  if(chain && place && place !== chain){
+    ctx.font = cardFont(600, 40); ctx.fillStyle = '#3d5a57';
+    cardWrap(ctx, place, w - 120, 2).forEach((ln, i) => ctx.fillText(ln, W / 2, yy + 70 + i * 48));
+    yy += 70 + 48;
+  }
+  // Stars.
+  const sy = Math.max(yy + 150, y + 470), sr = 62, gap = 150;
+  for(let i = 0; i < 5; i++) cardStar(ctx, W / 2 + (i - 2) * gap, sy, sr, i < stars ? CARD_GOLD : '#d5dcdb');
+  ctx.fillStyle = CARD_INK; ctx.font = cardFont(800, 46);
+  ctx.fillText(['', 'Rough.', 'Not great.', 'It did the job.', 'Pretty good!', 'Spotless!'][stars] || '', W / 2, sy + 130);
+  // Footer.
+  ctx.fillStyle = '#ffffff'; ctx.font = cardFont(900, 64);
+  ctx.fillText('BATHROOM REPORT', W / 2, H - 150);
+  ctx.font = cardFont(700, 40); ctx.fillStyle = CARD_INK;
+  ctx.fillText('bathroomreport.app · find one near you', W / 2, H - 85);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  if(!blob) return null;
+  return new File([blob], 'bathroom-report-rating.png', { type:'image/png' });
+}
+/* Offered in the bottom notice, not under the stars: the card moves on to the next question a
+ * moment after a rating saves and redraws that area, which took a link placed there with it. */
+async function offerRatingShare(loc, stars){
+  _ratingCard = null;
+  let file = null;
+  try{ file = await buildRatingCard(loc, stars); }catch(e){ file = null; }
+  if(!file) return;
+  _ratingCard = { locId: String(loc.id), file, stars, name: loc.n || '' };
+  showHideToast(`Rated ${stars}\u2605 \u2014 share it?`, shareRatingCard, 'Share');
+}
+async function shareRatingCard(){
+  if(!_ratingCard) return;
+  const card = _ratingCard;
+  const url = `${location.origin}${location.pathname}?loc=${encodeURIComponent(card.locId)}&utm_source=share&utm_medium=rating_card`;
+  const data = { files: [card.file], title: 'My Bathroom Report', text: `I gave this bathroom ${card.stars}★ on Bathroom Report. ${url}` };
+  if(navigator.canShare && navigator.canShare({ files: data.files })){
+    try{ await navigator.share(data); track('share', { method:'rating_card', chain: card.name, loc_id: card.locId }); }
+    catch(err){ /* backed out of the sheet */ }
+    return;
+  }
+  // No file sharing (most desktops): save the image instead.
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(card.file); a.download = card.file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  track('share', { method:'rating_card_download', chain: card.name, loc_id: card.locId });
 }
 
 function attachShareHandler(loc){
@@ -6086,6 +6298,7 @@ function attachStarHandlers(loc){
           is_change: rollback.vote > 0
         });
         if(note) note.textContent = okVote ? 'Saved ✓ — visible to everyone' : 'Save failed — nothing was recorded';
+        if(okVote && type === 'bathroom') offerRatingShare(loc, val);
         if(okVote) maybeShowSupportPrompt(type);
         /* Advance to the next question, after a beat so the tick and the saved note are seen.
          * Redrawing instantly would make a successful save look like the control had reset. */
@@ -7238,17 +7451,18 @@ setTimeout(loadPinSummary, 1200);
  * match — "Wheelchair" means somebody has said it is accessible, not that nobody said it isn't
  * (the drawer's accessibility switch is the lenient version: hide only confirmed no).
  *
- * Signed in only, like the rest of the Filter panel (the pill is hidden signed out — see
- * applyAuthVisibility's note). Signed out they simply do not apply, so a visitor is never
- * left with a filter they cannot see or clear. */
+ * Signed in, all of them. Signed out, only Wheelchair and Changing table (MUST_HAVES_PUBLIC);
+ * the others are hidden and simply do not apply, so a visitor is never left with a filter
+ * they cannot see or clear. */
 function yesFrom(loc, key, staticYes){
   const lead = communityLeading(loc, key);
   if(lead) return lead[0] === 'yes';      // what visitors say wins over imported data
   return !!staticYes;
 }
 function passesMustHaves(loc){
-  if(!mustHaves.size || !isLoggedIn()) return true;
-  for(const k of mustHaves){ const t = MUST_HAVE_TESTS[k]; if(!t || !t(loc)) return false; }
+  if(!mustHaves.size) return true;
+  const keys = isLoggedIn() ? mustHaves : [...mustHaves].filter(k => MUST_HAVES_PUBLIC.has(k));
+  for(const k of keys){ const t = MUST_HAVE_TESTS[k]; if(!t || !t(loc)) return false; }
   return true;
 }
 function saveMustHaves(){ try{ localStorage.setItem('brMust', JSON.stringify([...mustHaves])); }catch(e){} }
@@ -7258,16 +7472,19 @@ function renderMustHaves(){
     list.innerHTML = MUST_HAVES.map(m =>
       `<button type="button" class="mh-chip" data-must="${m.key}" aria-pressed="false">${m.label}</button>`).join('');
   }
+  const signedIn = isLoggedIn();
   list && list.querySelectorAll('.mh-chip').forEach(b => {
     const on = mustHaves.has(b.dataset.must);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    b.hidden = !signedIn && !MUST_HAVES_PUBLIC.has(b.dataset.must);
   });
-  const n = isLoggedIn() ? mustHaves.size : 0;
+  const active = activeMustHaves();
+  const n = active.length;
   const badge = document.getElementById('mustBadge');
   if(badge){ badge.hidden = !n; badge.textContent = n ? String(n) : ''; }
   const bar = document.getElementById('mustBar');
   if(bar){
-    const labels = MUST_HAVES.filter(m => mustHaves.has(m.key)).map(m => m.label);
+    const labels = MUST_HAVES.filter(m => active.includes(m.key)).map(m => m.label);
     bar.hidden = !n;
     bar.querySelector('.mb-text').textContent = n ? 'Only: ' + labels.join(' \u00b7 ') : '';
   }
@@ -8202,8 +8419,53 @@ function tripPickStops(stops, totalMin, everyMin){
 function clearTrip(){
   if(_trip && _trip.layer){ try{ map.removeLayer(_trip.layer); }catch(e){} }
   _trip = null; _tripShowAll = false;
+  try{ localStorage.removeItem('brTrip'); }catch(e){}
   renderTripBar();
 }
+/* ---- Keeping the trip ----
+ * iOS throws a backgrounded web app away often, and a road trip is exactly when the app spends
+ * time in the background (behind Maps) and when signal drops. The plan is kept on the phone —
+ * route, the places along it, when you'd reach them — and put back on the map at launch, for a
+ * day. Nothing is re-fetched to restore it, so it works with no signal at all. */
+const TRIP_KEEP_MS = 24 * 3600 * 1000;
+function saveTrip(){
+  const t = _trip;
+  if(!t) return;
+  // Thin the line to ~1500 points: plenty to draw, and keeps this well under 100 KB.
+  const step = Math.max(1, Math.ceil(t.coords.length / 1500));
+  const coords = t.coords.filter((c, i) => i % step === 0 || i === t.coords.length - 1)
+    .map(c => [Math.round(c[0] * 1e5) / 1e5, Math.round(c[1] * 1e5) / 1e5]);
+  const data = {
+    v: 1, savedAt: Date.now(), to: t.to, miles: t.miles, mins: t.mins, startAt: t.startAt, kids: _tripKids,
+    coords, stops: t.stops.map(st => [String(st.loc.id), Math.round(st.atMi * 10) / 10, Math.round(st.atMin), Math.round(st.off * 100) / 100]),
+  };
+  try{ localStorage.setItem('brTrip', JSON.stringify(data)); }catch(e){}
+}
+function drawTripLine(coords){
+  const ll = coords.map(c => [c[1], c[0]]);
+  const line = L.polyline(ll, { color:'#2ea1aa', weight:6, opacity:.85, interactive:false });
+  const casing = L.polyline(ll, { color:'#ffffff', weight:10, opacity:.7, interactive:false });
+  return { line, layer: L.layerGroup([casing, line]).addTo(map) };
+}
+function restoreTrip(){
+  if(_trip) return;
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem('brTrip') || 'null'); }catch(e){}
+  if(!d || d.v !== 1 || !Array.isArray(d.coords) || d.coords.length < 2) return;
+  if(Date.now() - (d.savedAt || 0) > TRIP_KEEP_MS){ try{ localStorage.removeItem('brTrip'); }catch(e){} return; }
+  const stops = (d.stops || []).map(([id, atMi, atMin, off]) => {
+    const loc = locationsById[id];
+    if(!loc) return null;
+    const arrive = d.startAt + atMin * 60000;
+    return { loc, atMi, atMin, off, arrive, open: isLocationOpenAt(loc, new Date(arrive)) };
+  }).filter(Boolean);
+  const { line, layer } = drawTripLine(d.coords);
+  _tripKids = !!d.kids;
+  _trip = { to: d.to, from: null, miles: d.miles, mins: d.mins, startAt: d.startAt, stops, picks: [], layer, line, coords: d.coords };
+  tripRepick();
+  track('trip_plan', { outcome:'restored' });
+}
+setTimeout(restoreTrip, 1500);
 /* The bar on the map while a trip is active: what the trip is, and the way to its stops. */
 function renderTripBar(){
   const bar = document.getElementById('tripBar');
@@ -8286,11 +8548,10 @@ async function planTrip(query, status){
     }
     stops.sort((a, b) => a.atMi - b.atMi);
     clearTrip();
-    const line = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#2ea1aa', weight:6, opacity:.85, interactive:false });
-    const casing = L.polyline(coords.map(c => [c[1], c[0]]), { color:'#ffffff', weight:10, opacity:.7, interactive:false });
-    const layer = L.layerGroup([casing, line]).addTo(map);
-    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer, line };
+    const { line, layer } = drawTripLine(coords);
+    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer, line, coords };
     tripRepick();
+    saveTrip();
     track('trip_plan', { outcome:'ok', miles: Math.round(totalMi), stops: stops.length });
     ok = true;
   }catch(e){
@@ -8359,6 +8620,7 @@ document.getElementById('listViewItems')?.addEventListener('change', (e) => {
   if(e.target.id !== 'tripKids') return;
   _tripKids = e.target.checked;
   tripRepick();
+  saveTrip();
   renderTripTab(document.getElementById('listViewItems'));
 });
 document.getElementById('listViewItems')?.addEventListener('click', (e) => {
@@ -8481,11 +8743,11 @@ function applyAuthVisibility(){
    * absence, and the onboarding already says an account unlocks filtering. */
   const addPlace = document.getElementById('missingBtn');
   if(addPlace) addPlace.classList.toggle('is-gone', !loggedIn);
+  /* The Filter pill stays visible signed out now: Wheelchair and Changing table work for
+   * everyone (they are needs, not perks — see MUST_HAVES_PUBLIC). The chain rows are still a
+   * legend signed out, with the existing "Sign in to filter by place" note. */
   const filterPill = document.getElementById('chainKey');
-  if(filterPill) filterPill.classList.toggle('is-gone', !loggedIn);
-  /* Close the panel on the way out, or signing out while it is open leaves an orphaned popover
-   * floating over the map with no control attached to it. */
-  if(!loggedIn) document.getElementById('chainKeyPanel')?.classList.remove('open');
+  if(filterPill) filterPill.classList.remove('is-gone');
 
   ['openNowToggle', 'accessibleToggle', 'themeToggle'].forEach(id => {
     const el = document.getElementById(id);

@@ -2,6 +2,10 @@ name: Build SEO pages
 
 on:
   workflow_dispatch:
+  # Nightly, so each guide page picks up new community ratings (generate-static-pages.js reads
+  # the app's public map summary). 4:23am New York — after the 3am bake, off the hour.
+  schedule:
+    - cron: "23 9 * * *"
   push:
     branches:
       - main

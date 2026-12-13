@@ -1778,3 +1778,16 @@ body.list-open #tripBar{ display:none; }
    pill, red type, on that one look. */
 html[data-skin="diner"] #searchModes button{ background:transparent; color:#fff; border-color:rgba(255,255,255,.55); }
 html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#fff; color:var(--sk-accent); }
+.mh-chip[hidden]{ display:none; }
+
+/* ===== "Still right?" hours check (app.js ▸ Still right) ================================= */
+.still-right{ margin:8px 0; padding:10px 12px; border-radius:12px; border:1px solid rgba(46,161,170,.45); background:rgba(46,161,170,.1); }
+.still-right .sr-q{ font-weight:700; font-size:13.5px; line-height:1.35; display:flex; gap:6px; align-items:flex-start; }
+.still-right .sr-q .ico{ width:16px; height:16px; flex:none; margin-top:1px; }
+.still-right .sr-btns{ display:flex; gap:8px; margin-top:8px; }
+.still-right .sr-btns[hidden]{ display:none; }
+.still-right .sr-btns button{ flex:1; min-height:38px; border-radius:10px; border:1px solid rgba(46,161,170,.6); background:transparent; color:inherit; font:inherit; font-weight:800; font-size:13.5px; cursor:pointer; }
+.still-right .sr-btns button[data-sr="yes"]{ background:#2ea1aa; border-color:#2ea1aa; color:#fff; }
+.still-right .sr-note{ font-size:12.5px; margin-top:6px; font-weight:600; }
+.still-right .sr-note:empty{ display:none; }
+.still-right .sr-note.err{ color:#e0533d; }
