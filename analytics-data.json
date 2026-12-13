@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-12T02:28:18.100Z",
+  "generated": "2026-12-13T01:10:37.400Z",
   "ga4": {
     "daily": {
-      "2026-09-12": {
-        "activeUsers": 5,
-        "newUsers": 4,
-        "sessions": 5,
-        "pageViews": 5
-      },
       "2026-09-13": {
         "activeUsers": 8,
         "newUsers": 8,
@@ -483,10 +477,16 @@
         "pageViews": 2
       },
       "2026-12-11": {
-        "activeUsers": 5,
-        "newUsers": 3,
-        "sessions": 5,
-        "pageViews": 8
+        "activeUsers": 8,
+        "newUsers": 5,
+        "sessions": 9,
+        "pageViews": 14
+      },
+      "2026-12-12": {
+        "activeUsers": 4,
+        "newUsers": 0,
+        "sessions": 14,
+        "pageViews": 36
       }
     },
     "signupsByDate": {
@@ -497,13 +497,13 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 130,
-        "users": 100
+        "sessions": 134,
+        "users": 98
       },
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 47,
+        "sessions": 49,
         "users": 1
       },
       {
@@ -517,6 +517,12 @@
         "medium": "referral",
         "sessions": 12,
         "users": 12
+      },
+      {
+        "source": "address_override",
+        "medium": "",
+        "sessions": 8,
+        "users": 1
       },
       {
         "source": "google",
@@ -549,9 +555,9 @@
         "users": 3
       },
       {
-        "source": "address_override",
-        "medium": "",
-        "sessions": 1,
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 2,
         "users": 1
       },
       {
@@ -568,12 +574,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-26",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 1
-      },
       {
         "date": "2026-11-27",
         "source": "(direct)",
@@ -668,6 +668,12 @@
         "date": "2026-12-11",
         "source": "(direct)",
         "medium": "(none)",
+        "sessions": 5
+      },
+      {
+        "date": "2026-12-11",
+        "source": "address_override",
+        "medium": "(not set)",
         "sessions": 2
       },
       {
@@ -677,10 +683,22 @@
         "sessions": 2
       },
       {
-        "date": "2026-12-11",
+        "date": "2026-12-12",
         "source": "address_override",
         "medium": "",
-        "sessions": 1
+        "sessions": 8
+      },
+      {
+        "date": "2026-12-12",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 6
+      },
+      {
+        "date": "2026-12-12",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 2
       }
     ],
     "campaigns": [
@@ -697,7 +715,7 @@
       {
         "campaign": "(referral)",
         "content": "(not set)",
-        "sessions": 23
+        "sessions": 25
       },
       {
         "campaign": "(organic)",
@@ -705,26 +723,22 @@
         "sessions": 8
       },
       {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 6
+      },
+      {
         "campaign": "(ai-assistant)",
         "content": "(not set)",
         "sessions": 3
-      },
-      {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 2
-      },
-      {
-        "campaign": "(referral)",
-        "content": "",
-        "sessions": 2
       }
     ],
     "events": {
-      "bathroom_now": 162,
-      "rating_submit": 50,
+      "bathroom_now": 168,
+      "rating_submit": 52,
       "login": 7,
-      "sign_up": 2
+      "sign_up": 2,
+      "shop_click": 1
     },
     "ratingsByDate": {
       "2026-09-26": 3,
@@ -747,7 +761,8 @@
       "2026-11-23": 2,
       "2026-11-24": 2,
       "2026-11-30": 2,
-      "2026-12-09": 3
+      "2026-12-09": 3,
+      "2026-12-12": 2
     },
     "bathroomNow": null,
     "guidePages": [],
@@ -756,7 +771,7 @@
         "state": "New York",
         "country": "United States",
         "users": 27,
-        "sessions": 98
+        "sessions": 111
       },
       {
         "state": "California",
@@ -771,16 +786,16 @@
         "sessions": 18
       },
       {
-        "state": "Iowa",
-        "country": "United States",
-        "users": 13,
-        "sessions": 13
-      },
-      {
         "state": "Virginia",
         "country": "United States",
-        "users": 13,
-        "sessions": 13
+        "users": 14,
+        "sessions": 14
+      },
+      {
+        "state": "Iowa",
+        "country": "United States",
+        "users": 12,
+        "sessions": 12
       },
       {
         "state": "Oregon",
@@ -809,8 +824,8 @@
       {
         "state": "New Jersey",
         "country": "United States",
-        "users": 5,
-        "sessions": 5
+        "users": 4,
+        "sessions": 4
       },
       {
         "state": "Kentucky",
@@ -976,14 +991,14 @@
         "users": 16
       },
       {
-        "city": "Council Bluffs",
-        "state": "Iowa",
-        "users": 13
-      },
-      {
         "city": "Ashburn",
         "state": "Virginia",
-        "users": 11
+        "users": 12
+      },
+      {
+        "city": "Council Bluffs",
+        "state": "Iowa",
+        "users": 12
       },
       {
         "city": "San Jose",
@@ -1068,11 +1083,6 @@
       {
         "city": "Prineville",
         "state": "Oregon",
-        "users": 2
-      },
-      {
-        "city": "Secaucus",
-        "state": "New Jersey",
         "users": 2
       },
       {
@@ -7508,8 +7518,127 @@
         "ReferrerUrl.sessionsCount": 1,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 5
+      },
+      "2026-12-12": {
+        "DeadClickCount.sessionsCount": 11,
+        "DeadClickCount.sessionsWithMetricPercentage": 9.09,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 90.91,
+        "DeadClickCount.pagesViews": 1,
+        "DeadClickCount.subTotal": 2,
+        "ExcessiveScroll.sessionsCount": 11,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 11,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 11,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 11,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 11,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 99.94,
+        "Traffic.totalSessionCount": 11,
+        "Traffic.totalBotSessionCount": 5,
+        "Traffic.distinctUserCount": 2,
+        "Traffic.pagesPerSessionPercentage": 1.6363636363636365,
+        "EngagementTime.totalTime": 66,
+        "EngagementTime.activeTime": 42,
+        "Browser.name": "MobileSafari",
+        "Browser.sessionsCount": 8,
+        "Device.name": "Mobile",
+        "Device.sessionsCount": 11,
+        "OS.name": "IOS",
+        "OS.sessionsCount": 8,
+        "Country.name": "United States",
+        "Country.sessionsCount": 11,
+        "PageTitle.name": "Bathroom Report | Find. Rate. Share. Improve.",
+        "PageTitle.sessionsCount": 11,
+        "ReferrerUrl.name": "bathroomreport.app",
+        "ReferrerUrl.sessionsCount": 1,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 11
       }
     }
   },
-  "errors": []
+  "errors": [],
+  "shop": {
+    "daily": {
+      "2026-09-18": {
+        "activeUsers": 1,
+        "sessions": 2
+      },
+      "2026-12-12": {
+        "activeUsers": 2,
+        "sessions": 3
+      }
+    },
+    "funnel": {
+      "page_view": 13,
+      "view_item": 6,
+      "add_to_cart": 0,
+      "begin_checkout": 0,
+      "purchase": 0
+    },
+    "sources": [
+      {
+        "source": "(direct)",
+        "medium": "(none)",
+        "campaign": "(direct)",
+        "sessions": 4
+      },
+      {
+        "source": "bathroomreport.app",
+        "medium": "support",
+        "campaign": "support_page",
+        "sessions": 1
+      }
+    ],
+    "items": [
+      {
+        "name": "Bathroom Report Full Zip Hoodie",
+        "viewed": 2,
+        "carted": 0,
+        "bought": 0
+      },
+      {
+        "name": "Bathroom Report Collector Series – Stained Glass Edition (002)",
+        "viewed": 1,
+        "carted": 0,
+        "bought": 0
+      },
+      {
+        "name": "Bathroom Report Collector Series – Wayfarer Edition (004)",
+        "viewed": 1,
+        "carted": 0,
+        "bought": 0
+      },
+      {
+        "name": "Bathroom Report Premium Signature Hoodie",
+        "viewed": 1,
+        "carted": 0,
+        "bought": 0
+      },
+      {
+        "name": "Bathroom Report Signature Hoodie",
+        "viewed": 1,
+        "carted": 0,
+        "bought": 0
+      }
+    ],
+    "propertyId": "547396369"
+  }
 }
