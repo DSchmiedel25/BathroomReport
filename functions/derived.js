@@ -43,6 +43,13 @@ function pinEntry(t) {
     e.r = Math.round((Number(t.bathroomSum) || 0) / count * 10) / 10;
     e.c = count;
     if (t.lastRatedAt) e.t = t.lastRatedAt;
+    /* The latest ratings (up to 10) as [stars, day number] pairs, so the Clean Restroom seal —
+     * "at least 3 ratings in the last 90 days, averaging 4.0 or more" — can be worked out by
+     * whoever reads this, at the moment they read it, instead of going stale here. */
+    const h = (Array.isArray(t.bathroomRecent) ? t.bathroomRecent : [])
+      .filter(x => x && typeof x.v === 'number' && typeof x.t === 'number')
+      .map(x => [x.v, Math.floor(x.t / 864e5)]);
+    if (h.length) e.h = h;
   }
   const f = {};
   for (const k of PIN_KEYS) {
@@ -122,5 +129,16 @@ async function rebuildAll(dbh) {
   return { places: Object.keys(l).length, people };
 }
 
-module.exports = { PIN_KEYS, BOARD_SIZE, fsId, leadingState, pinEntry, monthKey, countRatings, placeInList, rebuildAll };
+/* The seal rule, in one place for the server side (the app and generate-static-pages.js carry
+ * the same few lines). */
+const SEAL_MIN = 3, SEAL_AVG = 4.0, SEAL_DAYS = 90;
+function hasSeal(entry, nowMs) {
+  if (!entry || !Array.isArray(entry.h)) return false;
+  const today = Math.floor(nowMs / 864e5);
+  const recent = entry.h.filter(x => today - x[1] <= SEAL_DAYS);
+  if (recent.length < SEAL_MIN) return false;
+  return recent.reduce((a, x) => a + x[0], 0) / recent.length >= SEAL_AVG;
+}
+
+module.exports = { SEAL_MIN, SEAL_AVG, SEAL_DAYS, hasSeal, PIN_KEYS, BOARD_SIZE, fsId, leadingState, pinEntry, monthKey, countRatings, placeInList, rebuildAll };
 

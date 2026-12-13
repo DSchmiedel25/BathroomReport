@@ -695,7 +695,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.63.0">v2.63.0 · 2026-12-13</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.64.0">v2.64.0 · 2026-12-13</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>
@@ -950,6 +950,30 @@ This is tracked on this device only. Log in to sync it across devices.
   </div>
   <div class="vc-msg" aria-live="polite"></div>
   <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
+</div>
+<!-- "Own or manage this place?" (Partners, preview only for now). Logic in app.js (search: claim). -->
+<div id="claimOverlay" class="claim-overlay" role="dialog" aria-modal="true" aria-labelledby="claimTitle" aria-hidden="true">
+  <div class="claim-card">
+    <button type="button" id="claimClose" class="claim-x" aria-label="Close">&times;</button>
+    <h2 id="claimTitle">Own or manage this place?</h2>
+    <p class="claim-place" id="claimPlace"></p>
+    <form id="claimForm" autocomplete="on">
+      <p class="claim-lead">Tell us who you are and we'll call the store's public number to confirm. Then you can fix your hours and listing yourself, free. Partner extras are optional.</p>
+      <label>Your name<input id="claimName" name="name" maxlength="80" autocomplete="name" required></label>
+      <label>Your role
+        <select id="claimRole" name="role"><option>Owner</option><option>Manager</option><option>Corporate or marketing</option><option>Other</option></select>
+      </label>
+      <label>Phone or email<input id="claimContact" name="contact" maxlength="120" autocomplete="email" required></label>
+      <label>Anything we should know? <span>(optional)</span><textarea id="claimNote" name="note" maxlength="500" rows="3"></textarea></label>
+      <p class="claim-msg" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary">Send</button>
+      <p class="claim-fine">Only Bathroom Report sees this. It never changes your ratings, which come only from visitors.</p>
+    </form>
+    <div class="claim-done" hidden>
+      <p><b>Thanks, it's on its way.</b> We'll call the store to confirm, usually within a few days.</p>
+      <button type="button" id="claimDoneClose" class="btn btn-primary">Done</button>
+    </div>
+  </div>
 </div>
 <!-- Active trip, on the map. Logic in app.js (search: Trip). -->
 <div id="tripBar" hidden>

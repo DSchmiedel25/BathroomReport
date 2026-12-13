@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Not public yet: kept out of search until the partner program is switched on (PARTNERS_LIVE in app.js). Remove this line then. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>For businesses — Bathroom Report Partners</title>
+<meta name="description" content="Put your restroom on the map travelers use. Claim your listing free, or become a Bathroom Report Partner.">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#141619">
+
+<!-- Same two faces the app loads, same weights. Overpass descends from the US highway sign
+     alphabet; Fredoka is the wordmark face. Loading them here rather than inheriting
+     guide/styles.css (highway-sign blue, system fonts) means this page reads as the app
+     rather than as a third-party payment page. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
+<style>
+/* Tokens lifted from shell.css so this page cannot drift from the app's chrome. */
+:root{
+  --font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;
+  --accent:#2ea1aa;          /* logo teal */
+  --accent-deep:#26828a;
+  --accent-ink:#04211f;
+  --green:#0F6B4C;           /* signage green */
+  --chrome:#141619;          /* app header */
+  --line-dark:rgba(255,255,255,.08);
+  --paper:#F7F8F7;
+  --card:#FFFFFF;
+  --line:#E4E7E4;
+  --ink:#141619;
+  --muted:#5F6B6A;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent-deep);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:680px;margin:0 auto;padding:24px 20px 72px}
+
+/* Header mirrors the app's: dark chrome bar, logo, Fredoka wordmark with the teal accent
+   on the second word. */
+.topbar{background:var(--chrome);border-bottom:1px solid var(--line-dark)}
+.topbar .wrap{padding:14px 20px;display:flex;align-items:center;gap:10px}
+.topbar img{width:28px;height:28px;border-radius:7px;display:block}
+.topbar a{color:#f6f8fa;font-family:var(--font-display);font-weight:700;font-size:1rem;
+  letter-spacing:.02em;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.topbar a:hover{text-decoration:none}
+.topbar .accent{color:var(--accent)}
+
+.eyebrow{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-deep);
+  font-weight:800;margin:26px 0 8px}
+h1{font-family:var(--font-display);font-size:2rem;line-height:1.1;margin:0 0 10px;
+  letter-spacing:-.01em;font-weight:700}
+h2{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  font-weight:800;margin:34px 0 10px}
+.lede{font-size:1.06rem;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 22px}
+p{margin:0 0 14px}
+
+/* The receipt: the page's one real idea. Two honest numbers next to each other do the
+   persuading, so everything around it stays quiet. */
+.receipt{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin:22px 0}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:16px 18px;border-bottom:1px solid var(--line)}
+.rrow .what{font-weight:700}
+.rrow .what small{display:block;font-weight:400;color:var(--muted);font-size:.85rem;margin-top:2px}
+.rrow .amt{font-weight:800;font-size:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rrow.free .amt{color:var(--muted)}
+.rrow.cost .amt{color:var(--green)}
+.rnote{padding:12px 18px;background:#F2F5F4;color:var(--muted);font-size:.85rem}
+
+.opt{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-top:12px}
+.opt h3{margin:0 0 4px;font-size:1.02rem;font-weight:700}
+.opt p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.btn{display:inline-block;font-weight:700;padding:12px 20px;border-radius:12px;
+  background:var(--green);color:#fff;font-size:.95rem}
+.btn:hover{background:#0C5A3F;text-decoration:none}
+.btn.teal{background:var(--accent)}
+.btn.teal:hover{background:var(--accent-deep)}
+.btn.quiet{background:transparent;color:var(--accent-ink);border:1px solid var(--line);padding:11px 19px}
+.btn.quiet:hover{border-color:var(--accent);background:transparent}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.pledge{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:26px 0;color:var(--muted)}
+.pledge b{color:var(--ink)}
+
+.back{display:inline-block;margin-top:26px;font-weight:700;color:var(--accent-ink);
+  border:1px solid var(--line);border-radius:12px;padding:12px 20px;background:var(--card)}
+.back:hover{border-color:var(--accent);text-decoration:none}
+
+.foot{margin-top:38px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);
+  font-size:.84rem}
+
+@media (max-width:520px){h1{font-size:1.6rem}.wrap{padding:20px 16px 56px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.tees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.tees a{display:block;color:var(--ink);font-size:.8rem;font-weight:600;text-align:center;line-height:1.3}
+.tees img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);background:#fff;margin-bottom:6px}
+/* Dark mode: the page reads the same saved setting as the app (localStorage 'theme'), applied in
+   <head> before first paint, so following a link from a dark app no longer lands on a white page. */
+html[data-theme="dark"]{
+  --paper:#0f1214; --card:#1a1e22; --line:#2b3237;
+  --ink:#eef2f1; --muted:#a3b0ae;
+  --accent-deep:#5cc8d0; --green:#1d7a52;
+  color-scheme:dark;
+}
+html[data-theme="dark"] .rnote{background:#20262b}
+html[data-theme="dark"] .rrow.cost .amt{color:#4fd18b}
+html[data-theme="dark"] .btn.quiet,
+html[data-theme="dark"] .back{color:var(--ink)}
+html[data-theme="dark"] .tees a{color:var(--ink)}
+/* This month's meter. Drawn only when supportStats/{month} exists (the Ko-fi webhook makes it),
+   so it never shows $0 just because nothing is connected. */
+.meter{margin:22px 0 6px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card)}
+.meter[hidden]{display:none}
+.meter .m-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.meter .m-top small{font-weight:500;opacity:.75}
+.meter .m-bar{height:10px;border-radius:99px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:10px}
+.meter .m-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#0f7a52,#3ed89a);transition:width .8s ease}
+.meter .m-note{margin-top:8px;font-size:13px;opacity:.8}
+/* Map Makers, drawn as the app's passport: a data page on top, a stamp per supporter below.
+   Same tilt-from-key rule as the app's stamps, so a stamp keeps its angle as others join. */
+.thanks{margin:26px 0 8px}
+.thanks[hidden]{display:none}
+.mm-page{position:relative;overflow:hidden;border-radius:14px;padding:20px;color:var(--accent-ink);
+  background:linear-gradient(160deg,var(--accent) 0%,var(--accent-deep) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 12px rgba(0,0,0,.18)}
+html[data-theme="dark"] .mm-page{background:linear-gradient(160deg,#2ea1aa 0%,#26828a 100%)}
+.mm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mm-kind{font-family:var(--font-display);font-weight:600;font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.72}
+.mm-title{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.08;margin-top:4px}
+.mm-fields{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap}
+.mm-f b{display:block;font-size:9px;letter-spacing:.13em;text-transform:uppercase;opacity:.66;font-weight:800}
+.mm-f span{font-family:var(--font-display);font-weight:600;font-size:17px}
+.mm-seal{width:66px;height:66px;flex:none;border-radius:50%;border:2px dashed rgba(4,33,31,.45);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-display);font-weight:600;font-size:9px;letter-spacing:.08em;line-height:1.2;opacity:.7;transform:rotate(-8deg)}
+.mm-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;margin:16px 0 0;padding:4px;list-style:none}
+.mm-stamp{aspect-ratio:1;border:2px solid var(--accent-deep);color:var(--accent-deep);border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 7%,transparent);transform:rotate(var(--tilt,0deg));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 8px;position:relative}
+.mm-stamp::before{content:"";position:absolute;inset:5px;border:1px dashed currentColor;border-radius:8px;opacity:.45}
+.mm-tier{font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.mm-name{font-family:var(--font-display);font-weight:600;font-size:15px;line-height:1.1;margin:5px 0 6px;max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-transform:uppercase;letter-spacing:.03em}
+.mm-since{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.mm-months{font-family:var(--font-display);font-weight:600;font-size:12px;margin-top:2px;opacity:.85}
+.mm-note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.stamp{display:inline-block;font-size:.7em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0f7a56;border:1.5px solid #0f7a56;border-radius:3px;padding:.05em .4em 0;transform:rotate(-6deg);vertical-align:.1em}
+html[data-theme="dark"] .stamp{color:#5fdcae;border-color:#5fdcae}
+
+/* For businesses */
+.tier{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:12px}
+.tier.best{border:2px solid #f5b301}
+.tier h3{margin:0 0 2px;font-size:1.08rem;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tier h3 .price{font-size:1.05rem;white-space:nowrap}
+.tier .per{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.tier ul{margin:0;padding-left:20px}
+.tier li{margin:0 0 6px}
+.seal{display:inline-flex;align-items:center;gap:6px;background:#00a83a;color:#fff;font-weight:800;border-radius:99px;padding:6px 12px;font-size:.9rem}
+.ptag{display:inline-block;border:2px solid #f5b301;border-radius:99px;padding:4px 10px;font-weight:800;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+</style>
+<!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
+     same session as the map — this page is where the shop and tip links live, and without a
+     tag on it there was no way to tell whether anybody ever reached them. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-P30WFPVB80');
+</script>
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "xrq6arvfpv");
+</script>
+<script>
+  // Outbound to the Fourthwall shop. app.js is not loaded on this page, so this page carries
+  // its own copy of the handler rather than importing 428 KB of map code for one listener.
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href*="fourthwall.com"]');
+    if(!a) return;
+    var campaign = '';
+    try{ campaign = new URL(a.href).searchParams.get('utm_campaign') || ''; }catch(err){}
+    if(typeof gtag === 'function') gtag('event','shop_click',{link_url:a.href,placement:campaign||'unknown'});
+    if(typeof window.clarity === 'function'){ window.clarity('event','shop_click'); }
+  }, true);
+</script>
+</head>
+
+<body>
+<header class="topbar"><div class="wrap">
+  <a href="https://bathroomreport.app/">
+    <img src="logo.png" alt="">
+    <span>Bathroom <span class="accent">Report</span></span>
+  </a>
+</div></header>
+
+<main class="wrap">
+
+<p class="eyebrow">For businesses</p>
+<h1>Travelers are looking for your restroom.</h1>
+<p class="lede">Bathroom Report is a free app people use to find a clean restroom on the road.</p>
+<p class="sub">Your place may already be on the map, with ratings from people who stopped there. Here's how to make the most of it.</p>
+
+<h2>Two things, kept separate</h2>
+<p><span class="seal">&#10003; Rated clean by visitors</span> &nbsp;is earned. Any place gets the Clean Restroom seal when it has at least 3 visitor ratings in the last 90 days averaging 4 stars or more. It can't be bought, and it goes away by itself if ratings drop.</p>
+<p><span class="ptag">Partner</span> &nbsp;is what you pay for: tools to manage your listing and a gold ring on your pin. Partners are always labeled, and paying never changes a rating, a score or where you show up in results.</p>
+
+<h2>Options</h2>
+<div class="tier">
+  <h3>Claim your listing <span class="price">Free</span></h3>
+  <p class="per">For any owner or manager</p>
+  <ul>
+    <li>Fix your hours, access and closures yourself, marked &ldquo;Confirmed by the business&rdquo;</li>
+    <li>An email when a visitor reports your restroom out of order or closed</li>
+  </ul>
+</div>
+<div class="tier best">
+  <h3>Partner <span class="price">$9 / month</span></h3>
+  <p class="per">Per location &middot; or $90 a year &middot; cancel anytime</p>
+  <ul>
+    <li>Everything in Claim, plus a gold partner ring on your pin</li>
+    <li>A line from you on your card, like &ldquo;Ask at the register for the code&rdquo;</li>
+    <li>A monthly email: how many people viewed you, tapped Directions and rated you</li>
+    <li>A window sticker with a QR code that brings in more ratings</li>
+  </ul>
+</div>
+<div class="tier">
+  <h3>Regional <span class="price">$49 / month</span></h3>
+  <p class="per">Up to 10 locations, one bill &middot; larger groups by quote</p>
+  <ul><li>Partner for a chain or franchise group, with one monthly report for all locations</li></ul>
+</div>
+
+<div class="pledge"><b>Founding partners:</b> the first 10 businesses in the Capital Region get their first 3 months free.</div>
+
+<h2>How to join</h2>
+<ol class="steps">
+  <li>Find your place in the app and tap <b>Own or manage this place?</b>, or email us below.</li>
+  <li>We call your store's public number to confirm it's really you.</li>
+  <li>Your listing tools turn on. Choose Partner any time after that.</li>
+</ol>
+
+<div class="cta">
+  <a class="btn teal" href="mailto:dave@bathroomreport.app?subject=Founding%20partner&amp;body=Business%20name%3A%0AAddress%3A%0AYour%20name%20and%20role%3A%0ABest%20phone%3A%0A">Email to join</a>
+  <a class="btn quiet" href="https://bathroomreport.app/">Find your place on the map</a>
+</div>
+
+<h2>The rules we keep</h2>
+<p>Ratings come only from visitors who were at the place. Partners can't remove, hide or reply over them, can't rate themselves, and can't reward customers for ratings. That's what makes a good rating on Bathroom Report worth something.</p>
+
+<p class="foot">Questions: <a href="mailto:dave@bathroomreport.app">dave@bathroomreport.app</a></p>
+</main>
+</body>
+</html>

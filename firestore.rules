@@ -969,6 +969,37 @@ service cloud.firestore {
         && resource.data.names.keys().hasAll(request.resource.data.names.keys());
       allow create, delete: if false;
     }
+    /* public/partners — the partner list the app and guide pages read: { l: { <place>: {since,
+     * note, tier} }, updatedAt }. Only an admin writes it (FlushPanel ▸ Partners). Separate match
+     * from the block above so that block's update rule (thanks only) stays exactly as it was. */
+    match /public/partners {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['l', 'updatedAt'])
+        && request.resource.data.l is map;
+      allow delete: if false;
+    }
+
+    /* partnerClaims — "I own or manage this place" requests from the place card. Any signed-in,
+     * non-anonymous account may send one about any place; only an admin can read them, mark
+     * them handled, or delete them. Contact details live here and nowhere public. */
+    match /partnerClaims/{id} {
+      allow create: if signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['locId', 'locName', 'name', 'role', 'contact', 'note', 'uid', 'createdAt', 'status'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new'
+        && request.resource.data.locId is string && request.resource.data.locId.size() > 0 && request.resource.data.locId.size() <= 120
+        && request.resource.data.locName is string && request.resource.data.locName.size() <= 160
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.role is string && request.resource.data.role.size() <= 60
+        && request.resource.data.contact is string && request.resource.data.contact.size() > 3 && request.resource.data.contact.size() <= 120
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 500))
+        && request.resource.data.createdAt is int;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
 
     // ============================================================
     //  Default deny — anything not listed above is inaccessible

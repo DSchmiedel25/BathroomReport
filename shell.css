@@ -1791,3 +1791,40 @@ html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#f
 .still-right .sr-note{ font-size:12.5px; margin-top:6px; font-weight:600; }
 .still-right .sr-note:empty{ display:none; }
 .still-right .sr-note.err{ color:#e0533d; }
+
+/* ===== Partners (app.js ▸ Partners) — preview only until PARTNERS_LIVE ===================== */
+.br-partner-ring{ position:absolute; inset:-5px; border-radius:50%; border:3px solid #f5b301; box-shadow:0 0 0 1px rgba(0,0,0,.35); pointer-events:none; }
+.partner-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+.clean-seal{
+  display:inline-flex; align-items:center; gap:5px; border:0; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:800; padding:5px 10px; border-radius:99px; background:#00a83a; color:#fff;
+}
+.clean-seal .ico{ width:14px; height:14px; }
+.partner-tag{ font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:99px; border:2px solid #f5b301; color:inherit; }
+.seal-info{ font-size:12.5px; line-height:1.45; margin:6px 0; padding:8px 10px; border-radius:10px; background:rgba(0,168,58,.1); }
+.seal-info[hidden]{ display:none; }
+.partner-note{ font-size:13px; line-height:1.4; margin:6px 0 2px; }
+.partner-disclosure{ font-size:11.5px; opacity:.7; margin:2px 0 6px; }
+.partner-demo{ font-size:11.5px; font-weight:700; color:#c98a00; margin:0 0 6px; }
+.claim-link{ display:block; margin:10px auto 2px; border:0; background:none; font:inherit; font-size:12.5px; font-weight:700; text-decoration:underline; opacity:.75; cursor:pointer; color:inherit; }
+.claim-overlay{ position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; }
+.claim-overlay.show{ display:flex; }
+.claim-card{
+  position:relative; width:100%; max-width:440px; max-height:92vh; overflow:auto; box-sizing:border-box;
+  background:var(--shell-chrome); color:var(--shell-ink); border-radius:18px 18px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width:600px){ .claim-overlay{ align-items:center; } .claim-card{ border-radius:18px; } }
+.claim-card h2{ margin:0 30px 4px 0; font-size:19px; }
+.claim-place{ margin:0 0 10px; font-weight:700; color:var(--shell-muted); font-size:13.5px; }
+.claim-lead, .claim-fine{ font-size:13px; line-height:1.45; margin:0 0 10px; }
+.claim-fine{ opacity:.7; margin-top:10px; }
+.claim-card label{ display:block; font-size:13px; font-weight:800; margin:0 0 10px; }
+.claim-card label span{ font-weight:600; opacity:.7; }
+.claim-card input, .claim-card select, .claim-card textarea{
+  display:block; width:100%; box-sizing:border-box; margin-top:4px; font:inherit; font-size:16px; padding:10px 12px;
+  border-radius:10px; border:1px solid var(--shell-line); background:var(--shell-chrome2); color:var(--shell-ink);
+}
+.claim-card .btn{ width:100%; min-height:44px; }
+.claim-msg{ font-size:13px; font-weight:700; min-height:1em; margin:0 0 8px; }
+.claim-msg.err{ color:#e0533d; }
+.claim-x{ position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:0; background:transparent; color:var(--shell-muted); font-size:24px; cursor:pointer; }

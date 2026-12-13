@@ -278,6 +278,7 @@
     <button class="nav-link" data-page="ovreview">📝 Override review</button>
     <div class="side-label">Money</div>
     <button class="nav-link" data-page="supporters">Supporters</button>
+    <button class="nav-link" data-page="partners">Partners <span class="nav-badge" id="badgePartners">0</span></button>
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
@@ -433,6 +434,28 @@
         <div class="sub" style="margin-bottom:12px">Both update by themselves on every rating. Rebuild only if they look wrong &mdash; it recounts every rating from scratch (a few seconds, a few thousand reads).</div>
         <button class="btn" id="rd_go">Rebuild map dots &amp; leaderboard</button>
         <span class="sub" id="rd_msg" style="margin-left:10px"></span>
+      </article>
+    </section>
+
+    <!-- Partners: claims from "Own or manage this place?" + the public partner list.
+         The app shows partners only with ?partners=preview until PARTNERS_LIVE is switched on. -->
+    <section class="page" data-view="partners">
+      <article class="card">
+        <h3 class="card-title">Claims</h3>
+        <div class="sub" style="margin-bottom:12px">People who tapped &ldquo;Own or manage this place?&rdquo;. Call the store&rsquo;s own public number to confirm before making anyone a partner. Contact details here are private.</div>
+        <div id="pc_list" class="sub">Loading&hellip;</div>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Partners</h3>
+        <div class="sub" style="margin-bottom:12px">What the app and guide pages show. The note appears on the place&rsquo;s card as &ldquo;From the business&rdquo;; keep it to one useful line.</div>
+        <div id="pp_list" class="sub" style="margin-bottom:14px">Loading&hellip;</div>
+        <div class="fld"><label>Place id (from a claim, or the end of the place&rsquo;s share link)</label><input id="pp_id" class="add-select" placeholder="albany-newkarner"></div>
+        <div class="fld"><label>Name (for this list only)</label><input id="pp_name" class="add-select" placeholder="Stewart's, New Karner Rd"></div>
+        <div class="fld"><label>Tier</label><select id="pp_tier" class="add-select"><option value="founding">Founding partner (free months)</option><option value="partner">Partner</option><option value="regional">Regional</option></select></div>
+        <div class="fld"><label>Note from the business (optional, 140 characters)</label><input id="pp_note" class="add-select" maxlength="140" placeholder="Ask at the register for the restroom code."></div>
+        <button class="btn" id="pp_save">Save partner</button>
+        <span class="sub" id="pp_msg" style="margin-left:10px"></span>
+        <div class="sub" style="margin-top:14px">Preview any place as a partner sees it: <code>bathroomreport.app/?partners=preview&amp;loc=PLACE_ID</code></div>
       </article>
     </section>
 
@@ -742,6 +765,7 @@ document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('clic
   if(page === 'bakereview') loadBakeReview();
   if(page === 'ovreview') loadOverrideReview();
   if(page === 'supporters'){ loadSupporterPanel(); loadThanksList(); }
+  if(page === 'partners'){ loadClaims(); loadPartnerList(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }));
 
@@ -786,6 +810,92 @@ async function loadThanksList(){
     });
   }catch(e){ box.textContent = 'Could not load the list.'; }
 }
+// ---- Partners ---------------------------------------------------------------
+const fsKey = (id) => String(id || '').trim().replace(/\//g, '__');
+async function loadClaims(){
+  const box = $('#pc_list');
+  try{
+    const snap = await getDocs(collection(db, 'partnerClaims'));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const open = rows.filter(r => r.status === 'new').length;
+    const badge = $('#badgePartners'); if(badge) badge.textContent = String(open);
+    if(!rows.length){ box.textContent = 'No claims yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(r => {
+      const card = document.createElement('div');
+      card.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--line);' + (r.status === 'new' ? '' : 'opacity:.55');
+      const contact = String(r.contact || '');
+      const link = contact.includes('@') ? `mailto:${encodeURIComponent(contact)}` : `tel:${contact.replace(/[^0-9+]/g, '')}`;
+      card.innerHTML = `<div><b>${esc(r.locName || r.locId)}</b> <span class="sub">(${esc(r.locId)})</span></div>
+        <div>${esc(r.name)} &middot; ${esc(r.role)} &middot; <a href="${link}">${esc(contact)}</a></div>
+        ${r.note ? `<div class="sub">&ldquo;${esc(r.note)}&rdquo;</div>` : ''}
+        <div class="sub">${new Date(r.createdAt || 0).toLocaleString()} &middot; ${r.status === 'new' ? 'New' : 'Handled'}</div>`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;margin-top:6px;flex-wrap:wrap';
+      const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = fn; btns.appendChild(b); };
+      mk('Make partner', () => {
+        $('#pp_id').value = r.locId || ''; $('#pp_name').value = r.locName || ''; $('#pp_note').value = '';
+        $('#pp_id').scrollIntoView({ block:'center' });
+      });
+      if(r.status === 'new') mk('Mark handled', async () => {
+        try{ await updateDoc(doc(db, 'partnerClaims', r.id), { status: 'done' }); loadClaims(); }
+        catch(e){ toast('Update failed: ' + (e && e.code || e), true); }
+      });
+      mk('Delete', async () => {
+        if(!confirm('Delete this claim? Their contact details go with it.')) return;
+        try{ await deleteDoc(doc(db, 'partnerClaims', r.id)); loadClaims(); }
+        catch(e){ toast('Delete failed: ' + (e && e.code || e), true); }
+      });
+      card.appendChild(btns); box.appendChild(card);
+    });
+  }catch(e){ box.textContent = 'Could not load claims (' + (e && e.code || e) + ').'; }
+}
+async function readPartners(){
+  const s = await getDoc(doc(db, 'public', 'partners'));
+  return (s.exists() && s.data().l) || {};
+}
+async function writePartners(l){
+  await setDoc(doc(db, 'public', 'partners'), { l, updatedAt: Date.now() });
+}
+async function loadPartnerList(){
+  const box = $('#pp_list');
+  try{
+    const l = await readPartners();
+    const rows = Object.entries(l).sort((a, b) => (b[1].since || 0) - (a[1].since || 0));
+    if(!rows.length){ box.textContent = 'No partners yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--line)';
+      row.innerHTML = `<div><b>${esc(v.name || k)}</b> <span class="sub">(${esc(k.replace(/__/g, '/'))}) &middot; ${esc(v.tier || 'partner')} &middot; since ${new Date(v.since || 0).toLocaleDateString()}</span></div>
+        ${v.note ? `<div class="sub">&ldquo;${esc(v.note)}&rdquo;</div>` : ''}`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;margin-top:6px';
+      const edit = document.createElement('button'); edit.className = 'btn'; edit.textContent = 'Edit';
+      edit.onclick = () => { $('#pp_id').value = k.replace(/__/g, '/'); $('#pp_name').value = v.name || ''; $('#pp_tier').value = v.tier || 'partner'; $('#pp_note').value = v.note || ''; $('#pp_id').scrollIntoView({ block:'center' }); };
+      const rm = document.createElement('button'); rm.className = 'btn'; rm.textContent = 'Remove';
+      rm.onclick = async () => {
+        if(!confirm(`Remove ${v.name || k} as a partner? Its gold ring and note come off the map.`)) return;
+        try{ const cur = await readPartners(); delete cur[k]; await writePartners(cur); loadPartnerList(); }
+        catch(e){ toast('Remove failed: ' + (e && e.code || e), true); }
+      };
+      btns.append(edit, rm); row.appendChild(btns); box.appendChild(row);
+    });
+  }catch(e){ box.textContent = 'Could not load partners (' + (e && e.code || e) + ').'; }
+}
+$('#pp_save')?.addEventListener('click', async () => {
+  const id = $('#pp_id').value.trim(), msg = $('#pp_msg');
+  if(!id){ msg.textContent = 'Add the place id.'; return; }
+  const k = fsKey(id);
+  try{
+    const cur = await readPartners();
+    const prev = cur[k] || {};
+    cur[k] = { name: $('#pp_name').value.trim().slice(0, 120), tier: $('#pp_tier').value,
+               note: $('#pp_note').value.trim().slice(0, 140), since: prev.since || Date.now() };
+    await writePartners(cur);
+    msg.textContent = prev.since ? 'Updated.' : 'Added.';
+    loadPartnerList();
+  }catch(e){ msg.textContent = 'Save failed: ' + (e && e.code || e); }
+});
+
 $('#rd_go')?.addEventListener('click', async () => {
   const btn = $('#rd_go'), msg = $('#rd_msg');
   btn.disabled = true; msg.textContent = 'Rebuilding…';

@@ -678,13 +678,16 @@ function makeIcon(id){
   const marker = markers[id];
   if(marker){ marker._brPinState = state; marker._brMine = isRatedByMe(id); }
   // Two tick states x three hour states x chains x five size buckets — still a small fixed set.
-  const cacheKey = chainKey + '|' + size + '|' + state + (mine ? '|mine' : '') + (score ? '|' + score : '');
+  const partner = size >= 16 && isPartner(id);
+  const cacheKey = chainKey + '|' + size + '|' + state + (mine ? '|mine' : '') + (score ? '|' + score : '') + (partner ? '|partner' : '');
   let icon = _iconCache[cacheKey];
   if(!icon){
     const cls = 'br-pin br-pin--' + state + (chain.shape === 'diamond' ? ' br-pin--diamond' : '');
     icon = L.divIcon({
       className:'',
-      html:`<div class="${cls}" style="${pinShapeStyle(chain, size)}"></div>` +
+      // Partner: a gold ring around the pin (labeled "Partner" on the card — see Partners).
+      html:(partner ? '<span class="br-partner-ring" aria-hidden="true"></span>' : '') +
+           `<div class="${cls}" style="${pinShapeStyle(chain, size)}"></div>` +
            (mine ? '<span class="br-tick" aria-hidden="true">\u2713</span>' : '') +
            (score ? `<span class="br-score br-score--${score.replace(' ', ' br-score--')}" aria-hidden="true"></span>` : ''),
       iconSize:[size, size],
@@ -3276,6 +3279,170 @@ async function setSpotHidden(loc, hide){
   }
 }
 
+/* ---------- Partners (Clean Restroom Partner program) ----------
+ *
+ * Built and switched OFF. PARTNERS_LIVE stays false until Dave approves the program; until then
+ * everything below shows only on a device that opened the app with ?partners=preview (and goes
+ * away with ?partners=off). Nothing here changes a rating, a score or any ordering.
+ *
+ *   • Partner places get a gold ring on their pin and a "Partner" label on their card, plus a
+ *     one-line note from the business. Paid, so labeled — always.
+ *   • The Clean Restroom seal is earned, not bought, by any place: at least 3 ratings in the last
+ *     90 days averaging 4.0 or more (same rule as functions/derived.js hasSeal). It shows on the
+ *     card with its rule one tap away.
+ *   • "Own or manage this place?" on store cards sends a claim to FlushPanel ▸ Partners.
+ *
+ * public/partners is one small document, read once per visit — only while partners are on. */
+const PARTNERS_LIVE = false;
+const SEAL_MIN = 3, SEAL_AVG = 4.0, SEAL_DAYS = 90;
+var _partners = null, _partnersDemo = null;
+function partnersOn(){
+  if(PARTNERS_LIVE) return true;
+  try{
+    const q = new URLSearchParams(location.search).get('partners');
+    if(q === 'preview') sessionStorage.setItem('brPartnersPreview', '1');
+    if(q === 'off') sessionStorage.removeItem('brPartnersPreview');
+    return sessionStorage.getItem('brPartnersPreview') === '1';
+  }catch(e){ return false; }
+}
+function partnerInfo(id){
+  if(!partnersOn()) return null;
+  const k = fsId(id);
+  if(_partners && _partners[k]) return _partners[k];
+  return (_partnersDemo && _partnersDemo.id === String(id)) ? _partnersDemo : null;
+}
+function isPartner(id){ return !!partnerInfo(id); }
+/* [stars, day] pairs: from the live aggregate if this session loaded it, else the map summary. */
+function recentRatingDays(id){
+  const a = ratingsCache[id];
+  if(a && Array.isArray(a.bathroomRecent)) return a.bathroomRecent.filter(x => x && x.t).map(x => [x.v, Math.floor(x.t / 864e5)]);
+  const p = pinInfo(id);
+  return (p && Array.isArray(p.h)) ? p.h : [];
+}
+function hasCleanSeal(id){
+  if(!partnersOn()) return false;
+  if(_partnersDemo && _partnersDemo.id === String(id)) return true;   // preview shows it on the demo place
+  const today = Math.floor(Date.now() / 864e5);
+  const recent = recentRatingDays(id).filter(x => today - x[1] <= SEAL_DAYS);
+  return recent.length >= SEAL_MIN && recent.reduce((a, x) => a + x[0], 0) / recent.length >= SEAL_AVG;
+}
+async function loadPartners(){
+  if(!partnersOn()) return;
+  try{
+    const {db, doc, getDoc} = await fb();
+    const snap = await getDoc(doc(db, 'public', 'partners'));
+    _partners = (snap.exists() && snap.data().l) || {};
+  }catch(e){ _partners = _partners || {}; }
+  // Preview with no real partners yet: one demo partner so the whole thing can be looked over.
+  if(!PARTNERS_LIVE && !Object.keys(_partners).length){
+    let id = null;
+    try{ id = new URLSearchParams(location.search).get('loc'); }catch(e){}
+    if(!id || !locationsById[id]) id = locationsById['albany-newkarner'] ? 'albany-newkarner' : null;
+    if(id) _partnersDemo = { id: String(id), since: Date.now() - 40 * 864e5, note: 'Ask at the register for the restroom code.', demo: true };
+  }
+  const ids = new Set(Object.keys(_partners).map(k => k.replace(/__/g, '/')));
+  if(_partnersDemo) ids.add(_partnersDemo.id);
+  // A pin whose card is open can't swap its icon (it would close the card), so it gets the
+  // ring as soon as the card closes. A ?loc= link opens that place's card on arrival.
+  ids.forEach(id => {
+    const m = markers[id];
+    if(!m) return;
+    if(m.isPopupOpen && m.isPopupOpen()) _partnerPending.add(id);
+    else m.setIcon(makeIcon(id));
+  });
+}
+var _partnerPending = new Set();
+map.on('popupclose', () => setTimeout(() => {
+  _partnerPending.forEach(id => {
+    const m = markers[id];
+    if(!m){ _partnerPending.delete(id); return; }
+    if(!m.isPopupOpen()){ m.setIcon(makeIcon(id)); _partnerPending.delete(id); }
+  });
+}, 0));
+setTimeout(loadPartners, 1300);
+function partnerCardHtml(loc){
+  if(!partnersOn()) return '';
+  const p = partnerInfo(loc.id), seal = hasCleanSeal(loc.id);
+  if(!p && !seal) return '';
+  const since = p && p.since ? new Date(p.since).toLocaleDateString(undefined, { month:'short', year:'numeric' }) : '';
+  return `<div class="partner-row">` +
+      (seal ? `<button type="button" class="clean-seal" data-seal-info aria-expanded="false">${ico('check')} Rated clean by visitors</button>` : '') +
+      (p ? `<span class="partner-tag">Partner${since ? ' since ' + escapeHtml(since) : ''}</span>` : '') +
+    `</div>` +
+    (seal ? `<div class="seal-info" hidden>The Clean Restroom seal is earned: at least ${SEAL_MIN} visitor ratings in the last ${SEAL_DAYS} days, averaging ${SEAL_AVG.toFixed(1)} stars or more. It can't be bought, and it goes away by itself if ratings drop.</div>` : '') +
+    (p && p.note ? `<div class="partner-note"><b>From the business:</b> ${escapeHtml(String(p.note).slice(0, 140))}</div>` : '') +
+    (p ? `<div class="partner-disclosure">Partners pay to manage their listing. Ratings come only from visitors.</div>` : '') +
+    (p && p.demo ? `<div class="partner-demo">Preview only &mdash; a pretend partner so you can see how it looks.</div>` : '');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-seal-info]');
+  if(!b) return;
+  const info = b.closest('.popup-inner')?.querySelector('.seal-info');
+  if(!info) return;
+  info.hidden = !info.hidden;
+  b.setAttribute('aria-expanded', String(!info.hidden));
+});
+
+/* "Own or manage this place?" — the claim. Signed-in accounts only (the claim names a person to
+ * call back, and partnerClaims takes no anonymous writes). Dave confirms by calling the store's
+ * own public number, so a claim alone changes nothing on the map. */
+function claimLinkHtml(loc){
+  if(!partnersOn() || !isLoggedIn() || isPartner(loc.id)) return '';
+  return `<button type="button" class="claim-link" data-claim="${escapeHtml(String(loc.id))}">Own or manage this place?</button>`;
+}
+function openClaimForm(loc){
+  const ov = document.getElementById('claimOverlay');
+  if(!ov) return;
+  const ch = CHAIN_REGISTRY[loc.chain || ''];
+  ov.dataset.loc = String(loc.id);
+  ov.querySelector('#claimPlace').textContent = `${ch ? ch.name + ' · ' : ''}${loc.addr || loc.n || ''}`;
+  ov.querySelector('form').reset();
+  ov.querySelector('.claim-msg').textContent = '';
+  ov.querySelector('.claim-msg').classList.remove('err');
+  ov.querySelector('form').hidden = false;
+  ov.querySelector('.claim-done').hidden = true;
+  ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false');
+  track('partner_claim', { action:'open' });
+  setTimeout(() => ov.querySelector('#claimName')?.focus(), 50);
+}
+function closeClaimForm(){
+  const ov = document.getElementById('claimOverlay');
+  if(ov){ ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-claim]');
+  if(b){ const loc = locationsById[b.dataset.claim]; if(loc) openClaimForm(loc); return; }
+  if(e.target.closest && e.target.closest('#claimClose, #claimDoneClose')) closeClaimForm();
+  if(e.target.id === 'claimOverlay') closeClaimForm();
+});
+document.getElementById('claimForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ov = document.getElementById('claimOverlay');
+  const loc = locationsById[ov.dataset.loc];
+  const msg = ov.querySelector('.claim-msg');
+  const name = ov.querySelector('#claimName').value.trim().slice(0, 80);
+  const role = ov.querySelector('#claimRole').value.slice(0, 60);
+  const contact = ov.querySelector('#claimContact').value.trim().slice(0, 120);
+  const note = ov.querySelector('#claimNote').value.trim().slice(0, 500);
+  msg.classList.remove('err');
+  if(!loc || !name || contact.length < 4){ msg.classList.add('err'); msg.textContent = 'Add your name and a phone number or email.'; return; }
+  const btn = ov.querySelector('button[type="submit"]'); btn.disabled = true; msg.textContent = 'Sending…';
+  try{
+    const {db, collection, addDoc} = await fb();
+    const ch = CHAIN_REGISTRY[loc.chain || ''];
+    const data = { locId: String(loc.id), locName: `${ch ? ch.name + ' · ' : ''}${loc.addr || loc.n || ''}`.slice(0, 160),
+                   name, role, contact, uid: getEffectiveId(), createdAt: Date.now(), status: 'new' };
+    if(note) data.note = note;
+    await addDoc(collection(db, 'partnerClaims'), data);
+    ov.querySelector('form').hidden = true;
+    ov.querySelector('.claim-done').hidden = false;
+    track('partner_claim', { action:'sent' });
+  }catch(err){
+    msg.classList.add('err'); msg.textContent = "Couldn't send that. Check your connection and try again.";
+  }
+  btn.disabled = false;
+});
+
 function saveSpotButtonHtml(loc){
   if(!isLoggedIn()) return '';
   const on = isSavedSpot(loc.id);
@@ -3515,7 +3682,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.63.0';
+const BUILD = 'v2.64.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -3723,6 +3890,7 @@ function popupHtml(loc, agg, myVote){
     </div>
     ${stripHtml(loc, agg)}
     <div class="addr addr-title">${escapeHtml(loc.addr)}${loc.num ? ' &middot; Shop #' + escapeHtml(loc.num) : ''}</div>
+    ${partnerCardHtml(loc)}
     ${accessBadge(loc)}
     ${hoursLine}
     <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
@@ -3742,6 +3910,7 @@ function popupHtml(loc, agg, myVote){
       ${reportButtonHtml(loc)}
       ${hideSpotButtonHtml(loc)}
     </div>
+    ${claimLinkHtml(loc)}
     <div class="report-section" id="report-section-${loc.id}" style="display:none;">
       <div class="report-heading">Report a problem with this listing</div>
       <div class="report-cats" id="report-cats-${loc.id}">
