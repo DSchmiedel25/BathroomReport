@@ -104,7 +104,7 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
 }
   .leaflet-popup-close-button{color:var(--popup-muted) !important;
 }
-  .popup-inner{min-width:230px;font-size:14px;max-height:56vh;overflow-y:auto;color:var(--popup-text);padding:2px 3px 4px;
+  .popup-inner{min-width:230px;font-size:14px;max-height:min(56vh, var(--popup-room, 56vh));overflow-y:auto;color:var(--popup-text);padding:2px 3px 4px;
 }
   .chain-badge{
   display:inline-block;

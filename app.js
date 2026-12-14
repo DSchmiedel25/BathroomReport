@@ -599,43 +599,72 @@ const markerCluster = L.markerClusterGroup({
 });
 map.addLayer(markerCluster);
 
+/* Centre the open CARD on screen (Dave, Dec 2026), not the pin.
+ *
+ * The visible area is what lies between the header (and weekly recap pill) and the bottom of the
+ * screen or the bottom button. The card's scroll area is capped so the whole card — tip
+ * included — fits in that area, then the map pans so the card's middle sits at the area's
+ * middle. The pin stays under the card's tip, so it ends up below centre by half the card.
+ * Called on open and again after the card re-renders with its data, since its height changes. */
 function positionSelectedMarker(marker, animate = false){
-  if(!marker) return;
-
-  const mapEl = map.getContainer();
-  const mapRect = mapEl.getBoundingClientRect();
-  const markerPoint = map.latLngToContainerPoint(marker.getLatLng());
-
-  // Use the actually visible viewport, then subtract the header/map top.
-  // This avoids positioning the pin too low on phones with a tall header
-  // or browser controls taking up part of the screen.
-  const viewportHeight = window.visualViewport
-    ? window.visualViewport.height
-    : window.innerHeight;
-
-  const visibleMapBottom = Math.min(mapRect.bottom, viewportHeight);
-  const visibleMapHeight = Math.max(1, visibleMapBottom - mapRect.top);
-
-  // Keep the selected pin within a horizontal safe zone from 55% to 60%.
-  // Pins already inside that range do not move left or right.
-  const minX = mapRect.width * 0.55;
-  const maxX = mapRect.width * 0.60;
-  const desiredX = Math.max(minX, Math.min(markerPoint.x, maxX));
-
-  // Position the pin at 86% down the actually visible map area,
-  // while retaining a small bottom safety margin.
-  const desiredY = Math.min(
-    visibleMapHeight * 0.86,
-    visibleMapHeight - 48
-  );
-
-  const offsetX = markerPoint.x - desiredX;
-  const offsetY = markerPoint.y - desiredY;
-
-  if(Math.abs(offsetX) > 1 || Math.abs(offsetY) > 1){
-    map.panBy([offsetX, offsetY], { animate });
+  if(!marker || !marker.isPopupOpen || !marker.isPopupOpen()){
+    if(marker) requestAnimationFrame(() => { if(marker.isPopupOpen && marker.isPopupOpen()) positionSelectedMarker(marker, animate); });
+    return;
   }
+  const { top, bottom } = visibleMapBand();
+  const MARGIN = 10;
+  const pp = document.querySelector('.leaflet-popup');
+  const inner = pp && pp.querySelector('.popup-inner');
+  if(!pp || !inner) return;
+
+  // 1. Cap the card so it fits: everything that is not the scroll area (padding, tip, the pin
+  //    below the tip) is measured, and the scroll area gets the rest.
+  const markerPx = map.latLngToContainerPoint(marker.getLatLng()).y + map.getContainer().getBoundingClientRect().top;
+  const pr = pp.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+  const chrome = (markerPx - pr.top) - ir.height;          // card padding + tip + gap to the pin
+  const room = (bottom - top) - 2 * MARGIN - chrome;
+  document.documentElement.style.setProperty('--popup-room', Math.max(140, Math.round(room)) + 'px');
+
+  // 2. Re-measure after the cap applies, then pan the card's middle to the band's middle.
+  requestAnimationFrame(() => {
+    const p2 = document.querySelector('.leaflet-popup');
+    if(!p2) return;
+    const r = p2.getBoundingClientRect();
+    const pinY = map.latLngToContainerPoint(marker.getLatLng()).y + map.getContainer().getBoundingClientRect().top;
+    const blockMid = (r.top + Math.max(r.bottom, pinY)) / 2;
+    const dx = (r.left + r.right) / 2 - window.innerWidth / 2;
+    const dy = blockMid - (top + bottom) / 2;
+    if(Math.abs(dx) > 1 || Math.abs(dy) > 1) map.panBy([dx, dy], { animate });
+  });
 }
+
+/* The strip of screen the map is actually visible in: below the header, above the bottom of
+ * the visual viewport (and above the bottom button when it is showing). */
+function visibleMapBand(){
+  const mapRect = map.getContainer().getBoundingClientRect();
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  let bottom = Math.min(mapRect.bottom, vh);
+  const btn = document.getElementById('locateBtn');
+  if(btn){
+    const br = btn.getBoundingClientRect();
+    if(br.height > 0 && getComputedStyle(btn).display !== 'none' && br.top < bottom) bottom = br.top;
+  }
+  return { top: Math.max(mapRect.top, mapTopObstruction()), bottom };
+}
+
+/* Lowest on-screen bottom edge of whatever covers the top of the map: the header and, when
+ * it is showing, the weekly recap pill. */
+function mapTopObstruction(){
+  let bottom = 0;
+  ['#header', '#weeklyRecap'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    if(r.height > 0 && r.bottom > bottom && getComputedStyle(el).visibility !== 'hidden') bottom = r.bottom;
+  });
+  return bottom;
+}
+
 
 function zoomToMarker(marker){
   if(!marker) return;
@@ -4019,7 +4048,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.73.4';
+const BUILD = 'v2.73.5';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4329,7 +4358,7 @@ function addMarker(loc){
       }
       if(fresh && Object.keys(fresh).length){
         ratingsCache[loc.id] = { ...emptyAgg(), ...fresh };
-        if(marker.isPopupOpen()) marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id]));
+        if(marker.isPopupOpen()){ marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id])); requestAnimationFrame(() => positionSelectedMarker(marker, false)); }
       }
     }catch(e){ /* non-fatal — popup shows the placeholder rating until next open */ }
 
