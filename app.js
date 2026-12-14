@@ -1663,6 +1663,7 @@ function refreshCommunityBlock(loc){
   el.innerHTML = communitySummaryHtml(loc);
   const section = document.getElementById('community-section-' + loc.id);
   if(section) section.classList.toggle('is-empty', !communitySectionHasContent(loc));
+  refreshBathroomFacts(loc);
 }
 
 function communityConfirmedBadges(loc, featureDefs, summary, skip){
@@ -1747,7 +1748,7 @@ function communityConfirmedBadges(loc, featureDefs, summary, skip){
 function communitySummaryHtml(loc){
   const bSummary = amenityCache[loc.id];
   const sSummary = storeFeatureCache[loc.id];
-  return communityConfirmedBadges(loc, BATHROOM_AMENITIES, bSummary, ['accessible', 'hasRestroom'])
+  return communityConfirmedBadges(loc, BATHROOM_AMENITIES, bSummary, ['accessible', 'hasRestroom', ...FACT_KEYS])
        + communityConfirmedBadges(loc, STORE_FEATURES, sSummary);
 }
 function communitySectionHasContent(loc){ return communitySummaryHtml(loc) !== ''; }
@@ -1810,7 +1811,7 @@ function amenitySummaryHtml(summary, loc){
   // OSM-verified bathroom badges only — community confirmations now live in the unified
   // "What visitors say" block above. Same two exclusions as that block: 'accessible' has its
   // own prominent badge, and 'hasRestroom' says nothing useful in the affirmative.
-  const verified = osmVerifiedBadges(loc, BATHROOM_AMENITIES, summary, ['accessible', 'hasRestroom']);
+  const verified = osmVerifiedBadges(loc, BATHROOM_AMENITIES, summary, ['accessible', 'hasRestroom', ...FACT_KEYS]);
   if(!summary && !verified) return '<span class="feature-badge unconfirmed">Loading features…</span>';
   if(!verified) return '<span class="feature-badge unconfirmed">Nothing verified yet</span>';
   return verified;
@@ -2096,7 +2097,7 @@ function refreshStoreIcons(loc){
 // Same, for the OSM bathroom-features section. The exclusions must match amenitySummaryHtml
 // exactly, or the section reports content it will not render and shows up empty.
 function osmBathroomHasContent(loc){
-  return osmVerifiedBadges(loc, BATHROOM_AMENITIES, amenityCache[loc.id], ['accessible', 'hasRestroom']) !== '';
+  return osmVerifiedBadges(loc, BATHROOM_AMENITIES, amenityCache[loc.id], ['accessible', 'hasRestroom', ...FACT_KEYS]) !== '';
 }
 
 async function loadStoreFeatureSummary(locId){
@@ -3815,6 +3816,99 @@ function stripHtml(loc, agg){
   }).join('') + `</div>`;
 }
 
+/* ---------- Bathroom facts row ----------
+ * The four facts people check before driving over: layout (can I lock the door), who it is
+ * for, how you get in, and whether there is a changing table. Always shown, known or not.
+ *
+ * These were already collected and already displayed — but only once somebody had answered, as
+ * badges far down the card. A car-living commenter on Reddit asked for exactly "single stall vs
+ * multi-stall" and "changing tables", went looking, and found nothing: an unanswered fact
+ * rendered as no markup at all, so the app looked like it did not track them. A "?" says "we
+ * ask this, nobody has answered yet", which is both honest and the prompt to answer it.
+ *
+ * Each fact keeps its confidence mark: a star when three people agree, a report count before
+ * that, "mapped" for OpenStreetMap or store data. The same readers as the answer strip, so the
+ * two can never disagree about the same fact. */
+var BATHROOM_FACTS = [
+  { key:'restroomType', label:'Layout', icon:'lock',
+    read(loc){
+      const g = STRIP_FACTS.stalls.read(loc);
+      if(!g) return null;
+      const long = { Private:'Private room', Several:'Separate rooms', Stalls:'Stalls' };
+      return { ...g, v: long[g.v] || g.v };
+    } },
+  { key:'genderSplit', label:'Open to', icon:'restroom',
+    read(loc){
+      const g = STRIP_FACTS.rooms.read(loc);
+      if(!g) return null;
+      return { ...g, v: g.v === 'M/W' ? 'Men’s & women’s' : g.v };
+    } },
+  { key:'access', label:'Getting in', icon:'door',
+    read(loc){
+      const g = STRIP_FACTS.entry.read(loc);
+      if(g){
+        const long = { Open:'Walk right in', 'Buy first':'Customers only', Key:'Ask for key', Code:'Door code' };
+        return { ...g, v: long[g.v] || g.v };
+      }
+      // Store or OSM data that says customers only. Shown as listed data, not a confirmation.
+      if(accessState(loc) === 'customer') return { v:'Customers only', meta:'listed', tone:'' };
+      return null;
+    } },
+  { key:'changing', label:'Changing table', icon:'changing',
+    read(loc){
+      const g = stripYesNo(loc, 'changing');
+      if(g) return g;
+      if(loc.osm && loc.osm.changing) return { v:'Yes', meta:'mapped', tone:'ok' };
+      return null;
+    } },
+];
+var FACT_KEYS = BATHROOM_FACTS.map(f => f.key);
+
+function factMetaHtml(meta){
+  if(!meta) return '';
+  if(meta === '★') return ` <span class="bf-meta" aria-label="confirmed by visitors"><svg class="ico ico-fill" aria-hidden="true"><use href="#i-star"></use></svg></span>`;
+  if(meta === 'osm' || meta === 'mapped') return ` <span class="bf-meta">mapped</span>`;
+  if(meta === 'listed') return ` <span class="bf-meta">listed</span>`;
+  const n = Number(meta);
+  if(n > 0) return ` <span class="bf-meta">${n} report${n === 1 ? '' : 's'}</span>`;
+  return '';
+}
+
+function bathroomFactsInnerHtml(loc){
+  const canAnswer = isLoggedIn();
+  return BATHROOM_FACTS.map(f => {
+    let g = null;
+    try{ g = f.read(loc); }catch(e){ g = null; }
+    if(g){
+      const tone = g.tone ? ' bf-' + g.tone : '';
+      return `<div class="bf-cell${tone}"><span class="bf-k">${ico(f.icon)} ${escapeHtml(f.label)}</span>`
+        + `<span class="bf-v">${escapeHtml(g.v)}${factMetaHtml(g.meta)}</span></div>`;
+    }
+    /* Unknown. Signed in, it is a button to the questions further down; signed out it says so
+     * plainly — the sign-in line at the bottom of the card already explains how to answer. */
+    const inner = `<span class="bf-k">${ico(f.icon)} ${escapeHtml(f.label)}</span><span class="bf-v bf-unknown">Not reported yet</span>`;
+    return canAnswer
+      ? `<button type="button" class="bf-cell bf-ask" data-fact="${f.key}" aria-label="${escapeHtml(f.label)}: not reported yet. Answer it">${inner}</button>`
+      : `<div class="bf-cell">${inner}</div>`;
+  }).join('');
+}
+function bathroomFactsHtml(loc){
+  return `<div class="bathroom-facts" id="bathroom-facts-${loc.id}" role="group" aria-label="Bathroom facts">${bathroomFactsInnerHtml(loc)}</div>`;
+}
+function refreshBathroomFacts(loc){
+  const el = document.getElementById('bathroom-facts-' + loc.id);
+  if(el) el.innerHTML = bathroomFactsInnerHtml(loc);
+}
+// A tap on an unanswered fact goes to the question box ("Help out") on the same card.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.bf-ask');
+  if(!b) return;
+  const inner = b.closest('.popup-inner');
+  const target = inner && (inner.querySelector('.amenities-editor') || inner.querySelector('.rating-col'));
+  if(target) target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  track('fact_ask', { fact: b.dataset.fact || '' });
+});
+
 function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
   const chain = chainFor(loc);
@@ -3841,6 +3935,7 @@ function metroPopupHtml(loc, agg, myVote){
     </div>
     ${stripHtml(loc, agg)}
     <div class="addr addr-title">${escapeHtml(loc.addr || '')}</div>
+    ${bathroomFactsHtml(loc)}
     ${metroAccessBadge(loc)}
     ${(loc.metroInfo && loc.metroInfo.fee) ? `<div class="hours-line">${loc.metroInfo.fee === 'free' ? `${ico('check')} Free to use` : `${ico('help')} Paid / fee`}</div>` : ''}
     ${(loc.metroInfo && loc.metroInfo.disposal) ? `<div class="hours-line">${ico('restroom')} Basic facilities (portable / chemical unit)</div>` : ''}
@@ -3903,7 +3998,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.72.0';
+const BUILD = 'v2.73.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4115,6 +4210,7 @@ function popupHtml(loc, agg, myVote){
     ${accessBadge(loc)}
     ${hoursLine}
     <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
+    ${bathroomFactsHtml(loc)}
     ${recencyLine}
     ${hoursReportHtml}
     ${stillRightHtml(loc, hoursText)}
@@ -9800,6 +9896,21 @@ document.getElementById('listViewItems')?.addEventListener('click', (e) => {
   track('list_range', { miles: 0, via: 'empty' });
   buildListView();
 });
+/* Known bathroom facts on a list row — only the ones somebody has answered or the data states,
+ * since a row of "not reported" on every result would bury the distance and open status. */
+function listFactsHtml(loc){
+  const out = [];
+  for(const f of BATHROOM_FACTS){
+    let g = null;
+    try{ g = f.read(loc); }catch(e){ g = null; }
+    if(!g) continue;
+    let t = g.v;
+    if(f.key === 'genderSplit') t = g.v === 'Anyone' ? 'Open to anyone' : g.v;
+    if(f.key === 'changing'){ if(g.v !== 'Yes') continue; t = 'Changing table'; }
+    out.push(`<span class="list-fact">${ico(f.icon)} ${escapeHtml(t)}</span>`);
+  }
+  return out.length ? `<div class="list-facts">${out.join('')}</div>` : '';
+}
 function listRowHtml(loc, dist){
     const open = isLocationOpenNow(loc);
     /* null covers two different things and they must not read the same. Either we have no hours
@@ -9830,7 +9941,8 @@ function listRowHtml(loc, dist){
      * which is the only job the name was doing. Where a record has no address, the name is the
      * fallback rather than leaving the row with nothing but a chip. */
     const primary = loc.addr || loc.n || '';
-    return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div></div>`;
+    const facts = listFactsHtml(loc);
+    return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div>${facts}</div>`;
 }
 
 function closeListPanel(){
