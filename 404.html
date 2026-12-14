@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page moved | Bathroom Report</title>
+<!-- GitHub Pages serves this file, with a real 404 status, for any URL that doesn't exist.
+     The status stays 404 so search engines drop dead /guide/ URLs from their index; the page
+     itself sends a person somewhere useful instead of a dead end.
+
+     Where it sends them, in order:
+       1. The same page under the chain's current folder, when an old folder was retired
+          (bos-dunkin -> dunkin). Checked with a HEAD request, so it only jumps to a page
+          that really exists.
+       2. The chain's guide index (/guide/stewarts/), when the location itself is gone.
+       3. The guide home, or the app for anything outside /guide/.
+
+     Every hit is reported to GA4 as page_404 with the path, so dead URLs still in Google's
+     index show up in the analytics instead of having to be guessed at. -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon-192.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-P30WFPVB80', { send_page_view: false });
+</script>
+<style>
+  :root{ --teal:#2ea1aa; --ink:#1c1c1e; --paper:#fbf8f1; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+        padding:24px; background:var(--paper); color:var(--ink);
+        font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; text-align:center; }
+  main{ max-width:420px; }
+  h1{ font-size:1.4rem; margin:0 0 8px; }
+  p{ margin:0 0 20px; color:#555; }
+  a.btn{ display:inline-block; min-height:44px; padding:12px 20px; border-radius:999px;
+         background:var(--teal); color:#fff; font-weight:700; text-decoration:none; }
+  a.btn:focus-visible{ outline:3px solid var(--ink); outline-offset:3px; }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#f2f2f2; --paper:#151515; } p{ color:#aaa; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="msg">Finding that page…</h1>
+  <p id="sub">This link is out of date. Taking you to the closest match.</p>
+  <a class="btn" id="go" href="/">Open the map</a>
+</main>
+<script>
+(function(){
+  /* Guide folders that were retired into another one. The folder name is pinned to the data
+   * file's name (generate-static-pages.js), so this only grows when a data file is renamed or
+   * merged. Add the old folder on the left, the current one on the right. */
+  var RETIRED = {
+    'bos-dunkin': 'dunkin',
+    'nyc-dunkin': 'dunkin',
+    'pilot': 'pilot-flying-j'
+  };
+
+  var path = location.pathname;
+  var parts = path.split('/').filter(Boolean);       // ["guide", "stewarts", "1-main-st-..."]
+  var msg = document.getElementById('msg');
+  var sub = document.getElementById('sub');
+  var go = document.getElementById('go');
+
+  function report(dest){
+    try{ gtag('event', 'page_404', { page_path: path, redirect_to: dest || '' }); }catch(e){}
+  }
+  function send(url){
+    report(url);
+    go.href = url;
+    // A short beat so the analytics hit gets out before the page unloads.
+    setTimeout(function(){ location.replace(url); }, 250);
+  }
+  function exists(url){
+    return fetch(url, { method: 'HEAD', cache: 'no-store' })
+      .then(function(r){ return r.ok; })
+      .catch(function(){ return false; });
+  }
+
+  if(parts[0] !== 'guide'){
+    msg.textContent = 'Page not found';
+    sub.textContent = 'Taking you to the map.';
+    send('/');
+    return;
+  }
+
+  var chain = parts[1] || '';
+  var slug = parts[2] || '';
+  var current = RETIRED[chain] || chain;
+  var candidates = [];
+  if(slug && current !== chain) candidates.push('/guide/' + current + '/' + slug + '/');
+  if(current) candidates.push('/guide/' + current + '/');
+
+  // Try each candidate in turn; the first one that exists wins, the guide home is the floor.
+  (function next(i){
+    if(i >= candidates.length){
+      sub.textContent = 'That place is no longer listed. Taking you to the guide.';
+      send('/guide/');
+      return;
+    }
+    exists(candidates[i]).then(function(ok){
+      if(!ok) return next(i + 1);
+      if(i === candidates.length - 1 && slug){
+        sub.textContent = 'That location is no longer listed. Taking you to the rest of this chain.';
+      }
+      send(candidates[i]);
+    });
+  })(0);
+})();
+</script>
+</body>
+</html>

@@ -34,7 +34,10 @@ fi
 
 # Stage ONLY location files — never functions / config / app files / secrets / intermediates.
 echo ""
-git add ./*-locations.js
+# Dunkin' and Starbucks ship to the app as region files derived from their *-locations.js.
+# Regenerate after every bake so a fix to the source file actually reaches phones.
+node tools/build-cafe-regions.js
+git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js
 if git diff --cached --quiet; then
   echo "No location changes to commit. Done."; exit 0
 fi

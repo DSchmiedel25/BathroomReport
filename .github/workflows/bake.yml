@@ -70,7 +70,11 @@ jobs:
           git config user.name  "bake-bot"
           git config user.email "bake-bot@users.noreply.github.com"
 
-          git add ./*-locations.js
+          # Dunkin' and Starbucks reach the app as region files derived from their
+          # *-locations.js (tools/build-cafe-regions.js). Rebuilt every night, so a source file
+          # changed by the bake OR by a web upload is carried into the regions automatically.
+          node tools/build-cafe-regions.js
+          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js
           if git diff --cached --quiet; then
             echo "Nothing baked tonight — no changes."; exit 0
           fi

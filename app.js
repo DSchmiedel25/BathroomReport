@@ -149,8 +149,177 @@ const DEFAULT_CHAIN_KEY = 'stewarts';
 // in the legend and Pit Stops filter until window.<dataVar> is a non-empty array.
 function chainHasData(key){
   const dv = CHAIN_REGISTRY[key] && CHAIN_REGISTRY[key].dataVar;
-  return !!dv && Array.isArray(window[dv]) && window[dv].length > 0;
+  if(!dv) return false;
+  if(Array.isArray(window[dv]) && window[dv].length > 0) return true;
+  /* Dunkin' and Starbucks arrive in region files on demand (see "Coffee chains — on-demand
+   * region loading"). Before the first region lands their array is empty, but the chain is
+   * real and nationwide; without this its legend and filter rows would vanish until a pan. */
+  return isLazyCafeChain(key);
 }
+
+/* ============================================================================
+ *  Coffee chains — on-demand region loading
+ * ============================================================================
+ * National Dunkin' and Starbucks are ~19,500 records, 8.6 MB raw / ~1 MB gzipped: 44% of every
+ * location byte the page used to download before the map could draw, for pins that only show
+ * at street zoom (METRO_MIN_ZOOM). tools/build-cafe-regions.js splits them into ten region
+ * files under regions/, and only cafe-regions-manifest.js (~7 KB gzipped) loads with the page.
+ *
+ * A region is fetched when something needs it:
+ *   - the map is at street zoom over it (maybeLoadCafeRegions, on moveend)
+ *   - Bathroom Now, the Closest list, a location fix: the regions around that point
+ *   - a trip plan: the regions the route crosses
+ *   - a ?loc= link, Saved places or a restored trip naming a Dunkin'/Starbucks id that isn't
+ *     loaded: all regions (rare, and no more than every visit used to cost)
+ *
+ * State lives in `var`s declared up here on purpose. chainHasData (above) runs during startup
+ * rendering, before the bottom of the file has evaluated, and a `const` declared further down
+ * would throw in the temporal dead zone — the trap documented at maybeLoadPublicRegions. */
+var _cafeRegionState = {};      // region -> 'loading' | 'loaded' | 'failed'
+var _cafeRegionPromise = {};    // region -> Promise that settles when the region is ingested
+var _cafeLazyChains = null;     // Set of registry keys delivered by region files
+
+function cafeManifest(){
+  const m = window.cafeRegionManifest;
+  return Array.isArray(m) ? m : [];
+}
+function isLazyCafeChain(key){
+  if(!_cafeLazyChains){
+    _cafeLazyChains = new Set();
+    cafeManifest().forEach(e => Object.keys(e.counts || {}).forEach(k => { if(e.counts[k] > 0) _cafeLazyChains.add(k); }));
+  }
+  return _cafeLazyChains.has(key);
+}
+// Ids in the national files are "<chain>-<store ref>" (build-dunkin.js, build-starbucks.js), so
+// a lazy id is recognisable without downloading anything. The NYC/Boston Starbucks sets use
+// OSM/Places ids and still load with the page.
+function isLazyCafeId(id){
+  const s = String(id || '');
+  const dash = s.indexOf('-');
+  return dash > 0 && isLazyCafeChain(s.slice(0, dash));
+}
+// Records counted in the manifest but not downloaded yet, for the coverage numbers.
+function pendingCafeCount(){
+  return cafeManifest().reduce((n, e) => n + (_cafeRegionState[e.region] === 'loaded' ? 0 : (e.count || 0)), 0);
+}
+
+function loadCafeRegion(entry, retryFailed){
+  const st = _cafeRegionState[entry.region];
+  if(st === 'loaded' || st === 'loading') return _cafeRegionPromise[entry.region];
+  // A failed region is retried only by an explicit need (Bathroom Now, a deep link), never by
+  // panning — the same reasoning as loadPublicRegion: one bad fetch must not become a retry
+  // on every pan.
+  if(st === 'failed' && !retryFailed) return Promise.resolve(false);
+  _cafeRegionState[entry.region] = 'loading';
+  _cafeRegionPromise[entry.region] = new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = entry.file;
+    s.async = true;
+    s.onload = () => {
+      _cafeRegionState[entry.region] = 'loaded';
+      try{ ingestCafeRecords(entry); }catch(e){ console.error('cafe region ingest failed', entry.region, e); }
+      resolve(true);
+    };
+    s.onerror = () => {
+      _cafeRegionState[entry.region] = 'failed';
+      console.warn('cafe region failed to load:', entry.file);
+      resolve(false);
+    };
+    document.head.appendChild(s);
+  });
+  return _cafeRegionPromise[entry.region];
+}
+
+/* Merge arrived records into the structures built at startup — the same job ingestPublicRegion
+ * does for the public layer. Every region file pushes onto the chain's ONE global array, so this
+ * walks only what is past the high-water mark for that array. */
+var _cafeIngested = {};         // dataVar -> how many records of that array are already indexed
+function ingestCafeRecords(entry){
+  const added = [];
+  Object.keys(entry.counts || {}).forEach(chainKey => {
+    const reg = CHAIN_REGISTRY[chainKey];
+    if(!reg) return;
+    const source = window[reg.dataVar] || [];
+    for(let i = _cafeIngested[reg.dataVar] || 0; i < source.length; i++){
+      const loc = source[i];
+      if(!loc || locationsById[loc.id]) continue;
+      if(!loc.chain) loc.chain = chainKey;
+      locationsById[loc.id] = loc;
+      seedLocations.push(loc);
+      added.push(loc);
+    }
+    _cafeIngested[reg.dataVar] = source.length;
+  });
+  if(!added.length) return;
+  added.forEach(loc => addMarker(loc));
+  // applyFilters decides what is drawn, and batches viewport-first, so a few thousand new pins
+  // fill in progressively rather than freezing the map.
+  applyFilters();
+  renderChainKey();
+  updateDrawerLocCount();
+  perfMark(`cafe region ${entry.region} ingested (${added.length} locations)`);
+}
+
+// Every grid cell within `miles` of a point. Same packing as viewportCells and the build script.
+function cafeCellsAround(lat, lng, miles, g){
+  const latOff = Math.ceil(90 / g), lngOff = Math.ceil(180 / g), stride = Math.round(360 / g) + 2;
+  const dLat = miles / 69;
+  const dLng = miles / Math.max(1, 69 * Math.cos(lat * Math.PI / 180));
+  const out = new Set();
+  for(let la = Math.floor((lat - dLat) / g); la <= Math.floor((lat + dLat) / g); la++)
+    for(let ln = Math.floor((lng - dLng) / g); ln <= Math.floor((lng + dLng) / g); ln++)
+      out.add((la + latOff) * stride + (ln + lngOff));
+  return out;
+}
+
+// Settles when every given load has finished, or after `ms`, whichever is first — an answer a
+// little less complete beats a Bathroom Now button that hangs on a slow connection.
+function cafeWait(promises, ms){
+  if(!promises.length) return Promise.resolve();
+  return Promise.race([Promise.all(promises), new Promise(r => setTimeout(r, ms))]);
+}
+
+// Load every region with a store within `miles` of the point.
+function ensureCafeRegionsNear(lat, lng, miles, ms){
+  const manifest = cafeManifest();
+  if(!manifest.length || !isFinite(lat) || !isFinite(lng)) return Promise.resolve();
+  const cells = cafeCellsAround(Number(lat), Number(lng), miles || 25, manifest[0].grid);
+  const loads = manifest
+    .filter(e => e.cells.some(c => cells.has(c)))
+    .map(e => loadCafeRegion(e, true));
+  return cafeWait(loads, ms || 4000);
+}
+
+// Load the regions a set of points touches (a trip route, resampled).
+function ensureCafeRegionsForPoints(points, ms){
+  const manifest = cafeManifest();
+  if(!manifest.length || !points.length) return Promise.resolve();
+  const cells = new Set();
+  points.forEach(p => cafeCellsAround(p.lat, p.lng, 3, manifest[0].grid).forEach(c => cells.add(c)));
+  const loads = manifest.filter(e => e.cells.some(c => cells.has(c))).map(e => loadCafeRegion(e, true));
+  return cafeWait(loads, ms || 8000);
+}
+
+function ensureAllCafeRegions(ms){
+  return cafeWait(cafeManifest().map(e => loadCafeRegion(e, true)), ms || 10000);
+}
+
+// Map-driven loading: only at street zoom, where these pins are allowed to draw at all.
+function maybeLoadCafeRegions(){
+  const manifest = cafeManifest();
+  if(!manifest.length) return;
+  if(typeof map === 'undefined' || !map.getBounds) return;
+  if(map.getZoom() < METRO_MIN_ZOOM - 1) return;
+  if(![..._cafeLazyChainsOrInit()].some(k => !disabledChains.has(k))) return;   // all switched off
+  if(connectionIsConstrained()) return;
+  if(manifest.every(e => _cafeRegionState[e.region])) return;
+  const cells = viewportCells(manifest[0].grid);
+  if(!cells) return;
+  for(const e of manifest){
+    if(!_cafeRegionState[e.region] && e.cells.some(c => cells.has(c))) loadCafeRegion(e, false);
+  }
+}
+function _cafeLazyChainsOrInit(){ isLazyCafeChain(''); return _cafeLazyChains; }
 
 /* THE public-restroom predicate. Every behaviour that treats a public restroom differently from
  * a store routes through this one test, so the four data sets (NYC, Boston, NY state,
@@ -215,6 +384,7 @@ function updateDrawerLocCount(){
     pit++;
   });
   pub += pendingPublicCount();
+  cafe += pendingCafeCount();
   const total = pit + pub + cafe;
   const lines = [`Pit stops: ${pit.toLocaleString()}`,
     `Public restrooms: ${pub.toLocaleString()}`,
@@ -3682,7 +3852,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.64.0';
+const BUILD = 'v2.65.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4328,6 +4498,7 @@ function markReportedLocally(locId, on){
      * one store for both meant the footer total would quietly fall as flags aged out — someone
      * would watch their contribution count go DOWN for doing nothing. */
     if(on) bumpLifetimeReports(locId);
+    if(on) rememberMyReport(locId);
   }catch(e){ /* private mode / quota — the server limit still holds, so this is cosmetic */ }
 }
 function bumpLifetimeReports(locId){
@@ -7061,6 +7232,9 @@ function stopPlaceName(loc){
  * would use. A fix too coarse to tell places apart records nothing. */
 function noteFixForStops(lat, lng, accuracy){
   if(typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return;
+  // Background only: a Dunkin' or Starbucks they are standing in can't be noticed until its
+  // region has arrived. Repeated fixes cost nothing once the region is loaded.
+  ensureCafeRegionsNear(lat, lng, 2, 0);
   if(typeof accuracy === 'number' && accuracy > 150) return;
   const radius = verifyRadiusMiles(accuracy);
   const dLat = radius / 69 + 0.001;
@@ -7168,6 +7342,125 @@ document.getElementById('rateLater')?.addEventListener('click', (e) => {
     try{ renderRecentStops(); }catch(_){}
   }
   closeRateLater();
+});
+
+/* ============================================================================
+ *  Your reports — what happened to the problems you flagged
+ * ============================================================================
+ * Shown in the passport for signed-in people. Built ONLY from reads the rules already allow, so
+ * nothing about the moderation queue opens up (tests/rules.test.js holds that shut on purpose):
+ *
+ *   Fixed     a report credit in userStats/{uid}/credits (owner-readable). FlushPanel resolving
+ *             a report is what creates it — see creditResolvedReport in functions/index.js.
+ *   Waiting   reports/{locId}_{uid} still exists. `get` on your own report is allowed; listing
+ *             is not, which is why the ids come from this device's own record below.
+ *   Reviewed  you reported it, it is no longer waiting, and there is no credit: a moderator
+ *             looked and either dismissed it or archived it without a change. The archive
+ *             (reportHistory) stays admin-only, so the two can't be told apart from here and
+ *             the label doesn't pretend to.
+ *
+ * Which places to check comes from a per-account list kept on this device. Reports made on
+ * another phone show up once they are Fixed (the credits are per account) but not while they
+ * are waiting — the honest limit of not opening a list read on the queue.
+ *
+ * Cost: one query on the credit ledger plus one get per waiting report, at most MY_REPORTS_MAX,
+ * once per session (cleared when a new report is sent). */
+const MY_REPORTS_MAX = 20;
+let _myReportsCache = null;      // { uid, rows }
+
+function myReportsKey(uid){ return 'br_my_reports_' + uid; }
+function rememberMyReport(locId){
+  if(!isLoggedIn()) return;
+  try{
+    const k = myReportsKey(window.__currentUser.uid);
+    const m = JSON.parse(localStorage.getItem(k) || '{}') || {};
+    m[locId] = Date.now();
+    // Keep the newest few dozen; older ones are long since handled and shown via credits anyway.
+    const keep = Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 60);
+    localStorage.setItem(k, JSON.stringify(Object.fromEntries(keep.map(id => [id, m[id]]))));
+  }catch(e){}
+  _myReportsCache = null;
+}
+
+async function fetchMyReports(){
+  const uid = window.__currentUser.uid;
+  if(_myReportsCache && _myReportsCache.uid === uid) return _myReportsCache.rows;
+  const { db, doc, getDoc, collection, getDocs, query, where } = await fb();
+
+  const rows = new Map();          // locId -> { locId, status, when, reason, name }
+  let creditsOk = true;
+  try{
+    const snap = await getDocs(query(collection(db, 'userStats', uid, 'credits'), where('type', '==', 'report')));
+    snap.forEach(d => {
+      const c = d.data() || {};
+      if(c.locId) rows.set(c.locId, { locId: c.locId, status: 'fixed', when: c.grantedAt || 0 });
+    });
+  }catch(e){ creditsOk = false; console.warn('your reports: credits read failed', e && e.code); }
+
+  let mine = {};
+  try{ mine = JSON.parse(localStorage.getItem(myReportsKey(uid)) || '{}') || {}; }catch(e){}
+  const toCheck = Object.keys(mine).filter(id => !rows.has(id))
+    .sort((a, b) => mine[b] - mine[a]).slice(0, MY_REPORTS_MAX);
+  await Promise.all(toCheck.map(async locId => {
+    try{
+      const snap = await getDoc(doc(db, 'reports', reportDocId(locId, uid)));
+      if(snap.exists()){
+        const r = snap.data() || {};
+        rows.set(locId, { locId, status: 'waiting', when: r.ts || mine[locId], reason: r.reason || '', name: r.locName || '' });
+      }else if(creditsOk){
+        // Not waiting, not credited. Only claimed when the credit read worked — otherwise a
+        // fixed report would be mislabelled "Reviewed" by a failed read.
+        rows.set(locId, { locId, status: 'reviewed', when: mine[locId] });
+      }
+    }catch(e){ /* unreadable — leave it out rather than guess its state */ }
+  }));
+
+  const order = { waiting: 0, fixed: 1, reviewed: 2 };
+  const list = [...rows.values()]
+    .sort((a, b) => order[a.status] - order[b.status] || (b.when || 0) - (a.when || 0))
+    .slice(0, MY_REPORTS_MAX);
+  _myReportsCache = { uid, rows: list };
+  return list;
+}
+
+async function loadMyReports(){
+  const sec = document.getElementById('myReportsSection');
+  const box = document.getElementById('myReportsList');
+  if(!sec || !box) return;
+  if(!isLoggedIn()){ sec.hidden = true; box.innerHTML = ''; return; }
+  let rows;
+  try{ rows = await fetchMyReports(); }
+  catch(e){ sec.hidden = false; box.innerHTML = '<div class="mr-empty">Your reports couldn’t load right now.</div>'; return; }
+  if(!isLoggedIn()) return;          // signed out while it loaded
+  // A Dunkin' or Starbucks you reported may sit in a region this session hasn't loaded; its
+  // name would otherwise read as a bare id.
+  if(rows.some(r => !locationsById[r.locId] && isLazyCafeId(r.locId))) await ensureAllCafeRegions(8000);
+  if(!rows.length){ sec.hidden = true; box.innerHTML = ''; return; }
+  const LABEL = {
+    waiting:  { text: 'Waiting for review', cls: 'mr-wait' },
+    fixed:    { text: 'Fixed — thank you', cls: 'mr-fixed' },
+    reviewed: { text: 'Reviewed', cls: 'mr-seen' },
+  };
+  box.innerHTML = rows.map(r => {
+    const loc = locationsById[r.locId];
+    const chain = loc && CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : '';
+    const main = (loc && (loc.addr || loc.n)) || r.name || 'A place you reported';
+    const when = r.when ? relativeTimeFromNow(r.when) : '';
+    const sub = [chain, r.status === 'waiting' && r.reason ? r.reason : '', when].filter(Boolean).join(' · ');
+    const lab = LABEL[r.status];
+    const tag = loc ? 'button type="button"' : 'div';
+    return `<${tag} class="mr-row"${loc ? ` data-mr="${escapeHtml(String(r.locId))}"` : ''}>` +
+      `<span class="mr-name"><b>${escapeHtml(main)}</b><small>${escapeHtml(sub)}</small></span>` +
+      `<span class="mr-status ${lab.cls}">${lab.text}</span></${loc ? 'button' : 'div'}>`;
+  }).join('') +
+  '<div class="mr-note">Reports sent from another device show here once they’re fixed.</div>';
+  sec.hidden = false;
+}
+document.getElementById('myReportsSection')?.addEventListener('click', (e) => {
+  const row = e.target.closest('[data-mr]');
+  if(!row) return;
+  track('my_reports', { action: 'open_place' });
+  openStop(row.dataset.mr);
 });
 
 /* ---- In the passport: stops not rated yet ---- */
@@ -7311,22 +7604,29 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   const targetId = rawTarget ? fsId(rawTarget) : rawTarget;
   if(!targetId) return;
 
-  const target = seedLocations.find(l => l.id === targetId);
-  const found = Boolean(target && markers[targetId]);
-  if(found) zoomToMarker(markers[targetId]);
-
   // Attribution: where did this deep link come from? ("guide" = an SEO page,
   // absent = a link someone shared directly.)
   const source = params.get('utm_source') || 'direct_share';
-  track('deeplink_open', {
-    loc_id: targetId,
-    chain: (target && target.n) || '',
-    source: source,
-    campaign: params.get('utm_campaign') || '',
-    // false = the link pointed at a pin we no longer have (renamed/removed id),
-    // which is the signal that a stale /guide/ page is still in Google's index.
-    resolved: found
-  });
+  const campaign = params.get('utm_campaign') || '';
+  const open = () => {
+    const target = locationsById[targetId];
+    const found = Boolean(target && markers[targetId]);
+    if(found) zoomToMarker(markers[targetId]);
+    track('deeplink_open', {
+      loc_id: targetId,
+      chain: (target && target.n) || '',
+      source: source,
+      campaign: campaign,
+      // false = the link pointed at a pin we no longer have (renamed/removed id),
+      // which is the signal that a stale /guide/ page is still in Google's index.
+      resolved: found
+    });
+  };
+  /* A Dunkin' or Starbucks link (about half the /guide/ pages) names a store whose region is not
+   * downloaded yet, and the id alone doesn't say where it is. Fetch the coffee regions, then
+   * open it — the same download every visit used to make, now only on this path. */
+  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(open);
+  else open();
 
   // Strip loc + any utm_* so the URL is shareable and refresh-safe. GA4 has already
   // captured them by this point. replaceState leaves no extra history entry.
@@ -8205,6 +8505,8 @@ function onChainKeyGroupTap(e){
   // Turning the public-restroom layer on is the trigger for its first download — without this
   // nothing would arrive until the next pan, so the toggle would look broken for a moment.
   if(typeof maybeLoadPublicRegions === 'function') maybeLoadPublicRegions();
+  // Same for a coffee chain switched back on at street zoom.
+  if(typeof maybeLoadCafeRegions === 'function') maybeLoadCafeRegions();
   if(navigator.vibrate) navigator.vibrate(5);
   return false;
 }
@@ -8236,6 +8538,8 @@ function onChainKeyRowTap(e){
   // Turning the public-restroom layer on is the trigger for its first download — without this
   // nothing would arrive until the next pan, so the toggle would look broken for a moment.
   if(typeof maybeLoadPublicRegions === 'function') maybeLoadPublicRegions();
+  // Same for a coffee chain switched back on at street zoom.
+  if(typeof maybeLoadCafeRegions === 'function') maybeLoadCafeRegions();
   if(navigator.vibrate) navigator.vibrate(5);
 }
 
@@ -8265,6 +8569,8 @@ function onChainKeyRowTap(e){
   // with a moveend too), never continuously during a drag — the performance contract.
   map.on('moveend', renderChainKey);
   map.on('moveend', maybeLoadPublicRegions);
+  map.on('moveend', maybeLoadCafeRegions);
+  setTimeout(maybeLoadCafeRegions, 0);
   /* Deferred, NOT called synchronously — the same temporal-dead-zone trap as the drawer count.
    * maybeLoadPublicRegions reads publicRegionState, a `const` declared a few lines below this
    * IIFE; the function itself hoists but the const does not, so a synchronous call here threw
@@ -8505,6 +8811,55 @@ function syncListTabs(){
   const n = document.getElementById('listSavedCount');
   if(n) n.textContent = savedSpots.size ? String(savedSpots.size) : '';
 }
+/* ---------- List distance ----------
+ * The Closest tab used to be exactly ten rows. That is the right launcher for "where's the
+ * nearest", and the wrong one for "what's within walking distance" or "what's on this side of
+ * town" — ten rows can be 0.3 miles or 40. The range turns it into a radius: every place inside
+ * it, nearest first, capped so a dense city can't build a 900-row list.
+ *
+ * 0 means the original behaviour (closest ten, any distance) and stays the default. The choice
+ * is remembered on this device. Everyone gets it — finding a restroom is not a signed-in perk. */
+const LIST_RANGES = [0, 1, 5, 25];
+const LIST_RANGE_CAP = 60;
+function listRange(){
+  try{ const v = Number(localStorage.getItem('br_list_range')); return LIST_RANGES.includes(v) ? v : 0; }
+  catch(e){ return 0; }
+}
+function setListRange(v){
+  try{ localStorage.setItem('br_list_range', String(v)); }catch(e){}
+}
+function syncListRange(){
+  const row = document.getElementById('listRange');
+  if(!row) return;
+  row.hidden = _listTab !== 'near';
+  const cur = listRange();
+  row.querySelectorAll('button[data-range]').forEach(b => {
+    const on = Number(b.dataset.range) === cur;
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+}
+document.getElementById('listRange')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-range]');
+  if(!b) return;
+  const v = Number(b.dataset.range);
+  if(v === listRange()) return;
+  setListRange(v);
+  track('list_range', { miles: v });
+  buildListView();
+});
+// Radio-group arrow keys, so keyboard users move between ranges the way the role promises.
+document.getElementById('listRange')?.addEventListener('keydown', (e) => {
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const i = LIST_RANGES.indexOf(listRange());
+  const step = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+  const v = LIST_RANGES[(i + step + LIST_RANGES.length) % LIST_RANGES.length];
+  setListRange(v);
+  buildListView();
+  setTimeout(() => document.querySelector(`#listRange button[data-range="${v}"]`)?.focus(), 0);
+});
+
 document.getElementById('listTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if(!b || b.dataset.tab === _listTab) return;
@@ -8616,12 +8971,18 @@ function drawTripLine(coords){
   const casing = L.polyline(ll, { color:'#ffffff', weight:10, opacity:.7, interactive:false });
   return { line, layer: L.layerGroup([casing, line]).addTo(map) };
 }
-function restoreTrip(){
+async function restoreTrip(){
   if(_trip) return;
   let d = null;
   try{ d = JSON.parse(localStorage.getItem('brTrip') || 'null'); }catch(e){}
   if(!d || d.v !== 1 || !Array.isArray(d.coords) || d.coords.length < 2) return;
   if(Date.now() - (d.savedAt || 0) > TRIP_KEEP_MS){ try{ localStorage.removeItem('brTrip'); }catch(e){} return; }
+  // Coffee-chain stops on the saved trip would be silently dropped if their region isn't here yet.
+  if((d.stops || []).some(([id]) => !locationsById[id] && isLazyCafeId(id))){
+    const pts = d.coords.filter((_, i) => i % 25 === 0 || i === d.coords.length - 1).map(c => ({ lat: c[1], lng: c[0] }));
+    await ensureCafeRegionsForPoints(pts, 10000);
+    if(_trip) return;              // a new trip was planned while it loaded
+  }
   const stops = (d.stops || []).map(([id, atMi, atMin, off]) => {
     const loc = locationsById[id];
     if(!loc) return null;
@@ -8687,6 +9048,9 @@ async function planTrip(query, status){
       if(cum >= nextAt || i === coords.length - 1){ samples.push({ lat: coords[i][1], lng: coords[i][0], mi: cum }); nextAt = cum + TRIP_SAMPLE_MI; }
     }
     const scale = cum > 0 ? totalMi / cum : 1;          // geometry length vs router's own distance
+    // Coffee-chain stops along the way can sit in regions this session never looked at.
+    // One sample every ~5 miles is plenty for region lookup (cells are ~17 miles across).
+    await ensureCafeRegionsForPoints(samples.filter((_, i) => i % 20 === 0 || i === samples.length - 1), 8000);
     const CELL = 0.05;
     const grid = new Map();
     const key = (la, ln) => Math.floor(la / CELL) + ':' + Math.floor(ln / CELL);
@@ -8805,6 +9169,12 @@ async function buildSavedList(container){
     container.innerHTML = `<div class="list-empty">Nothing saved yet. Open a place and tap <b>${ico('star')} Save</b> to keep it here &mdash; handy for the stops you use every week.</div>`;
     return;
   }
+  // A saved Dunkin' or Starbucks may be in a region this session hasn't downloaded.
+  if(ids.some(id => !locationsById[id] && isLazyCafeId(id))){
+    container.innerHTML = '<div style="padding:16px;color:#999;">Loading your saved places…</div>';
+    await ensureAllCafeRegions(10000);
+    if(_listTab !== 'saved') return;
+  }
   const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos : currentListPosition;
   let rows = ids.map(id => locationsById[id]).filter(Boolean).map(loc => ({ loc, dist: pos ? milesBetween(pos.lat, pos.lng, loc.lat, loc.lng) : null }));
   if(pos) rows.sort((a, b) => a.dist - b.dist);
@@ -8815,6 +9185,7 @@ async function buildSavedList(container){
 async function buildListView(){
   const container = document.getElementById('listViewItems');
   syncListTabs();
+  syncListRange();
   if(_listTab === 'saved'){ await buildSavedList(container); return; }
   if(_listTab === 'trip'){ renderTripTab(container); return; }
   container.innerHTML = '<div style="padding:16px;color:#999;">Finding your location…</div>';
@@ -8832,18 +9203,43 @@ async function buildListView(){
     return;
   }
   setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
+  await ensureCafeRegionsNear(currentListPosition.lat, currentListPosition.lng, 25, 4000);
+  if(_listTab !== 'near') return;   // they may have switched tabs while it loaded
 
   // Distance-only + capped: no ratings, no reads to build. Details load when a pin is opened.
-  const nearest = seedLocations
+  const range = listRange();
+  const sorted = seedLocations
     .filter(loc => modeAllows(loc) && !isConfirmedNoRestroom(loc) && !isHiddenSpot(loc)
                 && activeChains.has(loc.chain || DEFAULT_CHAIN_KEY))
     .map(loc => ({ loc, dist: milesBetween(currentListPosition.lat, currentListPosition.lng, loc.lat, loc.lng) }))
-    .sort((a,b) => a.dist - b.dist)
-    .slice(0, NEAREST_COUNT);
+    .sort((a,b) => a.dist - b.dist);
+  const nearest = range
+    ? sorted.filter(x => x.dist <= range).slice(0, LIST_RANGE_CAP)
+    : sorted.slice(0, NEAREST_COUNT);
 
-  document.getElementById('listViewHeader').querySelector('span').textContent = 'Closest bathrooms';
+  const header = document.getElementById('listViewHeader').querySelector('span');
+  if(!range){
+    header.textContent = 'Closest bathrooms';
+  }else{
+    const more = sorted.length > nearest.length && sorted[nearest.length] && sorted[nearest.length].dist <= range;
+    header.textContent = `Within ${range} mi` + (nearest.length ? ` \u00b7 ${nearest.length}${more ? '+' : ''}` : '');
+  }
+  if(range && !nearest.length){
+    // An empty radius is still an answer: say how far the nearest one is and offer it.
+    const first = sorted[0];
+    container.innerHTML = `<div class="list-empty">Nothing within ${range} mi` +
+      (first ? `. The closest is ${first.dist.toFixed(1)} mi away.<br><button type="button" class="list-widen" data-range-reset>Show the closest</button>` : '.') +
+      `</div>`;
+    return;
+  }
   container.innerHTML = nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
 }
+document.getElementById('listViewItems')?.addEventListener('click', (e) => {
+  if(!e.target.closest('[data-range-reset]')) return;
+  setListRange(0);
+  track('list_range', { miles: 0, via: 'empty' });
+  buildListView();
+});
 function listRowHtml(loc, dist){
     const open = isLocationOpenNow(loc);
     /* null covers two different things and they must not read the same. Either we have no hours
@@ -8982,6 +9378,7 @@ function openAccountPanel(mode){
   if(isLoggedIn()){
     renderAccountSheet();
     loadLeaderboard();
+    loadMyReports();
     /* Always open on the front. Without this the card keeps whichever face it was left on, so
      * reopening the passport could land you on the stats reverse with no explanation. No height
      * call any more — the grid sizes both faces on its own. */
@@ -9168,7 +9565,7 @@ function ssSyncIdentity(){
     const n = (x) => (x == null ? '—' : Number(x).toLocaleString());
     const rows = [
       /* Same correction as the footer: what the app HOLDS, not what this session downloaded. */
-      [n(seedLocations.length + pendingPublicCount()), 'Find', 'on the map'],
+      [n(seedLocations.length + pendingPublicCount() + pendingCafeCount()), 'Find', 'on the map'],
       [n(ssCreedStats.rated),   'Rate',    'you rated'],
       [n(ssCreedStats.tips),    'Share',   'tips written'],
       [n(ssCreedStats.fixes),   'Improve', 'reports made'],
@@ -10382,6 +10779,10 @@ locateBtn.addEventListener('click',()=>{
  * above) share one implementation instead of two copies drifting apart. */
 var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCard
 async function runBathroomNowFor(user){
+  /* The nearest open bathroom may be a Dunkin' or Starbucks whose region hasn't downloaded yet.
+   * Wait for the regions around this person (cached after the first time), capped so a slow
+   * connection gets a slightly less complete answer rather than a button that hangs. */
+  await ensureCafeRegionsNear(user.lat, user.lng, 25, 4000);
   // Prefer the selected chains, but don't strand someone far from their nearest pick —
   // if nothing selected is within reasonable reach, widen to every chain (still open-only)
   // so the closest real option wins instead. On foot the leash is much shorter: widening to

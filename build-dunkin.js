@@ -65,8 +65,36 @@ const EXCLUDED_VENUES = new Set(['AIRPORT', 'MILITARY', 'TRANSIT_HUB', 'STADIUM_
  * to whatever it means in mid-March — noted in the summary, not silently. */
 const REF_SUNDAY = new Date(Date.UTC(2026, 2, 15, 12, 0, 0)); // Sun 2026-03-15
 
+/* Which weekdays the value's rules actually name. A day no rule names is CLOSED; a day a rule
+ * DOES name but the parser couldn't express (a split shift like "Sa 00:00-02:00,07:00-24:00")
+ * is UNKNOWN. Treating both as closed put a confident "Closed" on stores that were open.
+ * Returns a Set of weekday numbers, or null if the day selectors can't be read (-> nothing is
+ * marked closed). Same logic as build-starbucks.js. */
+const OSM_DAYS = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6 };
+function coveredDays(raw) {
+  const covered = new Set();
+  for (const rule of String(raw).split(';').map(s => s.trim()).filter(Boolean)) {
+    const m = rule.match(/^([A-Za-z][A-Za-z,\- ]*?)\s+(?=\d|off|closed)/i);
+    if (!m) {
+      if (/^\d/.test(rule)) { for (let d = 0; d < 7; d++) covered.add(d); continue; }
+      return null;
+    }
+    for (const part of m[1].split(',').map(s => s.trim().toLowerCase())) {
+      const range = part.split('-').map(s => s.trim());
+      if (!range.every(t => t in OSM_DAYS)) return null;
+      if (range.length === 1) { covered.add(OSM_DAYS[range[0]]); continue; }
+      if (range.length !== 2) return null;
+      for (let d = OSM_DAYS[range[0]], i = 0; i < 7; d = (d + 1) % 7, i++) {
+        covered.add(d);
+        if (d === OSM_DAYS[range[1]]) break;
+      }
+    }
+  }
+  return covered;
+}
+
 function bakeHours(raw, lat, lng) {
-  if (!raw) return { hours: null, hrs: '', seasonal: false };
+  if (!raw) return { hours: null, hrs: '', seasonal: false, closedDays: 0, unknownDays: 0 };
   const out = {};
   let known = 0;
   for (let i = 0; i < 7; i++) {
@@ -75,19 +103,19 @@ function bakeHours(raw, lat, lng) {
     const v = OsmHours.todayDetail(raw, { date: d, lat, lng, solarOk: false }).value;
     if (v !== null && v !== undefined) { out[DAY_KEYS[d.getDay()]] = v; known++; }
   }
-  const seasonal = /jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i.test(raw);
-  if (!known) return { hours: null, hrs: '', seasonal, closedDays: 0 };
+  const seasonal = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i.test(raw);
+  if (!known) return { hours: null, hrs: '', seasonal, closedDays: 0, unknownDays: 0 };
 
-  /* A day no rule matched is CLOSED, not unknown — that is what opening_hours
-   * means when the value carries day selectors ("Mo-Fr 06:30-18:00" is shut on
-   * the weekend). Only safe because we got here with at least one day parsed,
-   * which rules out a parse failure, and because no value in this feed is
-   * month-scoped (a seasonal gap would be out-of-season, not closed). */
-  let closedDays = 0;
-  if (!seasonal) {
-    for (const k of DAY_KEYS) {
-      if (out[k] === undefined) { out[k] = 'closed'; closedDays++; }
-    }
+  /* A day no rule names is closed ("Mo-Fr 06:30-18:00" is shut on the weekend). A day a rule
+   * names but the parser couldn't express stays unknown — never closed. Seasonal values mark
+   * nothing closed: a gap there is out-of-season, not a closed weekday. */
+  let closedDays = 0, unknownDays = 0;
+  const covered = seasonal ? null : coveredDays(raw);
+  for (let i = 0; i < 7; i++) {
+    const k = DAY_KEYS[i];
+    if (out[k] !== undefined) continue;
+    if (covered && !covered.has(i)) { out[k] = 'closed'; closedDays++; }
+    else unknownDays++;
   }
 
   // Every day the same and all seven present -> the single-window form is enough.
@@ -98,6 +126,7 @@ function bakeHours(raw, lat, lng) {
     hrs: uniform && vals[0] !== 'closed' ? vals[0] : '',
     seasonal,
     closedDays,
+    unknownDays,
   };
 }
 
@@ -108,7 +137,7 @@ const meta = doc.dataset_attributes || {};
 
 const stats = {
   total: feats.length, noCoords: 0, outOfBounds: 0, closedName: 0,
-  venue: {}, kept: 0, hoursBaked: 0, hoursUnparsed: 0, uniform: 0, seasonal: 0, closedDays: 0,
+  venue: {}, kept: 0, hoursBaked: 0, hoursUnparsed: 0, uniform: 0, seasonal: 0, closedDays: 0, unknownDays: 0,
 };
 const excluded = [];
 const records = [];
@@ -152,6 +181,7 @@ for (const f of feats) {
   if (baked.hrs) stats.uniform++;
   if (baked.seasonal) stats.seasonal++;
   stats.closedDays += baked.closedDays || 0;
+  stats.unknownDays += baked.unknownDays || 0;
 
   const rec = {
     n: "Dunkin'",
@@ -214,4 +244,5 @@ console.log(`  present but unparsed ${stats.hoursUnparsed}  (left unknown on pur
 console.log(`  same every day       ${stats.uniform}  (also get the single hrs window)`);
 console.log(`  month-scoped rules   ${stats.seasonal}  (baked against a mid-March reference week)`);
 console.log(`  days marked closed   ${stats.closedDays}  (weekdays no rule covered)`);
+console.log(`  days left unknown    ${stats.unknownDays}  (split shifts the parser can't express)`);
 console.log(`\nwrote ${OUT} and dunkin-excluded.csv`);

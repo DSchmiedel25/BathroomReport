@@ -25,6 +25,9 @@ on:
       - "shell.css"
       - "styles.css"
       - "*-locations.js"
+      - "regions/**"
+      - "cafe-regions-manifest.js"
+      - "tools/build-cafe-regions.js"
       - "tools/audit-ui.js"
       - ".github/workflows/checks.yml"
 
@@ -96,6 +99,13 @@ jobs:
             console.log(files + ' data files, ' + count() + ' records');
             if (bad.length) { bad.forEach(b => console.error('::error::' + b)); process.exit(1); }
           "
+
+      # index.html no longer loads dunkin-locations.js / starbucks-locations.js; the app gets
+      # them as regions/cafe-*.js. Edit a source file without re-running the splitter and the
+      # change never reaches anyone — this turns that into a red check. (The nightly bake
+      # regenerates them too, so a red here fixes itself overnight.)
+      - name: Coffee region files match their sources
+        run: node tools/build-cafe-regions.js --check
 
       - name: UI and data audit
         run: node tools/audit-ui.js

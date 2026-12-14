@@ -66,8 +66,11 @@
 <script defer src="quickchek-locations.js"></script>
 <script defer src="town-pump-locations.js"></script>
 <script defer src="restarea-locations.js"></script>
-<script defer src="dunkin-locations.js"></script>
-<script defer src="starbucks-locations.js"></script>
+<!-- National Dunkin' and Starbucks load by region, on demand (8.6 MB raw if loaded here).
+     Only the manifest ships with the page; app.js fetches regions/cafe-*.js as needed.
+     dunkin-locations.js / starbucks-locations.js stay the source the bake edits;
+     tools/build-cafe-regions.js regenerates the regions from them. -->
+<script defer src="cafe-regions-manifest.js"></script>
 <script defer src="nyc-starbucks-locations.js"></script>
 <script defer src="nyc-gregorys-locations.js"></script>
 <script defer src="bos-tatte-locations.js"></script>
@@ -317,6 +320,13 @@
 <button type="button" role="tab" data-tab="near" class="on" aria-selected="true">Closest</button>
 <button type="button" role="tab" data-tab="saved" aria-selected="false">Saved <span id="listSavedCount"></span></button>
 </div>
+<!-- How far to look. Closest tab only; logic in app.js (search: List distance). -->
+<div id="listRange" role="radiogroup" aria-label="How far to look" hidden>
+<button type="button" role="radio" data-range="0">Closest 10</button>
+<button type="button" role="radio" data-range="1">1 mi</button>
+<button type="button" role="radio" data-range="5">5 mi</button>
+<button type="button" role="radio" data-range="25">25 mi</button>
+</div>
 <div id="listViewItems"></div>
 </div>
 </div>
@@ -478,6 +488,11 @@ This is tracked on this device only. Log in to sync it across devices.
 </div>
 <div id="leaderboardList"></div>
 <div id="leaderboardYou"></div>
+</div>
+<!-- Your reports. Logic in app.js (search: Your reports). -->
+<div id="myReportsSection" hidden>
+<div class="plate lb-plate"><span>Your reports</span><i></i></div>
+<div id="myReportsList"></div>
 </div>
 <div id="achievementsSection">
 <div id="achievementsList"></div>
@@ -695,7 +710,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.64.0">v2.64.0 · 2026-12-13</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.65.0">v2.65.0 · 2026-12-14</span><br>
         &copy; 2025&ndash;2026 Bathroom Report. Independent and community-created.
         Not affiliated with any business listed.
       </div>

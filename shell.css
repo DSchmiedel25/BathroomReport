@@ -1619,6 +1619,27 @@ html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#
 #recentStops .rs-name small{ font-size:12px; opacity:.7; }
 #recentStops .rs-go{ font-size:12px; font-weight:800; padding:4px 10px; border-radius:99px; background:#00c244; color:#fff; }
 
+/* ===== Your reports (app.js ▸ Your reports) =============================================== */
+#myReportsSection[hidden]{ display:none; }
+#myReportsSection .lb-plate{ margin-top:16px; }
+#myReportsSection{ margin-bottom:6px; }
+.mr-row{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px; text-align:left;
+  padding:8px 4px; border:0; border-bottom:1px solid var(--panel-border, rgba(127,127,127,.2));
+  background:transparent; color:inherit; font:inherit; font-size:14px;
+}
+button.mr-row{ cursor:pointer; }
+button.mr-row:focus-visible{ outline:2px solid var(--accent, #2ea1aa); outline-offset:2px; border-radius:8px; }
+.mr-name{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.mr-name b, .mr-name small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mr-name small{ font-size:12px; opacity:.7; }
+/* Status is always written out, never colour alone. */
+.mr-status{ flex:none; font-size:12px; font-weight:800; padding:4px 10px; border-radius:99px; border:1px solid transparent; }
+.mr-wait{ border-color:currentColor; opacity:.8; }
+.mr-fixed{ background:#00a03a; color:#fff; }
+.mr-seen{ background:rgba(127,127,127,.18); }
+.mr-empty, .mr-note{ font-size:12px; opacity:.7; padding:8px 4px 0; }
+
 /* ===== Score dots and Must-have filters (app.js ▸ Map summary / Must have) ================ */
 .br-score{
   position:absolute; right:-4px; top:-4px; width:11px; height:11px; box-sizing:border-box;
@@ -1672,6 +1693,20 @@ html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#
 #listSavedCount:empty{ display:none; }
 #listSavedCount{ display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:99px; background:rgba(127,127,127,.25); font-size:11.5px; }
 #listTabs button.on #listSavedCount{ background:rgba(255,255,255,.28); }
+/* List distance (app.js ▸ List distance). Same family as the tabs above, lighter weight so the
+   two rows don't compete: the tabs pick WHAT, this picks HOW FAR. */
+#listRange{ display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--shell-line, rgba(127,127,127,.25)); }
+#listRange[hidden]{ display:none; }
+#listRange button{
+  flex:1; min-height:44px; border-radius:10px; border:1px solid var(--shell-line, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+#listRange button[aria-checked="true"]{ border-color:var(--accent, #2ea1aa); background:rgba(46,161,170,.14); font-weight:800; }
+#listRange button:focus-visible{ outline:2px solid var(--accent, #2ea1aa); outline-offset:2px; }
+.list-empty button.list-widen{
+  margin-top:10px; min-height:44px; padding:0 16px; border-radius:99px; border:0; cursor:pointer;
+  background:var(--accent, #2ea1aa); color:#fff; font:inherit; font-weight:800;
+}
 .list-empty{ padding:20px 18px; color:var(--muted); line-height:1.5; font-size:13.5px; text-align:center; }
 .list-empty .ico{ width:14px; height:14px; vertical-align:-2px; }
 .list-saved{ color:#c98a00; font-weight:800; }
