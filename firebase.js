@@ -6,7 +6,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    signOut, onAuthStateChanged, updateProfile
+    signOut, onAuthStateChanged, updateProfile,
+    signInAnonymously, linkWithCredential, EmailAuthProvider
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     initializeAppCheck, ReCaptchaV3Provider
@@ -101,6 +102,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
      * needed and is removed rather than left as a loaded gun for the next person. */
     db, doc, getDoc, setDoc, increment, arrayUnion, collection, addDoc, query, where, getDocs, getCountFromServer, deleteDoc, deleteField,
     auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile,
+    // Rate without an account (app.js): a throwaway anonymous user for one rating, upgraded in
+    // place by linkWithCredential if they then sign up, so the rating stays theirs.
+    signInAnonymously, linkWithCredential, EmailAuthProvider,
     functions, httpsCallable
   };
 

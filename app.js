@@ -2204,8 +2204,16 @@ function getClientId(){
 function getEffectiveId(){
   return (window.__currentUser && window.__currentUser.uid) || getClientId();
 }
+/* Has a real account. An anonymous Firebase user (created only by "Rate without an account")
+ * is NOT logged in: no passport, no account screen, no leaderboard, no tips or reports — the
+ * whole app treats them as signed out. isAnonUser() is the one place that tells them apart. */
 function isLoggedIn(){
-  return !!(window.__currentUser && window.__currentUser.uid);
+  const u = window.__currentUser;
+  return !!(u && u.uid && !u.isAnonymous);
+}
+function isAnonUser(){
+  const u = window.__currentUser;
+  return !!(u && u.uid && u.isAnonymous);
 }
 
 // Turns a plain username into the fake email Firebase's login system needs internally —
@@ -2271,9 +2279,16 @@ async function signUpAccount(username, password, email){
   if(password.length < 6) return { ok: false, reason: 'Password needs to be at least 6 characters.' };
   if(!looksLikeEmail(String(email || '').trim())) return { ok: false, reason: 'Enter an email address so you can recover this account.' };
   try{
-    const {auth, createUserWithEmailAndPassword, updateProfile, db, doc, setDoc} = await fb();
+    const {auth, createUserWithEmailAndPassword, updateProfile, db, doc, setDoc,
+           linkWithCredential, EmailAuthProvider} = await fb();
     const oldAnonId = getClientId(); // capture before login changes what getEffectiveId() returns
-    const cred = await createUserWithEmailAndPassword(auth, usernameToEmail(clean), password);
+    /* Someone who rated without an account is holding an anonymous Firebase user. Upgrade THAT
+     * user in place instead of creating a new one: the uid stays the same, so the ratings they
+     * already left are theirs from now on. A fresh visitor gets a new account as before. */
+    const wasAnon = !!(auth.currentUser && auth.currentUser.isAnonymous);
+    const cred = wasAnon
+      ? await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(usernameToEmail(clean), password))
+      : await createUserWithEmailAndPassword(auth, usernameToEmail(clean), password);
     /* Preserve the casing the person actually typed. The auth address is lowercased by
      * usernameToEmail because it has to be a stable lookup key; displayName is what gets shown.
      *
@@ -2290,6 +2305,15 @@ async function signUpAccount(username, password, email){
       await updateProfile(cred.user, { displayName: clean });
       window.__currentUser = cred.user;
     }catch(e){ console.warn('could not set display name (non-fatal)', e && e.code); }
+    if(wasAnon){
+      /* Linking keeps the same user, so onAuthStateChanged does not fire again — announce the
+       * change ourselves or the app would stay in its signed-out state. Then put their name on
+       * the ratings they left anonymously, which the leaderboard credits by. */
+      window.__currentUser = cred.user;
+      window.dispatchEvent(new Event('authStateReady'));
+      adoptAnonRatings();
+      track('anon_rating', { action: 'account_created' });
+    }
     await migrateAnonymousDataToAccount(oldAnonId, cred.user.uid, clean);
 
     /* Recovery email last, and non-fatal. The account exists and is usable by this point; a
@@ -2466,7 +2490,7 @@ window.__isAdmin = false;
 async function refreshAdminFlag(){
   window.__isAdmin = false;
   const u = window.__currentUser;
-  if(!u || !u.uid) return;
+  if(!u || !u.uid || u.isAnonymous) return;
   try{
     const {db, doc, getDoc} = await fb();
     const snap = await getDoc(doc(db, 'admins', u.uid));
@@ -2572,6 +2596,11 @@ async function saveMyVote(id, data, removed){
     if(data.bathroom > 0 && !existing.ratedAt){
       payload.ratedAt = Date.now();
       if(myVoteCache[id]) myVoteCache[id].ratedAt = payload.ratedAt;
+    }
+    // An anonymous rater may write only these (firestore.rules: anonVoteKeysOk).
+    if(isAnonUser()){
+      const ANON_KEYS = ['bathroom','clientId','locId','lastUpdated','ratedAt','wasHiddenGem','wasFirst','wasChanged'];
+      for(const k of Object.keys(payload)) if(!ANON_KEYS.includes(k)) delete payload[k];
     }
     markNet(true);   // it landed, so the connection is real
     await setDoc(doc(db, 'votes', fsId(id) + '_' + clientId), payload, { merge: true });
@@ -3852,7 +3881,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.68.0';
+const BUILD = 'v2.69.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7236,9 +7265,14 @@ async function quickRateBathroom(loc, val){
     return false;
   }
   rememberRatedMeta(loc);
-  logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
-  if(!(prev > 0)) leaderboardDirty();
-  track('rating_submit', { rating_type: 'bathroom', value: val, chain: loc.n || '', is_change: prev > 0, source: 'visit_check' });
+  // The activity feed and leaderboard are account features; an anonymous rating joins them when
+  // the person signs up (adoptAnonRatings).
+  if(!isAnonUser()){
+    logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
+    if(!(prev > 0)) leaderboardDirty();
+  }
+  track('rating_submit', { rating_type: 'bathroom', value: val, chain: loc.n || '', is_change: prev > 0,
+                           source: isAnonUser() ? 'anon_after_directions' : 'visit_check' });
   try{ refreshVoteViews(loc); }catch(e){}
   if(markers[loc.id] && !markers[loc.id].isPopupOpen()) try{ markers[loc.id].setIcon(makeIcon(loc.id)); }catch(e){}
   return true;
@@ -7265,19 +7299,59 @@ document.querySelector('#visitCheck .vc-stars')?.addEventListener('click', async
   setTimeout(closeVisitCheck, 1400);
 });
 
-/* ---- Rate after signing in -----------------------------------------------------------------
+/* ---- Rate without an account --------------------------------------------------------------
  *
- * Rating needs an account (votes are owned by a uid — firestore.rules). Most people use the app
- * signed out, so the visit check never reached them: they came back from directions and nothing
- * asked. Now they get one short card at that moment — "How was it? Sign in to rate" — and if they
- * do sign in within the visit window, the visit check opens for that place.
+ * Rating needs a Firebase user (votes are owned by a uid — firestore.rules). Most people use the
+ * app signed out, so they came back from directions and nothing asked them anything. Now:
  *
- * Asked at most once a day per place (the visit-check stamp), and after RATE_SIGNIN_MAX
- * dismissals never again on this device. */
+ *   1. Back from directions, signed out: "How was Stewart's Shops?" + five stars. No sign-up.
+ *   2. A star tap signs them in ANONYMOUSLY (a throwaway Firebase user), checks they're near the
+ *      place — the same check every rating has — and saves a bathroom-only vote under it.
+ *   3. Then: "Saved. Create a free account to keep your ratings." Signing up links the anonymous
+ *      user to the new account (same uid), so the rating is theirs; adoptAnonRatings() then puts
+ *      their name on it for the leaderboard.
+ *
+ * The anonymous user is NOT "logged in" anywhere in the app (isLoggedIn() excludes it), and the
+ * rules let it write only its own bathroom score (anonVoteKeysOk) — no tips, reports, amenity
+ * answers or anything else signed-in.
+ *
+ * If anonymous sign-in is switched off in the Firebase console, step 2 fails with
+ * auth/operation-not-allowed or auth/admin-restricted-operation; the card then falls back to the
+ * old "Sign in to rate" ask and remembers that for this session.
+ *
+ * Asked at most once a day per place (the visit-check stamp); after RATE_SIGNIN_MAX "I didn't go"
+ * or ✕ it stops on this device. */
 const RATE_SIGNIN_MAX = 3;
 let _rateSigninLoc = null;
+let _anonRatingOff = (() => { try{ return sessionStorage.getItem('br_anon_off') === '1'; }catch(e){ return false; } })();
 function rateSigninBlocked(){
   try{ return Number(localStorage.getItem('br_rate_signin_no') || 0) >= RATE_SIGNIN_MAX; }catch(e){ return false; }
+}
+function rateSigninSetMode(el, mode){
+  const stars = el.querySelector('.rs-stars');
+  const body = el.querySelector('.sa-body');
+  const go = el.querySelector('[data-rs="signin"]');
+  const off = el.querySelector('.sa-off');
+  const msg = el.querySelector('.rs-msg');
+  if(mode === 'rate'){
+    stars.hidden = false; go.hidden = true;
+    body.textContent = 'Tap to rate the bathroom — no account needed.';
+    off.textContent = 'I didn’t go';
+    msg.textContent = ''; msg.classList.remove('err');
+    stars.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('on'); });
+  }else if(mode === 'saved'){
+    stars.hidden = true; go.hidden = false;
+    go.textContent = 'Create a free account';
+    body.textContent = 'Create a free account to keep your ratings, earn badges and see your stops. Takes 10 seconds.';
+    off.textContent = 'No thanks';
+  }else{   // 'signin' — anonymous rating unavailable
+    stars.hidden = true; go.hidden = false;
+    go.textContent = 'Sign in to rate';
+    body.textContent = 'Rate the bathroom so the next person knows. It takes a free account — no app to install.';
+    off.textContent = 'Not now';
+    msg.textContent = ''; msg.classList.remove('err');
+  }
+  el.dataset.mode = mode;
 }
 function showRateSignin(loc){
   const el = document.getElementById('rateSignin');
@@ -7286,29 +7360,118 @@ function showRateSignin(loc){
   markVisitCheckAsked(loc.id);
   const chain = CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : (loc.n || 'there');
   el.querySelector('.sa-title').textContent = `How was ${chain}?`;
+  rateSigninSetMode(el, _anonRatingOff ? 'signin' : 'rate');
   el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
-  track('rate_signin', { action: 'shown' });
+  track('rate_signin', { action: 'shown', mode: el.dataset.mode });
   return true;
 }
 function closeRateSignin(){
   const el = document.getElementById('rateSignin');
   if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
 }
+// A Firebase user for this rating: the existing one, or a new anonymous one.
+async function ensureRaterUser(){
+  if(window.__currentUser && window.__currentUser.uid) return window.__currentUser;
+  const { auth, signInAnonymously } = await fb();
+  const cred = await signInAnonymously(auth);
+  window.__currentUser = cred.user;   // don't wait for onAuthStateChanged — the write is next
+  return cred.user;
+}
+function rememberAnonRating(locId){
+  try{
+    const m = JSON.parse(localStorage.getItem('br_anon_rated') || '{}') || {};
+    m[String(locId)] = Date.now();
+    localStorage.setItem('br_anon_rated', JSON.stringify(m));
+  }catch(e){}
+}
+/* After signing up from an anonymous user: re-save each rating they left so it carries their
+ * name (votes are credited on the leaderboard by username) and lands in their profile mirror. */
+async function adoptAnonRatings(){
+  let m = {};
+  try{ m = JSON.parse(localStorage.getItem('br_anon_rated') || '{}') || {}; }catch(e){}
+  const ids = Object.keys(m);
+  try{ localStorage.removeItem('br_anon_rated'); }catch(e){}
+  for(const id of ids){
+    try{
+      const v = await loadMyVote(id);
+      if(v && v.bathroom > 0){ myVoteCache[id] = v; await saveMyVote(id, v); }
+    }catch(e){ /* best-effort: the rating itself is already saved and counted */ }
+  }
+  if(ids.length) leaderboardDirty();
+}
+document.querySelector('#rateSignin .rs-stars')?.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-rsstar]');
+  const loc = _rateSigninLoc;
+  if(!b || !loc) return;
+  const el = document.getElementById('rateSignin');
+  const msg = el.querySelector('.rs-msg');
+  const stars = [...el.querySelectorAll('.rs-stars button')];
+  const val = Number(b.dataset.rsstar);
+  stars.forEach((s, i) => { s.classList.toggle('on', i < val); s.disabled = true; });
+  msg.classList.remove('err'); msg.textContent = nearbyWaitNote();
+  try{
+    await ensureRaterUser();
+  }catch(err){
+    const code = err && err.code || '';
+    console.warn('anonymous sign-in unavailable', code);
+    if(code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation'){
+      _anonRatingOff = true;
+      try{ sessionStorage.setItem('br_anon_off', '1'); }catch(e2){}
+      track('anon_rating', { action: 'unavailable' });
+      rateSigninSetMode(el, 'signin');
+      return;
+    }
+    msg.classList.add('err'); msg.textContent = 'Could not save — check your connection and try again.';
+    stars.forEach(s => s.disabled = false);
+    return;
+  }
+  const v = await verifyNearby(loc, { recentStopMs: VISIT_CHECK_MAX_MS });
+  if(!v.ok){
+    msg.classList.add('err');
+    msg.textContent = v.reason === 'no-location'
+      ? 'Turn on location so we can check you were there — that’s what keeps ratings honest.'
+      : 'You’re not near it any more, so this can’t be saved — rate it next time you stop.';
+    stars.forEach(s => s.disabled = false);
+    track('anon_rating', { action: 'too_far' });
+    return;
+  }
+  const ok = await quickRateBathroom(loc, val);
+  if(!ok){
+    msg.classList.add('err'); msg.textContent = 'Could not save — try again.';
+    stars.forEach(s => s.disabled = false);
+    return;
+  }
+  if(isAnonUser()) rememberAnonRating(loc.id);
+  if(navigator.vibrate) navigator.vibrate(10);
+  msg.textContent = `Saved — rated ${val}/5. Thanks, that helps the next person.`;
+  track('anon_rating', { action: 'saved', value: val });
+  rateSigninSetMode(el, 'saved');
+});
 document.getElementById('rateSignin')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rs]');
   if(!b) return;
+  const el = document.getElementById('rateSignin');
+  const mode = el.dataset.mode;
   const loc = _rateSigninLoc;
   closeRateSignin();
-  if(b.dataset.rs === 'signin' && loc){
-    try{ sessionStorage.setItem('brRateAfterLogin', JSON.stringify({ id: String(loc.id), at: Date.now() })); }catch(err){}
-    track('rate_signin', { action: 'signin' });
+  if(b.dataset.rs === 'signin'){
+    if(mode === 'signin' && loc){
+      // Old path: sign in first, then the visit check opens for this place.
+      try{ sessionStorage.setItem('brRateAfterLogin', JSON.stringify({ id: String(loc.id), at: Date.now() })); }catch(err){}
+    }
+    track('rate_signin', { action: 'signin', mode });
     openAccountPanel('account');
-  }else{
+    // An anonymous rater is upgraded by SIGN-UP (linking keeps their rating); open on that tab.
+    if(mode === 'saved' && typeof setAuthMode === 'function') try{ setAuthMode('signup'); }catch(err){}
+  }else if(mode !== 'saved'){
+    // Declined the card itself. Declining the account offer after rating is not a "no" to rating.
     try{ localStorage.setItem('br_rate_signin_no', String(Number(localStorage.getItem('br_rate_signin_no') || 0) + 1)); }catch(err){}
-    track('rate_signin', { action: 'dismissed' });
+    track('rate_signin', { action: 'dismissed', mode });
+  }else{
+    track('rate_signin', { action: 'no_account', mode });
   }
 });
-// Signed in after the nudge: pick up where they left off, if they're still within the visit window.
+// Signed in after the old-style ask: pick up where they left off, if still within the visit window.
 window.addEventListener('authStateReady', () => {
   if(!isLoggedIn()) return;
   let p = null;

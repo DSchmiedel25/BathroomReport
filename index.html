@@ -710,7 +710,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.68.0">v2.68.0 · 2026-12-14</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.69.0">v2.69.0 · 2026-12-14</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -980,13 +980,23 @@ This is tracked on this device only. Log in to sync it across devices.
   </div>
   <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
 </div>
-<!-- Back from directions without an account: ask once to sign in and rate. Logic in app.js (search: Rate after signing in). -->
+<!-- Back from directions without an account: rate first, no sign-up needed; then offer an account
+     to keep it. Falls back to "Sign in to rate" if anonymous sign-in is off. Logic in app.js
+     (search: Rate without an account). -->
 <div id="rateSignin" role="dialog" aria-modal="false" aria-labelledby="rateSigninTitle" aria-hidden="true">
   <button type="button" class="sa-x" data-rs="later" aria-label="Not now">&times;</button>
   <div class="sa-title" id="rateSigninTitle">How was it?</div>
-  <p class="sa-body">Rate the bathroom so the next person knows. It takes a free account &mdash; no app to install.</p>
-  <button type="button" class="sa-go" data-rs="signin">Sign in to rate</button>
-  <button type="button" class="sa-off" data-rs="later">Not now</button>
+  <p class="sa-body" id="rateSigninBody">Tap to rate the bathroom &mdash; no account needed.</p>
+  <div class="vc-stars rs-stars" role="group" aria-labelledby="rateSigninTitle">
+    <button type="button" data-rsstar="1" aria-label="1 star, rough">&#9733;</button>
+    <button type="button" data-rsstar="2" aria-label="2 stars">&#9733;</button>
+    <button type="button" data-rsstar="3" aria-label="3 stars, okay">&#9733;</button>
+    <button type="button" data-rsstar="4" aria-label="4 stars">&#9733;</button>
+    <button type="button" data-rsstar="5" aria-label="5 stars, spotless">&#9733;</button>
+  </div>
+  <div class="vc-msg rs-msg" aria-live="polite"></div>
+  <button type="button" class="sa-go" data-rs="signin" hidden>Create a free account</button>
+  <button type="button" class="sa-off" data-rs="later">I didn&rsquo;t go</button>
 </div>
 <!-- "Own or manage this place?" (Partners, preview only for now). Logic in app.js (search: claim). -->
 <div id="claimOverlay" class="claim-overlay" role="dialog" aria-modal="true" aria-labelledby="claimTitle" aria-hidden="true">

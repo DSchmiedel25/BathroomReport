@@ -1613,6 +1613,18 @@ html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#
 #visitCheck .vc-stars button.on{ color:#2ea1aa; border-color:#2ea1aa; }
 #visitCheck .vc-stars button:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
 #visitCheck .vc-stars button:disabled{ opacity:.6; }
+/* The same five-star row on the signed-out card (#rateSignin). */
+#rateSignin .vc-stars{ display:flex; gap:6px; margin:4px 0 6px; }
+#rateSignin .vc-stars[hidden], #rateSignin .sa-go[hidden]{ display:none; }
+#rateSignin .vc-stars button{
+  flex:1; min-height:48px; border-radius:12px; border:1px solid rgba(127,127,127,.35);
+  background:transparent; color:rgba(127,127,127,.55); font-size:26px; line-height:1; cursor:pointer;
+}
+#rateSignin .vc-stars button.on{ color:#2ea1aa; border-color:#2ea1aa; }
+#rateSignin .vc-stars button:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+#rateSignin .vc-stars button:disabled{ opacity:.6; }
+#rateSignin .vc-msg{ min-height:1.2em; font-size:13px; margin-bottom:8px; }
+#rateSignin .vc-msg.err{ color:#e0533d; }
 #visitCheck .vc-msg{ min-height:1.2em; margin-top:8px; font-size:13px; font-weight:600; color:var(--popup-muted); }
 #visitCheck .vc-msg.err{ color:#e0533d; }
 

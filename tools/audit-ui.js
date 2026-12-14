@@ -474,7 +474,9 @@ console.log('\nvote field allowlist');
     const rules = fs.readFileSync('firestore.rules', 'utf8');
     const appSrc = fs.readFileSync('app.js', 'utf8');
     // The create allowlist inside match /votes/
-    const voteBlock = rules.slice(rules.indexOf('match /votes/'), rules.indexOf('match /votes/') + 1400);
+    // 4000, not 1400: the block's comments grew (anonymous raters, v2.69) and pushed the create
+    // allowlist past the old window, which read as "every field rejected".
+    const voteBlock = rules.slice(rules.indexOf('match /votes/'), rules.indexOf('match /votes/') + 4000);
     const m = voteBlock.match(/hasOnly\(\[([\s\S]*?)\]\)/);
     const allow = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [];
     // Every field assigned onto a vote object in app.js, plus emptyVote's own shape.
