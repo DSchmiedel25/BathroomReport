@@ -14,14 +14,16 @@
 const fs = require('fs');
 const path = require('path');
 const admin = require('firebase-admin');
+// firebase-admin 12+ dropped the admin.securityRules() namespace; the module entry point is it.
+const { getSecurityRules } = require('firebase-admin/security-rules');
 
 const KEY = path.join(__dirname, '..', 'serviceAccountKey.json');
 const RULES = path.join(__dirname, '..', 'firestore.rules');
 
 async function main() {
-  admin.initializeApp({ credential: admin.cert(require(KEY)) });
+  const app = admin.initializeApp({ credential: admin.cert(require(KEY)) });
   const source = fs.readFileSync(RULES, 'utf8');
-  const ruleset = await admin.securityRules().releaseFirestoreRulesetFromSource(source);
+  const ruleset = await getSecurityRules(app).releaseFirestoreRulesetFromSource(source);
   console.log(`✓ Firestore rules released: ${ruleset.name} (${source.length} bytes)`);
 }
 main().catch((e) => { console.error('✗ rules deploy failed:', e.message || e); process.exit(1); });
