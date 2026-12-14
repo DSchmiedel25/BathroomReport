@@ -3852,7 +3852,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.67.0';
+const BUILD = 'v2.68.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7127,6 +7127,10 @@ function showVisitCheck(loc){
   el.querySelector('.sa-title').textContent = `Did you get in at ${where}?`;
   const msg = el.querySelector('.vc-msg'); msg.textContent = ''; msg.classList.remove('err');
   el.querySelectorAll('button[data-vc]').forEach(b => b.disabled = false);
+  const rate = el.querySelector('.vc-rate');
+  if(rate){ rate.hidden = true; rate.querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('on'); }); }
+  el.querySelector('.vc-grid')?.removeAttribute('hidden');
+  const off = el.querySelector('.sa-off'); if(off) off.textContent = 'I didn\u2019t go';
   el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
   track('visit_check', { action:'shown' });
   return true;
@@ -7185,7 +7189,136 @@ document.getElementById('visitCheck')?.addEventListener('click', async (e) => {
     : what === 'ooo' ? 'Thanks — others will be warned.'
     : what === 'closed' ? 'Thanks — the hours will get a second look.'
     : 'Thanks — saved.';
+  /* They got in, so they can say how it was. A star rating is a claim about a visit, so it is
+   * offered only when the nearby check passed for real — never on the admin bypass. */
+  const gotIn = ['open','customers','key','code'].includes(what);
+  if(gotIn && !v.admin && !deviceIsBlocked){
+    el.querySelector('.vc-grid')?.setAttribute('hidden', '');
+    el.querySelector('.vc-rate').hidden = false;
+    el.querySelector('.sa-off').textContent = 'Skip rating';
+    fetchCommunityDoc(loc.id).then(d => { if(d && Object.keys(d).length) ratingsCache[loc.id] = { ...emptyAgg(), ...d }; }).catch(() => {});
+    setTimeout(() => el.querySelector('.vc-stars button')?.focus(), 50);
+    return;
+  }
   setTimeout(closeVisitCheck, 1300);
+});
+
+/* ---- Quick rating — one tap from the "Did you get in?" card --------------------------------
+ *
+ * Ratings were the app's slowest number (about fifty a month across 100k places) because the
+ * only way to leave one was to reopen the place's card and find the stars. The moment someone
+ * has just answered "did you get in?" is the moment they know — so step 2 of that card is the
+ * five stars, one tap. Same vote, same server-side aggregate, same achievement stamps as the
+ * popup (see attachStarHandlers); the nearby check already passed in step 1. */
+async function quickRateBathroom(loc, val){
+  if(!myVoteCache[loc.id]) myVoteCache[loc.id] = await loadMyVote(loc.id);
+  const myVote = myVoteCache[loc.id] || emptyVote();
+  const agg = ratingsCache[loc.id] || emptyAgg();
+  const prev = myVote.bathroom || 0;
+  const before = { vote: prev, sum: agg.bathroomSum || 0, count: agg.bathroomCount || 0,
+                   first: myVote.wasFirst, gem: myVote.wasHiddenGem, changed: myVote.wasChanged };
+  // The same stamps the popup sets — only when the community count is actually known.
+  if(ratingsCache[loc.id]){
+    if(prev === 0 && (agg.bathroomCount || 0) === 0) myVote.wasFirst = true;
+    if(prev === 0 && (agg.bathroomCount || 0) < 5) myVote.wasHiddenGem = true;
+  }
+  if(prev > 0 && prev !== val) myVote.wasChanged = true;
+  agg.bathroomSum = before.sum + val - prev;
+  agg.bathroomCount = before.count + (prev > 0 ? 0 : 1);
+  myVote.bathroom = val;
+  ratingsCache[loc.id] = agg;
+  myVoteCache[loc.id] = myVote;
+  const ok = await saveMyVote(loc.id, myVote);
+  if(!ok){
+    agg.bathroomSum = before.sum; agg.bathroomCount = before.count; myVote.bathroom = prev;
+    const restore = (k, v) => { if(v === undefined) delete myVote[k]; else myVote[k] = v; };
+    restore('wasFirst', before.first); restore('wasHiddenGem', before.gem); restore('wasChanged', before.changed);
+    return false;
+  }
+  rememberRatedMeta(loc);
+  logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
+  if(!(prev > 0)) leaderboardDirty();
+  track('rating_submit', { rating_type: 'bathroom', value: val, chain: loc.n || '', is_change: prev > 0, source: 'visit_check' });
+  try{ refreshVoteViews(loc); }catch(e){}
+  if(markers[loc.id] && !markers[loc.id].isPopupOpen()) try{ markers[loc.id].setIcon(makeIcon(loc.id)); }catch(e){}
+  return true;
+}
+document.querySelector('#visitCheck .vc-stars')?.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-vcstar]');
+  const loc = _visitCheckLoc;
+  if(!b || !loc) return;
+  const val = Number(b.dataset.vcstar);
+  const el = document.getElementById('visitCheck');
+  const msg = el.querySelector('.vc-msg');
+  const stars = [...el.querySelectorAll('.vc-stars button')];
+  stars.forEach((s, i) => { s.classList.toggle('on', i < val); s.disabled = true; });
+  msg.classList.remove('err'); msg.textContent = 'Saving…';
+  const ok = await quickRateBathroom(loc, val);
+  if(!ok){
+    msg.classList.add('err'); msg.textContent = 'Could not save — try again.';
+    stars.forEach(s => s.disabled = false);
+    return;
+  }
+  if(navigator.vibrate) navigator.vibrate(10);
+  msg.textContent = `Rated ${val}/5 — thanks, that helps the next person.`;
+  if(val >= 4) try{ offerRatingShare(loc, val); }catch(err){}
+  setTimeout(closeVisitCheck, 1400);
+});
+
+/* ---- Rate after signing in -----------------------------------------------------------------
+ *
+ * Rating needs an account (votes are owned by a uid — firestore.rules). Most people use the app
+ * signed out, so the visit check never reached them: they came back from directions and nothing
+ * asked. Now they get one short card at that moment — "How was it? Sign in to rate" — and if they
+ * do sign in within the visit window, the visit check opens for that place.
+ *
+ * Asked at most once a day per place (the visit-check stamp), and after RATE_SIGNIN_MAX
+ * dismissals never again on this device. */
+const RATE_SIGNIN_MAX = 3;
+let _rateSigninLoc = null;
+function rateSigninBlocked(){
+  try{ return Number(localStorage.getItem('br_rate_signin_no') || 0) >= RATE_SIGNIN_MAX; }catch(e){ return false; }
+}
+function showRateSignin(loc){
+  const el = document.getElementById('rateSignin');
+  if(!el || !loc || rateSigninBlocked()) return false;
+  _rateSigninLoc = loc;
+  markVisitCheckAsked(loc.id);
+  const chain = CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : (loc.n || 'there');
+  el.querySelector('.sa-title').textContent = `How was ${chain}?`;
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  track('rate_signin', { action: 'shown' });
+  return true;
+}
+function closeRateSignin(){
+  const el = document.getElementById('rateSignin');
+  if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+}
+document.getElementById('rateSignin')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rs]');
+  if(!b) return;
+  const loc = _rateSigninLoc;
+  closeRateSignin();
+  if(b.dataset.rs === 'signin' && loc){
+    try{ sessionStorage.setItem('brRateAfterLogin', JSON.stringify({ id: String(loc.id), at: Date.now() })); }catch(err){}
+    track('rate_signin', { action: 'signin' });
+    openAccountPanel('account');
+  }else{
+    try{ localStorage.setItem('br_rate_signin_no', String(Number(localStorage.getItem('br_rate_signin_no') || 0) + 1)); }catch(err){}
+    track('rate_signin', { action: 'dismissed' });
+  }
+});
+// Signed in after the nudge: pick up where they left off, if they're still within the visit window.
+window.addEventListener('authStateReady', () => {
+  if(!isLoggedIn()) return;
+  let p = null;
+  try{ p = JSON.parse(sessionStorage.getItem('brRateAfterLogin') || 'null'); sessionStorage.removeItem('brRateAfterLogin'); }catch(e){}
+  if(!p || Date.now() - (p.at || 0) > VISIT_CHECK_MAX_MS) return;
+  const loc = locationsById[p.id];
+  if(!loc) return;
+  track('rate_signin', { action: 'signed_in' });
+  // Give the account sheet a moment to close and the auth UI to settle.
+  setTimeout(() => { document.getElementById('accountPanel')?.classList.remove('show'); showVisitCheck(loc); }, 1200);
 });
 
 /* ---- Rate it later ---------------------------------------------------------------------
@@ -7345,7 +7478,7 @@ function rateLaterCandidate(){
   return null;
 }
 function otherCardShowing(){
-  return !!document.querySelector('#visitCheck.show, #supportAsk.show, #rateLater.show, .overlay.show, #onboardingOverlay.show, .leaflet-popup');
+  return !!document.querySelector('#visitCheck.show, #supportAsk.show, #rateLater.show, #rateSignin.show, .overlay.show, #onboardingOverlay.show, .leaflet-popup');
 }
 function showRateLater(id){
   const el = document.getElementById('rateLater');
@@ -7565,6 +7698,9 @@ document.addEventListener('visibilitychange', () => {
     const loc = locationsById[vc.id];
     if(loc && isLoggedIn() && !visitCheckAskedToday(vc.id)){
       setTimeout(() => showVisitCheck(loc), 700);
+      showedCard = true;
+    }else if(loc && !isLoggedIn() && !visitCheckAskedToday(vc.id) && !rateSigninBlocked()){
+      setTimeout(() => showRateSignin(loc), 700);
       showedCard = true;
     }
   }
@@ -11079,7 +11215,7 @@ var maybeShowInstall = function(){};
     /* Never on top of something the person is dealing with — the first-visit location card, the
      * list sheet (it sits where the banner does), the visit/rate/support prompts. Wait and try
      * again a few times; if they're still busy, the next good moment will come. */
-    if(document.querySelector('#onboardingOverlay.show, .overlay.show, #visitCheck.show, #supportAsk.show, #rateLater.show')
+    if(document.querySelector('#onboardingOverlay.show, .overlay.show, #visitCheck.show, #supportAsk.show, #rateLater.show, #rateSignin.show')
        || document.getElementById('listViewPanel')?.classList.contains('show')){
       if((tries || 0) < 3) setTimeout(() => maybeShowInstall(reason, (tries || 0) + 1), 6000);
       return;

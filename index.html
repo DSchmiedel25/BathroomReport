@@ -710,7 +710,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.67.0">v2.67.0 · 2026-12-14</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.68.0">v2.68.0 · 2026-12-14</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -967,7 +967,26 @@ This is tracked on this device only. Log in to sync it across devices.
     <button type="button" class="vc-btn vc-bad" data-vc="ooo"><svg class="ico" aria-hidden="true"><use href="#i-warning"></use></svg> Out of order</button>
   </div>
   <div class="vc-msg" aria-live="polite"></div>
+  <!-- Step 2, after an access answer: one tap rates the bathroom. Logic in app.js (search: Quick rating). -->
+  <div class="vc-rate" hidden>
+    <div class="vc-rate-q" id="vcRateQ">How clean was the bathroom?</div>
+    <div class="vc-stars" role="group" aria-labelledby="vcRateQ">
+      <button type="button" data-vcstar="1" aria-label="1 star, rough">&#9733;</button>
+      <button type="button" data-vcstar="2" aria-label="2 stars">&#9733;</button>
+      <button type="button" data-vcstar="3" aria-label="3 stars, okay">&#9733;</button>
+      <button type="button" data-vcstar="4" aria-label="4 stars">&#9733;</button>
+      <button type="button" data-vcstar="5" aria-label="5 stars, spotless">&#9733;</button>
+    </div>
+  </div>
   <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
+</div>
+<!-- Back from directions without an account: ask once to sign in and rate. Logic in app.js (search: Rate after signing in). -->
+<div id="rateSignin" role="dialog" aria-modal="false" aria-labelledby="rateSigninTitle" aria-hidden="true">
+  <button type="button" class="sa-x" data-rs="later" aria-label="Not now">&times;</button>
+  <div class="sa-title" id="rateSigninTitle">How was it?</div>
+  <p class="sa-body">Rate the bathroom so the next person knows. It takes a free account &mdash; no app to install.</p>
+  <button type="button" class="sa-go" data-rs="signin">Sign in to rate</button>
+  <button type="button" class="sa-off" data-rs="later">Not now</button>
 </div>
 <!-- "Own or manage this place?" (Partners, preview only for now). Logic in app.js (search: claim). -->
 <div id="claimOverlay" class="claim-overlay" role="dialog" aria-modal="true" aria-labelledby="claimTitle" aria-hidden="true">

@@ -1520,7 +1520,7 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 /* ===== Support ask (app.js ▸ SUPPORT) =====================================================
    A card above the bottom button, not a full-screen overlay: it asks, it does not block. Uses
    the popup tokens so every look and both modes theme it without their own rules. */
-#supportAsk, #visitCheck, #rateLater{
+#supportAsk, #visitCheck, #rateLater, #rateSignin{
   position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);
   max-width:420px; margin:0 auto; z-index:2600;
   background:var(--popup-bg); color:var(--popup-text);
@@ -1529,27 +1529,27 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   transform:translateY(16px); opacity:0; visibility:hidden; pointer-events:none;
   transition:transform .25s ease, opacity .25s ease, visibility 0s linear .25s;
 }
-#supportAsk.show, #visitCheck.show, #rateLater.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
-#supportAsk .sa-x, #visitCheck .sa-x, #rateLater .sa-x{
+#supportAsk.show, #visitCheck.show, #rateLater.show, #rateSignin.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
+#supportAsk .sa-x, #visitCheck .sa-x, #rateLater .sa-x, #rateSignin .sa-x{
   position:absolute; top:6px; right:8px; width:36px; height:36px; border:0; background:none;
   color:var(--popup-muted); font-size:24px; line-height:1; cursor:pointer;
 }
-#supportAsk .sa-title, #visitCheck .sa-title, #rateLater .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
-#supportAsk .sa-body, #rateLater .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
+#supportAsk .sa-title, #visitCheck .sa-title, #rateLater .sa-title, #rateSignin .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
+#supportAsk .sa-body, #rateLater .sa-body, #rateSignin .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
 #supportAsk .sa-meter{ margin:0 0 12px; }
 #supportAsk .sa-meter[hidden]{ display:none; }
 #supportAsk .sa-bar{ height:8px; border-radius:99px; background:rgba(127,127,127,.22); overflow:hidden; }
 #supportAsk .sa-fill{ height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg, #00c244, #7be0a0); transition:width .6s ease; }
 #supportAsk .sa-meter-text{ margin-top:5px; font-size:12.5px; font-weight:700; }
-#supportAsk .sa-go, #rateLater .sa-go{
+#supportAsk .sa-go, #rateLater .sa-go, #rateSignin .sa-go{
   display:block; text-align:center; text-decoration:none; font-weight:800; font-size:15px;
   padding:12px 14px; border-radius:12px; background:#00c244; color:#fff;
 }
-#supportAsk .sa-off, #visitCheck .sa-off, #rateLater .sa-off{
+#supportAsk .sa-off, #visitCheck .sa-off, #rateLater .sa-off, #rateSignin .sa-off{
   display:block; width:100%; margin-top:6px; padding:8px; border:0; background:none;
   color:var(--popup-muted); font-size:12.5px; cursor:pointer;
 }
-@media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show, #visitCheck, #visitCheck.show, #rateLater, #rateLater.show{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show, #visitCheck, #visitCheck.show, #rateLater, #rateLater.show, #rateSignin, #rateSignin.show{ transition:none; } }
 
 /* Supporter badge: a small heart beside a supporter's name. */
 .sup-badge{
@@ -1601,6 +1601,18 @@ html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#
 #visitCheck .vc-btn.vc-good .ico{ color:#00c244; }
 #visitCheck .vc-btn.vc-bad .ico{ color:#e0533d; }
 #visitCheck .vc-btn:disabled{ opacity:.5; }
+/* Quick rating, step 2 of the visit check. Five 44px targets; filled ones in the app's teal. */
+#visitCheck .vc-rate[hidden], #visitCheck .vc-grid[hidden]{ display:none; }
+#visitCheck .vc-rate{ margin-top:12px; }
+#visitCheck .vc-rate-q{ font-weight:800; font-size:15px; margin-bottom:6px; }
+#visitCheck .vc-stars{ display:flex; gap:6px; }
+#visitCheck .vc-stars button{
+  flex:1; min-height:48px; border-radius:12px; border:1px solid rgba(127,127,127,.35);
+  background:transparent; color:rgba(127,127,127,.55); font-size:26px; line-height:1; cursor:pointer;
+}
+#visitCheck .vc-stars button.on{ color:#2ea1aa; border-color:#2ea1aa; }
+#visitCheck .vc-stars button:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+#visitCheck .vc-stars button:disabled{ opacity:.6; }
 #visitCheck .vc-msg{ min-height:1.2em; margin-top:8px; font-size:13px; font-weight:600; color:var(--popup-muted); }
 #visitCheck .vc-msg.err{ color:#e0533d; }
 
