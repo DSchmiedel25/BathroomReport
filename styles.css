@@ -1379,6 +1379,9 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
   .as-v{ display:block; font-size:15px; font-weight:800; line-height:1.15; color:var(--popup-text); }
   .as-v.as-ok{ color:#8fd694; }
   .as-v.as-bad{ color:#f08a86; }
+  /* The pale greens/reds above are for the dark card; on the white card they fall to ~1.7:1. */
+  html[data-theme="light"] .as-v.as-ok{ color:#1d7a35; }
+  html[data-theme="light"] .as-v.as-bad{ color:#b3261e; }
   /* The label names the DIMENSION and carries the confidence mark. An earlier draft spent it on
      recency, which left the value with nothing to attach to — "OK" with no clue what was OK. */
   .as-k{
