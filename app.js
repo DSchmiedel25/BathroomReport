@@ -1106,6 +1106,31 @@ const NOT_SURE_RETIRE = 2;
  * runs first — a `const` read before its declaration throws, and that is the exact bug that
  * broke every popup in v2.38. Module state goes above the first thing that touches it. */
 
+/* Questions whose answer the card already has, or that another answer makes obvious. Asking
+ * them makes people repeat what the map says — Dave's call (Dec 2026): ask only what we don't
+ * know.
+ *   • Imported data already states it (OpenStreetMap or store data): accessible, changing table,
+ *     showers, etc., and "who can use it" where OSM tags it. This used to stay askable so visitors
+ *     could promote a teal "verified" badge to a starred one — not worth anyone's tap.
+ *   • Grab & go snacks at a convenience store or travel center: they all sell snacks.
+ *   • "Who can use it?" once the layout is a single private room — one room is for anyone.
+ * Only skips asking. Nothing already answered is removed, and the badges are unchanged. */
+function answerAlreadyKnown(loc, key, summary, mine){
+  const osm = (loc && loc.osm) || {};
+  if(osm[key]) return true;
+  if(key === 'accessible' && (loc.wheelchair === 'yes' || loc.wheelchair === 'designated' || isAccessLimited(loc))) return true;
+  if(key === 'genderSplit'){
+    const seed = loc.meta && loc.meta.osmGender;
+    if(seed === 'single' || seed === 'multiple') return true;
+    if(mine.restroomType === 'single') return true;
+    const def = amenityDefFor('restroomType');
+    const x = summary.restroomType;
+    if((confirmedState(def, x) || reportedState(def, x)) === 'single') return true;
+  }
+  if(key === 'grabAndGo' && !(chainFor(loc).group === 'metro' || isPublicRestroomChain(loc.chain))) return true;
+  return false;
+}
+
 function pickVisitQuestions(loc, myVote){
   const summary = { ...(amenityCache[loc.id] || {}), ...(storeFeatureCache[loc.id] || {}) };
   const mine = { ...(myVote.amenities || {}), ...(myVote.storeFeatures || {}) };
@@ -1123,6 +1148,7 @@ function pickVisitQuestions(loc, myVote){
     // "Is there a public restroom?" is targeted, not universal — see restroomDoubted.
     if(key === 'hasRestroom' && !restroomDoubted(loc)) return false;
     if(amenitySettled(loc, key, summary)) return false;                 // confirmed / gas
+    if(answerAlreadyKnown(loc, key, summary, mine)) return false;       // data or another answer says it
     /* No reopen flag any more. Removing an answer deletes the stored value outright, so the key
      * becomes eligible here by the ordinary rule — there is no longer a state where you have
      * answered AND want asking again. */
@@ -3993,7 +4019,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.73.2';
+const BUILD = 'v2.73.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
