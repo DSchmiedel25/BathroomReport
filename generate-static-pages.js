@@ -405,7 +405,19 @@ function analyticsSnippet() {
   return out;
 }
 
-function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType }) {
+/* Link-preview card for a store page: og/<chain folder>-<rating band>.jpg, made by
+ * tools/build_og_cards.py. Bands, not one image per page — 47k images would blow past GitHub
+ * Pages' 1 GB site limit. Missing file (a chain added since the cards were built) -> og.png. */
+const OG_DIR = path.join(CONFIG.outDir, "og");
+const ogBand = (l) => (l.rating == null || !(l.ratingCount > 0) ? "unrated" : l.rating >= 4 ? "clean" : l.rating >= 3 ? "okay" : "rough");
+function ogImageFor(loc) {
+  const file = `${chainSlug(loc)}-${ogBand(loc)}.jpg`;
+  return fs.existsSync(path.join(OG_DIR, file))
+    ? { url: `${CONFIG.baseUrl}/og/${file}`, alt: `${loc.chain} — ${ogBand(loc) === "unrated" ? "not rated yet" : "bathroom rated " + ratingLabel(loc.rating)}` }
+    : null;
+}
+
+function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType, ogImage }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -419,11 +431,12 @@ function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:site_name" content="${esc(CONFIG.siteName)}">
-<meta property="og:image" content="${esc(CONFIG.baseUrl)}/og.png">
+<meta property="og:image" content="${esc(ogImage ? ogImage.url : CONFIG.baseUrl + "/og.png")}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(CONFIG.siteName)}">
+<meta property="og:image:alt" content="${esc(ogImage ? ogImage.alt : CONFIG.siteName)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(ogImage ? ogImage.url : CONFIG.baseUrl + "/og.png")}">
 <link rel="stylesheet" href="${esc(S())}/styles.css">
 ${jsonLdStr ? `<script type="application/ld+json">${jsonLdStr}</script>` : ""}
 ${analyticsSnippet()}
@@ -522,7 +535,7 @@ ${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${loc.ratingCount > 0 ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
   ${(() => { const h = cityHubFor(loc); return h ? `<a href="${esc(h.url)}">All restrooms in ${esc(h.name)}</a> &middot; ` : ""; })()}<a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
   <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
-  return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location" }) };
+  return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location", ogImage: ogImageFor(loc) }) };
 }
 
 function chainPage(chainKey, locs) {
