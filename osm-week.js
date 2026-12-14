@@ -9,8 +9,8 @@
  * winter") is not baked at all. Those builders bake a mid-March reference week and note it; for
  * a park bathroom that would print March's answer all year, so it stays unknown instead.
  *
- * Sunrise/sunset values stay unknown (solarOk:false): a fixed clock time would be wrong for half
- * the year. A day a rule names but the parser cannot express stays unknown, never closed.
+ * Sunrise/sunset values are not baked to a fixed clock time (it would be wrong for half the
+ * year); they come back as hrs "solar" and the app works out each day's times. A day a rule names but the parser cannot express stays unknown, never closed.
  */
 'use strict';
 const OsmHours = require('./hours-osm.js');
@@ -28,7 +28,7 @@ function isSeasonal(raw){
 function coveredDays(raw){
   const covered = new Set();
   for(const rule of String(raw).split(';').map(s => s.trim()).filter(Boolean)){
-    const m = rule.match(/^([A-Za-z][A-Za-z,\- ]*?)\s+(?=\d|off|closed)/i);
+    const m = rule.match(/^([A-Za-z][A-Za-z,\- ]*?)\s+(?=\d|off|closed|sunrise|sunset|dawn|dusk)/i);
     if(!m){
       if(/^\d/.test(rule) || /^24\/7$/.test(rule)){ for(let d = 0; d < 7; d++) covered.add(d); continue; }
       return null;
@@ -54,13 +54,18 @@ function bakeWeek(raw, lat, lng){
   raw = String(raw || '').trim();
   if(!raw || isSeasonal(raw)) return null;
   const covered = coveredDays(raw);
+  /* Per day: a fixed value if the parser gives one without sun times; "solar" if it needs
+   * sunrise/sunset/dawn/dusk (the app works those out each day for the place's latitude, with
+   * hours-osm.js); "closed" for a day no rule names; otherwise the whole value stays unknown. */
   const out = {};
   for(let i = 0; i < 7; i++){
     const d = new Date(REF_SUNDAY.getTime() + i * 86400000);
-    const v = OsmHours.todayDetail(raw, { date: d, lat, lng, solarOk: false }).value;
-    if(v !== null && v !== undefined) out[DAY_KEYS[d.getUTCDay()]] = v;
-    else if(covered && !covered.has(i)) out[DAY_KEYS[i]] = 'closed';
-    else return null;                           // a named day we can't express -> leave unknown
+    const fixed = OsmHours.todayDetail(raw, { date: d, lat, lng, solarOk: false }).value;
+    if(fixed !== null && fixed !== undefined){ out[DAY_KEYS[i]] = fixed; continue; }
+    const sun = OsmHours.todayDetail(raw, { date: d, lat, lng, solarOk: true }).value;
+    if(sun){ out[DAY_KEYS[i]] = 'solar'; continue; }
+    if(covered && !covered.has(i)){ out[DAY_KEYS[i]] = 'closed'; continue; }
+    return null;                                  // a named day we can't express -> leave unknown
   }
   const vals = DAY_KEYS.map(k => out[k]);
   if(vals.every(v => v === 'closed')) return null;   // "closed" alone is usually a stale tag

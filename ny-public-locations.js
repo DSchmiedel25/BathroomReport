@@ -660,7 +660,7 @@ window.nyPublicLocations = [
 {"n":"Public restroom","lat":42.7585158,"lng":-78.7527501,"addr":"","id":"way__562362005","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"way/562362005"}},
 {"n":"Public restroom","lat":42.7667102,"lng":-76.9838761,"addr":"","id":"node__4944936871","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":"","fee":"free","disposal":true},"wheelchair":"yes","meta":{"srcId":"node/4944936871"}},
 {"n":"Public restroom","lat":42.7669329,"lng":-76.0095739,"addr":"","id":"node__2215171085","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":"","disposal":true},"meta":{"srcId":"node/2215171085"}},
-{"n":"Public restroom","lat":42.7717866,"lng":-73.813908,"addr":"","id":"node__9102538880","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":"08:00-sunset"},"wheelchair":"yes","meta":{"srcId":"node/9102538880"}},
+{"n":"Public restroom","lat":42.7717866,"lng":-73.813908,"addr":"","id":"node__9102538880","hrs":"solar","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":"08:00-sunset"},"wheelchair":"yes","meta":{"srcId":"node/9102538880","hrsSrc":"osm"}},
 {"n":"Public restroom","lat":42.7763977,"lng":-77.8628831,"addr":"3064 Cuylerville Road","id":"way__469468499","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"way/469468499"}},
 {"n":"Public restroom","lat":42.7769468,"lng":-73.8243117,"addr":"","id":"node__1424573204","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/1424573204"}},
 {"n":"Public restroom","lat":42.7841272,"lng":-73.6807581,"addr":"","id":"node__4408331065","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/4408331065"}},

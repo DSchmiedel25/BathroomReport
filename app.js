@@ -3946,7 +3946,9 @@ function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
   const chain = chainFor(loc);
   const raw = (loc.metroInfo && loc.metroInfo.hoursRaw) || '';
-  const hoursLine = raw
+  const hoursLine = (isSolarToday(loc) && formatHrsDisplay(loc))
+    ? `<div class="hours-line">${ico('clock')} ${escapeHtml(formatHrsDisplay(loc))}</div>`
+    : raw
     ? `<div class="hours-line">${ico('clock')} ${escapeHtml(raw)}</div>`
     : `<div class="hours-line">${ico('clock')} Hours unknown — know them? Report hours below.</div>`;
   /* The same community hours flow the pit-stop popup has, not the old "tap Report below"
@@ -4031,7 +4033,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.75.1';
+const BUILD = 'v2.76.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4212,7 +4214,7 @@ function popupHtml(loc, agg, myVote){
     hoursLine = `<div class="status-line ${cls}">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">${word}</span>
-      <span class="status-hours">${hoursPrefix}${hoursText}</span>
+      <span class="status-hours">${hoursPrefix}${hoursText}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : ''}</span>
     </div>`;
   } else {
     hoursLine = `<div class="status-line status-maybe">
@@ -8298,9 +8300,36 @@ const HRS_DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
 function todayHrsString(loc){
   if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length){
     const v = loc.hours[HRS_DAY_KEYS[new Date().getDay()]];
+    if(v === 'solar') return solarHrs(loc, new Date()).value;
     return (v === undefined || v === null) ? null : v;
   }
+  if(loc && loc.hrs === 'solar') return solarHrs(loc, new Date()).value;
   return (loc && loc.hrs != null) ? loc.hrs : null;
+}
+
+/* Sunrise-to-sunset style hours (hrs "solar", from OpenStreetMap text like "sunrise-sunset" or
+ * "08:00-sunset"). The times move every day, so they are worked out for the date and the place's
+ * latitude by hours-osm.js — the same parser the bake uses — and then behave like any other
+ * "HHMM-HHMM" window. Cached per place per day. { value, label } or { value:null } if unavailable. */
+const _solarCache = new Map();
+function isSolarToday(loc){
+  if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length)
+    return loc.hours[HRS_DAY_KEYS[new Date().getDay()]] === 'solar';
+  return !!loc && loc.hrs === 'solar';
+}
+function solarHrs(loc, date){
+  const raw = (loc.metroInfo && loc.metroInfo.hoursRaw) || (loc.meta && loc.meta.opening_hours) || '';
+  if(!raw || !window.OsmHours) return { value: null, label: null };
+  const key = loc.id + '|' + date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
+  let r = _solarCache.get(key);
+  if(!r){
+    try{ r = window.OsmHours.todayDetail(raw, { date, lat: Number(loc.lat), lng: Number(loc.lng), solarOk: true }); }
+    catch(e){ r = null; }
+    r = r && r.value ? r : { value: null, label: null };
+    if(_solarCache.size > 2000) _solarCache.clear();
+    _solarCache.set(key, r);
+  }
+  return r;
 }
 
 /* How far away a location can be before we stop claiming to know whether it's open.
@@ -8372,9 +8401,25 @@ function hasPerDayHours(loc){
   return !!(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length);
 }
 
+/* Hours that were ASSUMED, not read from a source for this place: rest areas the import took as
+ * 24/7 (meta.hrsSrc "assumed_24_7") and stores given their chain's usual hours
+ * (meta.hours_source "chain_default"). They still count for Open now — they are usually right —
+ * but the card and the list say "unconfirmed". An admin fix in FlushPanel clears it. */
+function hoursAssumed(loc){
+  if(!loc || loc._hoursConfirmed) return false;
+  const m = loc.meta || {};
+  return m.hrsSrc === 'assumed_24_7' || m.hours_source === 'chain_default';
+}
+const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hours for this kind of place, not confirmed for this one">Unconfirmed</span>';
+
 function formatHrsDisplay(loc){
   const hrs = todayHrsString(loc);
   if(!hrs) return null;
+  // "Sunrise to sunset · today 7:18 AM – 4:22 PM": the rule, then what it means today.
+  if(isSolarToday(loc)){
+    const d = solarHrs(loc, new Date()), p = String(d.value).split('-').map(n => parseInt(n, 10));
+    return `${d.label || 'Daylight hours'} · today ${formatTime12h(p[0])} – ${formatTime12h(p[1])}`;
+  }
   if(hrs === 'closed') return 'Closed today';
   if(hrs === '24') return 'Open 24 hours';
   const parts = hrs.split('-');
@@ -8437,6 +8482,7 @@ function applyOverrideToLocation(loc, data){
     if(data[f] !== undefined) loc[f] = data[f];
   });
   if(data.hours !== undefined) loc.hours = data.hours;   // per-day hours map ({} clears it)
+  if(data.hrs !== undefined || data.hours !== undefined) loc._hoursConfirmed = true;   // an admin set them
   if(data.locName !== undefined) loc.n = data.locName;   // corrected display name
   let coordsMoved = false;
   if(typeof data.lat === 'number' && typeof data.lng === 'number'){
@@ -9550,8 +9596,9 @@ function isLocationOpenAt(loc, when){
   let hrs = null;
   if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length){
     const v = loc.hours[HRS_DAY_KEYS[when.getDay()]];
-    hrs = (v === undefined || v === null) ? null : v;
-  } else if(loc && loc.hrs != null) hrs = loc.hrs;
+    hrs = v === 'solar' ? solarHrs(loc, when).value : (v === undefined || v === null) ? null : v;
+  } else if(loc && loc.hrs === 'solar') hrs = solarHrs(loc, when).value;
+  else if(loc && loc.hrs != null) hrs = loc.hrs;
   if(!hrs) return null;
   if(hrs === 'closed') return false;
   if(hrs === '24') return true;
@@ -9906,9 +9953,10 @@ function listRowHtml(loc, dist){
      * at all, or we have hours but the location is too far away for the device clock to judge
      * them (see OPEN_NOW_CONFIDENT_MILES). Saying "Hours unavailable" when the hours are right
      * there would be a worse answer than the one this change removes. */
-    const status = open===true ? '🟢 Open'
+    const status = (open===true ? '🟢 Open'
       : open===false ? '🔴 Closed'
-      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unavailable');
+      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unavailable'))
+      + (open !== null && hoursAssumed(loc) ? ' (unconfirmed)' : '');
     /* The chain, which the list never showed.
      *
      * Rows rendered loc.n only — the LOCATION name ("Watervliet Shaker Rd, Colonie"). "Stewart's

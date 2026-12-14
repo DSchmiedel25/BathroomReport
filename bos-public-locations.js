@@ -1,6 +1,6 @@
 window.bosPublicLocations = [
 {"n":"Public restroom","lat":42.2703982,"lng":-71.0860784,"addr":"","id":"way__29552295","hrs":"","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":""},"wheelchair":"yes","meta":{"srcId":"way/29552295"}},
-{"n":"Public restroom","lat":42.3544173,"lng":-71.0801173,"addr":"","id":"way__29609611","hrs":"","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":"sunrise-sunset","fee":"free"},"wheelchair":"yes","meta":{"srcId":"way/29609611"}},
+{"n":"Public restroom","lat":42.3544173,"lng":-71.0801173,"addr":"","id":"way__29609611","hrs":"solar","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":"sunrise-sunset","fee":"free"},"wheelchair":"yes","meta":{"srcId":"way/29609611","hrsSrc":"osm"}},
 {"n":"Public restroom","lat":42.337655,"lng":-71.0123827,"addr":"","id":"way__29660193","hrs":"","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":"","fee":"free"},"meta":{"srcId":"way/29660193"}},
 {"n":"Public restroom","lat":42.3753259,"lng":-71.0307376,"addr":"","id":"way__212122264","hrs":"","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":""},"meta":{"srcId":"way/212122264"}},
 {"n":"Public restroom","lat":42.2785271,"lng":-71.0522486,"addr":"","id":"way__212122996","hrs":"","chain":"bosPublic","metroInfo":{"access":"public","hoursRaw":""},"meta":{"srcId":"way/212122996"}},
