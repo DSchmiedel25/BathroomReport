@@ -437,6 +437,60 @@ ${body}
 </html>`;
 }
 
+/* ============================================================
+ * NEARBY  — the other bathrooms around each page
+ *
+ * A search visitor who lands on one store page and finds it closed, unrated or out of the way
+ * had nowhere to go but back to Google. Each page now lists the closest other places that have
+ * pages (any chain), with distance and rating. Two jobs: the visitor gets a next option, and
+ * every page links to its neighbours, which is how a crawler finds the 18k+ pages that the
+ * chain index alone buries several clicks deep.
+ *
+ * Built once per run with a quarter-degree grid, so 75k pages cost a few seconds, not O(n²).
+ * ==========================================================*/
+const NEARBY_COUNT = 6;
+const NEARBY_MAX_MI = 15;
+let NEARBY_GRID = null;
+function milesBetween(a, b) {
+  const R = 3958.8, toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const gridKey = (la, ln) => la + "," + ln;
+function buildNearbyGrid(locations) {
+  NEARBY_GRID = new Map();
+  for (const l of locations) {
+    const k = gridKey(Math.floor(l.lat * 4), Math.floor(l.lng * 4));
+    (NEARBY_GRID.get(k) || NEARBY_GRID.set(k, []).get(k)).push(l);
+  }
+}
+function nearbyFor(loc) {
+  if (!NEARBY_GRID) return [];
+  const la = Math.floor(loc.lat * 4), ln = Math.floor(loc.lng * 4);
+  const out = [];
+  // 15 miles is under one cell (17 mi) of latitude; two cells each way also covers longitude
+  // up to ~45°N, and the distance cap below keeps the answer exact either way.
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+    for (const o of NEARBY_GRID.get(gridKey(la + i, ln + j)) || []) {
+      if (o.id === loc.id) continue;
+      const d = milesBetween(loc, o);
+      if (d <= NEARBY_MAX_MI) out.push({ o, d });
+    }
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, NEARBY_COUNT);
+}
+function nearbyHtml(loc) {
+  const near = nearbyFor(loc);
+  if (!near.length) return "";
+  const items = near.map(({ o, d }) => {
+    const r = o.rating != null && o.ratingCount > 0 ? `${o.rating.toFixed(1)}★ ${ratingLabel(o.rating)}` : "Not yet rated";
+    const where = o.street || o.city || "";
+    return `<li><a href="${esc(locUrl(o))}">${esc(o.chain)}<small>${esc(where)} · ${d < 0.1 ? "next door" : d.toFixed(1) + " mi"} · ${esc(r)}</small></a></li>`;
+  }).join("");
+  return `<h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid">${items}</ul>`;
+}
+
 function locationPage(loc) {
   const url = locUrl(loc);
   const addr = fullAddress(loc);
@@ -464,6 +518,7 @@ ${loc.amenities.length ? `<div class="card"><p class="eyebrow" style="margin-top
   <ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
 <a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Open in ${esc(CONFIG.siteName)} →</a>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
+${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${loc.ratingCount > 0 ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
   <a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
   <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
@@ -604,6 +659,7 @@ async function main() {
 
   // Clean ONLY our own section; never touch the rest of the repo.
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
+  buildNearbyGrid(locations);
 
   const urls = [];
   for (const loc of locations) {
@@ -625,6 +681,20 @@ async function main() {
   writeFile(path.join(relFromUrl(home.url), "index.html"), home.html);
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
+
+  /* SHARE INDEX — id -> page path, so the app's Share button can send a guide URL.
+   *
+   * A shared ?loc= link previews as the generic site card in Messages; a guide page previews
+   * with the place's own name, town and rating (its og: tags). The app can't work the slug out
+   * itself — collisions are resolved against the whole dataset (assignLocationSlugs) — so it is
+   * looked up here. Sharded by a tiny hash of the id so the app fetches ~1/64th (a few KB
+   * gzipped) when a place is opened, never the whole map. KEEP shareShard() IN STEP WITH
+   * guideShareShard() IN app.js. */
+  const SHARE_SHARDS = 64;
+  const shareShard = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SHARE_SHARDS; };
+  const shards = Array.from({ length: SHARE_SHARDS }, () => ({}));
+  for (const l of locations) shards[shareShard(l.id)][l.id] = `${chainSlug(l)}/${locSlug(l)}`;
+  shards.forEach((m, i) => writeFile(`${CONFIG.sectionPath}/share/${String(i).padStart(2, "0")}.json`, JSON.stringify(m)));
 
   // The guide's own sitemap lives in its own file. We deliberately do NOT write
   // the root sitemap.xml — the app already ships one (the homepage entry), and

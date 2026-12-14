@@ -3852,7 +3852,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.65.0';
+const BUILD = 'v2.66.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4205,6 +4205,7 @@ function buildNavUrl(app, lat, lng){
  * web link in a new tab. */
 function openNav(app, lat, lng, locId){
   if(locId) noteVisitCheck(locId);
+  window.__navOpenedAt = Date.now();   // the install suggestion waits for them to come back
   const walking = travelMode === 'foot';
   const web = buildNavUrl(app, lat, lng);
   const ua = navigator.userAgent || '';
@@ -4376,26 +4377,80 @@ async function shareRatingCard(){
   track('share', { method:'rating_card_download', chain: card.name, loc_id: card.locId });
 }
 
+/* ---------- Share: send the place's guide page, not the bare map link ----------
+ * A ?loc= link previews in Messages/WhatsApp as the generic site card. The place's /guide/ page
+ * carries its own og: title and description ("Stewart's Shops Bathroom — Harrisville, NY",
+ * rating, amenities), so that is what gets shared when the place has one. The page's
+ * "Open in Bathroom Report" button takes the friend to the pin.
+ *
+ * The page path can't be computed here (slug collisions are resolved over the whole dataset),
+ * so generate-static-pages.js publishes guide/share/NN.json: id -> path, in 64 shards. The shard
+ * is fetched when the popup opens, so it's already in hand when Share is tapped — iOS cancels a
+ * share sheet opened after an await on the network. No page (public restrooms, new places) or
+ * shard not loaded yet: the map link, exactly as before.
+ *
+ * Every shared link carries utm_source=share, so shares show up as their own source in GA4
+ * instead of being folded into "(direct)". */
+const GUIDE_SHARE_SHARDS = 64;
+const _guideShareShards = {};   // shard number -> { map } once loaded, or a pending Promise
+// KEEP IN STEP WITH shareShard() IN generate-static-pages.js.
+function guideShareShard(id){
+  let h = 0;
+  for(const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % GUIDE_SHARE_SHARDS;
+}
+function prefetchGuideShare(id){
+  const n = guideShareShard(id);
+  if(_guideShareShards[n]) return;
+  _guideShareShards[n] = fetch(`guide/share/${String(n).padStart(2, '0')}.json`)
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}))
+    .then(map => { _guideShareShards[n] = { map }; });
+}
+function guidePathFor(id){
+  const entry = _guideShareShards[guideShareShard(id)];
+  return entry && entry.map ? entry.map[id] || null : null;
+}
+function shareLinkFor(loc){
+  const path = guidePathFor(loc.id);
+  const tag = 'utm_source=share&utm_medium=app_share';
+  return path
+    ? { url: `${location.origin}/guide/${path}/?${tag}`, kind: 'guide' }
+    : { url: `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}&${tag}`, kind: 'map' };
+}
+// One line a person would actually send: what it is, where, and the one fact that matters.
+function shareTextFor(loc){
+  // The chain's name, not loc.n — for most stores loc.n is the branch ("Albany Shaker Rd").
+  const chain = CHAIN_REGISTRY[loc.chain] && CHAIN_REGISTRY[loc.chain].name;
+  const name = chain || loc.n || 'a public restroom';
+  const street = loc.addr ? String(loc.addr).split(',')[0] : (loc.n && loc.n !== name ? loc.n : '');
+  const where = street ? `, ${street}` : '';
+  const agg = ratingsCache[loc.id];
+  const rated = agg && agg.bathroomCount > 0 ? ` — bathroom rated ${(agg.bathroomSum / agg.bathroomCount).toFixed(1)}/5` : '';
+  return `Bathroom at ${name}${where}${rated}`;
+}
+
 function attachShareHandler(loc){
   const btn = document.querySelector(`.popup-inner[data-locid="${loc.id}"] .share-btn`);
   if(!btn) return;
+  prefetchGuideShare(loc.id);
   const newBtn = btn.cloneNode(true); // avoid stacking duplicate listeners across reopens
   btn.parentNode.replaceChild(newBtn, btn);
   newBtn.addEventListener('click', async () => {
-    const url = newBtn.dataset.shareurl;
     const name = newBtn.dataset.sharename;
+    const { url, kind } = shareLinkFor(loc);
     if(navigator.share){
       try{
-        await navigator.share({ title: `${name} — BathroomReport`, url });
+        await navigator.share({ title: 'Bathroom Report', text: shareTextFor(loc), url });
         /* Only after the sheet resolves. A rejected promise means they backed out, and counting
          * that as a share would make the number meaningless. iOS does not tell us which app they
          * picked, so `method` is as granular as this can get. */
-        track('share', { method: 'native', chain: name, loc_id: loc.id });
+        track('share', { method: 'native', chain: name, loc_id: loc.id, link: kind });
       }catch(e){ /* user cancelled the share sheet — no action needed */ }
     } else if(navigator.clipboard){
       try{
         await navigator.clipboard.writeText(url);
-        track('share', { method: 'clipboard', chain: name, loc_id: loc.id });
+        track('share', { method: 'clipboard', chain: name, loc_id: loc.id, link: kind });
         /* innerHTML, not textContent: the button now holds an <svg> and a label, and assigning
          * textContent would delete both and leave a bare glyph where the control had been. */
         const restore = newBtn.innerHTML;
@@ -10940,47 +10995,113 @@ missingInput.addEventListener('keydown', (e) => {
 });
 
 // "Add to Home Screen" suggestion — one-tap install where the browser allows it,
-// platform instructions where it doesn't (iOS has no install API), shown once.
+// platform instructions where it doesn't (iOS has no install API).
+/* WHEN it appears is the whole game. It used to slide up 1.5 s into every first visit — before
+ * the person had found anything — and a single tap on ✕ hid it forever. Asking for a home-screen
+ * spot before the app has earned one gets a reflexive no, and that no was permanent.
+ *
+ * Now it waits for a moment the app just proved itself:
+ *   - back in the app after opening directions (they went; it worked)
+ *   - on load, from the second visit on (they came back on their own)
+ * ✕ snoozes it for INSTALL_SNOOZE_DAYS; after INSTALL_MAX_DISMISSALS it never shows again.
+ * Never more than once per visit. Each step is tracked (install_prompt) so the funnel shows
+ * whether the moment converts. */
+var maybeShowInstall = function(){};
 (function(){
   const isStandalone = window.navigator.standalone === true ||
     window.matchMedia('(display-mode: standalone)').matches;
-  const alreadyDismissed = localStorage.getItem('hideInstallBanner') === '1';
+  const INSTALL_SNOOZE_DAYS = 14;
+  const INSTALL_MAX_DISMISSALS = 3;
+  const get = (k) => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const set = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
 
-  // Capture the browser's install offer even before the banner logic runs — Chrome fires
-  // beforeinstallprompt exactly once, early, and only over HTTPS with a valid manifest+SW.
-  // Holding the event lets our own Install button trigger the native dialog on tap.
+  // Old builds stored a permanent dismissal; honour it as one dismissal, not a lifetime ban.
+  if(get('hideInstallBanner') === '1' && !get('br_install_dismissals')){
+    set('br_install_dismissals', '1');
+    set('br_install_snooze_until', String(Date.now() + INSTALL_SNOOZE_DAYS * 864e5));
+  }
+  const installed = () => get('br_install_done') === '1';
+  const blocked = () => isStandalone || installed()
+    || Number(get('br_install_dismissals') || 0) >= INSTALL_MAX_DISMISSALS
+    || Date.now() < Number(get('br_install_snooze_until') || 0);
+
+  // Count visits once per browser session, for the "came back on their own" trigger.
+  let visits = Number(get('br_visits') || 0);
+  try{
+    if(!sessionStorage.getItem('br_visit_counted')){
+      sessionStorage.setItem('br_visit_counted', '1');
+      visits += 1;
+      set('br_visits', String(visits));
+    }
+  }catch(e){}
+
+  // Capture the browser's install offer — Chrome fires beforeinstallprompt exactly once, early,
+  // and only over HTTPS with a valid manifest+SW. Holding it lets our Install button open the
+  // native dialog on tap.
   let deferredInstall = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();                       // keep Chrome's mini-infobar from double-prompting
     deferredInstall = e;
-    if(isStandalone || alreadyDismissed) return;
     const btn = document.getElementById('installNow');
     const msgEl = document.getElementById('installMsg');
     if(btn){
       btn.hidden = false;
-      if(msgEl) msgEl.innerHTML = 'Get <b>Bathroom Report</b> as an app — one tap, no store.';
+      if(msgEl) msgEl.innerHTML = 'Keep <b>Bathroom Report</b> one tap away — install it, no app store.';
     }
   });
+  window.addEventListener('appinstalled', () => {
+    set('br_install_done', '1');
+    document.getElementById('installBanner')?.classList.remove('show');
+    track('install_prompt', { action: 'installed' });
+  });
 
-  if(isStandalone || alreadyDismissed) return;
+  if(isStandalone) return;
 
   const ua = navigator.userAgent || '';
   const isIOS = /iPad|iPhone|iPod/.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
   const isAndroid = /Android/.test(ua);
-
   const msgEl = document.getElementById('installMsg');
-  if(isIOS){
-    msgEl.innerHTML = 'Add this to your <b>Home Screen</b>: tap the Share icon (⬆️ box with arrow) at the bottom of Safari, then tap <b>"Add to Home Screen."</b>';
-  } else if(isAndroid){
-    msgEl.innerHTML = 'Add this to your <b>Home Screen</b>: tap the ⋮ menu (top-right in Chrome), then tap <b>"Add to Home screen"</b> or <b>"Install app."</b>';
-  } else {
-    msgEl.innerHTML = 'On your phone, look for <b>"Add to Home Screen"</b> or <b>"Install"</b> in your browser\'s menu for one-tap access next time.';
+  if(msgEl){
+    if(isIOS){
+      msgEl.innerHTML = 'Keep this one tap away: tap the Share icon (⬆️ box with arrow) in Safari, then <b>"Add to Home Screen."</b>';
+    } else if(isAndroid){
+      msgEl.innerHTML = 'Keep this one tap away: tap the ⋮ menu in Chrome, then <b>"Add to Home screen"</b> or <b>"Install app."</b>';
+    } else {
+      msgEl.innerHTML = 'On your phone, choose <b>"Add to Home Screen"</b> or <b>"Install"</b> in the browser menu for one-tap access next time.';
+    }
   }
 
-  setTimeout(() => {
-    document.getElementById('installBanner').classList.add('show');
-  }, 1500);
+  let shownThisVisit = false;
+  let currentReason = '';
+  maybeShowInstall = function(reason, tries){
+    if(shownThisVisit || blocked()) return;
+    /* Never on top of something the person is dealing with — the first-visit location card, the
+     * list sheet (it sits where the banner does), the visit/rate/support prompts. Wait and try
+     * again a few times; if they're still busy, the next good moment will come. */
+    if(document.querySelector('#onboardingOverlay.show, .overlay.show, #visitCheck.show, #supportAsk.show, #rateLater.show')
+       || document.getElementById('listViewPanel')?.classList.contains('show')){
+      if((tries || 0) < 3) setTimeout(() => maybeShowInstall(reason, (tries || 0) + 1), 6000);
+      return;
+    }
+    shownThisVisit = true;
+    currentReason = reason;
+    document.getElementById('installBanner')?.classList.add('show');
+    track('install_prompt', { action: 'shown', reason });
+  };
+
+  // Came back on their own: offer it once the map has settled.
+  if(visits >= 2) setTimeout(() => maybeShowInstall('return_visit'), 4000);
+
+  // Back from the maps app after directions.
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState !== 'visible') return;
+    const at = Number(window.__navOpenedAt || 0);
+    if(at && Date.now() - at < 3 * 3600e3){
+      window.__navOpenedAt = 0;
+      setTimeout(() => maybeShowInstall('after_directions'), 1200);
+    }
+  });
 
   document.getElementById('installNow')?.addEventListener('click', async () => {
     if(!deferredInstall) return;
@@ -10988,13 +11109,15 @@ missingInput.addEventListener('keydown', (e) => {
     const choice = await deferredInstall.userChoice;
     deferredInstall = null;                   // the event is single-use
     document.getElementById('installBanner').classList.remove('show');
-    // Accepted: the app is installing — never show the banner again. Dismissed the native
-    // dialog: keep our banner eligible for a future visit rather than nagging now.
-    if(choice && choice.outcome === 'accepted') localStorage.setItem('hideInstallBanner', '1');
+    track('install_prompt', { action: choice && choice.outcome === 'accepted' ? 'accepted' : 'native_dismissed', reason: currentReason });
+    if(choice && choice.outcome === 'accepted') set('br_install_done', '1');
   });
 
-  document.getElementById('installClose').addEventListener('click', () => {
+  document.getElementById('installClose')?.addEventListener('click', () => {
     document.getElementById('installBanner').classList.remove('show');
-    localStorage.setItem('hideInstallBanner', '1');
+    const n = Number(get('br_install_dismissals') || 0) + 1;
+    set('br_install_dismissals', String(n));
+    set('br_install_snooze_until', String(Date.now() + INSTALL_SNOOZE_DAYS * 864e5));
+    track('install_prompt', { action: 'dismissed', reason: currentReason, times: n });
   });
 })();

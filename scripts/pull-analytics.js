@@ -198,8 +198,11 @@ async function pullGA4(token, propertyId) {
     orderBys: [{ metric: { metricName: "eventCount" }, desc: true }],
     limit: 60,
   });
+  // v2.66: install_prompt (shown/dismissed/accepted/installed), page_404 (dead URLs still
+  // being visited), list_range and my_reports — so the growth changes can be judged.
   const KEEP = new Set(["sign_up", "login", "share", "shop_click", "guide_cta_click",
-    "deeplink_open", "rating_submit", "bathroom_now"]);
+    "deeplink_open", "rating_submit", "bathroom_now",
+    "install_prompt", "page_404", "list_range", "my_reports"]);
   out.events = {};
   for (const r of rows(events)) if (KEEP.has(r.dims[0])) out.events[r.dims[0]] = r.mets[0];
 
