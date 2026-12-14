@@ -520,7 +520,7 @@ ${loc.amenities.length ? `<div class="card"><p class="eyebrow" style="margin-top
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 ${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${loc.ratingCount > 0 ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
-  <a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
+  ${(() => { const h = cityHubFor(loc); return h ? `<a href="${esc(h.url)}">All restrooms in ${esc(h.name)}</a> &middot; ` : ""; })()}<a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
   <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location" }) };
 }
@@ -548,6 +548,102 @@ ${sections}<div class="foot"><a href="${esc(homeUrl())}">← All chains</a></div
   return { url, html: shell({ title, desc, canonical: url, body, chain, pageType: "chain" }) };
 }
 
+/* ============================================================
+ * PLACES  — city and state hubs: /guide/places/ny/ and /guide/places/ny/schenectady/
+ *
+ * People search "public restrooms in Schenectady", not "Stewart's Shops bathroom 81 State Rte
+ * 3". The per-store pages answer a question almost nobody types; a city page answers the one
+ * they do, with every chain in town on one page. It is also the page most worth linking to:
+ * each store page links up to its city, each city to its state, the guide home to every state.
+ *
+ * A city gets a page only with PLACES_MIN_PER_CITY or more places, so no hub is a one-line page.
+ * The "places" folder can't collide with a chain: chain folders come from *-locations.js names.
+ * ==========================================================*/
+const PLACES_MIN_PER_CITY = 2;
+const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",
+  DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",
+  IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",
+  MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",
+  NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",
+  OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",
+  UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+// "SCHENECTADY" and "schenectady" are the same town; show it the way a person writes it.
+const cityDisplay = (c) => /[a-z]/.test(c) ? c.trim() : c.trim().toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
+const placeState = (l) => String(l.state || "").trim().toUpperCase();
+const placesStateUrl = (st) => `${S()}/places/${st.toLowerCase()}/`;
+const placesCityUrl = (st, city) => `${S()}/places/${st.toLowerCase()}/${slugify(city)}/`;
+let PLACES = null;   // state -> Map(citySlug -> { name, locs })
+function buildPlaces(locations) {
+  const byState = new Map();
+  for (const l of locations) {
+    const st = placeState(l);
+    if (!STATE_NAMES[st] || !l.city) continue;
+    const key = slugify(l.city);
+    if (!key) continue;
+    if (!byState.has(st)) byState.set(st, new Map());
+    const cities = byState.get(st);
+    if (!cities.has(key)) cities.set(key, { name: cityDisplay(l.city), locs: [] });
+    cities.get(key).locs.push(l);
+  }
+  for (const cities of byState.values())
+    for (const [k, c] of cities) if (c.locs.length < PLACES_MIN_PER_CITY) cities.delete(k);
+  for (const [st, cities] of byState) if (!cities.size) byState.delete(st);
+  PLACES = byState;
+}
+// The city hub a store page should link up to, if its city has one.
+function cityHubFor(loc) {
+  const st = placeState(loc);
+  const c = PLACES && PLACES.get(st) && PLACES.get(st).get(slugify(loc.city || ""));
+  return c ? { url: placesCityUrl(st, c.name), name: c.name, st } : null;
+}
+const byRatingThenName = (a, b) =>
+  ((b.ratingCount > 0 ? b.rating : -1) - (a.ratingCount > 0 ? a.rating : -1)) ||
+  String(a.chain).localeCompare(String(b.chain)) || String(a.street).localeCompare(String(b.street));
+function cityPage(st, city) {
+  const url = placesCityUrl(st, city.name);
+  const locs = [...city.locs].sort(byRatingThenName);
+  const rated = locs.filter((l) => l.ratingCount > 0);
+  const chains = [...new Set(locs.map((l) => l.chain))].sort();
+  const where = `${city.name}, ${st}`;
+  const title = `Public Restrooms in ${where} — ${locs.length} Places Rated | ${CONFIG.siteName}`;
+  const desc = `${locs.length} places with restrooms in ${where}: ${chains.slice(0, 4).join(", ")}${chains.length > 4 ? " and more" : ""}.` +
+    (rated.length ? ` ${rated.length} rated by people who stopped.` : " See hours, amenities and status, and add the first rating.");
+  const items = locs.map((l) => {
+    const r = l.ratingCount > 0 ? `${l.rating.toFixed(1)}★ ${ratingLabel(l.rating)}` : "Not yet rated";
+    return `<li><a href="${esc(locUrl(l))}">${esc(l.chain)}<small>${esc(l.street || where)} · ${esc(r)}</small></a></li>`;
+  }).join("");
+  const body = `<p class="eyebrow"><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a> · Public restrooms</p>
+<h1>Public Restrooms in ${esc(where)}</h1>
+<p class="addr">${locs.length} places with restrooms${chains.length > 1 ? ` across ${chains.length} chains and public sites` : ""}${rated.length ? ` · ${rated.length} rated` : ""}. Best-rated first.</p>
+<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
+<ul class="grid">${items}</ul>
+<div class="foot"><a href="${esc(placesStateUrl(st))}">More cities in ${esc(STATE_NAMES[st])}</a> &middot; <a href="${esc(homeUrl())}">All chains</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "city" }) };
+}
+function statePage(st, cities) {
+  const url = placesStateUrl(st);
+  const list = [...cities.values()].sort((a, b) => b.locs.length - a.locs.length || a.name.localeCompare(b.name));
+  const total = list.reduce((n, c) => n + c.locs.length, 0);
+  const title = `Public Restrooms in ${STATE_NAMES[st]} by City | ${CONFIG.siteName}`;
+  const desc = `Clean public restrooms in ${list.length} ${STATE_NAMES[st]} cities and towns — ${total} places rated and mapped by travelers.`;
+  const items = list.sort((a, b) => a.name.localeCompare(b.name)).map((c) =>
+    `<li><a href="${esc(placesCityUrl(st, c.name))}">${esc(c.name)}<small>${c.locs.length} places</small></a></li>`).join("");
+  const body = `<p class="eyebrow"><a href="${esc(homeUrl())}">Guide</a> · ${esc(STATE_NAMES[st])}</p>
+<h1>Public Restrooms in ${esc(STATE_NAMES[st])}</h1>
+<p class="addr">${total} places in ${list.length} cities and towns. Pick a town to see every restroom there, best-rated first.</p>
+<ul class="grid">${items}</ul>
+<div class="foot"><a href="${esc(homeUrl())}">← All states and chains</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "state" }) };
+}
+
+function statesHtml() {
+  if (!PLACES || !PLACES.size) return "";
+  const items = [...PLACES.keys()].sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map((st) => {
+    const n = [...PLACES.get(st).values()].reduce((k, c) => k + c.locs.length, 0);
+    return `<li><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}<small>${n} places</small></a></li>`;
+  }).join("");
+  return `<h2 class="cityhdr">By state</h2><ul class="grid">${items}</ul>`;
+}
 function homePage(counts) {
   const url = homeUrl();
   const title = `${CONFIG.siteName} — ${CONFIG.siteTagline}`;
@@ -557,7 +653,7 @@ function homePage(counts) {
   const body = `<p class="eyebrow">${esc(CONFIG.siteName)}</p><h1>${esc(CONFIG.siteTagline)}</h1>
 <p class="addr">Browse by chain, or open the live map to find the nearest clean stop.</p>
 <a class="cta" href="${esc(CONFIG.appUrl)}/">Open the live map →</a>
-<h2 class="cityhdr">Chains</h2><ul class="grid">${links}</ul>`;
+<h2 class="cityhdr">Chains</h2><ul class="grid">${links}</ul>${statesHtml()}`;
   return { url, html: shell({ title, desc, canonical: url, body, pageType: "home" }) };
 }
 
@@ -660,6 +756,7 @@ async function main() {
   // Clean ONLY our own section; never touch the rest of the repo.
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
   buildNearbyGrid(locations);
+  buildPlaces(locations);
 
   const urls = [];
   for (const loc of locations) {
@@ -673,6 +770,20 @@ async function main() {
     writeFile(path.join(relFromUrl(url), "index.html"), html);
     urls.push(url);
   }
+  const placesUrls = [];   // own sitemap, so Search Console reports their indexing separately
+  let cityPages = 0;
+  for (const [st, cities] of PLACES) {
+    const sp = statePage(st, cities);
+    writeFile(path.join(relFromUrl(sp.url), "index.html"), sp.html);
+    placesUrls.push(sp.url);
+    for (const c of cities.values()) {
+      const cp = cityPage(st, c);
+      writeFile(path.join(relFromUrl(cp.url), "index.html"), cp.html);
+      placesUrls.push(cp.url);
+      cityPages++;
+    }
+  }
+  console.log(`Places: ${PLACES.size} state pages, ${cityPages} city pages`);
   // slug -> {slug, name, count}, sorted by display name for the home page list
   const counts = Object.entries(byChain)
     .map(([slugKey, l]) => ({ slug: slugKey, name: l[0].chain, count: l.length }))
@@ -700,16 +811,30 @@ async function main() {
   // the root sitemap.xml — the app already ships one (the homepage entry), and
   // overwriting it would drop that. Instead we publish a sitemap INDEX that points
   // at both, which is the supported way to combine them.
-  writeFile(`${CONFIG.sectionPath}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
+  /* A sitemap file may hold at most 50,000 URLs. The guide passed 41k and keeps growing, so
+   * store and chain pages are written in chunks of SITEMAP_CHUNK (guide/sitemap.xml keeps its
+   * published name for the first), and the city/state hubs get guide/sitemap-places.xml of their
+   * own. Split this way, Search Console shows indexing for hubs and store pages separately —
+   * which is exactly the number that says whether the guide is working. */
+  const SITEMAP_CHUNK = 40000;
+  const urlset = (list) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
-</urlset>`);
+${list.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
+</urlset>`;
+  const sitemapFiles = [];
+  for (let i = 0; i * SITEMAP_CHUNK < urls.length; i++) {
+    const name = i === 0 ? "sitemap.xml" : `sitemap-${i + 1}.xml`;
+    writeFile(`${CONFIG.sectionPath}/${name}`, urlset(urls.slice(i * SITEMAP_CHUNK, (i + 1) * SITEMAP_CHUNK)));
+    sitemapFiles.push(name);
+  }
+  writeFile(`${CONFIG.sectionPath}/sitemap-places.xml`, urlset(placesUrls));
+  sitemapFiles.push("sitemap-places.xml");
 
   const today = new Date().toISOString().slice(0, 10);
   writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${esc(CONFIG.baseUrl)}/sitemap.xml</loc></sitemap>
-  <sitemap><loc>${esc(S())}/sitemap.xml</loc><lastmod>${today}</lastmod></sitemap>
+${sitemapFiles.map((f) => `  <sitemap><loc>${esc(S())}/${f}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n")}
 </sitemapindex>`);
 
   writeFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${CONFIG.baseUrl}/sitemap-index.xml\n`);

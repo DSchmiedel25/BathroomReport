@@ -1267,6 +1267,8 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 
 .ss-foot{text-align:center;font-size:var(--ss-t-micro);color:var(--ss-ink3);
   line-height:1.7;padding:var(--ss-s5) var(--ss-s3) 0}
+/* The guide link: a real <a> so crawlers reach /guide/ from the home page. Padded to a 44px tap row. */
+.ss-foot a[href="/guide/"]{display:inline-block;padding:12px 4px;color:var(--ss-ink2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ss-foot .d-count{display:block;color:var(--ss-ink2);font-weight:700;margin-bottom:var(--ss-s1)}
 .ss-foot .d-count-breakdown{display:block;font-weight:400;margin-top:var(--ss-s1)}
 @media (min-width:560px){ .ss-body{max-width:460px;margin:0 auto;width:100%} }
