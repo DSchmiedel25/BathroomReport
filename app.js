@@ -3946,7 +3946,7 @@ function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
   const chain = chainFor(loc);
   const raw = (loc.metroInfo && loc.metroInfo.hoursRaw) || '';
-  const hoursLine = (isSolarToday(loc) && formatHrsDisplay(loc))
+  const hoursLine = ((isSolarToday(loc) || loc.hrs === 'season') && formatHrsDisplay(loc))
     ? `<div class="hours-line">${ico('clock')} ${escapeHtml(formatHrsDisplay(loc))}</div>`
     : raw
     ? `<div class="hours-line">${ico('clock')} ${escapeHtml(raw)}</div>`
@@ -4033,7 +4033,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.76.0';
+const BUILD = 'v2.76.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8304,6 +8304,7 @@ function todayHrsString(loc){
     return (v === undefined || v === null) ? null : v;
   }
   if(loc && loc.hrs === 'solar') return solarHrs(loc, new Date()).value;
+  if(loc && loc.hrs === 'season') return seasonHrs(loc, new Date()).value;
   return (loc && loc.hrs != null) ? loc.hrs : null;
 }
 
@@ -8311,6 +8312,23 @@ function todayHrsString(loc){
  * "08:00-sunset"). The times move every day, so they are worked out for the date and the place's
  * latitude by hours-osm.js — the same parser the bake uses — and then behave like any other
  * "HHMM-HHMM" window. Cached per place per day. { value, label } or { value:null } if unavailable. */
+/* Seasonal hours (hrs "season"): read from the OpenStreetMap text for the actual date. A date no
+ * rule covers is closed (the bake only marks values the parser fully understands — osm-week.js),
+ * so out of season this returns "closed" with the date it reopens. */
+function seasonHrs(loc, date){
+  const r = solarHrs(loc, date);
+  if(r.value) return r;
+  return { value: 'closed', label: null, outOfSeason: true };
+}
+function seasonReopens(loc){
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  for(let i = 1; i <= 366; i++){
+    d.setDate(d.getDate() + 1);
+    const v = solarHrs(loc, d).value;
+    if(v && v !== 'closed') return { days: i, label: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+  }
+  return null;
+}
 const _solarCache = new Map();
 function isSolarToday(loc){
   if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length)
@@ -8416,8 +8434,23 @@ function formatHrsDisplay(loc){
   const hrs = todayHrsString(loc);
   if(!hrs) return null;
   // "Sunrise to sunset · today 7:18 AM – 4:22 PM": the rule, then what it means today.
+  if(loc.hrs === 'season'){
+    const t = seasonHrs(loc, new Date());
+    if(t.value === 'closed'){
+      // Closed for more than a week ahead (out of season, or an explicit "Oct-May off") reads as a season.
+      const back = seasonReopens(loc);
+      if(t.outOfSeason || !back || back.days > 7) return 'Closed for the season' + (back ? ' · reopens ' + back.label : '');
+      return 'Closed today · seasonal hours';
+    }
+    if(t.value === '24') return 'Open 24 hours · seasonal hours';
+    // Sun times are worked out on the phone's clock; far from the place, say the rule, not times.
+    if(t.label && !openNowConfident(loc)) return t.label + ' · seasonal hours';
+    const q = String(t.value).split('-').map(n => parseInt(n, 10));
+    return `${t.label ? t.label + ' · today ' : ''}${formatTime12h(q[0])} – ${formatTime12h(q[1])} · seasonal hours`;
+  }
   if(isSolarToday(loc)){
     const d = solarHrs(loc, new Date()), p = String(d.value).split('-').map(n => parseInt(n, 10));
+    if(!openNowConfident(loc)) return d.label || 'Daylight hours';   // phone clock too far away for times
     return `${d.label || 'Daylight hours'} · today ${formatTime12h(p[0])} – ${formatTime12h(p[1])}`;
   }
   if(hrs === 'closed') return 'Closed today';
@@ -9598,6 +9631,7 @@ function isLocationOpenAt(loc, when){
     const v = loc.hours[HRS_DAY_KEYS[when.getDay()]];
     hrs = v === 'solar' ? solarHrs(loc, when).value : (v === undefined || v === null) ? null : v;
   } else if(loc && loc.hrs === 'solar') hrs = solarHrs(loc, when).value;
+  else if(loc && loc.hrs === 'season') hrs = seasonHrs(loc, when).value;
   else if(loc && loc.hrs != null) hrs = loc.hrs;
   if(!hrs) return null;
   if(hrs === 'closed') return false;

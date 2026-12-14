@@ -5,9 +5,9 @@
  *     -> { hrs: '', hours: { mon:'0800-1700', ..., sat:'closed', sun:'closed' }, ... }
  *
  * The same rules build-dunkin.js and build-starbucks.js use (they keep their own copies), with
- * one addition for public restrooms: a SEASONAL value ("Apr-Oct 08:00-20:00", "closed in
- * winter") is not baked at all. Those builders bake a mid-March reference week and note it; for
- * a park bathroom that would print March's answer all year, so it stays unknown instead.
+ * one difference for public restrooms: a SEASONAL value is not baked to one week (those builders
+ * bake mid-March and note it — a park bathroom would show March's answer all year). It comes back
+ * as hrs "season" and the app reads it for the real date; see seasonalYear().
  *
  * Sunrise/sunset values are not baked to a fixed clock time (it would be wrong for half the
  * year); they come back as hrs "solar" and the app works out each day's times. A day a rule names but the parser cannot express stays unknown, never closed.
@@ -52,7 +52,8 @@ function coveredDays(raw){
  * half a week is the kind of guess the app promises not to make. */
 function bakeWeek(raw, lat, lng){
   raw = String(raw || '').trim();
-  if(!raw || isSeasonal(raw)) return null;
+  if(!raw) return null;
+  if(isSeasonal(raw)) return seasonalYear(raw, lat, lng);
   const covered = coveredDays(raw);
   /* Per day: a fixed value if the parser gives one without sun times; "solar" if it needs
    * sunrise/sunset/dawn/dusk (the app works those out each day for the place's latitude, with
@@ -71,6 +72,30 @@ function bakeWeek(raw, lat, lng){
   if(vals.every(v => v === 'closed')) return null;   // "closed" alone is usually a stale tag
   const uniform = vals.every(v => v === vals[0]);
   return uniform ? { hrs: vals[0], hours: null } : { hrs: '', hours: out };
+}
+
+/* Seasonal values ("Apr-Oct 08:00-20:00", "Mo-Su 08:00-20:00; Nov-Mar off").
+ *
+ * Nothing fixed is stored: hrs "season" tells the app to read the raw text for the actual date
+ * (hours-osm.js). In OpenStreetMap's opening_hours a date no rule covers is CLOSED, so out of
+ * season the app says "Closed for the season" and when it reopens.
+ *
+ * That reading is only safe when the parser understands the value completely, because the parser
+ * also returns "nothing" for a day it could not express. So it is used only when:
+ *   - the value has no split windows ("08:00-12:00,13:00-17:00") — the main cause of a day the
+ *     parser can name but not express;
+ *   - no free text, holidays (PH/SH) or "unknown";
+ *   - and at least one day of the year comes out open.
+ * Otherwise the place stays unknown. */
+function seasonalYear(raw, lat, lng){
+  if(/"|\bPH\b|\bSH\b|unknown|\d\s*,\s*\d|-\d{1,2}:\d{2}\s*,/i.test(raw)) return null;
+  let open = 0;
+  for(let i = 0; i < 365; i += 3){
+    const d = new Date(Date.UTC(2026, 0, 1, 12) + i * 86400000);
+    const v = OsmHours.todayDetail(raw, { date: d, lat, lng, solarOk: true }).value;
+    if(v && v !== 'closed') open++;
+  }
+  return open ? { hrs: 'season', hours: null } : null;
 }
 
 module.exports = { bakeWeek, isSeasonal, coveredDays };

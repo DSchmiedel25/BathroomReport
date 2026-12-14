@@ -704,7 +704,7 @@ window.nyPublicLocations = [
 {"n":"Public restroom","lat":42.8790858,"lng":-78.8875832,"addr":"","id":"way__371586553","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"way/371586553"}},
 {"n":"Public restroom","lat":42.8829447,"lng":-78.7276207,"addr":"","id":"node__940867771","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/940867771"}},
 {"n":"Public restroom","lat":42.8831772,"lng":-78.7299069,"addr":"","id":"way__1280939166","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"way/1280939166"}},
-{"n":"Public restroom","lat":42.8845182,"lng":-78.8900523,"addr":"","id":"node__11952517850","hrs":"","chain":"nyPublic","metroInfo":{"access":"public","hoursRaw":"Jun-Sep Mo-Su 09:00-17:00; Oct-May off","fee":"free"},"meta":{"srcId":"node/11952517850"}},
+{"n":"Public restroom","lat":42.8845182,"lng":-78.8900523,"addr":"","id":"node__11952517850","hrs":"season","chain":"nyPublic","metroInfo":{"access":"public","hoursRaw":"Jun-Sep Mo-Su 09:00-17:00; Oct-May off","fee":"free"},"meta":{"srcId":"node/11952517850","hrsSrc":"osm"}},
 {"n":"Public restroom","lat":42.8858427,"lng":-77.2785736,"addr":"","id":"node__13026728878","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/13026728878"}},
 {"n":"Public restroom","lat":42.8877646,"lng":-78.6499429,"addr":"","id":"node__1073645532","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/1073645532"}},
 {"n":"Public restroom","lat":42.8878825,"lng":-78.6454046,"addr":"","id":"node__1073645305","hrs":"","chain":"nyPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/1073645305"}},
