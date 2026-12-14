@@ -16,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | report | write"
+        description: "discover | report | write | amenity-report | amenity-write"
         required: true
         default: report
         type: choice
-        options: [discover, report, write]
+        options: [discover, report, write, amenity-report, amenity-write]
       pairs:
         description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
@@ -66,8 +66,28 @@ jobs:
               if (re.test(name)) console.log(name.padEnd(40), JSON.stringify(s).slice(0, 160));
             }'
 
+      # amenity-*: pairs are spider:file:atpTag:ourKey, e.g. loves_us:loves-locations.js:shower:shower
+      - name: Amenities from the chain's own data
+        if: ${{ startsWith(inputs.mode, 'amenity') }}
+        run: |
+          set -e
+          mkdir -p atp
+          for pair in ${{ inputs.pairs }}; do
+            IFS=: read -r spider file tag key <<< "$pair"
+            echo "::group::$spider -> $file ($tag -> $key)"
+            if [ ! -f "atp/$spider.geojson" ]; then
+              curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson" || { echo "no output for $spider"; echo "::endgroup::"; continue; }
+            fi
+            if [ "${{ inputs.mode }}" = "amenity-write" ]; then
+              node tools/atp-amenity.js "atp/$spider.geojson" "$file" "$tag" "$key" --write
+            else
+              node tools/atp-amenity.js "atp/$spider.geojson" "$file" "$tag" "$key"
+            fi
+            echo "::endgroup::"
+          done
+
       - name: Convert and match
-        if: ${{ inputs.mode != 'discover' }}
+        if: ${{ inputs.mode == 'report' || inputs.mode == 'write' }}
         run: |
           set -e
           mkdir -p atp
@@ -99,11 +119,11 @@ jobs:
           done
 
       - name: Commit filled hours
-        if: ${{ inputs.mode == 'write' }}
+        if: ${{ inputs.mode == 'write' || inputs.mode == 'amenity-write' }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ./*-locations.js
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
-          git commit -m "Fill missing store hours from All the Places (run ${{ steps.run.outputs.run_id }})"
+          git commit -m "Fill missing store data from All the Places (${{ inputs.mode }}, run ${{ steps.run.outputs.run_id }})"
           git push

@@ -777,12 +777,15 @@ const MUST_HAVES = [
   { key:'walkin',     label:'Walk right in' },
   { key:'wheelchair', label:'\u267F Wheelchair' },
   { key:'changing',   label:'Changing table' },
+  /* Showers — for truck stops. Set only where the chain's own store data lists them
+   * (tools/atp-amenity.js), or where visitors or OpenStreetMap say so. */
+  { key:'showers',    label:'Showers' },
   { key:'good',       label:'4\u2605 and up' },
 ];
 let mustHaves = new Set();
 /* The two that work signed out. Everything else in the row needs an account, like the rest of
  * the Filter panel. */
-const MUST_HAVES_PUBLIC = new Set(['wheelchair', 'changing']);
+const MUST_HAVES_PUBLIC = new Set(['wheelchair', 'changing', 'showers']);
 function activeMustHaves(){
   if(isLoggedIn()) return [...mustHaves];
   return [...mustHaves].filter(k => MUST_HAVES_PUBLIC.has(k));
@@ -799,6 +802,7 @@ const MUST_HAVE_TESTS = {
   wheelchair: loc => yesFrom(loc, 'accessible',
     (loc.conf && loc.conf.accessible) || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated'),
   changing: loc => yesFrom(loc, 'changing', (loc.conf && loc.conf.changing) || (loc.osm && loc.osm.changing)),
+  showers: loc => yesFrom(loc, 'shower', (loc.conf && loc.conf.shower) || (loc.osm && loc.osm.shower)),
   good: loc => { const sc = pinScore(loc.id); return !!sc && sc.r >= 4; },
 };
 
@@ -4027,7 +4031,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.74.0';
+const BUILD = 'v2.75.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
