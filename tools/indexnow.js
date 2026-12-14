@@ -56,17 +56,23 @@ async function main() {
   console.log(`IndexNow: submitting ${urls.length} URL(s)`);
   for (let i = 0; i < urls.length; i += BATCH) {
     const urlList = urls.slice(i, i + BATCH);
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `https://${HOST}/${KEY}.txt`, urlList }),
-        signal: AbortSignal.timeout(30000),
-      });
-      // 200 = accepted, 202 = accepted pending key check. Anything else is logged, not fatal.
-      console.log(`  batch ${i / BATCH + 1}: ${urlList.length} URLs -> HTTP ${res.status}`);
-    } catch (e) {
-      console.log(`  batch ${i / BATCH + 1}: failed (${e.message})`);
+    // The first request after a key change can be refused while the engine verifies the key
+    // (seen live: batch 1 -> 403, batches 2-5 -> 200 seconds later). Retry a refused batch.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({ host: HOST, key: KEY, keyLocation: `https://${HOST}/${KEY}.txt`, urlList }),
+          signal: AbortSignal.timeout(30000),
+        });
+        // 200 = accepted, 202 = accepted pending key check. Anything else is logged, not fatal.
+        console.log(`  batch ${i / BATCH + 1}: ${urlList.length} URLs -> HTTP ${res.status}${attempt > 1 ? ` (attempt ${attempt})` : ''}`);
+        if (res.status === 200 || res.status === 202) break;
+      } catch (e) {
+        console.log(`  batch ${i / BATCH + 1}: failed (${e.message})`);
+      }
+      if (attempt < 3) await new Promise(res => setTimeout(res, 20000));
     }
   }
 }
