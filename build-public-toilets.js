@@ -26,6 +26,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+// Bakes the raw opening_hours into hrs/hours so Open now and Bathroom Now can use them.
+const { bakeWeek } = require('./osm-week.js');
 
 const OSM_DIR = 'osm-data';
 const ARGS = new Set(process.argv.slice(2));
@@ -129,13 +131,15 @@ function toRecord(el, state) {
   const facility = (disposal === 'chemical' || disposal === 'bucket') ? 'portable'
                  : (el.type !== 'node' ? 'polygon' : '');
 
+  const week = bakeWeek(tags.opening_hours || '', lat, lng);
   return {
     n: tags.name || 'Public restroom',
     lat: Number(lat.toFixed(7)),
     lng: Number(lng.toFixed(7)),
     addr: '',
     id: srcId.replace('/', '__'),
-    hrs: '',
+    hrs: week ? week.hrs : '',
+    ...(week && week.hours ? { hours: week.hours } : {}),
     chain: 'usPublic',
     metroInfo: {
       access: (tags.access || ''),
@@ -152,6 +156,7 @@ function toRecord(el, state) {
       ...(String(tags.changing_table).toLowerCase() === 'yes' ? { changing: 1 } : {}),
     },
     meta: {
+      ...(week ? { hrsSrc: 'osm' } : {}),
       srcId,
       state,
       facility,
