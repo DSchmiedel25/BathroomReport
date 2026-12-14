@@ -13,7 +13,10 @@
  * far worse than a missing one.
  */
 const fs = require('fs');
-const [, , inFile, outFile] = process.argv;
+const [, , inFile, outFile, ...flags] = process.argv;
+/* --no-days: keep only hours that are the same every day. For spiders whose per-day output is
+ * visibly shifted (Speedway: "Tue-Sun 00:00-05:00" for a store open 5 AM to midnight). */
+const NO_DAYS = flags.includes('--no-days');
 if (!inFile) { console.error('usage: node atp-to-hours.js <spider.geojson> [out.json]'); process.exit(1); }
 
 const raw = fs.readFileSync(inFile, 'utf8');
@@ -62,7 +65,7 @@ function fromOsm(v) {
     if (ranges.every((r) => r && r === ranges[0])) return ranges[0];
   }
   const perDay = fromOsmPerDay(s);
-  if (perDay) return perDay;                       // object -> caller writes loc.hours
+  if (perDay && !NO_DAYS) return perDay;          // object -> caller writes loc.hours
   unconverted.set(s, (unconverted.get(s) || 0) + 1);
   return '';
 }
@@ -129,6 +132,10 @@ function fromOsmPerDay(s) {
   const vals = new Set(Object.values(out));
   if (vals.size === 1) return [...vals][0];        // all days equal -> plain string
   if (usedOvernight) return null;                  // non-uniform week with overnight pieces
+  /* A day that "opens" at midnight and closes before the next midnight is almost always the
+   * previous night's late hours filed under the wrong day — the signature of a shifted
+   * schedule. Leave the store unknown rather than show it closed half the day. */
+  if (Object.values(out).some(v => /^0000-(?!2400)/.test(v))) return null;
   return out;
 }
 

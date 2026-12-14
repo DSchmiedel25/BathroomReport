@@ -22,7 +22,7 @@ on:
         type: choice
         options: [discover, report, write]
       pairs:
-        description: "space-separated spider:locations-file pairs, e.g. speedway_us:speedway-locations.js"
+        description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
         default: ""
         type: string
@@ -72,13 +72,15 @@ jobs:
           set -e
           mkdir -p atp
           for pair in ${{ inputs.pairs }}; do
-            spider="${pair%%:*}"; file="${pair#*:}"
+            # spider:file or spider:file:nodays (only hours that are the same every day)
+            spider="${pair%%:*}"; rest="${pair#*:}"; file="${rest%%:*}"; extra=""
+            if [ "$rest" != "$file" ] && [ "${rest#*:}" = "nodays" ]; then extra="--no-days"; fi
             echo "::group::$spider -> $file"
             if [ ! -f "$file" ]; then echo "missing $file"; echo "::endgroup::"; continue; fi
             if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
               echo "no output for $spider in this run"; echo "::endgroup::"; continue
             fi
-            node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json"
+            node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json" $extra
             # Always fill a scratch copy, so report mode can show real samples of what changes.
             mkdir -p work && cp "$file" "work/$file"
             node tools/match-hours.js "work/$file" "atp/$spider.json" --write
