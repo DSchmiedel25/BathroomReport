@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-13T01:10:37.400Z",
+  "generated": "2026-12-14T00:54:03.386Z",
   "ga4": {
     "daily": {
-      "2026-09-13": {
-        "activeUsers": 8,
-        "newUsers": 8,
-        "sessions": 9,
-        "pageViews": 9
-      },
       "2026-09-14": {
         "activeUsers": 8,
         "newUsers": 8,
@@ -487,6 +481,12 @@
         "newUsers": 0,
         "sessions": 14,
         "pageViews": 36
+      },
+      "2026-12-13": {
+        "activeUsers": 0,
+        "newUsers": 0,
+        "sessions": 1,
+        "pageViews": 1
       }
     },
     "signupsByDate": {
@@ -497,32 +497,26 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 134,
-        "users": 98
+        "sessions": 127,
+        "users": 91
       },
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 49,
+        "sessions": 57,
         "users": 1
       },
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 46,
-        "users": 13
+        "sessions": 44,
+        "users": 12
       },
       {
         "source": "facebook.com",
         "medium": "referral",
         "sessions": 12,
         "users": 12
-      },
-      {
-        "source": "address_override",
-        "medium": "",
-        "sessions": 8,
-        "users": 1
       },
       {
         "source": "google",
@@ -555,10 +549,10 @@
         "users": 3
       },
       {
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 2,
-        "users": 1
+        "source": "address_override",
+        "medium": "",
+        "sessions": 1,
+        "users": 0
       },
       {
         "source": "aimanhunt.online",
@@ -574,18 +568,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-27",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
-      {
-        "date": "2026-11-27",
-        "source": "reddit.com",
-        "medium": "referral",
-        "sessions": 1
-      },
       {
         "date": "2026-11-28",
         "source": "(direct)",
@@ -685,7 +667,7 @@
       {
         "date": "2026-12-12",
         "source": "address_override",
-        "medium": "",
+        "medium": "(not set)",
         "sessions": 8
       },
       {
@@ -695,22 +677,22 @@
         "sessions": 6
       },
       {
-        "date": "2026-12-12",
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 2
+        "date": "2026-12-13",
+        "source": "address_override",
+        "medium": "",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 128
+        "sessions": 127
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 46
+        "sessions": 44
       },
       {
         "campaign": "(referral)",
@@ -721,11 +703,6 @@
         "campaign": "(organic)",
         "content": "(not set)",
         "sessions": 8
-      },
-      {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 6
       },
       {
         "campaign": "(ai-assistant)",
@@ -771,7 +748,7 @@
         "state": "New York",
         "country": "United States",
         "users": 27,
-        "sessions": 111
+        "sessions": 112
       },
       {
         "state": "California",
@@ -782,8 +759,8 @@
       {
         "state": "Illinois",
         "country": "United States",
-        "users": 18,
-        "sessions": 18
+        "users": 16,
+        "sessions": 16
       },
       {
         "state": "Virginia",
@@ -794,14 +771,14 @@
       {
         "state": "Iowa",
         "country": "United States",
-        "users": 12,
-        "sessions": 12
+        "users": 11,
+        "sessions": 11
       },
       {
         "state": "Oregon",
         "country": "United States",
-        "users": 10,
-        "sessions": 11
+        "users": 9,
+        "sessions": 10
       },
       {
         "state": "Washington",
@@ -810,22 +787,16 @@
         "sessions": 8
       },
       {
-        "state": "Georgia",
-        "country": "United States",
-        "users": 5,
-        "sessions": 7
-      },
-      {
         "state": "Massachusetts",
         "country": "United States",
         "users": 5,
         "sessions": 29
       },
       {
-        "state": "New Jersey",
+        "state": "Georgia",
         "country": "United States",
         "users": 4,
-        "sessions": 4
+        "sessions": 6
       },
       {
         "state": "Kentucky",
@@ -846,12 +817,6 @@
         "sessions": 4
       },
       {
-        "state": "Ohio",
-        "country": "United States",
-        "users": 3,
-        "sessions": 3
-      },
-      {
         "state": "County Dublin",
         "country": "Ireland",
         "users": 2,
@@ -864,13 +829,19 @@
         "sessions": 2
       },
       {
-        "state": "Minnesota",
+        "state": "New Jersey",
         "country": "United States",
         "users": 2,
         "sessions": 2
       },
       {
         "state": "North Carolina",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
+        "state": "Ohio",
         "country": "United States",
         "users": 2,
         "sessions": 2
@@ -919,6 +890,12 @@
       },
       {
         "state": "Maryland",
+        "country": "United States",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Minnesota",
         "country": "United States",
         "users": 1,
         "sessions": 1
@@ -988,7 +965,7 @@
       {
         "city": "Glenview",
         "state": "Illinois",
-        "users": 16
+        "users": 14
       },
       {
         "city": "Ashburn",
@@ -998,7 +975,7 @@
       {
         "city": "Council Bluffs",
         "state": "Iowa",
-        "users": 12
+        "users": 11
       },
       {
         "city": "San Jose",
@@ -1008,7 +985,7 @@
       {
         "city": "Boardman",
         "state": "Oregon",
-        "users": 6
+        "users": 5
       },
       {
         "city": "Los Angeles",
@@ -1071,11 +1048,6 @@
         "users": 2
       },
       {
-        "city": "North Bergen",
-        "state": "New Jersey",
-        "users": 2
-      },
-      {
         "city": "Orlando",
         "state": "Florida",
         "users": 2
@@ -1103,11 +1075,6 @@
       {
         "city": "Anyang-si",
         "state": "Gyeonggi-do",
-        "users": 1
-      },
-      {
-        "city": "Athens",
-        "state": "Ohio",
         "users": 1
       },
       {
@@ -1148,6 +1115,21 @@
       {
         "city": "Catskill",
         "state": "New York",
+        "users": 1
+      },
+      {
+        "city": "Chandler",
+        "state": "Arizona",
+        "users": 1
+      },
+      {
+        "city": "Chestertown",
+        "state": "New York",
+        "users": 1
+      },
+      {
+        "city": "Chino",
+        "state": "California",
         "users": 1
       }
     ],
@@ -7571,6 +7553,45 @@
         "ReferrerUrl.sessionsCount": 1,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 11
+      },
+      "2026-12-13": {
+        "DeadClickCount.sessionsCount": 0,
+        "DeadClickCount.sessionsWithMetricPercentage": 0,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 100,
+        "DeadClickCount.pagesViews": 0,
+        "DeadClickCount.subTotal": 0,
+        "ExcessiveScroll.sessionsCount": 0,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 0,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 0,
+        "QuickbackClick.sessionsWithMetricPercentage": 0,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 100,
+        "QuickbackClick.pagesViews": 0,
+        "QuickbackClick.subTotal": 0,
+        "ScriptErrorCount.sessionsCount": 0,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 0,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 0,
+        "Traffic.totalSessionCount": 0,
+        "Traffic.totalBotSessionCount": 0,
+        "Traffic.distinctUserCount": 0,
+        "Traffic.pagesPerSessionPercentage": 0,
+        "EngagementTime.totalTime": 0,
+        "EngagementTime.activeTime": 0
       }
     }
   },
