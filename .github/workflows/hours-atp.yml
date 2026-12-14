@@ -1,0 +1,99 @@
+name: Hours from All the Places
+
+# Fills MISSING store hours from All the Places (ATP), which scrapes each chain's own store
+# locator and publishes the results weekly. Run by hand from the Actions tab.
+#
+#   discover  list ATP spiders whose names match our chains, with their run stats
+#   report    dry run: convert + match each spider and print what WOULD be filled
+#   write     same, then write the filled hours into the *-locations.js files and commit
+#
+# Safety comes from the two tools it runs, unchanged:
+#   tools/atp-to-hours.js  converts only opening_hours strings that map cleanly; split shifts,
+#                          partial weeks and anything odd stay "unknown" instead of guessed.
+#   tools/match-hours.js   never overwrites existing hours, matches within 120 m, and skips a
+#                          pin when two locator stores are about equally close.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "discover | report | write"
+        required: true
+        default: report
+        type: choice
+        options: [discover, report, write]
+      pairs:
+        description: "space-separated spider:locations-file pairs, e.g. speedway_us:speedway-locations.js"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hours-atp
+  cancel-in-progress: false
+
+jobs:
+  hours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Find the latest ATP run
+        id: run
+        run: |
+          curl -fsSL https://data.alltheplaces.xyz/runs/latest.json -o latest.json
+          RUN_ID=$(node -e "console.log(require('./latest.json').run_id)")
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "ATP run: $RUN_ID"
+
+      - name: Discover spiders
+        if: ${{ inputs.mode == 'discover' }}
+        run: |
+          curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/stats/_results.json" -o results.json
+          node -e '
+            const r = require("./results.json");
+            const list = Array.isArray(r) ? r : (r.results || Object.entries(r).map(([k,v]) => ({ spider: k, ...v })));
+            const re = /speedway|circle_?k|racetrac|travel_?cent|petro|cumberland|casey|getgo|giant_eagle|jackson|wawa|maverik|holiday|plaid|town_?pump|seven_?eleven|7_?eleven|kwik|sheetz|quiktrip|loves|pilot|stewart|royal_?farms|rutter|parker|byrne|fastrac|compact|alltown|bucees|buc_ee/i;
+            for (const s of list) {
+              const name = s.spider || s.name || "";
+              if (re.test(name)) console.log(name.padEnd(40), JSON.stringify(s).slice(0, 160));
+            }'
+
+      - name: Convert and match
+        if: ${{ inputs.mode != 'discover' }}
+        run: |
+          set -e
+          mkdir -p atp
+          for pair in ${{ inputs.pairs }}; do
+            spider="${pair%%:*}"; file="${pair#*:}"
+            echo "::group::$spider -> $file"
+            if [ ! -f "$file" ]; then echo "missing $file"; echo "::endgroup::"; continue; fi
+            if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
+              echo "no output for $spider in this run"; echo "::endgroup::"; continue
+            fi
+            node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json"
+            if [ "${{ inputs.mode }}" = "write" ]; then
+              node tools/match-hours.js "$file" "atp/$spider.json" --write
+              rm -f "$file.bak"
+            else
+              node tools/match-hours.js "$file" "atp/$spider.json"
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Commit filled hours
+        if: ${{ inputs.mode == 'write' }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ./*-locations.js
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "Fill missing store hours from All the Places (run ${{ steps.run.outputs.run_id }})"
+          git push
