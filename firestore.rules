@@ -13,7 +13,22 @@ service cloud.firestore {
     // ============================================================
     //  Shared helpers
     // ============================================================
-    function signedIn() { return request.auth != null; }
+    /* signedIn() means a REAL account. Since v2.68 the app can also hold an anonymous Firebase
+     * user — created only when someone rates a bathroom without signing up (see "Rate without an
+     * account" in app.js). Those may write their own bathroom rating and nothing else, so every
+     * existing rule that says signedIn() keeps meaning "has an account", and the vote rules below
+     * use authed() on purpose. Do not swap the two without reading the votes block. */
+    function signedIn() { return request.auth != null && !isAnon(); }
+    function authed() { return request.auth != null; }
+    function isAnon() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    // Owner of a vote, any kind of account. Votes only.
+    function ownsVote() { return authed() && request.resource.data.clientId == request.auth.uid; }
+    /* What an anonymous rater may put on a vote: the bathroom score and the bookkeeping the app
+     * stamps on it. No username (they have none), no amenities, store or safety answers — those
+     * stay account features, which keeps the surface a throwaway identity can touch small. */
+    function anonVoteKeysOk(keys) {
+      return !isAnon() || keys.hasOnly(['bathroom','clientId','locId','lastUpdated','ratedAt','wasHiddenGem','wasFirst','wasChanged']);
+    }
 
     /* Admin is an explicit opt-in. This used to read `enabled != false`, which meant a missing
      * field, a null, or a typo like "no" all evaluated to admin — merely EXISTING in the admins
@@ -297,17 +312,21 @@ service cloud.firestore {
        * The recap used to verify each activity entry by reading the vote behind it, which needed
        * cross-user reads. That check now lives in recomputeBathroomAggregate, which deletes an
        * activity entry when its vote is deleted. */
-      allow read: if signedIn() && (resource.data.clientId == request.auth.uid || isAdmin());
-      allow create: if ownedByCaller()
+      allow read: if authed() && (resource.data.clientId == request.auth.uid || isAdmin());
+      allow create: if ownsVote()
         && id == request.resource.data.locId + '_' + request.auth.uid
+        && anonVoteKeysOk(request.resource.data.keys())
         && request.resource.data.keys().hasOnly([
              'store','bathroom','safe','amenities','storeFeatures','amenityMeta',
              'clientId','locId','lastUpdated','username','ratedAt','wasHiddenGem',
              'wasFirst','wasChanged'
            ])
         && validVoteShape();
-      allow update: if ownedByCaller()
+      allow update: if ownsVote()
         && id == request.resource.data.locId + '_' + request.auth.uid
+        // An anonymous rater (or the account they later became — linking keeps the uid, so the
+        // key check uses the CURRENT token) may only touch what anonymous may write.
+        && anonVoteKeysOk(touchedKeys())
         // Allowlist what the write CHANGES (not the whole doc) so votes created
         // before these rules — possibly carrying retired fields — stay updatable.
         && touchedKeys().hasOnly([
@@ -316,7 +335,7 @@ service cloud.firestore {
              'wasFirst','wasChanged'
            ])
         && validVoteShape();
-      allow delete: if signedIn() && resource.data.clientId == request.auth.uid;
+      allow delete: if authed() && resource.data.clientId == request.auth.uid;
     }
 
 

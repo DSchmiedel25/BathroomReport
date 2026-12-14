@@ -29,6 +29,7 @@ on:
       - "cafe-regions-manifest.js"
       - "tools/build-cafe-regions.js"
       - "tools/audit-ui.js"
+      - "tests/**"
       - ".github/workflows/checks.yml"
 
 permissions:
@@ -120,3 +121,22 @@ jobs:
               echo "::error::SEO generator failed"; tail -30 /tmp/seo.log; exit 1; }
             grep -iE "collision|Usable" /tmp/seo.log || true
           fi
+
+  # The Firestore rules suite (tests/rules.test.js) against the real emulator. It used to run only
+  # on the Mac (`npm run test:rules`), so a rules change could be pushed untested. Now every push
+  # that touches the rules or the tests runs it here, and a red check means "do not deploy".
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install test tools
+        run: npm i --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 jest@29
+      - name: Firestore rules tests (emulator)
+        run: npx firebase emulators:exec --only firestore --project bathroomreport-rules-test 'npx jest tests/rules.test.js'

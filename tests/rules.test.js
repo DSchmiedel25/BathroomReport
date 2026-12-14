@@ -670,3 +670,84 @@ describe('contribution credits — the moderation queues stay shut', () => {
       getDocs(query(collectionGroup(asMe(), 'submissions'), where('uid', '==', ME))));
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/* Rate without an account (v2.69). The app can hold an ANONYMOUS Firebase user, created only to
+ * save one bathroom rating after directions. It must be able to do exactly that and nothing an
+ * account can: signedIn() excludes it everywhere, and the vote rules use authed() plus
+ * anonVoteKeysOk() so the vote carries the score and bookkeeping only. */
+describe('anonymous raters — votes only, bathroom score only', () => {
+  const ANON = 'uid_anon';
+  const asAnonUser = () => testEnv.authenticatedContext(ANON, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+  // Exactly what saveMyVote() sends for an anonymous user (it strips everything else).
+  const anonVote = (locId) => ({ locId, clientId: ANON, bathroom: 4, lastUpdated: Date.now(), ratedAt: Date.now(), wasFirst: true });
+
+  test('an anonymous user can rate a bathroom', async () => {
+    await assertSucceeds(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')), anonVote('loc1')));
+  });
+
+  test('...and read it back', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(ANON, 'loc1')), anonVote('loc1'));
+    });
+    await assertSucceeds(getDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1'))));
+  });
+
+  test('...and change it', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(ANON, 'loc1')), anonVote('loc1'));
+    });
+    await assertSucceeds(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')),
+      { bathroom: 2, lastUpdated: Date.now(), wasChanged: true }, { merge: true }));
+  });
+
+  test('an anonymous user cannot rate as someone else', async () => {
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ME, 'loc1')), { ...anonVote('loc1'), clientId: ME }));
+  });
+
+  test('an anonymous vote cannot carry a username', async () => {
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')), { ...anonVote('loc1'), username: 'impostor' }));
+  });
+
+  test('an anonymous vote cannot carry amenity, store or safety answers', async () => {
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')), { ...anonVote('loc1'), amenities: { access: 'open' } }));
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')), { ...anonVote('loc1'), store: 3 }));
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')), { ...anonVote('loc1'), safe: 3 }));
+  });
+
+  test('an anonymous user cannot add an amenity answer to an existing vote', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(ANON, 'loc1')), anonVote('loc1'));
+    });
+    await assertFails(setDoc(doc(asAnonUser(), 'votes', voteId(ANON, 'loc1')),
+      { amenities: { access: 'open' }, lastUpdated: Date.now() }, { merge: true }));
+  });
+
+  test('an anonymous user cannot read someone else’s vote', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(ME, 'loc1')), validVote(ME, 'loc1'));
+    });
+    await assertFails(getDoc(doc(asAnonUser(), 'votes', voteId(ME, 'loc1'))));
+  });
+
+  test('an anonymous user cannot add a tip (account feature)', async () => {
+    await assertFails(addDoc(collection(asAnonUser(), 'tips', 'loc1', 'entries'), { text: 'need a key', uid: ANON, ts: Date.now() }));
+  });
+
+  test('an anonymous user cannot file a report (account feature)', async () => {
+    const locId = 'stewarts-123';
+    await assertFails(setDoc(doc(asAnonUser(), 'reports', `${locId}_${ANON}`), {
+      locId, locName: "Stewart's Shops - Test", addr: '123 Main Street', chainKey: 'stewarts',
+      chain: "Stewart's Shops", storeNumber: null, city: 'Albany', state: 'NY', lat: 42.65, lng: -73.75,
+      reporterId: ANON, reporterName: '', reason: 'Permanently closed', ts: Date.now(),
+    }));
+  });
+
+  test('an anonymous user cannot create a profile doc (account feature)', async () => {
+    await assertFails(setDoc(doc(asAnonUser(), 'users', ANON), { uid: ANON, username: '', lastUpdated: Date.now(), ratings: {} }));
+  });
+
+  test('a real account still rates with every field, as before', async () => {
+    await assertSucceeds(setDoc(doc(asMe(), 'votes', voteId(ME, 'loc2')), validVote(ME, 'loc2')));
+  });
+});
