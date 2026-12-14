@@ -1542,8 +1542,7 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
 .bf-meta .ico{ width:10px; height:10px; vertical-align:-1px; }
 .bf-bad{ color:#f08a86; }
 html[data-theme="light"] .bf-bad{ color:#b3261e; }
-.bf-none{ color:var(--popup-muted); font-size:12px; }
-.bf-none .ico{ width:12px; height:12px; vertical-align:-2px; }
+.bathroom-facts:empty{ display:none; }
 .list-facts{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; font-size:11px; color:var(--muted); }
 .list-fact{ display:inline-flex; align-items:center; gap:3px; }
 .list-fact .ico{ width:11px; height:11px; }

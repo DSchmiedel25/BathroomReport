@@ -3889,11 +3889,10 @@ function factPhrases(loc){
   return out;
 }
 /* One line under the hours, not a grid: it must not push rating and tips down the card.
- * Only answered facts are listed. When none are, one muted line says so — that alone tells
- * people the app tracks these, which is what was missing. */
+ * Only answered facts are listed; with none answered the line is empty and hidden. */
 function bathroomFactsInnerHtml(loc){
   const got = factPhrases(loc);
-  if(!got.length) return `<span class="bf-none">${ico('restroom')} Layout & changing table not reported yet</span>`;
+  if(!got.length) return '';   // nothing answered -> nothing shown
   return ico('restroom') + ' ' + got.map(({ g, t }) => `<span class="bf-item${g.tone === 'bad' ? ' bf-bad' : ''}">${escapeHtml(t)}${factMetaHtml(g.meta)}</span>`)
     .join('<span class="bf-sep" aria-hidden="true"> · </span>');
 }
@@ -3994,7 +3993,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.73.1';
+const BUILD = 'v2.73.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
