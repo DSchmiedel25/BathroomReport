@@ -751,3 +751,33 @@ describe('anonymous raters — votes only, bathroom score only', () => {
     await assertSucceeds(setDoc(doc(asMe(), 'votes', voteId(ME, 'loc2')), validVote(ME, 'loc2')));
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/* missingReports ("Suggest a place"). The sender may read their own request by id — that is how
+ * "Your reports" shows Added / Reviewed — and nothing more: no list, nobody else's. */
+describe('missingReports — the sender can see their own request', () => {
+  const seed = async (id, uid) => testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'missingReports', id), { description: 'Gas station on Rt 5', ts: Date.now(), status: 'resolved', ...(uid ? { uid } : {}) });
+  });
+
+  test('I can read my own request', async () => {
+    await seed('r1', ME);
+    await assertSucceeds(getDoc(doc(asMe(), 'missingReports', 'r1')));
+  });
+  test('I cannot read someone else\u2019s request', async () => {
+    await seed('r2', THEM);
+    await assertFails(getDoc(doc(asMe(), 'missingReports', 'r2')));
+  });
+  test('I cannot read a request sent without an account', async () => {
+    await seed('r3', null);
+    await assertFails(getDoc(doc(asMe(), 'missingReports', 'r3')));
+  });
+  test('I cannot list the queue', async () => {
+    await seed('r1', ME);
+    await assertFails(getDocs(query(collection(asMe(), 'missingReports'), where('uid', '==', ME))));
+  });
+  test('an admin can still list it', async () => {
+    await seed('r1', ME);
+    await assertSucceeds(getDocs(collection(asAdmin(), 'missingReports')));
+  });
+});

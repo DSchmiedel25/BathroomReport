@@ -3881,7 +3881,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.69.0';
+const BUILD = 'v2.70.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4738,6 +4738,7 @@ async function logMissingLocation(description, coords){
     if(isLoggedIn()) docData.uid = window.__currentUser.uid;
     const ref = await addDoc(collection(db, 'missingReports'), docData);
     invalidateServerImprovements();   // this account's contribution set just changed
+    if(isLoggedIn()) rememberMyPlace(ref.id, description);
     return ref.id;
   }catch(e){
     console.error('logMissingLocation failed:', e);
@@ -7720,6 +7721,20 @@ const MY_REPORTS_MAX = 20;
 let _myReportsCache = null;      // { uid, rows }
 
 function myReportsKey(uid){ return 'br_my_reports_' + uid; }
+/* Suggested places ("Suggest a place") are tracked the same way: the request id and what they
+ * typed, per account, on this device. missingReports allows the sender a get by id (rules). */
+function myPlacesKey(uid){ return 'br_my_places_' + uid; }
+function rememberMyPlace(id, description){
+  if(!isLoggedIn() || !id) return;
+  try{
+    const k = myPlacesKey(window.__currentUser.uid);
+    const m = JSON.parse(localStorage.getItem(k) || '{}') || {};
+    m[id] = { at: Date.now(), d: String(description || '').slice(0, 120) };
+    const keep = Object.keys(m).sort((a, b) => m[b].at - m[a].at).slice(0, 30);
+    localStorage.setItem(k, JSON.stringify(Object.fromEntries(keep.map(x => [x, m[x]]))));
+  }catch(e){}
+  _myReportsCache = null;
+}
 function rememberMyReport(locId){
   if(!isLoggedIn()) return;
   try{
@@ -7766,6 +7781,35 @@ async function fetchMyReports(){
     }catch(e){ /* unreadable — leave it out rather than guess its state */ }
   }));
 
+  /* Suggested places. Credited ones (type 'place', id place_<requestId>) are "Added" from any
+   * device; the ones this device sent are looked up by id for their current status. */
+  const placeRows = new Map();   // requestId -> row
+  try{
+    const snap = await getDocs(query(collection(db, 'userStats', uid, 'credits'), where('type', '==', 'place')));
+    snap.forEach(d => {
+      const rid = d.id.replace(/^place_/, '');
+      placeRows.set(rid, { kind: 'place', rid, status: 'fixed', when: (d.data() || {}).grantedAt || 0, name: '' });
+    });
+  }catch(e){ /* places just won't show as Added from other devices */ }
+  let places = {};
+  try{ places = JSON.parse(localStorage.getItem(myPlacesKey(uid)) || '{}') || {}; }catch(e){}
+  const placeIds = [...new Set([...Object.keys(places), ...placeRows.keys()])]
+    .sort((a, b) => ((places[b] || {}).at || 0) - ((places[a] || {}).at || 0)).slice(0, MY_REPORTS_MAX);
+  await Promise.all(placeIds.map(async rid => {
+    try{
+      const snap = await getDoc(doc(db, 'missingReports', rid));
+      if(!snap.exists()){
+        // Requests handled before v2.70 were deleted; a credit still says it was added.
+        if(placeRows.has(rid)) placeRows.get(rid).name = (places[rid] || {}).d || '';
+        return;
+      }
+      const r = snap.data() || {};
+      const status = r.status === 'resolved' ? 'fixed' : r.status === 'dismissed' ? 'reviewed' : 'waiting';
+      placeRows.set(rid, { kind: 'place', rid, status, when: r.ts || (places[rid] || {}).at || 0, name: r.description || (places[rid] || {}).d || '' });
+    }catch(e){ /* unreadable — leave it as the credit says, or out */ }
+  }));
+  placeRows.forEach(r => rows.set('place:' + r.rid, r));
+
   const order = { waiting: 0, fixed: 1, reviewed: 2 };
   const list = [...rows.values()]
     .sort((a, b) => order[a.status] - order[b.status] || (b.when || 0) - (a.when || 0))
@@ -7793,6 +7837,13 @@ async function loadMyReports(){
     reviewed: { text: 'Reviewed', cls: 'mr-seen' },
   };
   box.innerHTML = rows.map(r => {
+    if(r.kind === 'place'){
+      const when = r.when ? relativeTimeFromNow(r.when) : '';
+      const lab = r.status === 'fixed' ? { text: 'Added — thank you', cls: 'mr-fixed' } : LABEL[r.status];
+      return `<div class="mr-row"><span class="mr-name"><b>${escapeHtml(r.name || 'A place you suggested')}</b>` +
+        `<small>${escapeHtml(['Suggested place', when].filter(Boolean).join(' · '))}</small></span>` +
+        `<span class="mr-status ${lab.cls}">${lab.text}</span></div>`;
+    }
     const loc = locationsById[r.locId];
     const chain = loc && CHAIN_REGISTRY[loc.chain] ? CHAIN_REGISTRY[loc.chain].name : '';
     const main = (loc && (loc.addr || loc.n)) || r.name || 'A place you reported';
@@ -7804,7 +7855,7 @@ async function loadMyReports(){
       `<span class="mr-name"><b>${escapeHtml(main)}</b><small>${escapeHtml(sub)}</small></span>` +
       `<span class="mr-status ${lab.cls}">${lab.text}</span></${loc ? 'button' : 'div'}>`;
   }).join('') +
-  '<div class="mr-note">Reports sent from another device show here once they’re fixed.</div>';
+  '<div class="mr-note">Reports and suggestions sent from another device show here once they’re fixed or added.</div>';
   sec.hidden = false;
 }
 document.getElementById('myReportsSection')?.addEventListener('click', (e) => {

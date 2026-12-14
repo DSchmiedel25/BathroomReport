@@ -679,7 +679,11 @@ service cloud.firestore {
          * whoever sent it, so the value is checked against the token rather than trusted. */
         && (!request.resource.data.keys().hasAny(['uid'])
             || (signedIn() && request.resource.data.uid == request.auth.uid));
-      allow read:   if isAdmin();
+      /* The sender may read their OWN request by id, so "Your reports" can say whether it was
+       * added. get only, never list: the queue as a whole stays admin-only, the same line the
+       * reports collection draws. */
+      allow get:    if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list:   if isAdmin();
       allow update: if isAdmin() && validReportStatus();
       allow delete: if isAdmin();
     }

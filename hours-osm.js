@@ -264,8 +264,33 @@
     // location is open through its midday closure.
     var ranges = low.split(',');
     if (ranges.length > 1) {
+      var spans = [];
       for (var k = 0; k < ranges.length; k++) {
         if (!/^\s*[\d:]+\s*-\s*[\d:]+\s*$/.test(ranges[k])) return null;
+        var rp = ranges[k].split('-');
+        spans.push([parseTime(rp[0], ctx), parseTime(rp[1], ctx)]);
+      }
+      /* Two shapes ARE expressible, and they are most of the split values in the data:
+       *   - one window covers the whole day ("00:00-03:00,00:00-24:00")      -> 24 hours
+       *   - the late-night tail of last night plus tonight's opening, e.g. a Dunkin' open
+       *     5 am to 1 am written "00:00-01:00,05:00-24:00"                   -> "0500-0100"
+       * The second reads as overnight in the canonical form, and that is exactly right for
+       * every minute of THIS day: open after 05:00, open before 01:00, closed in between.
+       * Anything else (a midday break) stays unknown, as before. */
+      var ok = spans.every(function (x) { return x[0] !== null && x[1] !== null; });
+      if (ok) {
+        for (var q = 0; q < spans.length; q++) {
+          if (spans[q][0] === 0 && (spans[q][1] === 1440 || spans[q][1] === 1439)) {
+            return { days: days, months: months, value: '24' };
+          }
+        }
+        if (spans.length === 2) {
+          var head = spans[0][0] === 0 ? spans[0] : spans[1][0] === 0 ? spans[1] : null;
+          var tailSpan = head === spans[0] ? spans[1] : spans[0];
+          if (head && (tailSpan[1] === 1440 || tailSpan[1] === 1439) && head[1] > 0 && head[1] < tailSpan[0]) {
+            return { days: days, months: months, value: pad4(tailSpan[0]) + '-' + pad4(head[1]) };
+          }
+        }
       }
       return { days: days, months: months, value: 'unknown' };
     }

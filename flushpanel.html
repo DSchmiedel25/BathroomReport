@@ -953,7 +953,10 @@ async function loadAll(){
 
   if(req.status === 'fulfilled'){
     allRequests = [];
-    req.value.forEach(d => allRequests.push({ id: d.id, ...d.data() }));
+    /* Handled requests are KEPT (status resolved/dismissed) so the person who sent one can see
+     * what happened to it in the app's "Your reports", and so a resolved one credits them —
+     * creditResolvedPlace fires on status 'resolved'. Only pending ones belong in this queue. */
+    req.value.forEach(d => { const r = d.data(); if(!r.status || r.status === 'pending') allRequests.push({ id: d.id, ...r }); });
     allRequests.sort((a, b) => (b.ts || 0) - (a.ts || 0));
   } else { console.error('requests load failed', req.reason); failed.push('location requests'); }
 
@@ -1585,11 +1588,14 @@ $('#requestsList').addEventListener('click', async (e) => {
   if(btn.dataset.act === 'addstore'){ openAddStore(req); return; }
   const isAdded = btn.dataset.act === 'added';
   const label = req.description ? `“${req.description}”` : 'this request';
-  const verb = isAdded ? 'Mark as added and remove' : 'Dismiss and remove';
-  if(!confirm(`${verb} ${label}? This deletes the request permanently.`)) return;
+  const verb = isAdded ? 'Mark as added' : 'Dismiss';
+  if(!confirm(`${verb} ${label}?`)) return;
   btn.disabled = true;
   try{
-    await deleteDoc(doc(db, 'missingReports', req.id));
+    /* Was deleteDoc. Deleting meant the request never reached status 'resolved', so
+     * creditResolvedPlace never credited anyone — "added" suggestions earned nothing — and the
+     * sender could never see the outcome. Now it is marked, and drops out of this queue. */
+    await updateDoc(doc(db, 'missingReports', req.id), { status: isAdded ? 'resolved' : 'dismissed' });
     allRequests = allRequests.filter(m => m.id !== req.id);
     renderRequests(); updateBadges();
     toast(isAdded ? 'Marked added.' : 'Dismissed.');
@@ -1980,7 +1986,8 @@ async function saveAddStore(){
     await setDoc(doc(db, 'overrides', fsId(id)), patch, { merge: true });
     locById[id] = { id, n: name, chain, lat, lng, addr: patch.addr };  // so a second add can't reuse the id
     if($('#addRemove').checked){
-      await deleteDoc(doc(db, 'missingReports', currentAdd.reqId));
+      // Mark it added (credits the sender — see the requests list above) rather than deleting it.
+      await updateDoc(doc(db, 'missingReports', currentAdd.reqId), { status: 'resolved' });
       allRequests = allRequests.filter(m => m.id !== currentAdd.reqId);
       renderRequests(); updateBadges();
     }
