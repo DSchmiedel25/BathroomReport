@@ -1775,11 +1775,31 @@ function osmFeatureBlockHtml(loc){
 /* Tips are `allow read: if true` as well. Logged-out visitors get the list without the
  * compose row — "need a key, buzzer required" is exactly the kind of thing worth seeing
  * before you drive somewhere, and it costs nothing to show. */
+/* "Where is it inside?" — one tap, posted as an ordinary tip.
+ *
+ * Finding the door once you're in the building is a real complaint (users of the IBD apps praise
+ * exactly this), and other apps show the floor. It rides on tips rather than a new vote field on
+ * purpose: tips are already public, moderated in FlushPanel and allowed by the rules, so this
+ * needs no rules or Cloud Function change. The fixed wording keeps them consistent and easy to
+ * moderate. The chips hide once anyone has said where it is. */
+const WHERE_INSIDE = [
+  { key: 'back',      label: 'In the back',         text: 'Restroom is in the back of the store' },
+  { key: 'entrance',  label: 'By the entrance',     text: 'Restroom is by the entrance' },
+  { key: 'registers', label: 'Past the registers',  text: 'Restroom is past the registers' },
+  { key: 'upstairs',  label: 'Upstairs',            text: 'Restroom is upstairs' },
+  { key: 'downstairs',label: 'Downstairs',          text: 'Restroom is downstairs' },
+  { key: 'outside',   label: 'Outside the building',text: 'Restroom is outside, around the building' },
+];
+const tipSaysWhere = (t) => /^restroom is /i.test(String((t && (t.text || t)) || ''));
 function tipsSectionHtml(loc, canWrite){
   return `<div class="tips-section">
       ${plate('Tips')}
       <ul class="tips-list" id="tips-list-${loc.id}"><li style="color:#999;">Loading…</li></ul>
-      ${canWrite ? `<div class="tip-input-row">
+      ${canWrite ? `<div class="where-inside" id="where-inside-${loc.id}" hidden>
+        <div class="where-q">Where is the restroom inside?</div>
+        <div class="where-chips">${WHERE_INSIDE.map(w => `<button type="button" class="where-chip" data-where="${w.key}">${escapeHtml(w.label)}</button>`).join('')}</div>
+      </div>
+      <div class="tip-input-row">
         <input type="text" class="tip-input" id="tip-input-${loc.id}" maxlength="${MAX_TIP_LENGTH}" placeholder="e.g. need a key, buzzer required" />
         <button class="btn btn-amber tip-submit" id="tip-submit-${loc.id}">Add</button>
       </div>` : ''}
@@ -3883,7 +3903,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.71.1';
+const BUILD = 'v2.72.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6765,7 +6785,9 @@ function renderTipsList(loc, tips){
       : '<li style="color:#999;">No tips yet.</li>';
     return;
   }
-  listEl.innerHTML = tips.map(t => `<li><svg class="ico" aria-hidden="true"><use href="#i-bulb"></use></svg> ${escapeHtml(t)}</li>`).join('');
+  // "Where is it inside?" answers first: it's the tip someone standing in the store needs.
+  const ordered = [...tips.filter(tipSaysWhere), ...tips.filter(t => !tipSaysWhere(t))];
+  listEl.innerHTML = ordered.map(t => `<li><svg class="ico" aria-hidden="true"><use href="#i-bulb"></use></svg> ${escapeHtml(t)}</li>`).join('');
 }
 
 /* Escape for BOTH text content and attribute values.
@@ -6801,6 +6823,30 @@ async function attachTipHandlers(loc){
   renderTipsList(loc, tips);
 
   if(!inputEl || !submitEl) return;   // read-only (signed-out) popup — nothing to bind
+
+  // Where is it inside? — offered only until somebody has answered it.
+  const whereEl = document.getElementById('where-inside-' + loc.id);
+  if(whereEl && !(tips || []).some(tipSaysWhere)){
+    whereEl.hidden = false;
+    if(whereEl.dataset.bound !== '1'){
+      whereEl.dataset.bound = '1';
+      whereEl.addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-where]');
+        if(!b || deviceIsBlocked) return;
+        const w = WHERE_INSIDE.find(x => x.key === b.dataset.where);
+        if(!w) return;
+        whereEl.querySelectorAll('button').forEach(x => x.disabled = true);
+        const ok = await addTip(loc.id, w.text);
+        if(ok){
+          renderTipsList(loc, await loadTips(loc.id));
+          whereEl.hidden = true;
+          track('where_inside', { where: w.key });
+        }else{
+          whereEl.querySelectorAll('button').forEach(x => x.disabled = false);
+        }
+      });
+    }
+  }
 
   // Avoid stacking duplicate listeners if the popup is reopened
   if(submitEl.dataset.bound === '1') return;

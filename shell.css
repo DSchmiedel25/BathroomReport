@@ -1911,3 +1911,13 @@ html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#f
 #cantWait .cw-close{ background:#111; color:#fff; border:2px solid #111; }
 #cantWait .cw-tools button:focus-visible{ outline:3px solid #2ea1aa; outline-offset:3px; }
 #cantWait .cw-note{ font-size:13px; line-height:1.45; color:#555; margin:0; }
+
+/* Where is it inside? (app.js ▸ WHERE_INSIDE) — quick tips above the free-text box. */
+.where-inside[hidden]{ display:none; }
+.where-inside{ margin:6px 0 10px; }
+.where-q{ font-size:13px; font-weight:800; margin-bottom:6px; }
+.where-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.where-chip{ min-height:44px; padding:0 12px; border-radius:99px; border:1px solid rgba(127,127,127,.4);
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.where-chip:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+.where-chip:disabled{ opacity:.5; }
