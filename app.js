@@ -3883,7 +3883,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.71.0';
+const BUILD = 'v2.71.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7300,6 +7300,72 @@ document.querySelector('#visitCheck .vc-stars')?.addEventListener('click', async
   msg.textContent = `Rated ${val}/5 — thanks, that helps the next person.`;
   if(val >= 4) try{ offerRatingShare(loc, val); }catch(err){}
   setTimeout(closeVisitCheck, 1400);
+});
+
+/* ---- Can't wait card ----------------------------------------------------------------------
+ *
+ * People with Crohn's, colitis, IBS, pregnancy or bladder conditions often need a restroom that
+ * is "customers only" or staff-only, right now. Patient organizations issue cards for exactly
+ * this; many people don't have one on them. This is a screen to turn toward a clerk: large,
+ * plain, black on white.
+ *
+ * Abuse is handled by what it DOESN'T claim, not by a check: it is a polite request ("May I
+ * please use your restroom?"), says staff decide, names no law, copies no organization's card
+ * and carries no logo. Faking it gets nobody more than simply asking would. Nothing is stored —
+ * no account, no condition, no record of who opened it; only a count of opens (cant_wait). */
+const CANT_WAIT_TEXT = {
+  en: { big: 'I need a restroom urgently.',
+        text: 'I have a medical condition that means I can’t wait. May I please use your restroom?',
+        thanks: 'Thank you for understanding.', other: 'Español', otherLabel: 'Show this in Spanish' },
+  es: { big: 'Necesito un baño urgentemente.',
+        text: 'Tengo una condición médica y no puedo esperar. ¿Podría usar su baño, por favor?',
+        thanks: 'Gracias por su comprensión.', other: 'English', otherLabel: 'Show this in English' },
+};
+let _cantWaitLang = 'en';
+let _cantWaitReturn = null;
+function setCantWaitLang(lang){
+  const t = CANT_WAIT_TEXT[lang] || CANT_WAIT_TEXT.en;
+  _cantWaitLang = lang;
+  const el = document.getElementById('cantWait');
+  el.setAttribute('lang', lang);
+  el.querySelector('.cw-big').textContent = t.big;
+  el.querySelector('.cw-text').textContent = t.text;
+  el.querySelector('.cw-thanks').textContent = t.thanks;
+  const b = document.getElementById('cwLang');
+  b.textContent = t.other; b.setAttribute('aria-label', t.otherLabel);
+}
+function openCantWait(from){
+  const el = document.getElementById('cantWait');
+  if(!el) return;
+  _cantWaitReturn = document.activeElement;
+  setCantWaitLang('en');
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  setTimeout(() => document.getElementById('cwClose')?.focus(), 30);
+  track('cant_wait', { action: 'open', from: from || 'menu' });
+}
+function closeCantWait(){
+  const el = document.getElementById('cantWait');
+  if(!el) return;
+  el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
+  try{ _cantWaitReturn && _cantWaitReturn.focus(); }catch(e){}
+}
+document.getElementById('cantWaitRow')?.addEventListener('click', () => {
+  closeSettingsSheet(() => openCantWait('menu'));
+});
+document.getElementById('cwClose')?.addEventListener('click', closeCantWait);
+document.getElementById('cwLang')?.addEventListener('click', () => {
+  setCantWaitLang(_cantWaitLang === 'en' ? 'es' : 'en');
+  track('cant_wait', { action: 'language', lang: _cantWaitLang });
+});
+document.addEventListener('keydown', (e) => {
+  if(!document.getElementById('cantWait')?.classList.contains('show')) return;
+  if(e.key === 'Escape'){ closeCantWait(); return; }
+  // aria-modal promises focus stays here: Tab cycles between its two buttons.
+  if(e.key === 'Tab'){
+    const a = document.getElementById('cwLang'), b = document.getElementById('cwClose');
+    e.preventDefault();
+    (document.activeElement === a ? b : a).focus();
+  }
 });
 
 /* ---- Rate without an account --------------------------------------------------------------

@@ -607,6 +607,12 @@ This is tracked on this device only. Log in to sync it across devices.
           <span class="ss-val" id="ssNavVal">Apple Maps</span>
           <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
+        <button class="ss-row" id="cantWaitRow">
+          <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="ss-main"><span class="ss-lab">Can&rsquo;t wait card</span>
+            <span class="ss-desc">A screen to show staff when you need a restroom urgently</span></span>
+          <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </div>
 
       <div class="ss-sec">App preferences</div>
@@ -710,7 +716,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.71.0">v2.71.0 · 2026-12-14</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.71.1">v2.71.1 · 2026-12-14</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -1029,6 +1035,22 @@ This is tracked on this device only. Log in to sync it across devices.
   <button type="button" class="tb-x" id="tripBarClear" aria-label="Clear trip">&times;</button>
 </div>
 <!-- "How was it?" — a stop the app saw you at, not rated yet. Logic in app.js (search: Rate it later). -->
+<!-- Can't wait card: a screen to SHOW to staff. A polite request, not a pass — it claims no legal
+     right, carries no logo, and stores nothing. Logic in app.js (search: Can't wait card). -->
+<div id="cantWait" role="dialog" aria-modal="true" aria-labelledby="cwTitle" aria-hidden="true" lang="en">
+  <div class="cw-card">
+    <div class="cw-say" id="cwSay">
+      <p class="cw-big" id="cwTitle">I need a restroom urgently.</p>
+      <p class="cw-text">I have a medical condition that means I can&rsquo;t wait. May I please use your restroom?</p>
+      <p class="cw-thanks">Thank you for understanding.</p>
+    </div>
+    <div class="cw-tools">
+      <button type="button" class="cw-lang" id="cwLang" aria-label="Show this in Spanish">Espa&ntilde;ol</button>
+      <button type="button" class="cw-close" id="cwClose">Done</button>
+    </div>
+    <p class="cw-note">This is a polite request &mdash; staff decide. If you have a restroom access card from your doctor or a patient organization, show it as well.</p>
+  </div>
+</div>
 <div id="rateLater" role="dialog" aria-modal="false" aria-labelledby="rateLaterTitle" aria-hidden="true">
   <button type="button" class="sa-x" data-rl="later" aria-label="Not now">&times;</button>
   <div class="sa-title" id="rateLaterTitle">How was it?</div>

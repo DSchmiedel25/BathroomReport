@@ -1895,3 +1895,19 @@ html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#f
 .chain-score-line{ margin:2px 0 6px; font-size:12.5px; color:var(--popup-muted, #777); line-height:1.4; }
 .chain-score-line b{ color:inherit; font-weight:800; }
 .chain-score-line span{ white-space:normal; }
+
+/* Can't wait card (app.js ▸ Can't wait card). Built to be read by someone ELSE across a counter:
+   black on white whatever the app theme, very large type, nothing else on screen. */
+#cantWait{ position:fixed; inset:0; z-index:6000; display:none; background:#fff; color:#111;
+  padding:max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); overflow:auto; }
+#cantWait.show{ display:flex; align-items:center; justify-content:center; }
+#cantWait .cw-card{ max-width:560px; width:100%; }
+#cantWait .cw-big{ font-size:clamp(34px, 9vw, 52px); line-height:1.1; font-weight:900; margin:0 0 18px; }
+#cantWait .cw-text{ font-size:clamp(24px, 6.4vw, 34px); line-height:1.25; font-weight:700; margin:0 0 18px; }
+#cantWait .cw-thanks{ font-size:clamp(20px, 5vw, 26px); margin:0 0 28px; }
+#cantWait .cw-tools{ display:flex; gap:10px; margin-bottom:14px; }
+#cantWait .cw-tools button{ flex:1; min-height:52px; border-radius:14px; font:inherit; font-size:17px; font-weight:800; cursor:pointer; }
+#cantWait .cw-lang{ background:#fff; color:#111; border:2px solid #111; }
+#cantWait .cw-close{ background:#111; color:#fff; border:2px solid #111; }
+#cantWait .cw-tools button:focus-visible{ outline:3px solid #2ea1aa; outline-offset:3px; }
+#cantWait .cw-note{ font-size:13px; line-height:1.45; color:#555; margin:0; }
