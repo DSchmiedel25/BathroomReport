@@ -25,6 +25,20 @@ const HOST = 'bathroomreport.app';
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 const BATCH = 10000;            // the protocol's per-request maximum
 
+/* The engine checks the key by fetching it from the live site. Right after a push that adds or
+ * changes the key file, GitHub Pages may not have published it yet — the first run here got
+ * HTTP 403 for exactly that reason. Wait (up to ~4 minutes) until the live file matches. */
+async function keyIsLive() {
+  for (let i = 0; i < 16; i++) {
+    try {
+      const r = await fetch(`https://${HOST}/${KEY}.txt?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (r.ok && (await r.text()).trim() === KEY) return true;
+    } catch (e) { /* not yet */ }
+    await new Promise(res => setTimeout(res, 15000));
+  }
+  return false;
+}
+
 async function main() {
   const arg = process.argv[2];
   let lines;
@@ -38,6 +52,7 @@ async function main() {
   }
   const urls = [...new Set(lines.map(s => s.trim()).filter(Boolean))];
   if (!urls.length) { console.log('IndexNow: no changed guide pages.'); return; }
+  if (!(await keyIsLive())) { console.log('IndexNow: key file is not live on the site yet — skipping this run.'); return; }
   console.log(`IndexNow: submitting ${urls.length} URL(s)`);
   for (let i = 0; i < urls.length; i += BATCH) {
     const urlList = urls.slice(i, i + BATCH);
