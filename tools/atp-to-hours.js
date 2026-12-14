@@ -41,6 +41,11 @@ function fromOsm(v) {
   const s = String(v).trim();
   if (/^24\/7$/i.test(s)) return '24';
 
+  // Overnight store written as two pieces: "Mo-Su 00:00-01:00,04:00-24:00" is open 4 AM to
+  // 1 AM the next day. Same rule as hours-osm.js.
+  let ov = s.match(/^(?:Mo-Su\s+)?(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*,\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/i);
+  if (ov) { const w = overnightPair(ov[1], ov[2], ov[3], ov[4]); if (w) return w; }
+
   // Single uniform range covering every day: "Mo-Su 05:00-23:00" / "05:00-23:00"
   let m = s.match(/^(?:Mo-Su\s+)?(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/i);
   if (m) {
@@ -69,15 +74,32 @@ function fromOsm(v) {
  * (split shifts like "00:00-01:00,04:00-24:00" have no single window per day). */
 const OSM_DAYS = { mo:'mon', tu:'tue', we:'wed', th:'thu', fr:'fri', sa:'sat', su:'sun' };
 const DAY_SEQ = ['mo','tu','we','th','fr','sa','su'];
+/* "00:00-X,Y-24:00" -> "Y-X" (open at Y, close at X after midnight). Anything else with two
+ * pieces is a real split shift and stays unknown. */
+function overnightPair(a1, a2, b1, b2) {
+  const A1 = hhmm(a1), A2 = hhmm(a2), B1 = hhmm(b1), B2 = hhmm(b2);
+  if (!A1 || !A2 || !B1 || !B2) return null;
+  if (A1 !== '0000' || B2 !== '2400') return null;
+  if (A2 > B1) return null;                        // overlapping pieces — not this shape
+  return A2 === B1 ? '24' : `${B1}-${A2}`;
+}
+
 function fromOsmPerDay(s) {
   const out = {};
+  /* An overnight pair on SOME days only means the small hours belong to the previous day
+   * ("Sa-Su 00:00-02:00,05:00-24:00" is Friday and Saturday running late), so folding it into
+   * the same day would shift the late close by a day. Only a uniform week is safe. */
+  let usedOvernight = false;
   for (const chunk of s.split(';').map((p) => p.trim()).filter(Boolean)) {
     const m = chunk.match(/^([A-Za-z,\-]+)\s+(.+)$/);
     if (!m) return null;
     const dayPart = m[1], timePart = m[2].trim();
-    if (/,/.test(timePart)) return null;           // split shift — not representable
+    const ovp = timePart.match(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*,\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);
+    const ovw = ovp ? overnightPair(ovp[1], ovp[2], ovp[3], ovp[4]) : null;
+    if (/,/.test(timePart) && !ovw) return null;   // split shift — not representable
     let val;
-    if (/^(off|closed)$/i.test(timePart)) val = 'closed';
+    if (ovw) { val = ovw; usedOvernight = true; }
+    else if (/^(off|closed)$/i.test(timePart)) val = 'closed';
     else {
       const t = timePart.match(/^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);
       if (!t) return null;
@@ -106,6 +128,7 @@ function fromOsmPerDay(s) {
   if (keys.length < 7) return null;                // partial week -> leave unknown
   const vals = new Set(Object.values(out));
   if (vals.size === 1) return [...vals][0];        // all days equal -> plain string
+  if (usedOvernight) return null;                  // non-uniform week with overnight pieces
   return out;
 }
 

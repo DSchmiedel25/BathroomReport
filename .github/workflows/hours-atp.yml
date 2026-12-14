@@ -79,12 +79,20 @@ jobs:
               echo "no output for $spider in this run"; echo "::endgroup::"; continue
             fi
             node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json"
-            if [ "${{ inputs.mode }}" = "write" ]; then
-              node tools/match-hours.js "$file" "atp/$spider.json" --write
-              rm -f "$file.bak"
-            else
-              node tools/match-hours.js "$file" "atp/$spider.json"
-            fi
+            # Always fill a scratch copy, so report mode can show real samples of what changes.
+            mkdir -p work && cp "$file" "work/$file"
+            node tools/match-hours.js "work/$file" "atp/$spider.json" --write
+            node -e '
+              const fs = require("fs");
+              const load = f => { const r = fs.readFileSync(f, "utf8"); return JSON.parse(r.slice(r.indexOf("["), r.lastIndexOf("]") + 1)); };
+              const before = new Map(load(process.argv[1]).map(l => [l.id, l]));
+              const changed = load(process.argv[2]).filter(l => { const b = before.get(l.id); return b && (JSON.stringify(b.hrs) !== JSON.stringify(l.hrs) || JSON.stringify(b.hours) !== JSON.stringify(l.hours)); });
+              console.log("  sample of " + changed.length + " filled:");
+              const pick = changed.filter((_, i) => i % Math.max(1, Math.floor(changed.length / 12)) === 0).slice(0, 12);
+              for (const l of pick) console.log("    " + (l.addr || l.n || l.id).slice(0, 48).padEnd(48) + "  " + (l.hours ? JSON.stringify(l.hours) : l.hrs));
+            ' "$file" "work/$file"
+            if [ "${{ inputs.mode }}" = "write" ]; then cp "work/$file" "$file"; fi
+            rm -f "work/$file.bak"
             echo "::endgroup::"
           done
 
