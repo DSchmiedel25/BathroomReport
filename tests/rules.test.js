@@ -781,3 +781,38 @@ describe('missingReports — the sender can see their own request', () => {
     await assertSucceeds(getDocs(collection(asAdmin(), 'missingReports')));
   });
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+/* public/overrides — the one-document summary of the overrides collection. Anyone reads it;
+ * only an admin writes it, and only its two keys. */
+describe('public/overrides — summary of admin fixes', () => {
+  const summary = { l: { loc1: { addr: '1 Main St', updatedAt: 1 } }, updatedAt: Date.now() };
+
+  test('a signed-out visitor can read it', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'public', 'overrides'), summary);
+    });
+    await assertSucceeds(getDoc(doc(asAnon(), 'public', 'overrides')));
+  });
+  test('an admin can write it', async () => {
+    await assertSucceeds(setDoc(doc(asAdmin(), 'public', 'overrides'), summary));
+  });
+  test('a signed-in non-admin cannot write it', async () => {
+    await assertFails(setDoc(doc(asMe(), 'public', 'overrides'), summary));
+  });
+  test('a signed-out visitor cannot write it', async () => {
+    await assertFails(setDoc(doc(asAnon(), 'public', 'overrides'), summary));
+  });
+  test('an admin cannot add other keys', async () => {
+    await assertFails(setDoc(doc(asAdmin(), 'public', 'overrides'), { ...summary, extra: true }));
+  });
+  test('an admin cannot delete it', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'public', 'overrides'), summary);
+    });
+    await assertFails(deleteDoc(doc(asAdmin(), 'public', 'overrides')));
+  });
+  test('the other public docs are still not readable by default', async () => {
+    await assertFails(getDoc(doc(asAnon(), 'public', 'secret')));
+  });
+});

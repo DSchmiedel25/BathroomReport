@@ -995,6 +995,18 @@ service cloud.firestore {
     /* public/partners — the partner list the app and guide pages read: { l: { <place>: {since,
      * note, tier} }, updatedAt }. Only an admin writes it (FlushPanel ▸ Partners). Separate match
      * from the block above so that block's update rule (thanks only) stays exactly as it was. */
+    /* public/overrides — every live override in ONE document, so a visit costs one read instead
+     * of one per override. FlushPanel keeps it in step on each fix; tools/sync-override-summary.js
+     * rebuilds it from the overrides collection nightly and after a prune. Public read, like the
+     * collection it mirrors; admin write, two keys only. */
+    match /public/overrides {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['l', 'updatedAt'])
+        && request.resource.data.l is map;
+      allow delete: if false;
+    }
+
     match /public/partners {
       allow read: if true;
       allow create, update: if isAdmin()

@@ -562,7 +562,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, collectionGroup, getDocs, getDoc, doc, addDoc, setDoc, updateDoc, deleteDoc, arrayRemove, arrayUnion, query, where, deleteField
+  getFirestore, collection, collectionGroup, getDocs, getDoc, doc, addDoc, setDoc, updateDoc, deleteDoc, arrayRemove, arrayUnion, query, where, deleteField, FieldPath
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -619,6 +619,25 @@ const auth = getAuth(app);
  * (And do not write the closing script sequence literally in here, even in a comment: the HTML
  * parser ends the block at it regardless of JS context, which is a faster way to break this
  * panel than the bug it documents.) */
+/* Copy one override into public/overrides, the single document the app reads instead of the
+ * whole collection. Best-effort: if this fails the app still has the nightly rebuild
+ * (tools/sync-override-summary.js), and the override itself is already saved. FieldPath, not a
+ * dotted string, because store ids can contain dots. */
+async function syncOverrideSummary(rawId){
+  const id = fsId(rawId);   // idempotent — callers may pass an id that is already normalised
+  try{
+    const snap = await getDoc(doc(db, 'overrides', fsId(id)));
+    if(!snap.exists()) return;
+    const ref = doc(db, 'public', 'overrides');
+    try{
+      await updateDoc(ref, new FieldPath('l', id), snap.data(), 'updatedAt', Date.now());
+    }catch(e){
+      if(e && e.code === 'not-found') await setDoc(ref, { l: { [id]: snap.data() }, updatedAt: Date.now() });
+      else throw e;
+    }
+  }catch(e){ console.warn('override summary not updated (fixed by the nightly rebuild)', e && (e.code || e.message)); }
+}
+
 function fsId(id){
   return String(id == null ? '' : id).replace(/\//g, '__');
 }
@@ -1456,6 +1475,7 @@ async function removePin(){
   $('#fixRemove').disabled = true;
   try{
     await setDoc(doc(db, 'overrides', fsId(locId)), payload, { merge: true });
+    syncOverrideSummary(fsId(locId));
     // Resolve the report too if the checkbox is on (mirrors saveFix's resolve behavior).
     if($('#resolveOnSave') && $('#resolveOnSave').checked && _rpt){
       try{
@@ -1530,6 +1550,7 @@ async function saveFix(){
   try{
     // merge:true so we only touch the changed fields and keep any prior override data.
     await setDoc(doc(db, 'overrides', fsId(locId)), patch, { merge: true });
+    syncOverrideSummary(fsId(locId));
 
     // Keep the bundled seed index in sync so re-opening shows the new values.
     if(!locById[locId]) locById[locId] = { id: locId };
@@ -1984,6 +2005,7 @@ async function saveAddStore(){
   $('#addSave').disabled = true;
   try{
     await setDoc(doc(db, 'overrides', fsId(id)), patch, { merge: true });
+    syncOverrideSummary(fsId(id));
     locById[id] = { id, n: name, chain, lat, lng, addr: patch.addr };  // so a second add can't reuse the id
     if($('#addRemove').checked){
       // Mark it added (credits the sender — see the requests list above) rather than deleting it.

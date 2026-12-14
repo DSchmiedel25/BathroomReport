@@ -509,6 +509,15 @@ body.list-open #missingBtn,
 body.list-open #topLeftControls,
 body.list-open #locateBtn,
 body.list-open #communityBanner { display:none !important; }
+/* Same while a place card is open: the rail buttons sat on the card's top-right corner and the
+   bottom button covered the pin. The inline display:none set on popupopen loses to the
+   !important rules above, so the hide has to live here. */
+body.popup-open #whereAmIBtn,
+body.popup-open #listViewToggle,
+body.popup-open #cardDropBtn,
+body.popup-open #missingBtn,
+body.popup-open #locateBtn,
+body.popup-open #communityBanner { display:none !important; }
 
 /* ---------- "We Missed One?" form: drop it right under its button (top-left), not the bottom ---------- */
 #missingPanel{

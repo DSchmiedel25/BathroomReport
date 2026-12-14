@@ -49,6 +49,13 @@ jobs:
           node fetch-and-bake.js
           if ls baked/*-locations.js >/dev/null 2>&1; then cp baked/*-locations.js .; fi
 
+      # The app reads overrides from this one summary document (one read per visit, not one
+      # per override). FlushPanel keeps it current; this catches anything that slipped.
+      - name: Rebuild override summary
+        id: override_summary
+        continue-on-error: true
+        run: node tools/sync-override-summary.js
+
       - name: Bake hours
         id: bake_hours
         continue-on-error: true
@@ -111,6 +118,7 @@ jobs:
           FAILED=""
           [ "${{ steps.bake_overrides.outcome }}" = "failure" ] && FAILED="$FAILED overrides"
           [ "${{ steps.bake_hours.outcome }}"     = "failure" ] && FAILED="$FAILED hours"
+          [ "${{ steps.override_summary.outcome }}" = "failure" ] && FAILED="$FAILED override-summary"
           [ "${{ steps.bake_amenities.outcome }}" = "failure" ] && FAILED="$FAILED amenities"
           if [ -n "$FAILED" ]; then
             echo "::error::Bake step(s) failed:$FAILED — see the step logs above."

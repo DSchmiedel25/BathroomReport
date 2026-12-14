@@ -706,6 +706,7 @@ setTimeout(() => map.invalidateSize(), 300); // catch any late layout shifts rig
 
 // Hide the floating buttons while a popup is open so they never overlap its content
 map.on('popupopen', () => {
+  document.body.classList.add('popup-open');   // CSS hides the right rail and bottom button (their own rules use !important)
   document.getElementById('locateBtn').style.display = 'none';
   document.getElementById('nearestInfo').style.display = 'none';
   document.getElementById('missingBtn').style.display = 'none';
@@ -720,6 +721,7 @@ map.on('popupopen', () => {
   document.getElementById('whereAmIBtn').style.display = 'none';
 });
 map.on('popupclose', () => {
+  document.body.classList.remove('popup-open');
   // Clear per-visit question state so reopening any pin computes a fresh visit (a new set of
   // up-to-4, including "not sure" trickle-back). Only one popup is open at a time, so clearing
   // all of it here is safe.
@@ -2098,31 +2100,8 @@ async function loadAmenitySummary(locId){
   }catch(e){ console.error('loadAmenitySummary failed', e); return null; }
 }
 
-// ---- Store features — same one-at-a-time pattern, entirely separate data (myVote.storeFeatures) ----
+// ---- Store features: asked through the shared question pool (pickVisitQuestions); stored in myVote.storeFeatures ----
 
-function renderStoreFeatureStepHtml(myVote){
-  const mine = myVote.storeFeatures || {};
-  const idx = STORE_FEATURES.findIndex(a => mine[a.key] === undefined);
-  if(idx === -1){
-    return `<div class="amenity-complete">${ico('check')} That's everything — thanks for the intel!</div>`;
-  }
-  const a = STORE_FEATURES[idx];
-  const states = a.states || ['unknown', 'yes', 'no'];
-  const buttons = states.map(s =>
-    `<button type="button" class="store-feature-answer-btn" data-key="${a.key}" data-value="${s}">${amenityAnswerIcon(a, s)} ${amenityStateLabel(a, s)}</button>`
-  ).join('');
-  return `<div class="amenity-progress">Feature ${idx + 1} of ${STORE_FEATURES.length}</div>
-    <div class="amenity-question-label">${a.question || a.label}</div>
-    <div class="amenity-answer-row">${buttons}</div>`;
-}
-
-function storeFeatureEditorHtml(locId, myVote){
-  return `<div class="amenities-editor">
-    ${plate('Store features')}
-    <div class="store-feature-step" id="store-feature-step-${locId}">${renderStoreFeatureStepHtml(myVote)}</div>
-    <div class="save-note" id="store-feature-note-${locId}"></div>
-  </div>`;
-}
 
 // Store features render as a compact icon row in the popup head (beside the store name) rather
 // than a labelled section. Gas in particular was never votable — OSM-known, display-only — so a
@@ -4048,7 +4027,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.73.5';
+const BUILD = 'v2.74.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5291,59 +5270,6 @@ async function attachStoreFeatureHandlers(loc){
   refreshStoreIcons(loc);
   refreshCommunityBlock(loc);
 
-  const stepOrig = document.getElementById('store-feature-step-' + loc.id);
-  if(!stepOrig) return;
-  const stepEl = stepOrig.cloneNode(true);
-  stepOrig.parentNode.replaceChild(stepEl, stepOrig);
-
-  stepEl.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.store-feature-answer-btn');
-    if(!btn) return;
-    const key = btn.dataset.key;
-    const value = btn.dataset.value;
-    const note = document.getElementById('store-feature-note-' + loc.id);
-    const allBtns = stepEl.querySelectorAll('.store-feature-answer-btn');
-
-    allBtns.forEach(b => b.disabled = true);
-    if(note){ note.style.color=''; note.textContent = nearbyWaitNote(); }
-
-    const verification = await verifyNearby(loc, { allowAdmin: true, recentStopMs: STOP_RATE_WINDOW_MS });
-    if(!verification.ok){
-      if(note){ note.style.color = '#c62828'; note.textContent = verifyFailMessage(verification); }
-      allBtns.forEach(b => b.disabled = false);
-      return;
-    }
-
-    const myVote = myVoteCache[loc.id] || emptyVote();
-    const storeFeatures = { ...(myVote.storeFeatures || {}), [key]: value };
-    const updatedVote = { ...myVote, storeFeatures };
-    /* Snapshot before committing optimistically. The cached vote and the local tally bump above
-     * were applied before the write and never undone on failure, so a rejected answer left the
-     * confirmed-by-visitors block showing a count the server never accepted — and the next write
-     * for this location would carry the phantom answer along with it. */
-    const prevVote = myVoteCache[loc.id];
-    const prevCache = JSON.parse(JSON.stringify(storeFeatureCache[loc.id] || {}));   // this handler is store-features only
-    myVoteCache[loc.id] = updatedVote;
-
-    const ok = await saveMyVote(loc.id, updatedVote);
-    if(!ok){
-      if(prevVote === undefined) delete myVoteCache[loc.id];
-      else myVoteCache[loc.id] = prevVote;
-      storeFeatureCache[loc.id] = prevCache;
-
-      if(note){ note.style.color = '#c62828'; note.textContent = saveFailureNote(); }
-      allBtns.forEach(b => b.disabled = false);
-      return;
-    }
-
-    if(note) note.textContent = '';
-    if(navigator.vibrate) navigator.vibrate(10);
-
-    stepEl.innerHTML = renderStoreFeatureStepHtml(updatedVote);
-
-    await loadStoreFeatureSummary(loc.id);
-    refreshStoreIcons(loc);
-  });
 }
 
 let _appliedVoteLocIds = new Set();
@@ -8459,15 +8385,32 @@ function formatHrsDisplay(loc){
 // `overrides` collection and are merged over the built-in location data at load, so a
 // fix made in FlushPanel shows up without a redeploy. Best-effort: if this fails, the
 // static data still works. Reads are public per the security rules.
+/* One read: public/overrides holds every live override in one map (FlushPanel keeps it in step;
+ * tools/sync-override-summary.js rebuilds it nightly). Reading the collection cost one read per
+ * override per visit. If the summary is missing or unreadable — e.g. before it is first built —
+ * fall back to the collection, so nothing is ever lost. */
 async function loadOverrides(){
   try{
-    const {db, collection, getDocs} = await fb();
-    const snap = await getDocs(collection(db, 'overrides'));
+    const {db, collection, getDocs, doc, getDoc} = await fb();
+    const entries = [];
+    let fromSummary = false;
+    try{
+      const sum = await getDoc(doc(db, 'public', 'overrides'));
+      const l = sum.exists() && sum.data().l;
+      if(l && typeof l === 'object'){
+        for(const [id, data] of Object.entries(l)) entries.push([id, data]);
+        fromSummary = true;
+      }
+    }catch(e){ /* fall through to the collection */ }
+    if(!fromSummary){
+      const snap = await getDocs(collection(db, 'overrides'));
+      snap.forEach(docSnap => entries.push([docSnap.id, docSnap.data()]));
+    }
     let coordsMoved = false;
-    snap.forEach(docSnap => {
-      const loc = locationsById[docSnap.id];
+    entries.forEach(([id, data]) => {
+      const loc = locationsById[id];
       if(!loc) return; // an override for a location we don't ship — ignore safely
-      if(applyOverrideToLocation(loc, docSnap.data() || {})) coordsMoved = true;
+      if(applyOverrideToLocation(loc, data || {})) coordsMoved = true;
     });
     // If any pin moved, re-evaluate which markers are in view.
     if(coordsMoved && typeof applyFilters === 'function') applyFilters();

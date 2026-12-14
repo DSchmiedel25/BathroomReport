@@ -67,6 +67,10 @@ jobs:
           echo "running: node prune-overrides.js $FLAGS"
           node prune-overrides.js $FLAGS
 
+      - name: Rebuild override summary
+        if: ${{ inputs.mode == 'apply' }}
+        run: node tools/sync-override-summary.js
+
       - name: Clean up key
         if: always()
         run: rm -f serviceAccountKey.json
