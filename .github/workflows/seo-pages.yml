@@ -2,6 +2,11 @@ name: Build SEO pages
 
 on:
   workflow_dispatch:
+    inputs:
+      submit_all:
+        description: "Also send every guide URL to IndexNow (Bing etc.), not just what changed"
+        type: boolean
+        default: false
   # Nightly, so each guide page picks up new community ratings (generate-static-pages.js reads
   # the app's public map summary). 4:23am New York — after the 3am bake, off the hour.
   schedule:
@@ -12,6 +17,7 @@ on:
     paths:
       - "*-locations.js"
       - "generate-static-pages.js"
+      - "tools/indexnow.js"
 
 permissions:
   contents: write
@@ -28,6 +34,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2      # the commit before, to see whether this push changed tools/indexnow.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -52,6 +60,11 @@ jobs:
             exit 0
           fi
           git commit -m "Rebuild SEO pages [skip ci]"
+          # Every guide page this rebuild added, changed or deleted, as a public URL — handed to
+          # IndexNow below so Bing recrawls just those. Sitemaps and robots aren't pages.
+          git diff --name-only HEAD~1 HEAD -- guide \
+            | grep '/index\.html$' \
+            | sed -e 's#^#https://bathroomreport.app/#' -e 's#index\.html$##' > "$RUNNER_TEMP/changed-urls.txt" || true
           # A web upload or the nightly bake can land between checkout and push.
           # Rebase onto whatever arrived and retry rather than failing the run.
           for i in 1 2 3; do
@@ -64,3 +77,17 @@ jobs:
           done
           echo "Could not push after 3 attempts"
           exit 1
+
+      # Bing, Yandex, Seznam and Naver accept change pings (IndexNow); Google does not, and reads
+      # the sitemap instead. Runs only after a successful push, so it never announces a page
+      # that isn't live yet — GitHub Pages publishes a minute or two later, well before a crawl.
+      - name: Tell search engines what changed (IndexNow)
+        if: success()
+        run: |
+          node tools/indexnow.js "$RUNNER_TEMP/changed-urls.txt"
+          # Everything, once: when IndexNow is first installed or its script changes, and on a
+          # manual run with submit_all ticked. Otherwise only what changed, above.
+          if [ "${{ inputs.submit_all }}" = "true" ] || \
+             git diff --name-only ${{ github.sha }}~1 ${{ github.sha }} 2>/dev/null | grep -qx 'tools/indexnow.js'; then
+            node tools/indexnow.js --sitemaps
+          fi
