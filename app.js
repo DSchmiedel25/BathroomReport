@@ -3874,40 +3874,36 @@ function factMetaHtml(meta){
   return '';
 }
 
-function bathroomFactsInnerHtml(loc){
-  const canAnswer = isLoggedIn();
-  return BATHROOM_FACTS.map(f => {
+/* Answered facts as short phrases, shared by the card line and the list row. */
+function factPhrases(loc){
+  const out = [];
+  for(const f of BATHROOM_FACTS){
     let g = null;
     try{ g = f.read(loc); }catch(e){ g = null; }
-    if(g){
-      const tone = g.tone ? ' bf-' + g.tone : '';
-      return `<div class="bf-cell${tone}"><span class="bf-k">${ico(f.icon)} ${escapeHtml(f.label)}</span>`
-        + `<span class="bf-v">${escapeHtml(g.v)}${factMetaHtml(g.meta)}</span></div>`;
-    }
-    /* Unknown. Signed in, it is a button to the questions further down; signed out it says so
-     * plainly — the sign-in line at the bottom of the card already explains how to answer. */
-    const inner = `<span class="bf-k">${ico(f.icon)} ${escapeHtml(f.label)}</span><span class="bf-v bf-unknown">Not reported yet</span>`;
-    return canAnswer
-      ? `<button type="button" class="bf-cell bf-ask" data-fact="${f.key}" aria-label="${escapeHtml(f.label)}: not reported yet. Answer it">${inner}</button>`
-      : `<div class="bf-cell">${inner}</div>`;
-  }).join('');
+    if(!g) continue;
+    let t = g.v;
+    if(f.key === 'genderSplit') t = g.v === 'Anyone' ? 'Open to anyone' : g.v;
+    if(f.key === 'changing') t = g.v === 'Yes' ? 'Changing table' : 'No changing table';
+    out.push({ f, g, t });
+  }
+  return out;
+}
+/* One line under the hours, not a grid: it must not push rating and tips down the card.
+ * Only answered facts are listed. When none are, one muted line says so — that alone tells
+ * people the app tracks these, which is what was missing. */
+function bathroomFactsInnerHtml(loc){
+  const got = factPhrases(loc);
+  if(!got.length) return `<span class="bf-none">${ico('restroom')} Layout & changing table not reported yet</span>`;
+  return ico('restroom') + ' ' + got.map(({ g, t }) => `<span class="bf-item${g.tone === 'bad' ? ' bf-bad' : ''}">${escapeHtml(t)}${factMetaHtml(g.meta)}</span>`)
+    .join('<span class="bf-sep" aria-hidden="true"> · </span>');
 }
 function bathroomFactsHtml(loc){
-  return `<div class="bathroom-facts" id="bathroom-facts-${loc.id}" role="group" aria-label="Bathroom facts">${bathroomFactsInnerHtml(loc)}</div>`;
+  return `<div class="bathroom-facts" id="bathroom-facts-${loc.id}">${bathroomFactsInnerHtml(loc)}</div>`;
 }
 function refreshBathroomFacts(loc){
   const el = document.getElementById('bathroom-facts-' + loc.id);
   if(el) el.innerHTML = bathroomFactsInnerHtml(loc);
 }
-// A tap on an unanswered fact goes to the question box ("Help out") on the same card.
-document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('.bf-ask');
-  if(!b) return;
-  const inner = b.closest('.popup-inner');
-  const target = inner && (inner.querySelector('.amenities-editor') || inner.querySelector('.rating-col'));
-  if(target) target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  track('fact_ask', { fact: b.dataset.fact || '' });
-});
 
 function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
@@ -3935,8 +3931,8 @@ function metroPopupHtml(loc, agg, myVote){
     </div>
     ${stripHtml(loc, agg)}
     <div class="addr addr-title">${escapeHtml(loc.addr || '')}</div>
-    ${bathroomFactsHtml(loc)}
     ${metroAccessBadge(loc)}
+    ${bathroomFactsHtml(loc)}
     ${(loc.metroInfo && loc.metroInfo.fee) ? `<div class="hours-line">${loc.metroInfo.fee === 'free' ? `${ico('check')} Free to use` : `${ico('help')} Paid / fee`}</div>` : ''}
     ${(loc.metroInfo && loc.metroInfo.disposal) ? `<div class="hours-line">${ico('restroom')} Basic facilities (portable / chemical unit)</div>` : ''}
     ${hoursLine}
@@ -3998,7 +3994,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.73.0';
+const BUILD = 'v2.73.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -9899,16 +9895,8 @@ document.getElementById('listViewItems')?.addEventListener('click', (e) => {
 /* Known bathroom facts on a list row — only the ones somebody has answered or the data states,
  * since a row of "not reported" on every result would bury the distance and open status. */
 function listFactsHtml(loc){
-  const out = [];
-  for(const f of BATHROOM_FACTS){
-    let g = null;
-    try{ g = f.read(loc); }catch(e){ g = null; }
-    if(!g) continue;
-    let t = g.v;
-    if(f.key === 'genderSplit') t = g.v === 'Anyone' ? 'Open to anyone' : g.v;
-    if(f.key === 'changing'){ if(g.v !== 'Yes') continue; t = 'Changing table'; }
-    out.push(`<span class="list-fact">${ico(f.icon)} ${escapeHtml(t)}</span>`);
-  }
+  const out = factPhrases(loc).filter(({ f, g }) => !(f.key === 'changing' && g.v !== 'Yes'))
+    .map(({ f, t }) => `<span class="list-fact">${ico(f.icon)} ${escapeHtml(t)}</span>`);
   return out.length ? `<div class="list-facts">${out.join('')}</div>` : '';
 }
 function listRowHtml(loc, dist){
