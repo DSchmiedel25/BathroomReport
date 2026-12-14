@@ -3048,7 +3048,9 @@ function ratingSectionInnerHtml(loc, agg, myVote){
     ? `<div class="rating-score-line"><span class="rating-score">${avgStr(sum, count)}★</span> ${ratingConfidenceHtml(count)}</div>`
     : `<div class="rating-score-line rating-score-none">${
         mineHere ? 'Your rating' + (isOffline() ? ' \u00b7 totals unavailable offline' : '')
-                 : (k === 'bathroom' ? 'No ratings yet' : 'Nobody has answered this yet')}</div>`;
+                 : (k === 'bathroom' ? 'No ratings yet' : 'Nobody has answered this yet')}</div>` +
+      // Unrated here: say how the chain rates elsewhere (see Chain scores). Overall score only.
+      (k === 'bathroom' && !mineHere ? chainScoreLineHtml(loc) : '');
   /* Skip is only offered while there is somewhere to skip TO. On the last unanswered dimension
    * it would be a button that appears to do nothing. */
   const remaining = RATING_DIMS.filter(d => !myVote[d.key] && !(ratingSkips[loc.id] || {})[d.key]).length;
@@ -3881,7 +3883,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.70.0';
+const BUILD = 'v2.71.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8318,6 +8320,47 @@ async function loadPinSummary(){
   if(mustHaves.size) applyFilters();
 }
 setTimeout(loadPinSummary, 1200);
+
+/* ---------- Chain scores ----------
+ *
+ * Most places have no rating yet, and a blank says nothing. But chains are consistent — that is
+ * what GasBuddy's chain rankings rest on — so an unrated Stewart's can honestly say how Stewart's
+ * bathrooms rate ELSEWHERE: "Stewart's Shops average 4.2★ across 85 ratings". Always labelled as
+ * the chain's average, never shown as this place's score, and never drawn as a score dot.
+ *
+ * Built from the map summary (public/pins), weighted by each place's rating count. A chain needs
+ * CHAIN_SCORE_MIN_RATINGS ratings across CHAIN_SCORE_MIN_PLACES places before it gets a line, so
+ * one enthusiastic visitor can't speak for a chain. Public restrooms are not a chain and get none.
+ * Recomputed only when the summary or the loaded places change. */
+const CHAIN_SCORE_MIN_RATINGS = 10;
+const CHAIN_SCORE_MIN_PLACES = 3;
+let _chainScores = null, _chainScoresKey = '';
+function chainScore(chainKey){
+  if(!chainKey || isPublicRestroomChain(chainKey)) return null;
+  const key = Object.keys(_pins).length + ':' + seedLocations.length;
+  if(!_chainScores || _chainScoresKey !== key){
+    _chainScores = {};
+    for(const [k, p] of Object.entries(_pins)){
+      if(!p || !(p.c > 0) || typeof p.r !== 'number') continue;
+      const loc = locationsById[k] || locationsById[k.replace(/__/g, '/')];
+      if(!loc) continue;
+      const ch = loc.chain || DEFAULT_CHAIN_KEY;
+      const a = _chainScores[ch] || (_chainScores[ch] = { sum: 0, count: 0, places: 0 });
+      a.sum += p.r * p.c; a.count += p.c; a.places += 1;
+    }
+    _chainScoresKey = key;
+  }
+  const a = _chainScores[chainKey];
+  if(!a || a.count < CHAIN_SCORE_MIN_RATINGS || a.places < CHAIN_SCORE_MIN_PLACES) return null;
+  return { avg: a.sum / a.count, count: a.count, places: a.places };
+}
+function chainScoreLineHtml(loc){
+  const cs = chainScore(loc.chain || DEFAULT_CHAIN_KEY);
+  if(!cs) return '';
+  const name = (CHAIN_REGISTRY[loc.chain] && CHAIN_REGISTRY[loc.chain].name) || 'This chain';
+  return `<div class="chain-score-line">${escapeHtml(name)} bathrooms average <b>${cs.avg.toFixed(1)}\u2605</b> ` +
+    `<span>across ${cs.count.toLocaleString()} ratings at ${cs.places.toLocaleString()} locations</span></div>`;
+}
 
 /* ---------- Must have: feature filters ----------
  *

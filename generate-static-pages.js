@@ -504,13 +504,52 @@ function nearbyHtml(loc) {
   return `<h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid">${items}</ul>`;
 }
 
+/* ============================================================
+ * CHAIN SCORES — how a chain's bathrooms rate across all its rated locations
+ *
+ * Most store pages are unrated. Chains are consistent, so an unrated page can honestly say how
+ * the chain rates elsewhere — always as the CHAIN's number, never this store's. Weighted by each
+ * store's rating count; a chain needs CHAIN_MIN_RATINGS across CHAIN_MIN_PLACES stores first.
+ * The same numbers, per state, make the "Best-rated chains in <state>" list on state pages.
+ * Public restrooms are not a chain and are left out.
+ * ==========================================================*/
+const CHAIN_MIN_RATINGS = 10, CHAIN_MIN_PLACES = 3;
+const STATE_MIN_RATINGS = 5, STATE_MIN_PLACES = 2;
+let CHAIN_SCORES = null;   // chainSlug -> { avg, count, places, name }
+let STATE_CHAIN_SCORES = null;   // state -> chainSlug -> { avg, count, places, name }
+const isPublicSlug = (slug) => /(^|-)public(-|$)/.test(slug || "") || slug === "restarea";
+function buildChainScores(locations) {
+  const all = {}, byState = {};
+  const add = (m, k, l) => { const a = m[k] || (m[k] = { sum: 0, count: 0, places: 0, name: l.chain }); a.sum += l.rating * l.ratingCount; a.count += l.ratingCount; a.places += 1; };
+  for (const l of locations) {
+    if (l.rating == null || !(l.ratingCount > 0)) continue;
+    const slug = chainSlug(l);
+    if (isPublicSlug(slug)) continue;
+    add(all, slug, l);
+    const st = placeState(l);
+    if (STATE_NAMES[st]) add(byState[st] || (byState[st] = {}), slug, l);
+  }
+  const finish = (m, minR, minP) => Object.fromEntries(Object.entries(m)
+    .filter(([, a]) => a.count >= minR && a.places >= minP)
+    .map(([k, a]) => [k, { avg: a.sum / a.count, count: a.count, places: a.places, name: a.name }]));
+  CHAIN_SCORES = finish(all, CHAIN_MIN_RATINGS, CHAIN_MIN_PLACES);
+  STATE_CHAIN_SCORES = Object.fromEntries(Object.entries(byState).map(([st, m]) => [st, finish(m, STATE_MIN_RATINGS, STATE_MIN_PLACES)]));
+  console.log(`Chain scores: ${Object.keys(CHAIN_SCORES).length} chains with enough ratings`);
+}
+const chainScoreFor = (loc) => (CHAIN_SCORES && CHAIN_SCORES[chainSlug(loc)]) || null;
+
 function locationPage(loc) {
   const url = locUrl(loc);
   const addr = fullAddress(loc);
   const title = `${loc.chain} Bathroom${loc.city ? " — " + loc.city + (loc.state ? ", " + loc.state : "") : ""} | Rating & Amenities`;
   const desc = loc.rating != null && loc.ratingCount > 0
     ? `${loc.chain}${addr ? " at " + addr : ""}: bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. ${loc.amenities.slice(0, 3).join(", ") || "See amenities and status."}`
-    : `${loc.chain}${addr ? " at " + addr : ""}: bathroom info, amenities and current status. Add the first rating on ${CONFIG.siteName}.`;
+    : (() => {
+        const cs = chainScoreFor(loc);
+        return `${loc.chain}${addr ? " at " + addr : ""}: bathroom info, amenities and current status.` +
+          (cs ? ` ${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5 across ${cs.count} community reports.` : "") +
+          ` Add the first rating on ${CONFIG.siteName}.`;
+      })();
   const plaque = loc.rating != null
     ? `<div class="plaque"><span class="num">${loc.rating.toFixed(1)}</span><span class="of">out of 5</span><span class="word">${ratingLabel(loc.rating)}</span></div>`
     : `<div class="plaque"><span class="num">–</span><span class="of">no ratings</span><span class="word">Be first</span></div>`;
@@ -523,6 +562,7 @@ function locationPage(loc) {
     <p class="addr">${esc(addr || "Address on file")}</p>
     ${loc.hours ? `<div class="votes">Open ${esc(loc.hours === "24/7" ? "24 hours" : loc.hours)}</div>` : ""}
     ${loc.ratingCount > 0 ? `<div class="votes">Based on ${loc.ratingCount} community ${loc.ratingCount === 1 ? "report" : "reports"}.</div>` : ""}
+    ${!(loc.ratingCount > 0) && chainScoreFor(loc) ? (() => { const cs = chainScoreFor(loc); return `<div class="votes">Not rated here yet. ${esc(loc.chain)} bathrooms average <b>${cs.avg.toFixed(1)} out of 5</b> across ${cs.count} community reports at ${cs.places} locations.</div>`; })() : ""}
   </div>
 </div>
 ${loc.outOfOrder ? `<div class="ooo">⚠ Recently reported out of order</div>` : ""}
@@ -557,6 +597,7 @@ function chainPage(chainKey, locs) {
   }
   const body = `<p class="eyebrow">Chain overview</p><h1>${esc(chain)} Bathroom Ratings</h1>
 <p class="addr">${locs.length} locations mapped · sorted by rating within each city.</p>
+${CHAIN_SCORES && CHAIN_SCORES[chainKey] ? `<p class="votes">${esc(chain)} bathrooms average <b>${CHAIN_SCORES[chainKey].avg.toFixed(1)} out of 5</b> across ${CHAIN_SCORES[chainKey].count} community reports at ${CHAIN_SCORES[chainKey].places} locations.</p>` : ""}
 ${sections}<div class="foot"><a href="${esc(homeUrl())}">← All chains</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, chain, pageType: "chain" }) };
 }
@@ -633,6 +674,17 @@ function cityPage(st, city) {
 <div class="foot"><a href="${esc(placesStateUrl(st))}">More cities in ${esc(STATE_NAMES[st])}</a> &middot; <a href="${esc(homeUrl())}">All chains</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, pageType: "city" }) };
 }
+// "Best-rated chain bathrooms in <state>": the GasBuddy-style ranking, from this site's own reports.
+function bestChainsHtml(st) {
+  const m = STATE_CHAIN_SCORES && STATE_CHAIN_SCORES[st];
+  if (!m) return "";
+  const top = Object.entries(m).sort((a, b) => b[1].avg - a[1].avg || b[1].count - a[1].count).slice(0, 8);
+  if (top.length < 2) return "";
+  const items = top.map(([slug, a], i) =>
+    `<li><a href="${esc(`${S()}/${slug}/`)}">${i + 1}. ${esc(a.name)}<small>${a.avg.toFixed(1)}★ ${esc(ratingLabel(a.avg))} · ${a.count} reports at ${a.places} locations</small></a></li>`).join("");
+  return `<h2 class="cityhdr">Best-rated chain bathrooms in ${esc(STATE_NAMES[st])}</h2><ul class="grid">${items}</ul>
+<p class="addr" style="font-size:.85rem">Ranked by average community bathroom rating. Chains need ${STATE_MIN_RATINGS}+ reports at ${STATE_MIN_PLACES}+ locations in the state to be listed.</p>`;
+}
 function statePage(st, cities) {
   const url = placesStateUrl(st);
   const list = [...cities.values()].sort((a, b) => b.locs.length - a.locs.length || a.name.localeCompare(b.name));
@@ -644,6 +696,8 @@ function statePage(st, cities) {
   const body = `<p class="eyebrow"><a href="${esc(homeUrl())}">Guide</a> · ${esc(STATE_NAMES[st])}</p>
 <h1>Public Restrooms in ${esc(STATE_NAMES[st])}</h1>
 <p class="addr">${total} places in ${list.length} cities and towns. Pick a town to see every restroom there, best-rated first.</p>
+${bestChainsHtml(st)}
+<h2 class="cityhdr">Cities and towns</h2>
 <ul class="grid">${items}</ul>
 <div class="foot"><a href="${esc(homeUrl())}">← All states and chains</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, pageType: "state" }) };
@@ -770,6 +824,7 @@ async function main() {
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
   buildNearbyGrid(locations);
   buildPlaces(locations);
+  buildChainScores(locations);
 
   const urls = [];
   for (const loc of locations) {
