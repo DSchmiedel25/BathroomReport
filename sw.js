@@ -25,7 +25,7 @@ function trimTiles(){
   }, 5000);
 }
 
-const CACHE_NAME = 'bathroomreport-v378';
+const CACHE_NAME = 'bathroomreport-v379';
 
 // CORE SHELL ONLY — deliberately does NOT precache the chain data files.
 // Precaching all ~5.6 MB of location data forced a full re-download on every cache
@@ -81,6 +81,19 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+/* The network answer if it comes within `ms`; otherwise the cached copy, if there is one.
+ * With no cached copy it keeps waiting for the network — nothing better to offer. */
+function raceNetwork(networkPromise, cachedFn, ms){
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      cachedFn().then(c => { if(c && !done){ done = true; resolve(c); } }).catch(() => {});
+    }, ms);
+    networkPromise.then(r => { clearTimeout(timer); if(!done){ done = true; resolve(r); } })
+      .catch(e => { clearTimeout(timer); if(!done){ done = true; reject(e); } });
+  });
+}
+
 self.addEventListener('fetch', event => {
   if(event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
@@ -118,6 +131,21 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  /* LEAFLET from cdnjs — cache-first. The URL carries the version, so a cached copy never goes
+   * stale. Without this the map library came only from the browser's own HTTP cache, which a
+   * phone can clear at any time; with no signal the whole app then failed to start. */
+  if(/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/leaflet(\.markercluster)?\/[\d.]+\//.test(url.href)){
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(event.request).then(hit => hit || fetch(event.request).then(res => {
+          if(res && (res.status === 200 || res.type === 'opaque')) cache.put(event.request, res.clone());
+          return res;
+        }))
+      )
+    );
+    return;
+  }
+
   if(url.origin !== self.location.origin) return;
 
   const path = url.pathname;
@@ -133,11 +161,15 @@ self.addEventListener('fetch', event => {
   if(isCodeShell){
     event.respondWith(
       caches.open(CACHE_NAME).then(cache =>
-        fetch(event.request)
+        /* Weak signal, not just no signal: network-first used to wait for the network however
+         * long it took, so one bar in a dead zone meant a blank screen for 30 seconds or more.
+         * If the network has not answered in 4 seconds and a cached copy exists, use the cache;
+         * the network answer still lands in the cache for next time. */
+        raceNetwork(fetch(event.request)
           .then(response => {
             if(response && response.status === 200) cache.put(event.request, response.clone());
             return response;
-          })
+          }), () => cache.match(event.request), 4000)
           .catch(() => cache.match(event.request).then(c => {
             if(c) return c;
             // Only a NAVIGATION may fall back to the shell. Serving index.html in answer to a

@@ -696,7 +696,33 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js').catch((e) => {
       console.error('Service worker registration failed (site still works fine without it):', e);
     });
+    setTimeout(warmOfflineCache, 8000);
   });
+}
+
+/* First visit, then no signal: the place data loaded on the first visit was fetched BEFORE the
+ * service worker took control, so it never went into the offline cache — the app opened with
+ * an empty map in a dead zone until the person had made a second visit online. A few seconds
+ * after load, copy every same-origin data script this page already loaded into the app cache if
+ * it is not there yet. Mostly served from the browser's HTTP cache, so it costs little. */
+async function warmOfflineCache(){
+  try{
+    if(!window.caches || !navigator.serviceWorker || !navigator.serviceWorker.controller) {
+      // Not controlled yet (very first load): try once more later.
+      if(!warmOfflineCache._retried){ warmOfflineCache._retried = true; setTimeout(warmOfflineCache, 15000); }
+      return;
+    }
+    const name = (await caches.keys()).filter(k => /^bathroomreport-v\d+$/.test(k)).sort((a, b) => parseInt(b.split('-v')[1], 10) - parseInt(a.split('-v')[1], 10))[0];
+    if(!name) return;
+    const cache = await caches.open(name);
+    const urls = [...new Set(performance.getEntriesByType('resource').map(e => e.name)
+      .filter(u => u.startsWith(location.origin) && /(-locations\.js|\/regions\/[^/]+\.js|cafe-regions-manifest\.js|hours-osm\.js)(\?|$)/.test(u)))];
+    for(const u of urls){
+      if(!(await cache.match(u))){
+        try{ await cache.add(u); }catch(e){ /* offline or gone — next visit */ }
+      }
+    }
+  }catch(e){ /* best effort */ }
 }
 
 // Safety net: recalculate map size whenever the viewport or layout might have changed
@@ -3942,6 +3968,23 @@ function refreshBathroomFacts(loc){
   if(el) el.innerHTML = bathroomFactsInnerHtml(loc);
 }
 
+/* "Lately": the average of the last 90 days' ratings, shown only when it tells a different story
+ * from the all-time average — at least two recent ratings, at least half a star apart. The
+ * all-time number stays as it is (the pins and the list use it); this says when it has gone
+ * stale in either direction: "Lately 2.5★ from 3 ratings in the last 90 days". */
+const LATELY_DAYS = 90;
+function latelyLineHtml(agg){
+  if(!agg || !Array.isArray(agg.bathroomRecent) || !agg.bathroomCount) return '';
+  const cutoff = Date.now() - LATELY_DAYS * 864e5;
+  const recent = agg.bathroomRecent.filter(x => x && typeof x.v === 'number' && x.t >= cutoff);
+  if(recent.length < 2) return '';
+  const lately = recent.reduce((a, x) => a + x.v, 0) / recent.length;
+  const overall = agg.bathroomSum / agg.bathroomCount;
+  if(Math.abs(lately - overall) < 0.5) return '';
+  const dir = lately > overall ? 'better' : 'worse';
+  return `<div class="hours-line lately-line lately-${dir}">${ico('star')} Lately ${lately.toFixed(1)}★ from ${recent.length} ratings in the last ${LATELY_DAYS} days — ${dir} than its ${overall.toFixed(1)}★ overall</div>`;
+}
+
 function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
   const chain = chainFor(loc);
@@ -3958,7 +4001,7 @@ function metroPopupHtml(loc, agg, myVote){
    * for every popup, so sharing the markup is the entire change. */
   const hoursReport = hoursReportBlockHtml(loc, raw);
   const recency = agg ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
-  const recencyLine = recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '';
+  const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
   const seasonalLine = seasonalNoteHtml(loc);
   // A doubted store shows the caveat until the community settles it either way.
   // The access badge above now carries this — one statement per fact, not two lines saying the
@@ -4033,7 +4076,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.76.3';
+const BUILD = 'v2.77.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4224,7 +4267,7 @@ function popupHtml(loc, agg, myVote){
     </div>`;
   }
   const recency = relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated);
-  const recencyLine = recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '';
+  const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
   hoursLine += seasonalNoteHtml(loc);
   if(restroomDoubted(loc) && !(loc.conf && loc.conf.hasRestroom)
      && !isConfirmedYes((amenityCache[loc.id]||{}).hasRestroom)){
@@ -11178,7 +11221,9 @@ async function getRoutedOptions(user,candidates){
     : 'https://router.project-osrm.org';
   const coords=[`${user.lng},${user.lat}`,...candidates.map(x=>`${x.lng},${x.lat}`)].join(';');
   const url=`${base}/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
-  const response=await fetchWithTimeout(url,9000); if(!response.ok) throw new Error('Routing unavailable');
+  // No connection: skip the router straight away and fall back to straight-line distance.
+  if(navigator.onLine === false) throw new Error('Offline');
+  const response=await fetchWithTimeout(url,6000); if(!response.ok) throw new Error('Routing unavailable');
   const data=await response.json();
   return candidates.map((loc,i)=>({loc,distanceMiles:data.distances?.[0]?.[i+1]/1609.344,durationMinutes:data.durations?.[0]?.[i+1]/60})).filter(x=>Number.isFinite(x.distanceMiles));
 }
@@ -11228,12 +11273,21 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}${chainBadge}<b>${escapeHtml(result.loc.n)}</b><br>${distance}${duration}<br>${open===true?'🟢 Open now':open===false?'🔴 Closed now':'⚪ Hours unavailable'}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}${chainBadge}<b>${escapeHtml(result.loc.n)}</b><br>${distance}${duration}<br>${open===true?'🟢 Open now':open===false?'🔴 Closed now':'⚪ Hours unavailable'}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 // For Bathroom Now: drop any of the top-4 nearest candidates that are in the HARD out-of-order
 // phase, in a SINGLE batched query (Firestore `in` takes up to 10 ids, so 4 = one read cost).
 // Candidates past the top 4 are left untouched. Fails open — on any error, returns the list as-is.
-async function filterOutHardOoo(candidates){
+/* Weak signal or none: Firebase may never load (fb() waits forever) or a query may hang for
+ * tens of seconds. Bathroom Now must still answer, so the out-of-order check gets 2.5 seconds and
+ * is skipped after that — the same "fails open" rule as an error. */
+function filterOutHardOoo(candidates){
+  return Promise.race([
+    filterOutHardOooInner(candidates),
+    new Promise(r => setTimeout(() => r(candidates), 2500)),
+  ]);
+}
+async function filterOutHardOooInner(candidates){
   try{
     const topN = candidates.slice(0, 4);
     const ids = topN.map(l => l.id);
@@ -11534,6 +11588,41 @@ locateBtn.addEventListener('click',()=>{
  * address, either way. Extracted so both callers (real geolocation and the address override
  * above) share one implementation instead of two copies drifting apart. */
 var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCard
+/* ---------- Bathroom Now at night ---------- */
+let _bnNightPick = false;
+function nightNoteHtml(loc, open){
+  if(!_bnNightPick) return '';
+  const bits = [];
+  if(open === true) bits.push('open now');
+  if(ratingsCache[loc.id] && ratingsCache[loc.id].safeCount >= 2 && !feltUnsafe(loc)) bits.push('rated as feeling safe');
+  return `<div class="now-night">🌙 Night pick${bits.length ? ': ' + bits.join(', ') : ''} — places rated unsafe or with unknown hours are moved down.</div>`;
+}
+function isNightNow(){ const h = new Date().getHours(); return h >= 22 || h < 5; }
+// Felt unsafe: an average under 3 on "Did you feel safe?" from at least two people.
+function feltUnsafe(loc){
+  const a = ratingsCache[loc.id];
+  return !!(a && a.safeCount >= 2 && (a.safeSum / a.safeCount) < 3);
+}
+async function loadNightSafety(locs){
+  const todo = locs.filter(l => !ratingsCache[l.id]);
+  if(!todo.length) return;
+  await Promise.race([
+    Promise.all(todo.map(l => fetchCommunityDoc(l.id).then(d => {
+      if(d && Object.keys(d).length) ratingsCache[l.id] = { ...emptyAgg(), ...d };
+    }).catch(() => {}))),
+    new Promise(r => setTimeout(r, 2500)),
+  ]);
+}
+function nightCompare(a, b){
+  // Effective distance: unknown hours count double, felt-unsafe counts triple, closed is last.
+  const eff = x => {
+    const open = isLocationOpenNow(x.loc);
+    if(open === false) return Infinity;
+    return x.distanceMiles * (open === null ? 2 : 1) * (feltUnsafe(x.loc) ? 3 : 1);
+  };
+  return eff(a) - eff(b);
+}
+
 async function runBathroomNowFor(user){
   /* The nearest open bathroom may be a Dunkin' or Starbucks whose region hasn't downloaded yet.
    * Wait for the regions around this person (cached after the first time), capped so a slow
@@ -11599,9 +11688,24 @@ async function runBathroomNowFor(user){
     track('bathroom_now',{outcome:'none_found'});
     return;
   }
+  /* Night mode (10 PM–5 AM on the phone's clock): read the safety ratings of the closest few
+   * before choosing (one read each, 2.5 seconds at most), so a place people rated as feeling
+   * unsafe drops behind one nearby that is not. Known-open already outranks hours-unknown at any
+   * hour; at night the gap matters more, so a known-open place wins unless the unknown one is
+   * less than half the distance. */
+  const night = isNightNow();
+  _bnNightPick = false;
+  if(night){
+    await loadNightSafety(candidates.slice(0, 5));
+    // The straight-line fallback below takes candidates[0]; order them the night way too.
+    candidates = candidates.map(loc => ({ loc, distanceMiles: milesBetween(user.lat, user.lng, loc.lat, loc.lng) }))
+      .sort(nightCompare).map(x => x.loc);
+    _bnNightPick = true;
+  }
   try{
     const options=await getRoutedOptions(user,candidates);
-    options.sort((a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
+    options.sort(night ? nightCompare : (a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
+
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
     noteBathroomFound(); noteVisitCheck(options[0].loc.id);

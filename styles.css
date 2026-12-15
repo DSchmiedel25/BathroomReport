@@ -1559,3 +1559,9 @@ html[data-theme="light"] .bf-bad{ color:#b3261e; }
 }
 /* "per Michigan DOT" beside rest-area hours taken from the state's published rule. */
 .hours-source{ margin-left:4px; font-size:11px; font-weight:600; color:var(--popup-muted); text-decoration:underline; text-underline-offset:2px; }
+/* "Lately" rating line — text carries the meaning; colour only reinforces it. */
+.lately-line{ font-weight:600; }
+.lately-worse{ color:#f08a86; }
+.lately-better{ color:#8fd694; }
+html[data-theme="light"] .lately-worse{ color:#b3261e; }
+html[data-theme="light"] .lately-better{ color:#1d7a35; }
