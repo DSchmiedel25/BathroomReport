@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-14T00:54:03.386Z",
+  "generated": "2026-12-15T06:38:29.178Z",
   "ga4": {
     "daily": {
-      "2026-09-14": {
-        "activeUsers": 8,
-        "newUsers": 8,
-        "sessions": 8,
-        "pageViews": 11
-      },
       "2026-09-15": {
         "activeUsers": 4,
         "newUsers": 1,
@@ -483,10 +477,16 @@
         "pageViews": 36
       },
       "2026-12-13": {
-        "activeUsers": 0,
-        "newUsers": 0,
-        "sessions": 1,
-        "pageViews": 1
+        "activeUsers": 3,
+        "newUsers": 1,
+        "sessions": 4,
+        "pageViews": 7
+      },
+      "2026-12-14": {
+        "activeUsers": 6,
+        "newUsers": 3,
+        "sessions": 10,
+        "pageViews": 21
       }
     },
     "signupsByDate": {
@@ -497,13 +497,13 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 127,
-        "users": 91
+        "sessions": 131,
+        "users": 88
       },
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 57,
+        "sessions": 59,
         "users": 1
       },
       {
@@ -549,10 +549,10 @@
         "users": 3
       },
       {
-        "source": "address_override",
-        "medium": "",
+        "source": "(not set)",
+        "medium": "(not set)",
         "sessions": 1,
-        "users": 0
+        "users": 1
       },
       {
         "source": "aimanhunt.online",
@@ -568,18 +568,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-28",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 2
-      },
-      {
-        "date": "2026-11-28",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 2
-      },
       {
         "date": "2026-11-29",
         "source": "(direct)",
@@ -678,8 +666,26 @@
       },
       {
         "date": "2026-12-13",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-13",
         "source": "address_override",
-        "medium": "",
+        "medium": "(not set)",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-14",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 10
+      },
+      {
+        "date": "2026-12-14",
+        "source": "(not set)",
+        "medium": "(not set)",
         "sessions": 1
       }
     ],
@@ -687,7 +693,7 @@
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 127
+        "sessions": 121
       },
       {
         "campaign": "card_v2",
@@ -698,6 +704,11 @@
         "campaign": "(referral)",
         "content": "(not set)",
         "sessions": 25
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 10
       },
       {
         "campaign": "(organic)",
@@ -711,10 +722,16 @@
       }
     ],
     "events": {
-      "bathroom_now": 168,
+      "bathroom_now": 172,
       "rating_submit": 52,
       "login": 7,
+      "share": 4,
+      "list_range": 3,
+      "install_prompt": 2,
       "sign_up": 2,
+      "visit_check": 2,
+      "cant_wait": 1,
+      "guide_cta_click": 1,
       "shop_click": 1
     },
     "ratingsByDate": {
@@ -742,25 +759,24 @@
       "2026-12-12": 2
     },
     "bathroomNow": null,
-    "guidePages": [],
+    "guidePages": [
+      {
+        "page": "/guide/places/ny/schenectady",
+        "sessions": 1
+      }
+    ],
     "states": [
       {
         "state": "New York",
         "country": "United States",
-        "users": 27,
-        "sessions": 112
+        "users": 28,
+        "sessions": 120
       },
       {
         "state": "California",
         "country": "United States",
-        "users": 18,
-        "sessions": 19
-      },
-      {
-        "state": "Illinois",
-        "country": "United States",
-        "users": 16,
-        "sessions": 16
+        "users": 20,
+        "sessions": 21
       },
       {
         "state": "Virginia",
@@ -769,10 +785,16 @@
         "sessions": 14
       },
       {
+        "state": "Illinois",
+        "country": "United States",
+        "users": 13,
+        "sessions": 13
+      },
+      {
         "state": "Iowa",
         "country": "United States",
-        "users": 11,
-        "sessions": 11
+        "users": 10,
+        "sessions": 10
       },
       {
         "state": "Oregon",
@@ -787,16 +809,16 @@
         "sessions": 8
       },
       {
-        "state": "Massachusetts",
-        "country": "United States",
-        "users": 5,
-        "sessions": 29
-      },
-      {
         "state": "Georgia",
         "country": "United States",
         "users": 4,
-        "sessions": 6
+        "sessions": 7
+      },
+      {
+        "state": "Massachusetts",
+        "country": "United States",
+        "users": 4,
+        "sessions": 28
       },
       {
         "state": "Kentucky",
@@ -867,12 +889,6 @@
       {
         "state": "District of Columbia",
         "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "England",
-        "country": "United Kingdom",
         "users": 1,
         "sessions": 1
       },
@@ -963,24 +979,29 @@
     ],
     "cities": [
       {
-        "city": "Glenview",
-        "state": "Illinois",
-        "users": 14
-      },
-      {
         "city": "Ashburn",
         "state": "Virginia",
         "users": 12
       },
       {
+        "city": "Glenview",
+        "state": "Illinois",
+        "users": 11
+      },
+      {
         "city": "Council Bluffs",
         "state": "Iowa",
-        "users": 11
+        "users": 10
       },
       {
         "city": "San Jose",
         "state": "California",
-        "users": 7
+        "users": 9
+      },
+      {
+        "city": "Colonie",
+        "state": "New York",
+        "users": 6
       },
       {
         "city": "Boardman",
@@ -993,22 +1014,12 @@
         "users": 5
       },
       {
-        "city": "New York",
-        "state": "New York",
-        "users": 5
-      },
-      {
         "city": "Albany",
         "state": "New York",
         "users": 4
       },
       {
-        "city": "Boston",
-        "state": "Massachusetts",
-        "users": 4
-      },
-      {
-        "city": "Colonie",
+        "city": "New York",
         "state": "New York",
         "users": 4
       },
@@ -1021,6 +1032,11 @@
         "city": "Troy",
         "state": "New York",
         "users": 4
+      },
+      {
+        "city": "Boston",
+        "state": "Massachusetts",
+        "users": 3
       },
       {
         "city": "Saratoga Springs",
@@ -1043,6 +1059,11 @@
         "users": 2
       },
       {
+        "city": "Coxsackie",
+        "state": "New York",
+        "users": 2
+      },
+      {
         "city": "Dublin",
         "state": "County Dublin",
         "users": 2
@@ -1055,6 +1076,11 @@
       {
         "city": "Prineville",
         "state": "Oregon",
+        "users": 2
+      },
+      {
+        "city": "Ravena",
+        "state": "New York",
         "users": 2
       },
       {
@@ -1115,21 +1141,6 @@
       {
         "city": "Catskill",
         "state": "New York",
-        "users": 1
-      },
-      {
-        "city": "Chandler",
-        "state": "Arizona",
-        "users": 1
-      },
-      {
-        "city": "Chestertown",
-        "state": "New York",
-        "users": 1
-      },
-      {
-        "city": "Chino",
-        "state": "California",
         "users": 1
       }
     ],
@@ -7592,6 +7603,59 @@
         "Traffic.pagesPerSessionPercentage": 0,
         "EngagementTime.totalTime": 0,
         "EngagementTime.activeTime": 0
+      },
+      "2026-12-14": {
+        "DeadClickCount.sessionsCount": 9,
+        "DeadClickCount.sessionsWithMetricPercentage": 22.22,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 77.78,
+        "DeadClickCount.pagesViews": 2,
+        "DeadClickCount.subTotal": 2,
+        "ExcessiveScroll.sessionsCount": 9,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 9,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 9,
+        "QuickbackClick.sessionsWithMetricPercentage": 11.11,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 88.89,
+        "QuickbackClick.pagesViews": 5,
+        "QuickbackClick.subTotal": 5,
+        "ScriptErrorCount.sessionsCount": 9,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 9,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 85.05,
+        "Traffic.totalSessionCount": 9,
+        "Traffic.totalBotSessionCount": 3,
+        "Traffic.distinctUserCount": 6,
+        "Traffic.pagesPerSessionPercentage": 2.3333333333333335,
+        "EngagementTime.totalTime": 179,
+        "EngagementTime.activeTime": 104,
+        "Browser.name": "MobileSafari",
+        "Browser.sessionsCount": 5,
+        "Device.name": "Mobile",
+        "Device.sessionsCount": 6,
+        "OS.name": "IOS",
+        "OS.sessionsCount": 5,
+        "Country.name": "United States",
+        "Country.sessionsCount": 9,
+        "PageTitle.name": "Bathroom Report — Public Bathroom Finder: Clean Restrooms Open Near You",
+        "PageTitle.sessionsCount": 5,
+        "ReferrerUrl.name": "bathroomreport.app",
+        "ReferrerUrl.sessionsCount": 1,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 9
       }
     }
   },
