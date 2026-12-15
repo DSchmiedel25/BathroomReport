@@ -27,7 +27,7 @@ const key = (ref, lat, lng) => `${ref}|${Number(lat).toFixed(5)}|${Number(lng).t
 const hrsBy = new Map(hrsList.map(h => [key(h.id, h.lat, h.lng), h]));
 
 // Some locators shout ("739 N. LAKE STREET, MUNDELEIN"); title-case only text that is ALL caps.
-const tidy = t => (t && t === t.toUpperCase() && /[A-Z]{3}/.test(t))
+const tidy = t => (t && t === t.toUpperCase() && /[A-Z]{2}/.test(t))
   ? t.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Us|Sr|Hwy)\b/g, m => m.length === 2 ? m.toUpperCase() : m)
   : t;
 const today = new Date().toISOString().slice(0, 10);
