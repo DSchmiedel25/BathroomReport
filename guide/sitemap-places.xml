@@ -443,6 +443,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/east-rochester/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/binghamton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/morrisville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/walworth/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/hamilton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/batavia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/cazenovia/</loc></url>
@@ -635,10 +636,12 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/corona/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lowville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/elmhurst/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/springville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/kings-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/canton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/broadalbin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/washingtonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/hornell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/cheektowaga/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/buffalo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/johnson-city/</loc></url>
@@ -653,7 +656,9 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/dryden/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/mcgraw/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/levittown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/endwell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/fairport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/west-seneca/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/wallkill/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/carmel/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/olean/</loc></url>
@@ -687,6 +692,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/pittsford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/mount-kisco/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/stony-brook/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/spencerport/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/grand-island/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/hyde-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/hartsdale/</loc></url>
@@ -700,6 +706,8 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/north-chili/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/east-setauket/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/ogdensburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/albion/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/medina/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/miller-place/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/boonville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/westhampton-beach/</loc></url>
@@ -733,6 +741,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/chateaugay/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/wurtsboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/west-sand-lake/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/warsaw/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/gloversville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/frankfort/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/clarence/</loc></url>
@@ -741,6 +750,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/ballston-lake/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/schaghticoke/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/kerhonkson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/lyons/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/cooperstown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lake-grove/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/richfield-springs/</loc></url>
@@ -752,23 +762,31 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/henrietta/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/old-forge/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/port-crane/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/wolcott/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/dolgeville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ny/lake-katrine/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/blasdell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/jamestown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/new-berlin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/e-syracuse/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/marion/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/n-tonawanda/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/mt-morris/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/wellsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/orchard-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lancaster/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lockport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/depew/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ny/lake-katrine/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/yaphank/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/islip/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/marcellus/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/east-amherst/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lackawanna/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ny/orchard-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/bayport/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ny/depew/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/yorkville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/mattituck/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/southampton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/niskayuna/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ny/blasdell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/glens-falls/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/lake-placid/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/massena/</loc></url>
@@ -1580,6 +1598,8 @@
   <url><loc>https://bathroomreport.app/guide/places/ky/franklin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/central-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/carrollton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/sturgis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/beaver-dam/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/hopkinsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/middlesboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/owensboro/</loc></url>
@@ -1593,6 +1613,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ky/hodgenville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/shelbyville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/georgetown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/providence/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/russellville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/nicholasville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/berea/</loc></url>
@@ -1632,15 +1653,16 @@
   <url><loc>https://bathroomreport.app/guide/places/ky/radcliff/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/maysville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/burlington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/simpsonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/morehead/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ky/kuttawa/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/grayson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/waddy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ky/simpsonville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/lebanon-junction/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/mt-sterling/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/glendale/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/catlettsburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/danville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ky/morehead/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/winchester/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ky/pikeville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/</loc></url>
@@ -2021,6 +2043,7 @@
   <url><loc>https://bathroomreport.app/guide/places/oh/powell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/ravenna/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/reynoldsburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/oh/rittman/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/rootstown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/salem/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/sandusky/</loc></url>
@@ -2069,6 +2092,7 @@
   <url><loc>https://bathroomreport.app/guide/places/oh/garfield-heights/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/vermilion/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/willoughby-hills/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/oh/struthers/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/centerville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/uniontown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/niles/</loc></url>
@@ -2205,6 +2229,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/pontiac/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/fairbury/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/lincoln/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/steeleville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/north-aurora/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/vandalia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/auburn/</loc></url>
@@ -2228,6 +2253,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/hampshire/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/dekalb/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/manteno/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/harrisburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/addison/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/highland-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/oakwood/</loc></url>
@@ -2240,6 +2266,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/maryville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/streator/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/zion/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/robinson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/monmouth/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/rantoul/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/glen-ellyn/</loc></url>
@@ -2278,11 +2305,13 @@
   <url><loc>https://bathroomreport.app/guide/places/il/danville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/morris/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/sterling/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/eldorado/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/collinsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/bloomington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/centralia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/macomb/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/normal/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/eureka/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/batavia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/beecher/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/urbana/</loc></url>
@@ -2304,6 +2333,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/litchfield/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/rochelle/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/dwight/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/metropolis/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/belleville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/murphysboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/herrin/</loc></url>
@@ -2318,6 +2348,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/salem/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/christopher/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/quincy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/grayville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/marshall/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/paris/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/glendale-heights/</loc></url>
@@ -2338,6 +2369,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/streamwood/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/marengo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/harvard/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/heyworth/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/peotone/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/kankakee/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/grant-park/</loc></url>
@@ -2361,6 +2393,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/bloomingdale/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/bridgeview/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/brookfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/caseyville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/champaign/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/chicago/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/chicago-ridge/</loc></url>
@@ -2410,6 +2443,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/rock-island/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/romeoville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/roselle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/savoy/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/shiloh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/shorewood/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/south-holland/</loc></url>
@@ -2418,6 +2452,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/taylorville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/tinley-park/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/warrenville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/waterloo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/westchester/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/westmont/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/wilmington/</loc></url>
@@ -2464,6 +2499,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/country-club-hills/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/huntley/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/third-lake/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/island-lake/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/rosemont/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/northlake/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/willow-springs/</loc></url>
@@ -2490,9 +2526,11 @@
   <url><loc>https://bathroomreport.app/guide/places/il/lakemoor/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/hainesville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/flossmoor/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/posen/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/gilman/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/summit/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/bedford-park/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/carmi/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/south-beloit/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/ina/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/olney/</loc></url>
@@ -2502,6 +2540,7 @@
   <url><loc>https://bathroomreport.app/guide/places/il/hickory-hills/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/burr-ridge/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/western-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/il/wood-dale/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/springfield/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/columbia/</loc></url>
@@ -2509,6 +2548,7 @@
   <url><loc>https://bathroomreport.app/guide/places/mo/kansas-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/warrensburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/independence/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hannibal/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/mexico/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/mount-vernon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/oak-grove/</loc></url>
@@ -2559,6 +2599,7 @@
   <url><loc>https://bathroomreport.app/guide/places/mo/branson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/belton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/cameron/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kennett/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/platte-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/st-louis/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/new-london/</loc></url>
@@ -2636,6 +2677,9 @@
   <url><loc>https://bathroomreport.app/guide/places/in/crawfordsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/kendallville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/floyds-knobs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/chandler/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/fort-branch/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/huntingburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/washington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/terre-haute/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/valparaiso/</loc></url>
@@ -2651,12 +2695,14 @@
   <url><loc>https://bathroomreport.app/guide/places/in/brownsburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/spencer/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/yorktown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/westville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/mooresville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/martinsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/newburgh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/columbus/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/edinburgh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/logansport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/winamac/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/greencastle/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/evansville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/spiceland/</loc></url>
@@ -2664,6 +2710,7 @@
   <url><loc>https://bathroomreport.app/guide/places/in/dyer/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/hebron/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/plymouth/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/petersburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/peru/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/elkhart/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/scottsburg/</loc></url>
@@ -2692,20 +2739,28 @@
   <url><loc>https://bathroomreport.app/guide/places/in/madison/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/clinton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/vincennes/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/princeton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/griffith/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/crown-point/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/lowell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/covington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/wheatfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/brookston/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/wanatah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/north-manchester/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/greentown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/monticello/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/remington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/rochester/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/huntington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/auburn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/austin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/avon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/bargersville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/bedford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/beech-grove/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/bloomington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/brownstown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/carmel/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/churubusco/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/clarksville/</loc></url>
@@ -2717,6 +2772,7 @@
   <url><loc>https://bathroomreport.app/guide/places/in/hobart/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/lawrenceburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/nashville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/north-webster/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/pittsboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/schererville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/warsaw/</loc></url>
@@ -2737,6 +2793,7 @@
   <url><loc>https://bathroomreport.app/guide/places/in/zionsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/westfield/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/muncie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/batesville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/mishawaka/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/new-haven/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/east-chicago/</loc></url>
@@ -2744,8 +2801,15 @@
   <url><loc>https://bathroomreport.app/guide/places/in/noblesville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/howe/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/granger/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/st-john/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/frankfort/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/rensselaer/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/mccordsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/nappanee/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/anderson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/pendleton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/mt-vernon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/fortville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/haubstadt/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/richmond/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/angola/</loc></url>
@@ -2755,7 +2819,7 @@
   <url><loc>https://bathroomreport.app/guide/places/in/daleville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/lawrence/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/new-palestine/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/in/st-john/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/speedway/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/whitestown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/grandville/</loc></url>
@@ -2986,6 +3050,7 @@
   <url><loc>https://bathroomreport.app/guide/places/tn/pigeon-forge/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/maryville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/paris/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tn/martin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/clarksville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/jackson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/milan/</loc></url>
@@ -4959,7 +5024,9 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/devon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/erie/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/hermitage/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/north-east/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/pottstown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/waterford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/philadelphia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/levittown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/harrisburg/</loc></url>
@@ -4985,6 +5052,7 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/burnham/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/bloomsburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/carbondale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/wellsboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/easton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/towanda/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/murrysville/</loc></url>
@@ -5049,6 +5117,7 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/blakeslee/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/northampton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/exton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/tunkhannock/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/wexford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/york/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/lansdowne/</loc></url>
@@ -5110,6 +5179,7 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/east-norriton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/royersford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/ephrata/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/troy/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/plymouth-meeting/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/kutztown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/bethel-park/</loc></url>
@@ -5130,6 +5200,7 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/washington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/canonsburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/robesonia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/montrose/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/gibsonia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/mcmurray/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/west-grove/</loc></url>
@@ -5178,6 +5249,7 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/ambler/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/spring-grove/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/marietta/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/corry/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/warren/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/morgantown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/etters/</loc></url>
@@ -5204,6 +5276,27 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/new-stanton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/titusville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/west-mifflin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/dushore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/canton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/tioga/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/kane/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/blossburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/kylertown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/oakmont/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/beaver/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/clymer/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/punxsutawney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/houston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/huntingdon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/duncansville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/homer-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/tyrone/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/zelienople/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/harrisville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/oil-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/franklin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/coudersport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/port-allegany/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/jonestown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/smithton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/pine-grove/</loc></url>
@@ -5216,8 +5309,6 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/leola/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/duncannon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/gap/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/pa/huntingdon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/pa/franklin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/baden/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/north-huntingdon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/new-alexandria/</loc></url>
@@ -5225,7 +5316,6 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/sarver/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/sewickley/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/manheim/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/pa/harrisville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/new-kensington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/mt-pocono/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/thorndale/</loc></url>
