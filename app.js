@@ -105,6 +105,8 @@ const CHAIN_REGISTRY = {
   kwikfill: { name: "Kwik Fill", color: '#C8202F', textColor: '#ffffff', dataVar: 'kwikfillLocations' },
   hucks: { name: "Huck's", color: '#D52B1E', textColor: '#ffffff', dataVar: 'hucksLocations' },
   familyexpress: { name: "Family Express", color: '#0B4EA2', textColor: '#ffffff', dataVar: 'familyexpressLocations' },
+  allsupsyesway: { name: "Allsup's / Yesway", color: '#C41E3A', textColor: '#ffffff', dataVar: 'allsupsyeswayLocations' },
+  mapco: { name: "MAPCO", color: '#D52B1E', textColor: '#ffffff', dataVar: 'mapcoLocations' },
   restarea: { name: "Rest Area", color: '#1976d2', textColor: '#ffffff', dataVar: 'restareaLocations' },
   /* Dunkin' is national (9,587 stores), which is why it carries no metro: key — that field is
    * unread and the two city-scoped Dunkin' entries it used to sit on were retired into this one.
@@ -4080,7 +4082,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.80.1';
+const BUILD = 'v2.81.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
