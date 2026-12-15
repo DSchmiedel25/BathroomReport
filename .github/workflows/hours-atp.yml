@@ -16,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | report | write | amenity-report | amenity-write | new-chain-report"
+        description: "discover | report | write | amenity-report | amenity-write | new-chain-report | new-chain-write"
         required: true
         default: report
         type: choice
-        options: [discover, report, write, amenity-report, amenity-write, new-chain-report]
+        options: [discover, report, write, amenity-report, amenity-write, new-chain-report, new-chain-write]
       pairs:
         description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
@@ -89,7 +89,7 @@ jobs:
       # new-chain-report: pairs are spider:chainKey:varName, e.g. thorntons_us:thorntons:thorntonsLocations.
       # Report only — shows store counts, field completeness, states and samples before a chain is added.
       - name: New chain completeness report
-        if: ${{ inputs.mode == 'new-chain-report' }}
+        if: ${{ startsWith(inputs.mode, 'new-chain') }}
         run: |
           mkdir -p atp
           for pair in ${{ inputs.pairs }}; do
@@ -99,7 +99,11 @@ jobs:
               echo "no output for $spider in this run"; echo "::endgroup::"; continue
             fi
             node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json" | grep -v '^wrote'
-            node tools/atp-new-chain.js "atp/$spider.geojson" "atp/$spider.json" "$key" "$var"
+            if [ "${{ inputs.mode }}" = "new-chain-write" ]; then
+              node tools/atp-new-chain.js "atp/$spider.geojson" "atp/$spider.json" "$key" "$var" "$key-locations.js"
+            else
+              node tools/atp-new-chain.js "atp/$spider.geojson" "atp/$spider.json" "$key" "$var"
+            fi
             echo "::endgroup::"
           done
 

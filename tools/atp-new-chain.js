@@ -26,6 +26,10 @@ const hrsList = JSON.parse(fs.readFileSync(hoursFile, 'utf8'));
 const key = (ref, lat, lng) => `${ref}|${Number(lat).toFixed(5)}|${Number(lng).toFixed(5)}`;
 const hrsBy = new Map(hrsList.map(h => [key(h.id, h.lat, h.lng), h]));
 
+// Some locators shout ("739 N. LAKE STREET, MUNDELEIN"); title-case only text that is ALL caps.
+const tidy = t => (t && t === t.toUpperCase() && /[A-Z]{3}/.test(t))
+  ? t.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Us|Sr|Hwy)\b/g, m => m.length === 2 ? m.toUpperCase() : m)
+  : t;
 const today = new Date().toISOString().slice(0, 10);
 const STATE = /^[A-Z]{2}$/;
 const out = [], seen = new Set();
@@ -47,8 +51,8 @@ for (const f of feats) {
   if (seen.has(dk)) { stats.dupes++; continue; }
   seen.add(dk);
 
-  const street = p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' ');
-  const city = p['addr:city'] || '';
+  const street = tidy(p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' '));
+  const city = tidy(p['addr:city'] || '');
   const state = String(p['addr:state'] || '').toUpperCase();
   const zip = String(p['addr:postcode'] || '').slice(0, 5);
   const addrFull = p['addr:full'] || '';
@@ -56,9 +60,9 @@ for (const f of feats) {
   const addr = street ? [street, tail].filter(Boolean).join(', ') : addrFull;
 
   const rec = {
-    n: street && city ? `${String(p['addr:street'] || street).replace(/^\d+\s+/, '')}, ${city}` : (p.branch || p.name || ''),
+    n: street && city ? `${tidy(String(p['addr:street'] || street)).replace(/^\d+\s+/, '')}, ${city}` : (p.branch || p.name || ''),
     lat: lat.toFixed(6), lng: lng.toFixed(6),  // ATP gives full precision; trailing zeros only where it does
-    addr, id: `${chainKey}-${String(p.ref || f.id || dk).replace(/[^A-Za-z0-9_-]/g, '')}`, chain: chainKey,
+    addr, id: `${chainKey}-${String(p.ref || f.id || dk).replace(/[^A-Za-z0-9_-]/g, '').replace(new RegExp('^' + chainKey + '-', 'i'), '')}`, chain: chainKey,
   };
   if (h.days) { rec.hours = h.days; stats.perDay++; stats.hours++; }
   else if (h.hours) { rec.hrs = h.hours; stats.hours++; if (h.hours === '24') stats.h24++; }
