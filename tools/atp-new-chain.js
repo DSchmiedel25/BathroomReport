@@ -30,6 +30,8 @@ const hrsBy = new Map(hrsList.map(h => [key(h.id, h.lat, h.lng), h]));
 const tidy = t => (t && t === t.toUpperCase() && /[A-Z]{2}/.test(t))
   ? t.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Us|Sr|Hwy)\b/g, m => m.length === 2 ? m.toUpperCase() : m)
   : t;
+// Title-casing turns "IL-120" into "Il-120": put state and US route prefixes back in capitals.
+const routeCaps = t => t && t.replace(/\b(Pa|Il|Ny|Oh|In|Ky|Tn|Fl|Us|Sr|Nj|Md|Va|Wv|Mi|Wi|Mo|Ia)-(\d)/g, (m, a, b) => a.toUpperCase() + '-' + b);
 const today = new Date().toISOString().slice(0, 10);
 const STATE = /^[A-Z]{2}$/;
 const out = [], seen = new Set();
@@ -51,7 +53,7 @@ for (const f of feats) {
   if (seen.has(dk)) { stats.dupes++; continue; }
   seen.add(dk);
 
-  const street = tidy(p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' '));
+  const street = routeCaps(tidy(p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' ')));
   const city = tidy(p['addr:city'] || '');
   const state = String(p['addr:state'] || '').toUpperCase();
   const zip = String(p['addr:postcode'] || '').slice(0, 5);
@@ -60,7 +62,7 @@ for (const f of feats) {
   const addr = street ? [street, tail].filter(Boolean).join(', ') : addrFull;
 
   const rec = {
-    n: street && city ? `${tidy(String(p['addr:street'] || street)).replace(/^\d+\s+/, '')}, ${city}` : (p.branch || p.name || ''),
+    n: street && city ? `${routeCaps(tidy(String(p['addr:street'] || street))).replace(/^\d+\s+/, '')}, ${city}` : (p.branch || p.name || ''),
     lat: lat.toFixed(6), lng: lng.toFixed(6),  // ATP gives full precision; trailing zeros only where it does
     addr, id: `${chainKey}-${String(p.ref || f.id || dk).replace(/[^A-Za-z0-9_-]/g, '').replace(new RegExp('^' + chainKey + '-', 'i'), '')}`, chain: chainKey,
   };
