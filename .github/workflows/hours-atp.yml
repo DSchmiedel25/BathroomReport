@@ -16,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | report | write | amenity-report | amenity-write"
+        description: "discover | report | write | amenity-report | amenity-write | new-chain-report"
         required: true
         default: report
         type: choice
-        options: [discover, report, write, amenity-report, amenity-write]
+        options: [discover, report, write, amenity-report, amenity-write, new-chain-report]
       pairs:
         description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
@@ -83,6 +83,23 @@ jobs:
             else
               node tools/atp-amenity.js "atp/$spider.geojson" "$file" "$tag" "$key"
             fi
+            echo "::endgroup::"
+          done
+
+      # new-chain-report: pairs are spider:chainKey:varName, e.g. thorntons_us:thorntons:thorntonsLocations.
+      # Report only — shows store counts, field completeness, states and samples before a chain is added.
+      - name: New chain completeness report
+        if: ${{ inputs.mode == 'new-chain-report' }}
+        run: |
+          mkdir -p atp
+          for pair in ${{ inputs.pairs }}; do
+            IFS=: read -r spider key var <<< "$pair"
+            echo "::group::$spider -> $key"
+            if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
+              echo "no output for $spider in this run"; echo "::endgroup::"; continue
+            fi
+            node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json" | grep -v '^wrote'
+            node tools/atp-new-chain.js "atp/$spider.geojson" "atp/$spider.json" "$key" "$var"
             echo "::endgroup::"
           done
 
