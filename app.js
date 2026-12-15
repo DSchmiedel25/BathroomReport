@@ -4076,7 +4076,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.77.2';
+const BUILD = 'v2.77.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11238,7 +11238,31 @@ async function getRoutedOptions(user,candidates){
   if(navigator.onLine === false) throw new Error('Offline');
   const response=await fetchWithTimeout(url,6000); if(!response.ok) throw new Error('Routing unavailable');
   const data=await response.json();
+  // The road the router put the person on — read by restAreaFirstOk to tell a highway from a local road.
+  user.roadName = (data.sources && data.sources[0] && data.sources[0].name) || '';
   return candidates.map((loc,i)=>({loc,distanceMiles:data.distances?.[0]?.[i+1]/1609.344,durationMinutes:data.durations?.[0]?.[i+1]/60})).filter(x=>Number.isFinite(x.distanceMiles));
+}
+
+/* Rest areas are reached from the highway only, but their pins often sit right beside a local road,
+ * and the router will happily snap one onto that road and call it a two-minute drive. So unless the
+ * person looks like they are on the highway (moving at highway speed, or the router put them on an
+ * interstate, thruway, turnpike, expressway or parkway), a rest area goes behind any other usable
+ * bathroom within REST_AREA_DETOUR_MILES. If nothing else is that close, the rest area stays as the
+ * answer, because a bathroom off the next exit still beats nothing. */
+const REST_AREA_DETOUR_MILES = 10;
+const HIGHWAY_ROAD_RE = /\b(I-?\s?\d+|Interstate|Thruway|Turnpike|Tpke|Expressway|Expwy|Freeway|Fwy|Parkway|Pkwy|Tollway|Motorway|Northway)\b/i;
+function looksOnHighway(user){
+  if(Number.isFinite(user.speed) && user.speed >= 18) return true; // about 40 mph
+  return !!(user.roadName && HIGHWAY_ROAD_RE.test(user.roadName));
+}
+function isRestArea(loc){ return (loc.chain || (loc.meta && loc.meta.chain)) === 'restarea'; }
+function demoteRestAreasOffHighway(user, list, distOf){
+  if(looksOnHighway(user) || !list.some(x => isRestArea(x.loc || x))) return list;
+  const rest = [], other = [];
+  list.forEach(x => (isRestArea(x.loc || x) ? rest : other).push(x));
+  const nearOther = other.filter(x => distOf(x) <= REST_AREA_DETOUR_MILES);
+  if(!nearOther.length) return list;
+  return [...nearOther, ...rest, ...other.filter(x => distOf(x) > REST_AREA_DETOUR_MILES)];
 }
 // Compact "3 days ago" style relative time for the Bathroom Now card — shares
 // relativeTimeFromNow with the pin popup so both surfaces always agree.
@@ -11586,6 +11610,8 @@ locateBtn.addEventListener('click',()=>{
   locateBtn.disabled=true;locateBtn.textContent='Finding the closest…';nearestInfo.style.display='none';
   navigator.geolocation.getCurrentPosition(async pos=>{
     const user={lat:pos.coords.latitude,lng:pos.coords.longitude};lastKnownPos={...user,ts:Date.now()};currentListPosition=lastKnownPos;
+    // Speed (m/s, often null on a one-shot fix) is one of the two signs that someone is on the highway.
+    if(Number.isFinite(pos.coords.speed)) user.speed = pos.coords.speed;
     if(isLoggedIn()) noteFixForStops(user.lat,user.lng,pos.coords.accuracy);
     setUserLocationMarker(user.lat,user.lng);
     await runBathroomNowFor(user);
@@ -11719,11 +11745,13 @@ async function runBathroomNowFor(user){
     const options=await getRoutedOptions(user,candidates);
     options.sort(night ? nightCompare : (a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
 
+    const ranked = demoteRestAreasOffHighway(user, options, x => x.distanceMiles);
+    options.length = 0; options.push(...ranked);
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
     noteBathroomFound(); noteVisitCheck(options[0].loc.id);
   }catch(e){
-    const loc=candidates[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
+    const loc=demoteRestAreasOffHighway(user, candidates, l => milesBetween(user.lat,user.lng,l.lat,l.lng))[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
     track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});
