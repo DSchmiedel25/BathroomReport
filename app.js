@@ -4191,8 +4191,20 @@ function hoursAlreadyReported(id){
   try{ return new Set(JSON.parse(localStorage.getItem('br_hours_reported') || '[]')).has(id); }catch(e){ return false; }
 }
 function stillRightHtml(loc, hoursText){
-  if(!hoursText || !isLoggedIn()) return '';
+  if(!isLoggedIn()) return '';
   const id = String(loc.id);
+  /* Unknown hours: the same moment (signed in, here in the last three hours) asks the one
+   * question most of these stores answer — is it open 24 hours? Yes is a normal hours report of
+   * "24" (two travelers agreeing makes it official); No opens the hours form that is already on
+   * the card; Not sure just stops asking for 120 days. */
+  if(!hoursText){
+    if(!recentStopFor(id, STILL_RIGHT_WINDOW_MS) || stillRightAsked(id) || hoursAlreadyReported(id)) return '';
+    return `<div class="still-right" id="still-right-${loc.id}" data-sr-loc="${escapeHtml(id)}" data-sr-kind="24">
+      <div class="sr-q">${ico('clock')} You were just here &mdash; is it open 24 hours?</div>
+      <div class="sr-btns"><button type="button" data-sr="yes">Yes, 24 hours</button><button type="button" data-sr="no">No</button><button type="button" data-sr="unsure">Not sure</button></div>
+      <div class="sr-note" aria-live="polite"></div>
+    </div>`;
+  }
   if(!recentStopFor(id, STILL_RIGHT_WINDOW_MS) || stillRightAsked(id) || hoursAlreadyReported(id) || !hoursConfirmValue(loc)) return '';
   return `<div class="still-right" id="still-right-${loc.id}" data-sr-loc="${escapeHtml(id)}">
       <div class="sr-q">${ico('clock')} You were just here &mdash; are these hours still right?</div>
@@ -4208,11 +4220,18 @@ document.addEventListener('click', async (e) => {
   const loc = locationsById[id];
   const note = box.querySelector('.sr-note');
   if(!loc) return;
+  const is24Ask = box.dataset.srKind === '24';
+  if(btn.dataset.sr === 'unsure'){
+    markStillRightAsked(id);
+    track('hours_24_ask', { answer:'unsure' });
+    box.hidden = true;
+    return;
+  }
   if(btn.dataset.sr === 'no'){
     markStillRightAsked(id);
-    track('hours_still_right', { answer:'no' });
+    track(is24Ask ? 'hours_24_ask' : 'hours_still_right', { answer:'no' });
     box.querySelector('.sr-btns').hidden = true;
-    box.querySelector('.sr-q').textContent = 'What are the hours now?';
+    box.querySelector('.sr-q').textContent = is24Ask ? 'What are its hours?' : 'What are the hours now?';
     const section = document.getElementById('hours-report-section-' + loc.id);
     if(section) section.style.display = 'block';
     return;
@@ -4220,13 +4239,13 @@ document.addEventListener('click', async (e) => {
   box.querySelectorAll('button').forEach(b => { b.disabled = true; });
   note.classList.remove('err'); note.textContent = 'Saving…';
   const v = await verifyNearby(loc, { recentStopMs: STILL_RIGHT_WINDOW_MS });
-  const c = hoursConfirmValue(loc);
+  const c = is24Ask ? { value: '24', kind: 'single' } : hoursConfirmValue(loc);
   const ok = v.ok && c ? await saveHoursReport(loc.id, c.value, c.kind) : false;
   if(ok){
     markStillRightAsked(id);
-    track('hours_still_right', { answer:'yes' });
+    track(is24Ask ? 'hours_24_ask' : 'hours_still_right', { answer:'yes' });
     box.querySelector('.sr-btns').hidden = true;
-    note.textContent = '✓ Thanks — counted toward confirming these hours.';
+    note.textContent = is24Ask ? '✓ Thanks — one more traveler agreeing makes it official.' : '✓ Thanks — counted toward confirming these hours.';
   } else {
     box.querySelectorAll('button').forEach(b => { b.disabled = false; });
     note.classList.add('err');
