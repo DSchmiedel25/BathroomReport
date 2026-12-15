@@ -183,6 +183,8 @@ function normalize(raw) {
     amenities: coerceAmenities(raw.amenities ?? meta.amenities),
     hours: hrs,
     outOfOrder: Boolean(raw.outOfOrder),
+    name: raw.n || "",                               // rest areas: their own name ("Cactus City Eastbound Rest Area")
+    hrsRaw: raw.hrs || (raw.hours && typeof raw.hours === "object" ? "perday" : ""),
     updated: raw.lastUpdated || raw.updated || meta.updated || null,
   };
 }
@@ -720,8 +722,122 @@ function homePage(counts) {
   const body = `<p class="eyebrow">${esc(CONFIG.siteName)}</p><h1>${esc(CONFIG.siteTagline)}</h1>
 <p class="addr">Browse by chain, or open the live map to find the nearest clean stop.</p>
 <a class="cta" href="${esc(CONFIG.appUrl)}/">Open the live map →</a>
-<h2 class="cityhdr">Chains</h2><ul class="grid">${links}</ul>${statesHtml()}`;
+<h2 class="cityhdr">Chains</h2><ul class="grid">${links}</ul>${statesHtml()}${HWY && HWY.size ? `<h2 class="cityhdr">By highway</h2><p class="addr"><a href="${esc(hwyHubUrl())}">Rest areas, travel stops and 24-hour stores along ${new Set([...HWY.values()].map((h) => h.num)).size} interstates →</a></p>` : ""}`;
   return { url, html: shell({ title, desc, canonical: url, body, pageType: "home" }) };
+}
+
+/* ============================================================
+ * 7b. HIGHWAY PAGES — "Bathrooms along I-90 in New York"
+ *
+ * People search by the road they are on. A place is "along" an interstate when it is within
+ * HWY_NEAR_M of the interstate's line in tools/data/us-interstates.json (Natural Earth 1:10m,
+ * public domain; accurate to a few hundred metres, so the pages say "within about a mile").
+ * Listed: rest areas, and stores and travel stops — not cafés or city restrooms, which near an
+ * urban interstate would bury the stops a driver actually means. Ordered along the road:
+ * even-numbered interstates west to east, odd ones south to north.
+ * ==========================================================*/
+const HWY_NEAR_M = 1000, HWY_REST_NEAR_M = 2500, HWY_MIN_PLACES = 3, HWY_CELL = 0.05;
+const HWY_SKIP = /^(starbucks|dunkin|bos-|nyc-|ny-public|public-)/;
+let HWY = null;   // "90|NY" -> { num, st, items: [{ l, kind }] }
+function buildHighways(locations, allGeo) {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(path.join(__dirname, "tools", "data", "us-interstates.json"), "utf8")).interstates; }
+  catch (e) { console.warn("Highway pages skipped: tools/data/us-interstates.json not readable"); HWY = new Map(); return; }
+  const grid = new Map();   // cell -> [[num, ax, ay, bx, by]]
+  const cell = (x, y) => `${Math.floor(x / HWY_CELL)},${Math.floor(y / HWY_CELL)}`;
+  for (const [num, lines] of Object.entries(data)) for (const L of lines) for (let i = 1; i < L.length; i++) {
+    const [ax, ay] = L[i - 1], [bx, by] = L[i];
+    const pad = 0.03;
+    for (let x = Math.floor((Math.min(ax, bx) - pad) / HWY_CELL); x <= Math.floor((Math.max(ax, bx) + pad) / HWY_CELL); x++)
+      for (let y = Math.floor((Math.min(ay, by) - pad) / HWY_CELL); y <= Math.floor((Math.max(ay, by) + pad) / HWY_CELL); y++) {
+        const k = `${x},${y}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([num, ax, ay, bx, by]);
+      }
+  }
+  const M_PER_DEG = 111320;
+  const near = (lat, lng) => {   // num -> metres, for every interstate in this point's cell
+    const segs = grid.get(cell(lng, lat)); if (!segs) return null;
+    const k = Math.cos(lat * Math.PI / 180), out = {};
+    for (const [num, ax, ay, bx, by] of segs) {
+      const px = (ax - lng) * k, py = ay - lat, qx = (bx - lng) * k, qy = by - lat, dx = qx - px, dy = qy - py;
+      const L2 = dx * dx + dy * dy; let u = L2 ? -(px * dx + py * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const d = Math.hypot(px + u * dx, py + u * dy) * M_PER_DEG;
+      if (out[num] == null || d < out[num]) out[num] = d;
+    }
+    return out;
+  };
+  HWY = new Map();
+  const add = (l, kind, maxM) => {
+    const st = placeState(l); if (!STATE_NAMES[st]) return;
+    const d = near(l.lat, l.lng); if (!d) return;
+    for (const [num, m] of Object.entries(d)) if (m <= maxM) {
+      const key = `${num}|${st}`;
+      if (!HWY.has(key)) HWY.set(key, { num, st, items: [] });
+      HWY.get(key).items.push({ l, kind });
+    }
+  };
+  for (const l of locations) {
+    const slug = l.chainSlug || slugify(l.chain);
+    if (HWY_SKIP.test(slug) || slug === "restarea") continue;
+    add(l, "store", HWY_NEAR_M);
+  }
+  for (const l of allGeo) if ((l.chainSlug || "") === "restarea") add(l, "rest", HWY_REST_NEAR_M);
+  for (const [k, h] of HWY) if (h.items.length < HWY_MIN_PLACES) HWY.delete(k);
+}
+const hwyUrl = (num, st) => `${S()}/highways/i-${String(num).toLowerCase()}/${st.toLowerCase()}/`;
+const hwyHubUrl = () => `${S()}/highways/`;
+// "5325 SUMMER AVE" / "1071 wayne ave" read as shouting or typos on a list; written normally here only.
+const streetDisplay = (t) => (/[a-z]/.test(t) && /[A-Z]/.test(t)) ? t : String(t).toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+  .replace(/\b(Us|Sr|Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase());
+function hwyHoursLabel(l) {
+  if (l.hours === "24/7" || String(l.hrsRaw) === "24") return "Open 24 hours";
+  if (l.hrsRaw) return "Hours listed";
+  return "Hours unknown";
+}
+function highwayPage(h) {
+  const url = hwyUrl(h.num, h.st);
+  const road = `I-${h.num}`, where = STATE_NAMES[h.st];
+  const eastWest = Number.parseInt(h.num, 10) % 2 === 0;
+  const items = [...h.items].sort((a, b) => eastWest ? a.l.lng - b.l.lng : a.l.lat - b.l.lat);
+  const rest = items.filter((x) => x.kind === "rest").length;
+  const h24 = items.filter((x) => x.kind === "store" && hwyHoursLabel(x.l) === "Open 24 hours").length;
+  const title = `Bathrooms Along ${road} in ${where} — Rest Areas, Travel Stops & 24-Hour Stores | ${CONFIG.siteName}`;
+  const desc = `${items.length} places to stop along ${road} in ${where}` +
+    `${rest ? `: ${rest} rest area${rest === 1 ? "" : "s"}` : ""}${h24 ? `${rest ? "," : ":"} ${h24} open 24 hours` : ""}. ` +
+    `Listed ${eastWest ? "west to east" : "south to north"}, with hours and community ratings.`;
+  const li = items.map(({ l, kind }) => {
+    const label = kind === "rest" ? (l.name || "Rest area") : `${l.chain}`;
+    const sub = kind === "rest" ? `Rest area · ${hwyHoursLabel(l)}`
+      : `${l.street ? streetDisplay(l.street) + ", " : ""}${cityDisplay(l.city || "")} · ${hwyHoursLabel(l)}${l.ratingCount > 0 ? ` · ${l.rating.toFixed(1)}★` : ""}`;
+    const href = kind === "rest" ? `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}` : locUrl(l);
+    return `<li><a href="${esc(href)}">${esc(label)}<small>${esc(sub)}</small></a></li>`;
+  }).join("");
+  const others = [...HWY.values()].filter((x) => x.num === h.num && x.st !== h.st).sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]));
+  const otherLinks = others.length ? `<h2 class="cityhdr">${esc(road)} in other states</h2><ul class="grid">${others.map((x) =>
+    `<li><a href="${esc(hwyUrl(x.num, x.st))}">${esc(STATE_NAMES[x.st])}<small>${x.items.length} places</small></a></li>`).join("")}</ul>` : "";
+  const body = `<p class="eyebrow"><a href="${esc(hwyHubUrl())}">Highways</a> · ${esc(road)}</p>
+<h1>Bathrooms Along ${esc(road)} in ${esc(where)}</h1>
+<p class="addr">${items.length} places within about a mile of ${esc(road)}, ${eastWest ? "west to east" : "south to north"}. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
+<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=highway_page&utm_content=${encodeURIComponent("i-" + h.num + "-" + h.st.toLowerCase())}`)}">Find the closest one open now →</a>
+<ul class="grid">${li}</ul>
+${otherLinks}
+<div class="foot"><a href="${esc(hwyHubUrl())}">All highways</a> &middot; <a href="${esc(placesStateUrl(h.st))}">${esc(where)} by city</a> &middot; <a href="${esc(homeUrl())}">Guide home</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "highway" }) };
+}
+function highwayHubPage() {
+  const url = hwyHubUrl();
+  const byNum = groupBy([...HWY.values()], (h) => h.num);
+  const nums = Object.keys(byNum).sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b));
+  const sections = nums.map((n) => `<h2 class="cityhdr">I-${esc(n)}</h2><ul class="grid">${byNum[n]
+    .sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]))
+    .map((h) => `<li><a href="${esc(hwyUrl(h.num, h.st))}">${esc(STATE_NAMES[h.st])}<small>${h.items.length} places</small></a></li>`).join("")}</ul>`).join("");
+  const title = `Bathrooms Along Interstate Highways — Rest Areas & 24-Hour Stops by State | ${CONFIG.siteName}`;
+  const desc = `Rest areas, travel stops and 24-hour stores along ${nums.length} US interstates, state by state.`;
+  const body = `<p class="eyebrow"><a href="${esc(homeUrl())}">Guide</a> · Highways</p>
+<h1>Bathrooms Along the Interstates</h1>
+<p class="addr">Pick your interstate and state to see every rest area, travel stop and store within about a mile of the road, in order.</p>
+${sections}
+<div class="foot"><a href="${esc(homeUrl())}">← Guide home</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "highways" }) };
 }
 
 /* ============================================================
@@ -825,6 +941,7 @@ async function main() {
   buildNearbyGrid(locations);
   buildPlaces(locations);
   buildChainScores(locations);
+  buildHighways(locations, geoOk);
 
   const urls = [];
   for (const loc of locations) {
@@ -852,6 +969,18 @@ async function main() {
     }
   }
   console.log(`Places: ${PLACES.size} state pages, ${cityPages} city pages`);
+  const hwyUrls = [];
+  for (const h of HWY.values()) {
+    const hp = highwayPage(h);
+    writeFile(path.join(relFromUrl(hp.url), "index.html"), hp.html);
+    hwyUrls.push(hp.url);
+  }
+  if (HWY.size) {
+    const hub = highwayHubPage();
+    writeFile(path.join(relFromUrl(hub.url), "index.html"), hub.html);
+    hwyUrls.unshift(hub.url);
+  }
+  console.log(`Highways: ${HWY.size} interstate-by-state pages`);
   // slug -> {slug, name, count}, sorted by display name for the home page list
   const counts = Object.entries(byChain)
     .map(([slugKey, l]) => ({ slug: slugKey, name: l[0].chain, count: l.length }))
@@ -897,6 +1026,10 @@ ${list.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
   }
   writeFile(`${CONFIG.sectionPath}/sitemap-places.xml`, urlset(placesUrls));
   sitemapFiles.push("sitemap-places.xml");
+  if (hwyUrls.length) {
+    writeFile(`${CONFIG.sectionPath}/sitemap-highways.xml`, urlset(hwyUrls));
+    sitemapFiles.push("sitemap-highways.xml");
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
