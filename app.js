@@ -4033,7 +4033,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.76.1';
+const BUILD = 'v2.76.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4214,7 +4214,7 @@ function popupHtml(loc, agg, myVote){
     hoursLine = `<div class="status-line ${cls}">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">${word}</span>
-      <span class="status-hours">${hoursPrefix}${hoursText}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : ''}</span>
+      <span class="status-hours">${hoursPrefix}${hoursText}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : hoursSourceHtml(loc)}</span>
     </div>`;
   } else {
     hoursLine = `<div class="status-line status-maybe">
@@ -8427,6 +8427,17 @@ function hoursAssumed(loc){
   if(!loc || loc._hoursConfirmed) return false;
   const m = loc.meta || {};
   return m.hrsSrc === 'assumed_24_7' || m.hours_source === 'chain_default';
+}
+/* Hours taken from a state DOT's (or turnpike's) published rule for its rest areas — say whose
+ * rule it is, with the source one tap away (tools/apply-dot-hours.js). */
+function hoursSourceHtml(loc){
+  const m = (loc && loc.meta) || {};
+  if(loc._hoursConfirmed || m.hrsSrc !== 'state_dot' || !m.hrsSrcName) return '';
+  const name = escapeHtml(m.hrsSrcName);
+  const url = /^https:\/\//.test(m.hrsSrcUrl || '') ? m.hrsSrcUrl : '';
+  return url
+    ? ` <a class="hours-source" href="${escapeHtml(url)}" target="_blank" rel="noopener">per ${name}</a>`
+    : ` <span class="hours-source">per ${name}</span>`;
 }
 const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hours for this kind of place, not confirmed for this one">Unconfirmed</span>';
 
