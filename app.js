@@ -4080,7 +4080,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.78.2';
+const BUILD = 'v2.78.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7533,6 +7533,12 @@ function closeCantWait(){
   el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
   try{ _cantWaitReturn && _cantWaitReturn.focus(); }catch(e){}
 }
+/* "Plan a trip" in the menu: the same trip planner as the Plan a trip tab in search, which was
+ * the only way in and easy to miss behind the magnifier. */
+document.getElementById('planTripRow')?.addEventListener('click', () => {
+  if(!isLoggedIn()){ closeSettingsSheet(() => openAccountPanel('account')); return; }
+  closeSettingsSheet(() => { setAddressSearchOpen(true, true); setSearchMode('trip'); });
+});
 document.getElementById('cantWaitRow')?.addEventListener('click', () => {
   closeSettingsSheet(() => openCantWait('menu'));
 });
@@ -9237,7 +9243,9 @@ function renderChainKey(){
       `</div>`;
   }).join('');
 
-  if(countEl) countEl.textContent = areaKeys.length ? String(areaKeys.length) : '';
+  /* The pill used to show how many chains are in view ("Filter 10"), which read as "10 filters on".
+   * The only number on the pill now is #mustBadge: how many must-haves are switched on. */
+  if(countEl) countEl.textContent = '';
   const note = document.getElementById('chainKeySigninNote');
   if(note) note.hidden = !readOnly;
   updateChainKeyScrollHint();
@@ -9348,18 +9356,31 @@ function onChainKeyRowTap(e){
   if(navigator.vibrate) navigator.vibrate(5);
 }
 
+function setChainKeyOpen(open){
+  const pill = document.getElementById('chainKeyPill');
+  const panel = document.getElementById('chainKeyPanel');
+  if(!pill || !panel) return;
+  panel.classList.toggle('open', open);
+  pill.setAttribute('aria-expanded', String(open));
+  const arrow = document.getElementById('chainKeyArrow');
+  if(arrow) arrow.textContent = open ? '▴' : '▾';
+  if(open) renderChainKey(); // fresh list the moment it opens
+}
+
 (function(){
   const pill = document.getElementById('chainKeyPill');
   const panel = document.getElementById('chainKeyPanel');
   const allList = document.getElementById('chainKeyAllList');
   if(!pill || !panel) return;
 
-  pill.addEventListener('click', () => {
-    const open = panel.classList.toggle('open');
-    pill.setAttribute('aria-expanded', String(open));
-    const arrow = document.getElementById('chainKeyArrow');
-    if(arrow) arrow.textContent = open ? '▴' : '▾';
-    if(open) renderChainKey(); // fresh list the moment it opens
+  pill.addEventListener('click', () => setChainKeyOpen(!panel.classList.contains('open')));
+  /* It closes the way a dropdown should: a tap anywhere outside it, Escape, or opening the
+   * address search (the two used to sit on top of each other). */
+  document.addEventListener('pointerdown', (e) => {
+    if(panel.classList.contains('open') && !e.target.closest('#chainKey')) setChainKeyOpen(false);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && panel.classList.contains('open')){ setChainKeyOpen(false); pill.focus(); }
   });
 
   document.getElementById('chainKeyAreaList')?.addEventListener('click', onChainKeyRowTap);
@@ -10124,6 +10145,16 @@ function applyAuthVisibility(){
    * absence, and the onboarding already says an account unlocks filtering. */
   const addPlace = document.getElementById('missingBtn');
   if(addPlace) addPlace.classList.toggle('is-gone', !loggedIn);
+  /* Address search and Plan a trip are signed-in features (Dave, Dec 2026): signed out, the app is
+   * Bathroom Now and the map around you. The magnifier goes, like Add a place above; the menu row
+   * stays as the one place that says trip planning exists, and leads to sign-in. */
+  const searchBtn = document.getElementById('addressSearchToggle');
+  if(searchBtn) searchBtn.classList.toggle('is-gone', !loggedIn);
+  // By id, not the addressSearchForm const: this can run before that const is initialised.
+  const sForm = document.getElementById('addressSearchForm');
+  if(!loggedIn && sForm && sForm.classList.contains('open')) setTimeout(() => setAddressSearchOpen(false), 0);
+  const tripDesc = document.querySelector('#planTripRow .ss-desc');
+  if(tripDesc) tripDesc.textContent = loggedIn ? 'Bathrooms along your route, spaced out' : 'Sign in to plan a trip';
   /* The Filter pill stays visible signed out now: Wheelchair and Changing table work for
    * everyone (they are needs, not perks — see MUST_HAVES_PUBLIC). The chain rows are still a
    * legend signed out, with the existing "Sign in to filter by place" note. */
@@ -11467,6 +11498,7 @@ document.getElementById('searchModes')?.addEventListener('click', (e) => {
 });
 function setAddressSearchOpen(open, keepMode){
   if(open && !keepMode) setSearchMode('place');
+  if(open) setChainKeyOpen(false);
   addressSearchForm.classList.toggle('open', open);
   addressSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   addressSearchToggle.setAttribute('aria-label', open ? 'Close address search' : 'Search an address');
