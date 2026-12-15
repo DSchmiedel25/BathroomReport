@@ -4080,7 +4080,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.80.0';
+const BUILD = 'v2.80.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11374,7 +11374,13 @@ function demoteNoStore(list, distOf){
   if(!ok.some(x => distOf(x) <= REST_AREA_DETOUR_MILES)) return list;
   return [...ok, ...list.filter(x => isNoStore(x.loc || x))];
 }
-function isRestArea(loc){ return (loc.chain || (loc.meta && loc.meta.chain)) === 'restarea'; }
+/* Reached from the highway only: rest areas, and any restroom OpenStreetMap places inside a
+ * highway service area or rest area (meta.hwyOnly, set by tools/mark-highway-restrooms.js) —
+ * Thruway travel plazas and turnpike service plazas are mapped that way, as public restrooms
+ * rather than as rest areas, and were being offered to people on the road beside them. */
+function isRestArea(loc){
+  return (loc.chain || (loc.meta && loc.meta.chain)) === 'restarea' || !!(loc.meta && loc.meta.hwyOnly);
+}
 function demoteRestAreasOffHighway(user, list, distOf){
   if(looksOnHighway(user) || !list.some(x => isRestArea(x.loc || x))) return list;
   const rest = [], other = [];

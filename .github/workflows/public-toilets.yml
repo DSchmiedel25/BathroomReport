@@ -56,6 +56,16 @@ jobs:
         if: inputs.mode == 'build' || inputs.mode == 'fetch-and-build'
         run: node build-public-toilets.js
 
+      # A rebuild writes fresh records without meta.hwyOnly. Re-flag the restrooms inside highway
+      # service areas so Bathroom Now keeps treating them as highway-only (tools/mark-highway-restrooms.js).
+      - name: Re-flag highway-only restrooms
+        if: inputs.mode == 'build' || inputs.mode == 'fetch-and-build'
+        continue-on-error: true
+        run: |
+          node tools/mark-highway-restrooms.js query > hwq.txt
+          curl -fsS -m 900 -A "BathroomReport/1.0 (+https://bathroomreport.app)" --data-urlencode "data@hwq.txt" https://overpass-api.de/api/interpreter -o hw.json
+          node tools/mark-highway-restrooms.js mark hw.json --write
+
       # Uploaded whether or not the commit step runs, so a build can be inspected before
       # anything is pushed to the repo.
       - name: Upload result
