@@ -1935,3 +1935,10 @@ html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#f
 
 /* Signed out, the screen is the map and Bathroom Now: no activity pills above the map. */
 body:not(.logged-in) #appShell #statPillRow, body:not(.logged-in) #statPillRow{ display:none !important; }
+
+/* "Why sign in" — top of the signed-out account panel. */
+.why-signin{ margin:0 0 14px; color:var(--cream); }
+.why-signin .ws-lead{ font-size:13px; margin:0 0 8px; }
+.why-signin ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.why-signin li{ font-size:13.5px; line-height:1.35; padding-left:22px; position:relative; }
+.why-signin li::before{ content:"\2713"; position:absolute; left:2px; top:0; color:#2ea1aa; font-weight:800; }
