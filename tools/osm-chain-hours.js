@@ -85,7 +85,7 @@ for (let i = 0; i < lines.length; i++) {
   if (rival) { ambiguous++; continue; }
   // Two common spellings osm-week.js leaves unknown: "Mo-Su 00:00-00:00" is OSM's 24-hour day, and
   // a leading "PH," only says holidays follow the same hours.
-  const oh = best.p.oh.trim().replace(/^PH\s*,\s*/i, '').replace(/^Mo-Su 00:00-(00:00|24:00)$/, '24/7');
+  const oh = best.p.oh.trim().replace(/^PH\s*,\s*/i, '').replace(/^(Mo-Su),PH\b/i, '$1').replace(/^Mo-Su 00:00-(00:00|24:00)$/, '24/7');
   const w = bakeWeek(oh, lat, lng);
   const vals = w ? (w.hours ? Object.values(w.hours) : [w.hrs]) : [];
   if (!w || vals.some(v => v === 'solar' || v === 'season')) {
