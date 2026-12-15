@@ -1,0 +1,53 @@
+# Fill missing store hours for a chain from OpenStreetMap (tools/osm-chain-hours.js).
+# report: counts + samples only. write: commits the filled *-locations.js files.
+name: OSM chain hours
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "report | write"
+        type: choice
+        options: [report, write]
+        default: report
+      chains:
+        description: "space-separated chain keys (thorntons hucks kwikfill speedway)"
+        default: "thorntons hucks kwikfill speedway"
+permissions:
+  contents: write
+jobs:
+  hours:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Fetch and fill
+        run: |
+          mkdir -p osm
+          for key in ${{ inputs.chains }}; do
+            echo "::group::$key"
+            node tools/osm-chain-hours.js query "$key" > "osm/$key.q"
+            ok=
+            for url in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+              if curl -fsS -m 240 --data-urlencode "data@osm/$key.q" "$url" -o "osm/$key.json"; then ok=1; break; fi
+              sleep 20
+            done
+            if [ -z "$ok" ]; then echo "Overpass failed for $key"; echo "::endgroup::"; continue; fi
+            if [ "${{ inputs.mode }}" = "write" ]; then
+              node tools/osm-chain-hours.js fill "$key" "osm/$key.json" --write
+            else
+              node tools/osm-chain-hours.js fill "$key" "osm/$key.json"
+            fi
+            echo "::endgroup::"
+            sleep 10
+          done
+      - name: Commit
+        if: ${{ inputs.mode == 'write' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add ./*-locations.js
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Fill missing store hours from OpenStreetMap (${{ inputs.chains }})"
+          git pull --rebase origin main
+          git push
