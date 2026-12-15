@@ -448,6 +448,8 @@ You can <b>FIND</b> without an account. Sign in to <b>RATE</b>, <b>SHARE</b>, an
         </div>
         <div class="dp-seal" aria-hidden="true">BATH<br>ROOM<br>RPT</div>
       </div>
+      <!-- Your stamps, inked on the card: the most recent ones, newest first. app.js (search: dpStampStrip). -->
+      <div class="dp-stamps" id="dpStampStrip" role="list" aria-label="Your stamps"></div>
       <div class="dp-progress" id="dpProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Stamps collected"><i id="dpProgressFill"></i></div>
       <button class="flip-btn" id="flipToBack" aria-expanded="false" aria-controls="flipCard">&#8635; Flip for your stats</button>
           </div>
@@ -716,7 +718,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.77.1">v2.77.1 · 2026-12-14</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.77.2">v2.77.2 · 2026-12-14</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

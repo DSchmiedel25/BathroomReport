@@ -1565,3 +1565,15 @@ html[data-theme="light"] .bf-bad{ color:#b3261e; }
 .lately-better{ color:#8fd694; }
 html[data-theme="light"] .lately-worse{ color:#b3261e; }
 html[data-theme="light"] .lately-better{ color:#1d7a35; }
+
+/* Stamps inked on the passport card (newest first, up to seven, then +N). Tilted, ringed and a
+   little faded, like ink on a page; the full wall with dates stays below the card. */
+#flipFront .dp-stamps{ display:flex; flex-wrap:wrap; gap:6px 4px; margin-top:14px; flex:none; }
+#flipFront .dp-stamps[hidden]{ display:none; }
+.dp-stamp{
+  width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:19px; line-height:1; border-radius:50%;
+  border:2px dashed rgba(4,33,31,.55); background:rgba(255,255,255,.18);
+  transform:rotate(var(--tilt, 0deg)); margin-right:-2px;
+}
+.dp-stamp-more{ font-family:var(--font-display); font-size:12px; font-weight:700; color:#04211f; border-style:solid; }

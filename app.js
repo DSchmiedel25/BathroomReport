@@ -4076,7 +4076,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.77.1';
+const BUILD = 'v2.77.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6093,6 +6093,19 @@ function renderBathroomPassport(stats, results){
     bar.setAttribute('aria-valuenow', String(Math.round(stampPct)));
     // Screen readers get the counts, since the bar alone conveys nothing to them.
     bar.setAttribute('aria-valuetext', `${unlockedCount} of ${OBTAINABLE_COUNT} stamps collected`);
+  }
+  /* Stamps inked on the passport card itself — the newest first, up to seven, each slightly
+   * rotated like a real passport stamp, with "+N" for the rest. The full wall with dates and how
+   * each was earned stays below; this is the card saying where you have been at a glance. */
+  const strip = document.getElementById('dpStampStrip');
+  if(strip){
+    const earned = ACHIEVEMENT_DEFS.filter(d => results[d.key] && results[d.key].unlocked)
+      .sort((a, b) => (results[b.key].unlockedAt || 0) - (results[a.key].unlockedAt || 0));
+    const MAX = 7, tilts = [-8, 5, -3, 7, -6, 3, -4];
+    strip.innerHTML = earned.slice(0, MAX).map((d, i) =>
+      `<span class="dp-stamp" role="listitem" style="--tilt:${tilts[i % tilts.length]}deg" title="${escapeHtml(d.name || '')}" aria-label="${escapeHtml(d.name || 'Stamp')}">${d.icon}</span>`).join('')
+      + (earned.length > MAX ? `<span class="dp-stamp dp-stamp-more" role="listitem" aria-label="${earned.length - MAX} more stamps">+${earned.length - MAX}</span>` : '');
+    strip.hidden = !earned.length;
   }
   container.innerHTML = '';
   try{ renderRecentStops(); }catch(e){}
