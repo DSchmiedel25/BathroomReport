@@ -4080,7 +4080,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.78.3';
+const BUILD = 'v2.79.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4289,6 +4289,7 @@ function popupHtml(loc, agg, myVote){
     ${stripHtml(loc, agg)}
     <div class="addr addr-title">${escapeHtml(loc.addr)}${loc.num ? ' &middot; Shop #' + escapeHtml(loc.num) : ''}</div>
     ${partnerCardHtml(loc)}
+    ${noStoreNoteHtml(loc)}
     ${accessBadge(loc)}
     ${hoursLine}
     <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
@@ -10186,13 +10187,24 @@ function applyAuthVisibility(){
   if(typeof renderMustHaves === 'function'){ renderMustHaves(); if(mustHaves.size) applyFilters(); }
 }
 
+/* Signed out, the first screen is the map and Bathroom Now — nothing else asking for attention.
+ * The "community powered / sign in" banner waits until the person has used Bathroom Now once
+ * (it has earned the ask by then), and a dismissal is remembered instead of returning next visit.
+ * The activity pills above the map are hidden signed out in shell.css (body:not(.logged-in)). */
+function syncCommunityBanner(){
+  const cb = document.getElementById('communityBanner');
+  if(!cb) return;
+  let used = false, dismissed = false;
+  try{ used = !!localStorage.getItem('brUsedNow'); dismissed = !!localStorage.getItem('brCbDismissed'); }catch(e){}
+  cb.style.display = (!isLoggedIn() && used && !dismissed) ? '' : 'none';
+}
+
 function updateAccountUI(){
   const loggedIn = isLoggedIn();
   applyAuthVisibility();
   document.getElementById('loggedOutView').style.display = loggedIn ? 'none' : 'block';
   document.getElementById('loggedInView').style.display = loggedIn ? 'block' : 'none';
-  const _cb = document.getElementById('communityBanner');
-  if(_cb) _cb.style.display = loggedIn ? 'none' : '';   // banner is logged-out only
+  syncCommunityBanner();
   document.body.classList.toggle('logged-in', loggedIn);   // gates signed-in-only UI (theme toggle, etc.)
   syncChainFilterToAuth();                                  // logged-out shows all chains; logged-in restores the filter
   const accountBtn = document.getElementById('accountToggle');
@@ -11290,6 +11302,59 @@ function looksOnHighway(user){
   if(Number.isFinite(user.speed) && user.speed >= 18) return true; // about 40 mph
   return !!(user.roadName && HIGHWAY_ROAD_RE.test(user.roadName));
 }
+/* Which way the person is travelling, in degrees (0 = north), or null. The phone's own heading
+ * when it gives one while moving; otherwise the bearing from the last fix if that was recent and
+ * far enough away to mean something (a one-shot fix usually carries no heading). */
+function travelHeading(pos, prev){
+  const c = pos.coords;
+  if(Number.isFinite(c.heading) && Number.isFinite(c.speed) && c.speed > 3) return c.heading;
+  if(prev && prev.ts && Date.now() - prev.ts < 3 * 60000){
+    const moved = milesBetween(prev.lat, prev.lng, c.latitude, c.longitude) * 1609.344;
+    if(moved >= 150){
+      const r = x => x * Math.PI / 180, la1 = r(prev.lat), la2 = r(c.latitude), dl = r(c.longitude - prev.lng);
+      const y = Math.sin(dl) * Math.cos(la2), x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+  }
+  return null;
+}
+/* A rest area's direction from its name ("Cactus City Eastbound Rest Area", "I-84 WB"), or null
+ * for one that serves both sides or doesn't say. About a fifth of rest areas say. */
+const REST_DIR = { north:0, east:90, south:180, west:270, n:0, e:90, s:180, w:270 };
+function restAreaBearing(loc){
+  const m = String(loc.n || '').match(/\b(north|south|east|west)bound\b|\b([NSEW])\/?B\b/i);
+  if(!m) return null;
+  return REST_DIR[(m[1] || m[2]).toLowerCase()];
+}
+/* On the highway, a rest area for the other direction is across the median: reachable only by
+ * the next exit and back. It goes behind everything else rather than off the list, because the
+ * heading can be wrong (a ramp, a bend) and a name can be wrong too. */
+function demoteWrongWayRestAreas(user, list){
+  if(!Number.isFinite(user.heading) || !looksOnHighway(user)) return list;
+  const wrong = x => {
+    const loc = x.loc || x;
+    if(!isRestArea(loc)) return false;
+    const b = restAreaBearing(loc);
+    if(b == null) return false;
+    const diff = Math.abs(((user.heading - b) % 360 + 540) % 360 - 180);
+    return diff > 100;
+  };
+  const bad = list.filter(wrong);
+  return bad.length ? [...list.filter(x => !wrong(x)), ...bad] : list;
+}
+/* Gas-only stations: the chain's own locator lists no convenience store there (meta.noStore,
+ * set by a data pass with its source in meta.noStoreSrc). Flagged, never removed — a kiosk
+ * may still let you in, and the locator can be wrong. */
+function isNoStore(loc){ return !!(loc && loc.meta && loc.meta.noStore); }
+function noStoreNoteHtml(loc){
+  return isNoStore(loc) ? `<div class="no-store-note">${ico('help')} Gas only &mdash; no store listed here, so there may be no restroom</div>` : '';
+}
+function demoteNoStore(list, distOf){
+  if(!list.some(x => isNoStore(x.loc || x))) return list;
+  const ok = list.filter(x => !isNoStore(x.loc || x));
+  if(!ok.some(x => distOf(x) <= REST_AREA_DETOUR_MILES)) return list;
+  return [...ok, ...list.filter(x => isNoStore(x.loc || x))];
+}
 function isRestArea(loc){ return (loc.chain || (loc.meta && loc.meta.chain)) === 'restarea'; }
 function demoteRestAreasOffHighway(user, list, distOf){
   if(looksOnHighway(user) || !list.some(x => isRestArea(x.loc || x))) return list;
@@ -11610,6 +11675,7 @@ addressSearchForm.addEventListener('submit', async (e)=>{
 
 let suppressNextLocateClick=false;
 function showBathroomNowResult(result,fallback=false){
+  try{ if(!localStorage.getItem('brUsedNow')){ localStorage.setItem('brUsedNow', '1'); setTimeout(syncCommunityBanner, 4000); } }catch(e){}
   nearestInfo.style.display='block'; nearestInfo.innerHTML=bathroomNowCard(result,fallback);
   document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; };
   document.getElementById('bathroom-now-view').onclick=()=>{
@@ -11645,7 +11711,9 @@ locateBtn.addEventListener('click',()=>{
   track('bathroom_now',{outcome:'tap'});
   locateBtn.disabled=true;locateBtn.textContent='Finding the closest…';nearestInfo.style.display='none';
   navigator.geolocation.getCurrentPosition(async pos=>{
+    const prevFix = lastKnownPos;
     const user={lat:pos.coords.latitude,lng:pos.coords.longitude};lastKnownPos={...user,ts:Date.now()};currentListPosition=lastKnownPos;
+    user.heading = travelHeading(pos, prevFix);
     // Speed (m/s, often null on a one-shot fix) is one of the two signs that someone is on the highway.
     if(Number.isFinite(pos.coords.speed)) user.speed = pos.coords.speed;
     if(isLoggedIn()) noteFixForStops(user.lat,user.lng,pos.coords.accuracy);
@@ -11781,13 +11849,14 @@ async function runBathroomNowFor(user){
     const options=await getRoutedOptions(user,candidates);
     options.sort(night ? nightCompare : (a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
 
-    const ranked = demoteRestAreasOffHighway(user, options, x => x.distanceMiles);
+    const ranked = demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, options, x => x.distanceMiles)), x => x.distanceMiles);
     options.length = 0; options.push(...ranked);
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
     noteBathroomFound(); noteVisitCheck(options[0].loc.id);
   }catch(e){
-    const loc=demoteRestAreasOffHighway(user, candidates, l => milesBetween(user.lat,user.lng,l.lat,l.lng))[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
+    const crow = l => milesBetween(user.lat,user.lng,l.lat,l.lng);
+    const loc=demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, candidates, crow)), crow)[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
     track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});

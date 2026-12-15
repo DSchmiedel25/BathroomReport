@@ -728,7 +728,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.78.3">v2.78.3 · 2026-12-15</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.79.0">v2.79.0 · 2026-12-15</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -868,7 +868,7 @@ This is tracked on this device only. Log in to sync it across devices.
      and the drawer was the one people had to learn twice: once to find it, once to discover
      that the real settings were somewhere else. -->
 <!-- Community banner (logged-out) -->
-<div id="communityBanner">
+<div id="communityBanner" style="display:none">
 <span>✨</span>
 <div class="cb-txt"><b>Ratings &amp; hours are community powered.</b><small>Sign in to help the next person.</small></div>
 <a href="#" id="learnMoreLink">Learn More</a>
@@ -948,7 +948,7 @@ This is tracked on this device only. Log in to sync it across devices.
   if(m)m.addEventListener('click',function(){
     if(typeof openSettingsSheet==='function') openSettingsSheet();
   });
-  var cb=document.getElementById('cbClose');if(cb)cb.addEventListener('click',function(){document.getElementById('communityBanner').style.display='none';});
+  var cb=document.getElementById('cbClose');if(cb)cb.addEventListener('click',function(){document.getElementById('communityBanner').style.display='none';try{localStorage.setItem('brCbDismissed','1');}catch(e){}});
   var hiw=document.getElementById('howItWorks');
   function openHiw(e){if(e)e.preventDefault();hiw.classList.add('show');}
   function closeHiw(){hiw.classList.remove('show');}

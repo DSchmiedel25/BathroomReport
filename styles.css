@@ -1577,3 +1577,8 @@ html[data-theme="light"] .lately-better{ color:#1d7a35; }
   transform:rotate(var(--tilt, 0deg)); margin-right:-2px;
 }
 .dp-stamp-more{ font-family:var(--font-display); font-size:12px; font-weight:700; color:#04211f; border-style:solid; }
+
+/* Gas-only station note on a store card (meta.noStore). Quiet, but read before the hours. */
+.no-store-note{ font-size:13px; line-height:1.35; margin:6px 0 2px; color:#f0c060; display:flex; gap:6px; align-items:flex-start; }
+.no-store-note .ico{ flex:none; width:15px; height:15px; margin-top:1px; }
+html[data-theme="light"] .no-store-note{ color:#8a5a00; }
