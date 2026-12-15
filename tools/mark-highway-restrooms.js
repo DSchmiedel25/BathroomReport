@@ -21,13 +21,35 @@ const WRITE = process.argv.includes('--write');
 if(cmd === 'query'){
   console.log('[out:json][timeout:900];area["ISO3166-1"="US"][admin_level=2]->.us;' +
     '(way["highway"~"^(services|rest_area)$"](area.us);relation["highway"~"^(services|rest_area)$"](area.us);)->.s;' +
-    '.s map_to_area->.sa;nwr["amenity"="toilets"](area.sa);out ids;');
+    // One area at a time, so each restroom is tied to the area it is in and that area's size is
+    // known: a mis-tagged polygon the size of a city must not flag every restroom inside it.
+    'foreach .s->.a(.a out ids bb;.a map_to_area->.x;nwr["amenity"="toilets"](area.x);out ids;);');
   process.exit(0);
 }
 if(cmd !== 'mark' || !jsonPath){ console.error('usage: mark-highway-restrooms.js query | mark <overpass.json> [--write]'); process.exit(1); }
 
-const ids = new Set((JSON.parse(fs.readFileSync(jsonPath, 'utf8')).elements || []).map(e => `${e.type}/${e.id}`));
+/* The answer is a sequence: an area (with "bounds"), then the restrooms inside it, then the next
+ * area. Areas wider than MAX_AREA_KM across are skipped — a real service plaza or rest area is a
+ * few hundred metres; anything bigger is a mapping mistake (or a whole park tagged rest_area). */
+const MAX_AREA_KM = 2;
+const ids = new Set();
+const big = [];
+let cur = null;
+for(const e of (JSON.parse(fs.readFileSync(jsonPath, 'utf8')).elements || [])){
+  if(e.bounds){
+    const b = e.bounds, k = Math.cos((b.minlat + b.maxlat) / 2 * Math.PI / 180);
+    const km = Math.hypot((b.maxlat - b.minlat) * 111.32, (b.maxlon - b.minlon) * 111.32 * k);
+    cur = { id: `${e.type}/${e.id}`, km, ok: km <= MAX_AREA_KM, n: 0 };
+    if(!cur.ok) big.push(cur);
+    continue;
+  }
+  if(!cur) continue;
+  cur.n++;
+  if(cur.ok) ids.add(`${e.type}/${e.id}`);
+}
 console.log(`OSM restrooms inside highway service/rest areas: ${ids.size}`);
+big.filter(a => a.n).sort((a, b) => b.n - a.n).slice(0, 10)
+  .forEach(a => console.log(`  skipped oversized area ${a.id}: ${a.km.toFixed(1)} km across, ${a.n} restrooms inside`));
 const files = fs.readdirSync(ROOT).filter(f => /^(public-[a-z]+|ny-public|nyc-public|bos-public)-locations\.js$/.test(f));
 let total = 0;
 for(const f of files){
@@ -48,6 +70,7 @@ for(const f of files){
     if(examples.length < 3) examples.push(`${src} @ ${r.lat},${r.lng}`);
   }
   if(n){ console.log(`  ${f}: ${n} flagged  e.g. ${examples.join('  ')}`); total += n; }
+  if(f === 'ny-public-locations.js') console.log(`  check: Thruway New Baltimore plaza node/10312586099 ${ids.has('node/10312586099') ? 'is' : 'is NOT'} inside a service area`);
   if(WRITE && n) fs.writeFileSync(p, lines.join('\n'));
 }
 console.log(`flagged ${total}${WRITE ? ' (written)' : ' (dry run)'}`);
