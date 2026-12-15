@@ -1558,4 +1558,4 @@ html[data-theme="light"] .bf-bad{ color:#b3261e; }
   color:var(--popup-muted); border:1px dashed currentColor; white-space:nowrap;
 }
 /* "per Michigan DOT" beside rest-area hours taken from the state's published rule. */
-.hours-source{ margin-left:4px; font-size:11px; font-weight:600; color:var(--popup-muted); white-space:nowrap; text-decoration:underline; text-underline-offset:2px; }
+.hours-source{ margin-left:4px; font-size:11px; font-weight:600; color:var(--popup-muted); text-decoration:underline; text-underline-offset:2px; }

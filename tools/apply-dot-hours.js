@@ -29,7 +29,7 @@ const WRITE = process.argv.includes('--write');
  * with daytime hours, which these states' rest-area rule does not cover. */
 const NOT_A_REST_AREA_WELCOME = /^(?!.*rest area).*welcome/i;
 
-/* state: [label, source url, names to exclude (the DOT's own listed exceptions)] */
+/* state: [label, source url, names to exclude (the DOT's own listed exceptions), scope] */
 const STATES = {
   'Michigan':       ['Michigan DOT', 'https://www.michigan.gov/mdot/travel/tourists/rest-areas',
                      /st\.? ignace|ludington|topinabee|hebron|\bhart\b|welcome/i],          // 5 close in winter; welcome-center restroom hours vary
@@ -44,6 +44,9 @@ const STATES = {
   'Iowa':           ['Iowa DOT', 'https://iowadot.gov/media/3284/download', /loveland|^(?!.*rest area).*welcome/i], // Loveland Overlook is seasonal
   'Pennsylvania':   ['PennDOT', 'https://www.pa.gov/en/agencies/penndot/traveling-in-pa/welcome-centers.html', /welcome/i], // welcome centers keep day hours
   'Virginia':       ['VDOT', 'https://improve81.vdot.virginia.gov/news/statewide/rest-areas-a-convenient-place-to-stop-on-your-travels.html', NOT_A_REST_AREA_WELCOME],
+  /* "most": the state says most, not all, of its rest areas are open 24 hours. Applied with a
+   * visible "most are 24/7" note rather than as a plain 24 hours. */
+  'Washington':     ['WSDOT', 'https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bill%20Reports/Senate/1655-S%20SBA%20TRAN%2022.htm', null, 'most'],
   'Tennessee':      ['TDOT', 'https://www.tn.gov/tdot/central-services/welcome-centers---rest-areas.html', /shelby|memphis|riverside/i], // that welcome center closes nightly
 };
 // Operators whose own site says their rest/service areas are open 24 hours (any state).
@@ -93,11 +96,11 @@ for(let i = 0; i < lines.length; i++){
     const s = st && STATES[st];
     if(!s) continue;
     if(s[2] && s[2].test(name)){ tally[st + ' (listed exception, skipped)'] = (tally[st + ' (listed exception, skipped)'] || 0) + 1; continue; }
-    rule = { label: s[0], url: s[1], state: st };
+    rule = { label: s[0], url: s[1], state: st, scope: s[3] || '' };
   }
   r.hrs = '24';
   delete r.hours;
-  r.meta = { ...m, hrsSrc: 'state_dot', hrsSrcName: rule.label, hrsSrcUrl: rule.url };
+  r.meta = { ...m, hrsSrc: 'state_dot', hrsSrcName: rule.label, hrsSrcUrl: rule.url, ...(rule.scope ? { hrsSrcScope: rule.scope } : {}) };
   lines[i] = JSON.stringify(r) + (comma ? ',' : '');
   changed++;
   const k = rule.state || rule.label;

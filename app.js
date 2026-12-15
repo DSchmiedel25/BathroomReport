@@ -4033,7 +4033,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.76.2';
+const BUILD = 'v2.76.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8434,10 +8434,12 @@ function hoursSourceHtml(loc){
   const m = (loc && loc.meta) || {};
   if(loc._hoursConfirmed || m.hrsSrc !== 'state_dot' || !m.hrsSrcName) return '';
   const name = escapeHtml(m.hrsSrcName);
+  // "most": the state says most, not all, of its rest areas are 24/7 — say exactly that.
+  const text = m.hrsSrcScope === 'most' ? `most ${name} rest areas are 24/7, not all` : `per ${name}`;
   const url = /^https:\/\//.test(m.hrsSrcUrl || '') ? m.hrsSrcUrl : '';
   return url
-    ? ` <a class="hours-source" href="${escapeHtml(url)}" target="_blank" rel="noopener">per ${name}</a>`
-    : ` <span class="hours-source">per ${name}</span>`;
+    ? ` <a class="hours-source" href="${escapeHtml(url)}" target="_blank" rel="noopener">${text}</a>`
+    : ` <span class="hours-source">${text}</span>`;
 }
 const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hours for this kind of place, not confirmed for this one">Unconfirmed</span>';
 
