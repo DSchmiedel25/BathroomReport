@@ -83,7 +83,10 @@ for (let i = 0; i < lines.length; i++) {
   if (!best) { noTag++; continue; }
   const rival = near.find(x => x !== best && x.p.oh && x.p.oh !== best.p.oh && x.d < best.d * 1.5 + 15);
   if (rival) { ambiguous++; continue; }
-  const w = bakeWeek(best.p.oh, lat, lng);
+  // Two common spellings osm-week.js leaves unknown: "Mo-Su 00:00-00:00" is OSM's 24-hour day, and
+  // a leading "PH," only says holidays follow the same hours.
+  const oh = best.p.oh.trim().replace(/^PH\s*,\s*/i, '').replace(/^Mo-Su 00:00-(00:00|24:00)$/, '24/7');
+  const w = bakeWeek(oh, lat, lng);
   const vals = w ? (w.hours ? Object.values(w.hours) : [w.hrs]) : [];
   if (!w || vals.some(v => v === 'solar' || v === 'season')) {
     unparsed++; if (unparsedSamples.length < 6) unparsedSamples.push(best.p.oh); continue;
