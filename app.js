@@ -4076,7 +4076,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.77.0';
+const BUILD = 'v2.77.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -10366,7 +10366,7 @@ function ssSyncIdentity(){
       /* Same correction as the footer: what the app HOLDS, not what this session downloaded. */
       [n(seedLocations.length + pendingPublicCount() + pendingCafeCount()), 'Find', 'on the map'],
       [n(ssCreedStats.rated),   'Rate',    'you rated'],
-      [n(ssCreedStats.tips),    'Share',   'tips written'],
+      [n(ssCreedStats.tips),    'Share',   'tips shared'],   // SHARE covers tips (see How it works); "written" read as unrelated
       [n(ssCreedStats.fixes),   'Improve', 'reports made'],
     ];
     creed.innerHTML = rows.map(([v, w, d]) =>
