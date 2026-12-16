@@ -8255,6 +8255,7 @@ function closeOnboarding(){
 if(localStorage.getItem('onboardingSeen') !== '1') openOnboarding();
 document.getElementById('onboardingInfoBtn')?.addEventListener('click', openOnboarding);
 document.getElementById('onboardingClose')?.addEventListener('click', closeOnboarding);
+document.getElementById('onboardingSearch')?.addEventListener('click', () => { closeOnboarding(); openGuestSearch('onboarding'); });
 
 document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   const btn = document.getElementById('onboardingLocate');
@@ -8288,6 +8289,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
         ? 'No problem \u2014 the map works without it. You can turn location on later in your browser settings.'
         : 'Could not get your location just now. The map still works; pan to where you are.';
       document.getElementById('onboardingClose')?.classList.add('is-gone');
+      track('guest_search_offer', { from:'location_denied' });
     },
     { enableHighAccuracy:true, timeout:10000, maximumAge:60000 }
   );
@@ -10061,13 +10063,18 @@ async function buildListView(){
   // Nearest-first, so it needs the user's location. Reuse a recent fix, else request one.
   if(!currentListPosition){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
+    /* A searched city or ZIP stands in for GPS (the guest search; also signed-in search):
+     * nearest-first from there, without asking for location again. */
+    else if(addressSearchOverridePos) currentListPosition = { lat: addressSearchOverridePos.lat, lng: addressSearchOverridePos.lng, ts: Date.now(), searched: addressSearchOverridePos.label };
     else currentListPosition = await getVerifiedPosition();
   }
   /* The location lookup can take seconds. If the person switched to Saved or Trip meanwhile,
    * writing the Closest list now would replace that tab's content (it wiped the Trip form). */
   if(_listTab !== 'near') return;
   if(!currentListPosition){
-    container.innerHTML = '<div style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.</div>';
+    container.innerHTML = '<div class="list-no-loc" style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.'
+      + '<button type="button" class="btn btn-secondary list-search-btn" id="listSearchInstead" style="display:block;margin:12px auto 0;">Search city or ZIP instead</button></div>';
+    document.getElementById('listSearchInstead')?.addEventListener('click', () => { closeListPanel(); openGuestSearch('list'); });
     return;
   }
   setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
@@ -10192,7 +10199,7 @@ function applyAuthVisibility(){
   if(searchBtn) searchBtn.classList.toggle('is-gone', !loggedIn);
   // By id, not the addressSearchForm const: this can run before that const is initialised.
   const sForm = document.getElementById('addressSearchForm');
-  if(!loggedIn && sForm && sForm.classList.contains('open')) setTimeout(() => setAddressSearchOpen(false), 0);
+  if(!loggedIn && sForm && sForm.classList.contains('open') && !document.body.classList.contains('guest-search')) setTimeout(() => setAddressSearchOpen(false), 0);
   const tripDesc = document.querySelector('#planTripRow .ss-desc');
   if(tripDesc) tripDesc.textContent = loggedIn ? 'Bathrooms along your route, spaced out' : 'Sign in to plan a trip';
   /* The Filter pill stays visible signed out now: Wheelchair and Changing table work for
@@ -11617,11 +11624,22 @@ function setSearchMode(mode){
 document.getElementById('searchModes')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-smode]');
   if(!b) return;
+  if(b.dataset.smode === 'trip' && !isLoggedIn()) return;   // trip planning stays signed-in
   setSearchMode(b.dataset.smode);
   addressSearchInput.focus();
 });
+/* Search a city or ZIP without GPS or an account. Signed out the magnifier is hidden (search is
+ * a signed-in feature), so this opens the same box on purpose from the location prompt or the
+ * empty Closest list. Guests get "Find a place" only — no trip switch, trip planning stays
+ * sign-in. The ✕ shows while it is open so the box can be closed. */
+function openGuestSearch(from){
+  if(!isLoggedIn()) document.body.classList.add('guest-search');
+  track('guest_search_open', { from: from || 'other' });
+  setAddressSearchOpen(true);
+}
 function setAddressSearchOpen(open, keepMode){
   if(open && !keepMode) setSearchMode('place');
+  if(!open) document.body.classList.remove('guest-search');
   if(open) setChainKeyOpen(false);
   addressSearchForm.classList.toggle('open', open);
   addressSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -11664,6 +11682,7 @@ addressSearchForm.addEventListener('submit', async (e)=>{
 
   /* Plan a trip: route from here to there, then straight back to the map with the route drawn
    * and the trip bar showing. The search stays open (with the reason) only if something failed. */
+  if(_searchMode === 'trip' && !isLoggedIn()){ setSearchMode('place'); }
   if(_searchMode === 'trip'){
     addressSearchSubmit.disabled = true;
     addressSearchInput.blur();
@@ -11688,7 +11707,8 @@ addressSearchForm.addEventListener('submit', async (e)=>{
   setAddressSearchStatus('Searching…', false);
 
   try{
-    const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query);
+    // US only: a bare "12306" or "Albany" should not land in another country.
+    const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&addressdetails=0&q='+encodeURIComponent(query);
     const res = await fetch(url, addressSearchAbort ? {signal:addressSearchAbort.signal} : {});
     if(!res.ok) throw new Error('bad_status');
     const results = await res.json();
@@ -11713,13 +11733,17 @@ addressSearchForm.addEventListener('submit', async (e)=>{
       }),
       zIndexOffset:900
     }).addTo(map);
-    map.setView([lat,lng],16,{animate:true});
+    // A city or ZIP gets a wider view than a street address, so the pins around it show.
+    const wide = /^(city|town|village|hamlet|postcode|county|state|municipality|suburb|borough|administrative)$/.test(results[0].addresstype || results[0].type || '') || /^\d{5}(-\d{4})?$/.test(query);
+    map.setView([lat,lng], wide ? 13 : 16, {animate:true});
     // Bathroom Now searches from here instead of the device's GPS, until a real GPS fix
     // (Where Am I?) or another address search replaces it. The resolved place name reads better
     // in the result card than the raw query ("123 Main St" instead of whatever the person typed).
     const shortLabel = ((results[0].display_name || query).split(',')[0] || query).trim() || query;
     addressSearchOverridePos = {lat, lng, label: shortLabel};
-    track('address_search',{outcome:'found'});
+    // The Closest list follows the searched place (it fell back to "turn on location" before).
+    if(!lastKnownPos || (Date.now() - lastKnownPos.ts) > 5*60*1000) currentListPosition = { lat, lng, ts: Date.now(), searched: shortLabel };
+    track('address_search',{outcome:'found', guest: !isLoggedIn()});
     // Close the search back down to the icon — the point of collapsing it was to get the map
     // clear again once someone's done with it, and "done" here means it found something.
     setAddressSearchOpen(false);

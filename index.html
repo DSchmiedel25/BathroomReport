@@ -311,6 +311,9 @@
     <p class="ob-sub" id="onboardingSub">Turn on location and the map opens where you are, with the closest open bathroom one tap away.</p>
 
     <button type="button" class="ob-go" id="onboardingLocate">Use my location</button>
+    <!-- No GPS needed: look up a city or ZIP and see what is near it. Works signed out
+         (app.js openGuestSearch); trip planning stays a signed-in feature. -->
+    <button type="button" class="ob-skip ob-search" id="onboardingSearch">Search city or ZIP instead</button>
     <!-- Never a dead end. Someone who declines, or whose browser refuses, still gets the map —
          they just have to pan to it themselves. -->
     <button type="button" class="ob-skip" id="onboardingClose">Not now &mdash; just show the map</button>
