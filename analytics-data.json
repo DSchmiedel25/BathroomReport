@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-16T04:19:08.323Z",
+  "generated": "2026-12-16T19:27:16.917Z",
   "ga4": {
     "daily": {
-      "2026-09-16": {
-        "activeUsers": 3,
-        "newUsers": 3,
-        "sessions": 3,
-        "pageViews": 8
-      },
       "2026-09-17": {
         "activeUsers": 2,
         "newUsers": 1,
@@ -483,22 +477,27 @@
         "pageViews": 22
       },
       "2026-12-15": {
-        "activeUsers": 3,
-        "newUsers": 3,
-        "sessions": 3,
-        "pageViews": 4
+        "activeUsers": 6,
+        "newUsers": 6,
+        "sessions": 6,
+        "pageViews": 39
+      },
+      "2026-12-16": {
+        "activeUsers": 1,
+        "newUsers": 1,
+        "sessions": 1,
+        "pageViews": 1
       }
     },
     "signupsByDate": {
-      "2026-09-16": 1,
       "2026-10-31": 1
     },
     "sources": [
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 127,
-        "users": 88
+        "sessions": 125,
+        "users": 87
       },
       {
         "source": "address_override",
@@ -527,14 +526,14 @@
       {
         "source": "reddit.com",
         "medium": "referral",
-        "sessions": 5,
-        "users": 5
+        "sessions": 6,
+        "users": 6
       },
       {
         "source": "chatgpt.com",
         "medium": "ai-assistant",
-        "sessions": 3,
-        "users": 3
+        "sessions": 5,
+        "users": 5
       },
       {
         "source": "lm.facebook.com",
@@ -547,6 +546,12 @@
         "medium": "referral",
         "sessions": 3,
         "users": 3
+      },
+      {
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 1,
+        "users": 1
       },
       {
         "source": "aimanhunt.online",
@@ -562,18 +567,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-11-30",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 2
-      },
-      {
-        "date": "2026-11-30",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
       {
         "date": "2026-12-01",
         "source": "(direct)",
@@ -672,14 +665,32 @@
       },
       {
         "date": "2026-12-15",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-15",
+        "source": "chatgpt.com",
+        "medium": "ai-assistant",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-15",
         "source": "google",
         "medium": "organic",
         "sessions": 2
       },
       {
         "date": "2026-12-15",
-        "source": "(direct)",
-        "medium": "(none)",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-16",
+        "source": "reddit.com",
+        "medium": "referral",
         "sessions": 1
       }
     ],
@@ -687,51 +698,72 @@
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 126
+        "sessions": 123,
+        "directions": 0
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 43
+        "sessions": 43,
+        "directions": 0
       },
       {
         "campaign": "(referral)",
         "content": "(not set)",
-        "sessions": 25
+        "sessions": 25,
+        "directions": 0
       },
       {
         "campaign": "(organic)",
         "content": "(not set)",
-        "sessions": 8
+        "sessions": 8,
+        "directions": 0
       },
       {
         "campaign": "(ai-assistant)",
         "content": "(not set)",
-        "sessions": 3
+        "sessions": 3,
+        "directions": 0
       },
       {
-        "campaign": "(organic)",
+        "campaign": "(ai-assistant)",
         "content": "",
-        "sessions": 2
+        "sessions": 2,
+        "directions": 0
       },
       {
         "campaign": "(direct)",
         "content": "",
-        "sessions": 1
+        "sessions": 2,
+        "directions": 0
+      },
+      {
+        "campaign": "(organic)",
+        "content": "",
+        "sessions": 2,
+        "directions": 0
+      },
+      {
+        "campaign": "(referral)",
+        "content": "",
+        "sessions": 1,
+        "directions": 0
       }
     ],
     "events": {
-      "bathroom_now": 170,
+      "bathroom_now": 168,
       "rating_submit": 52,
+      "deeplink_open": 10,
+      "install_prompt": 9,
       "login": 7,
+      "guide_cta_click": 4,
       "share": 4,
       "list_range": 3,
-      "install_prompt": 2,
-      "sign_up": 2,
       "visit_check": 2,
       "cant_wait": 1,
-      "guide_cta_click": 1,
-      "shop_click": 1
+      "rate_signin": 1,
+      "shop_click": 1,
+      "sign_up": 1
     },
     "ratingsByDate": {
       "2026-09-26": 3,
@@ -776,14 +808,14 @@
       {
         "state": "New York",
         "country": "United States",
-        "users": 29,
-        "sessions": 116
+        "users": 31,
+        "sessions": 118
       },
       {
         "state": "California",
         "country": "United States",
-        "users": 20,
-        "sessions": 21
+        "users": 17,
+        "sessions": 18
       },
       {
         "state": "Virginia",
@@ -807,19 +839,19 @@
         "state": "Oregon",
         "country": "United States",
         "users": 10,
-        "sessions": 11
-      },
-      {
-        "state": "Washington",
-        "country": "United States",
-        "users": 6,
-        "sessions": 8
+        "sessions": 10
       },
       {
         "state": "Massachusetts",
         "country": "United States",
+        "users": 6,
+        "sessions": 30
+      },
+      {
+        "state": "Washington",
+        "country": "United States",
         "users": 5,
-        "sessions": 29
+        "sessions": 6
       },
       {
         "state": "Georgia",
@@ -942,6 +974,12 @@
         "sessions": 1
       },
       {
+        "state": "New South Wales",
+        "country": "Australia",
+        "users": 1,
+        "sessions": 1
+      },
+      {
         "state": "Pennsylvania",
         "country": "United States",
         "users": 1,
@@ -1011,13 +1049,13 @@
         "users": 6
       },
       {
-        "city": "Boardman",
-        "state": "Oregon",
-        "users": 5
+        "city": "Schenectady",
+        "state": "New York",
+        "users": 6
       },
       {
-        "city": "Los Angeles",
-        "state": "California",
+        "city": "Boardman",
+        "state": "Oregon",
         "users": 5
       },
       {
@@ -1027,11 +1065,6 @@
       },
       {
         "city": "Albany",
-        "state": "New York",
-        "users": 4
-      },
-      {
-        "city": "Schenectady",
         "state": "New York",
         "users": 4
       },
@@ -1046,14 +1079,14 @@
         "users": 3
       },
       {
-        "city": "Saratoga Springs",
-        "state": "New York",
+        "city": "Los Angeles",
+        "state": "California",
         "users": 3
       },
       {
-        "city": "Bridgeport",
-        "state": "Washington",
-        "users": 2
+        "city": "Saratoga Springs",
+        "state": "New York",
+        "users": 3
       },
       {
         "city": "Buffalo",
@@ -1142,6 +1175,11 @@
       },
       {
         "city": "Brinckerhoff",
+        "state": "New York",
+        "users": 1
+      },
+      {
+        "city": "Cairo",
         "state": "New York",
         "users": 1
       },
