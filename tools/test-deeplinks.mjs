@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/* Regression test: /guide/ "Open in BathroomReport" links must open the place's card.
+ *
+ * Dec 2026: Dunkin' 339 Southern Blvd moved the map but never opened its card, while the
+ * Speedway at 351 did. Cause: the link was tapped at 1 AM, Dunkin' was closed, and closed places
+ * are hidden by default. zoomToMarker drew the pin, the filter pass started by the zoom took it
+ * off again, and the deferred openPopup then did nothing. The 24-hour Speedway always passed.
+ *
+ * Checks both links with each place served as closed right now and as open 24 hours (the test
+ * rewrites that one record's hours in the data it serves; real clock, real timers, because a
+ * faked clock changes the timer order and hides the race), plus the fallback message for a link
+ * whose place can't be found.
+ *
+ * Reads only. Firebase, analytics and every other outside host are blocked, so nothing reaches
+ * production. Leaflet comes from its CDN, or from LEAFLET_DIR (a node_modules folder holding
+ * leaflet and leaflet.markercluster) when the CDN can't be reached.
+ *
+ *   npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+ *   node tools/test-deeplinks.mjs
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+let chromium;
+try{ ({ chromium } = await import('playwright')); }
+catch(e){ ({ chromium } = await import('playwright-core')); }
+
+const ROOT = process.env.APP_ROOT ? path.resolve(process.env.APP_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if(p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+const LEAFLET_DIR = process.env.LEAFLET_DIR;
+const LEAFLET_FILES = {
+  'leaflet.markercluster.js': 'leaflet.markercluster/dist/leaflet.markercluster.js',
+  'leaflet.js': 'leaflet/dist/leaflet.js',
+  'leaflet.css': 'leaflet/dist/leaflet.css',
+  'MarkerCluster.css': 'leaflet.markercluster/dist/MarkerCluster.css',
+  'MarkerCluster.Default.css': 'leaflet.markercluster/dist/MarkerCluster.Default.css',
+};
+const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
+
+const CASES = [
+  { name: "Dunkin' 339 Southern Blvd", id: 'dunkin-357999', text: '339 Southern Blvd' },
+  { name: 'Speedway 351 Southern Blvd', id: 'way__1185407902', text: '351 Southern Blvd' },
+];
+const STATES = ['closed now', 'open 24 hours'];
+const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+
+// Rewrite one record's hours inside a served data file. Records are JSON objects in the file.
+function withHours(body, id, state){
+  const at = body.indexOf(`"id":"${id}"`);
+  if(at < 0) return body;
+  let start = at, depth = 0;
+  for(; start >= 0; start--){
+    const ch = body[start];
+    if(ch === '}') depth++;
+    else if(ch === '{'){ if(depth === 0) break; depth--; }
+  }
+  let end = start; depth = 0;
+  for(; end < body.length; end++){
+    const ch = body[end];
+    if(ch === '{') depth++;
+    else if(ch === '}'){ depth--; if(depth === 0) break; }
+  }
+  const rec = JSON.parse(body.slice(start, end + 1));
+  if(state === 'closed now'){ rec.hrs = 'closed'; rec.hours = Object.fromEntries(DAYS.map(d => [d, 'closed'])); }
+  else { rec.hrs = '24'; delete rec.hours; }
+  return body.slice(0, start) + JSON.stringify(rec) + body.slice(end + 1);
+}
+
+const executablePath = process.env.CHROMIUM_PATH || undefined;
+const browser = await chromium.launch({ executablePath });
+let failed = 0;
+const ok = (m) => console.log('  ok    ' + m);
+const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
+
+async function openApp(query, rewrite){
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
+  await ctx.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if(u.origin === BASE){
+      if(rewrite && u.pathname.endsWith('.js')){
+        const resp = await route.fetch();
+        const body = await resp.text();
+        if(body.includes(`"id":"${rewrite.id}"`)){
+          return route.fulfill({ response: resp, body: withHours(body, rewrite.id, rewrite.state) });
+        }
+        return route.fulfill({ response: resp, body });
+      }
+      return route.continue();
+    }
+    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
+    if(leaf && LEAFLET_DIR){
+      return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
+    }
+    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
+    return route.abort();   // Firebase, analytics, map tiles: nothing leaves the test
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(`${BASE}/${query}`);
+  return { ctx, page, errors };
+}
+
+console.log('guide deep links');
+for(const c of CASES){
+  for(const label of STATES){
+    const { ctx, page, errors } = await openApp(`?loc=${encodeURIComponent(c.id)}&utm_source=guide&utm_medium=organic&utm_campaign=location_page`, { id: c.id, state: label });
+    let opened = false;
+    try{
+      await page.waitForFunction(id => {
+        const m = typeof markers !== 'undefined' && markers[id];
+        return !!(m && m.isPopupOpen && m.isPopupOpen());
+      }, c.id, { timeout: 25000 });
+      // Still open a few seconds later: region loads and filter passes must not close it.
+      await page.waitForTimeout(3000);
+      opened = await page.evaluate(id => markers[id].isPopupOpen(), c.id);
+    }catch(e){ opened = false; }
+    const card = opened ? await page.evaluate(() => document.querySelector('.leaflet-popup-content')?.innerText || '') : '';
+    if(opened && card.includes(c.text)) ok(`${c.name}, ${label}: card open`);
+    else bad(`${c.name}, ${label}: card ${opened ? 'open but missing "' + c.text + '"' : 'did not open'}`);
+    if(errors.length) bad(`${c.name}, ${label}: page errors: ${errors.slice(0, 2).join(' / ')}`);
+    await ctx.close();
+  }
+}
+
+console.log('deep link fallback');
+for(const [name, id] of [['missing coffee-shop id', 'dunkin-000000001'], ['missing id', 'way__1']]){
+  const { ctx, page } = await openApp(`?loc=${id}&utm_source=guide`, null);
+  try{
+    await page.waitForFunction(() => {
+      const t = document.getElementById('hideToast');
+      return t && t.classList.contains('show') && t.textContent.length > 0;
+    }, null, { timeout: 25000 });
+    ok(`${name}: says why: "${(await page.textContent('#hideToast')).trim()}"`);
+  }catch(e){ bad(`${name}: no message shown`); }
+  await ctx.close();
+}
+
+await browser.close();
+server.close();
+console.log(failed ? `\n${failed} deep-link check(s) failed` : '\nall deep-link checks passed');
+process.exit(failed ? 1 : 0);

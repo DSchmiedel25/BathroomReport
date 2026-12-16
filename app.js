@@ -673,8 +673,20 @@ function mapTopObstruction(){
 }
 
 
+/* The pin the app was just asked to open (a /guide/ or shared link, Bathroom Now's "View pin",
+ * a list row). It stays drawn whatever the filters say until its card closes. Without this, a
+ * place that is closed right now (hidden by default) was added, then taken off again by the
+ * filter pass the zoom kicks off, before its card could open: the map moved and no card showed
+ * (Dunkin' 339 Southern Blvd at 1 AM; the 24-hour Speedway next door was fine). */
+var _pinnedMarker = null;
+map.on('popupclose', (e) => {
+  if(!_pinnedMarker || (e.popup && e.popup._source !== _pinnedMarker)) return;
+  _pinnedMarker = null;
+  setTimeout(applyFilters, 0);   // let the normal filters have it back
+});
 function zoomToMarker(marker){
   if(!marker) return;
+  _pinnedMarker = marker;
 
   // The marker's chain may currently be hidden by the Places filter (e.g. Bathroom Now
   // or a search result pointing at a location outside the selected chains). Force it
@@ -688,6 +700,7 @@ function zoomToMarker(marker){
   // it's individually on the map. Using the map's own 'moveend' (one-shot) avoids the plugin's
   // zoomToShowLayer race that caused trouble before.
   const openWhenReady = () => {
+    if(!markerCluster.hasLayer(marker)) markerCluster.addLayer(marker);   // belt and braces, see _pinnedMarker
     marker.openPopup();
     positionSelectedMarker(marker, false);
   };
@@ -8313,10 +8326,14 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   // absent = a link someone shared directly.)
   const source = params.get('utm_source') || 'direct_share';
   const campaign = params.get('utm_campaign') || '';
-  const open = () => {
+  const open = (retry) => {
     const target = locationsById[targetId];
     const found = Boolean(target && markers[targetId]);
     if(found) zoomToMarker(markers[targetId]);
+    /* Never leave someone who tapped "Open in BathroomReport" looking at a map with no card and
+     * no word why. A cafe region that didn't download gets one retry; anything else is said. */
+    else if(!retry && isLazyCafeId(targetId) && pendingCafeCount() > 0) showHideToast('Still loading that place\u2026', () => ensureAllCafeRegions(15000).then(() => open(true)), 'Try again');
+    else showHideToast("Couldn\u2019t load that listing. It may have moved or closed \u2014 the map still works from here.");
     track('deeplink_open', {
       loc_id: targetId,
       chain: (target && target.n) || '',
@@ -8330,7 +8347,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   /* A Dunkin' or Starbucks link (about half the /guide/ pages) names a store whose region is not
    * downloaded yet, and the id alone doesn't say where it is. Fetch the coffee regions, then
    * open it — the same download every visit used to make, now only on this path. */
-  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(open);
+  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(() => open(false));
   else open();
 
   // Strip loc + any utm_* so the URL is shareable and refresh-safe. GA4 has already
@@ -8919,7 +8936,7 @@ function applyFilters(){
       const popupOpen = m.isPopupOpen && m.isPopupOpen();
       const notHidden = !isHiddenSpot(loc);   // "Hide this spot" — this person's own list
       const mustOk = passesMustHaves(loc);
-      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden && mustOk) || popupOpen){
+      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden && mustOk) || popupOpen || m === _pinnedMarker){
         if(!markerCluster.hasLayer(m)) markerCluster.addLayer(m);
       } else if(markerCluster.hasLayer(m)){
         markerCluster.removeLayer(m);
