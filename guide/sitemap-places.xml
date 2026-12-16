@@ -1,5 +1,773 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://bathroomreport.app/guide/places/az/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/douglas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/willcox/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/goodyear/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/anthem/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/apache-junction/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/avondale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/benson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/bisbee/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/buckeye/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/bullhead-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/camp-verde/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/casa-grande/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/cave-creek/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/chandler/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/chino-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/coolidge/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/cottonwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/eloy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/flagstaff/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/florence/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/fountain-hills/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/gila-bend/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/gilbert/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/glendale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/globe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/gold-canyon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/heber/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/holbrook/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/kingman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/lake-havasu-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/lakeside/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/litchfield-park/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/marana/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/maricopa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/mayer/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/mesa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/nogales/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/oro-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/page/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/parker/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/payson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/peoria/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/phoenix/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/pinetop/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/prescott/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/prescott-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/queen-creek/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/safford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/sahuarita/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/saint-johns/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/san-luis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/san-tan-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/scottsdale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/sedona/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/show-low/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/sierra-vista/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/sun-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/surprise/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/taylor/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/tempe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/tolleson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/tucson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/wickenburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/williams/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/winslow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/yuma/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/laveen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/youngtown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/quartzsite/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/littlefield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/tonopah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/salome/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/yucca/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/ash-fork/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/chinle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/saint-michaels/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/ganado/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/az/thatcher/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/odessa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lubbock/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/ennis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bowie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/granbury/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/aubrey/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/breckenridge/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hico/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/gatesville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mineral-wells/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/jacksboro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/andrews/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lamesa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/canyon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sonora/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/ballinger/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/coleman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/fort-stockton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/springtown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/abilene/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/snyder/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hamilton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/wellington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pampa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/san-angelo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/vernon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/borger/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/azle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/baird/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/childress/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bridgeport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/friona/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/denver-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/decatur/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/dalhart/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/comanche/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/clyde/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cisco/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/henrietta/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/graham/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/early/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/dumas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/morton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lake-dallas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/levelland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kermit/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hereford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pecos/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/panhandle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/memphis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/monahans/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sachse/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/princeton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/quanah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/plainview/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sweetwater/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/stratford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/stephenville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/seymour/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/seminole/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/vega/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/tulia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/amarillo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/iowa-park/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/tye/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/brownfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/big-spring/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/brady/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/merkel/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/ranger/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/angleton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bastrop/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/baytown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cypress/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/denton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/fort-worth/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hillsboro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/katy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lake-jackson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/madisonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/melissa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/new-braunfels/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pearland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/richmond/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/royse-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/temple/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/terrell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/texas-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/waller/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/wharton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/nolanville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sulphur-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/marshall/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sunnyvale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sherman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/queen-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/denison/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mckinney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bartonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/austin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/belton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/salado/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/harker-heights/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/killeen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/liberty-hill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lampasas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/gun-barrel-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mabank/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/gainesville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/marble-falls/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/longview/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kilgore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/gilmer/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/tyler/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mount-vernon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/palestine/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/paris/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hewitt/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/waco/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/alice/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/anthony/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/aransas-pass/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/arlington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bacliff/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/balch-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/beaumont/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bedford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/beeville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bellaire/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bellmead/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/benbrook/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/boerne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/brenham/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/brownsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/bryan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/burnet/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/carrollton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cedar-hill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cedar-park/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/channelview/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cleburne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cleveland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/college-station/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/conroe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/converse/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/corpus-christi/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/crosby/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cross-roads/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/cuero/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/dallas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/dayton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/deer-park/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/donna/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/dripping-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/duncanville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/edinburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/el-paso/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/euless/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/falfurrias/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/floresville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/flower-mound/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/friendswood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/frisco/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/galveston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/georgetown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/george-west/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/gonzales/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/grand-prairie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/greenville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/groves/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/haltom-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/harlingen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hempstead/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hockley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/houston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/humble/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/huntsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hutto/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/irving/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/jarrell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/joshua/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kaufman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kerrville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kingsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kingwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lacy-lakeview/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lancaster/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/laredo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/league-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/leander/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/leon-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/little-elm/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/live-oak/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/livingston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lumberton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/magnolia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/manvel/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mcallen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mesquite/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/midland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mission/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/missouri-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/montgomery/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/nassau-bay/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/navasota/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/new-boston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/new-caney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/northlake/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/north-richland-hills/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/orange/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pasadena/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pearsall/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pflugerville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pharr/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/plano/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/pleasanton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/porter/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/portland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/prosper/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/quinlan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/richardson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/roanoke/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/rockport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/rosenberg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/round-rock/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/rowlett/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/saginaw/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/san-antonio/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/san-benito/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/santa-fe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/schertz/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/seabrook/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/seagoville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/seguin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/shenandoah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sinton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/socorro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/spring/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/stafford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sugar-land/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sweeny/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/the-colony/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/the-woodlands/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/three-rivers/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/tomball/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/vidor/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/von-ormy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/waxahachie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/weatherford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/webster/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/weslaco/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/willis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/windcrest/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/wylie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/garland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hurst/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/southlake/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lewisville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sealy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/rockwall/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/kyle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/burleson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/mansfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/murphy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/nacogdoches/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/nash/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/wichita-falls/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/coppell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/desoto/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/brookshire/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/helotes/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/la-porte/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/copperas-cove/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/victoria/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lavon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/grapevine/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/forney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lufkin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/oak-point/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/forest-hill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/fulshear/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hickory-creek/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/del-rio/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/eagle-pass/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/henderson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/port-arthur/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/celina/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/van/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/anna/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/fairfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/hutchins/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/midlothian/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/rhome/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/texarkana/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/comfort/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/van-horn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/carthage/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/red-oak/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/junction/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/alvarado/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/corsicana/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/buda/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/keller/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/watauga/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/manor/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/sanger/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lakeway/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/allen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/elgin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/farmers-branch/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/lindale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/westworth-village/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/nederland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/jacksonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/canutillo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/san-marcos/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/woodway/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tx/addison/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/wagoner/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/ada/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/el-reno/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/krebs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/eufaula/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/ardmore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/atoka/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/elk-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/davis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/broken-bow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/madill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/altus/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/guymon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/henryetta/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/shawnee/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/muskogee/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/oklahoma-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/okmulgee/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/glenpool/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/tulsa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/nowata/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/jenks/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/owasso/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/skiatook/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/broken-arrow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/okemah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/edmond/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/tahlequah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/mcalester/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/bartlesville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/moore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/claremore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/yukon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/midwest-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/norman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/sallisaw/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/checotah/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/pawhuska/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/collinsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/chickasha/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/mustang/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/marlow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/lawton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/enid/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/hennessey/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/ponca-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/bristow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/cushing/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/guthrie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/tecumseh/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/seminole/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/del-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/newcastle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/tonkawa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/stroud/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/pauls-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/durant/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/woodward/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/purcell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/choctaw/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/bixby/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/sand-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/stillwater/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/sayre/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ok/sapulpa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/las-cruces/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/carlsbad/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/los-lunas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/belen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/cuba/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/farmington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/albuquerque/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/eunice/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/ruidoso/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/alamogordo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/clovis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/artesia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/bernalillo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/gallup/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/espanola/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/clayton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/las-vegas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/jal/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/hobbs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/grants/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/santa-rosa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/taos/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/santa-fe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/roswell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/rio-rancho/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/tucumcari/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/lovington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/portales/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/milan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/deming/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/lordsburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/moriarty/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/socorro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/truth-or-consequences/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/aztec/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/bloomfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/los-alamos/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/kirtland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nm/waterflow/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/belle-fourche/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/edgemont/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/spearfish/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/box-elder/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/hot-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/pierre/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/rapid-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/yankton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/harrisburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/brookings/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/vermillion/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/sioux-falls/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/brandon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/mitchell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/aberdeen/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/watertown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/madison/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/chamberlain/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/sd/elk-point/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/athens/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/auburn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/leeds/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/robertsdale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/loxley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/foley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/mobile/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/orange-beach/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/cottondale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/dothan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/pelham/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/birmingham/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/bessemer/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/oxford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/madison/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/huntsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/montgomery/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/tuscaloosa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/daphne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/cullman/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/decatur/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/opelika/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/phenix-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/wetumpka/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/hanceville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/enterprise/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/troy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/grand-bay/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/muscle-shoals/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/prattville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/alabaster/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/albertville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/vestavia-hills/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/hoover/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/florence/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/jasper/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/jacksonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/fort-payne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/rainbow-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/gardendale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/scottsboro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/northport/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/irvington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/mccalla/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/steele/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/moody/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/clanton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/hope-hull/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/chelsea/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/sylacauga/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/spanish-fort/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/fairhope/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/eastaboga/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/piedmont/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/lincoln/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/anniston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/collinsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/rainsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/calera/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/alexander-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/saraland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/attalla/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/guntersville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/trussville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/meridianville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/al/gadsden/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/lusk/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/newcastle/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/sheridan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/cheyenne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/evanston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/wamsutter/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/green-river/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/buffalo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/gillette/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/laramie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/rock-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/rawlins/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/afton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/douglas/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/cody/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/casper/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/wy/burns/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/alliance/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/lincoln/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/schuyler/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/omaha/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/wood-river/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/kearney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/blair/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/grand-island/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/hastings/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/holdrege/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/papillion/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/plattsmouth/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/la-vista/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/elkhorn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/south-sioux-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/gretna/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/bellevue/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/bennington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/columbus/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/fremont/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/aurora/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/elm-creek/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/norfolk/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/north-platte/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/ogallala/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/sidney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/scottsbluff/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/big-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ne/york/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/joplin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/neosho/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/springfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/columbia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/bolivar/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kansas-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/warrensburg/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/independence/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hannibal/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/mexico/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/mount-vernon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/oak-grove/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/new-florence/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/west-plains/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ava/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/bethany/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/maryville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/troy/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/nevada/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kearney/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/jackson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/liberty/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/excelsior-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hillsboro/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/perryville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/webb-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/lathrop/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/saint-joseph/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/nixa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/winfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/peculiar/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/rolla/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/smithville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/blue-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ozark/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/sedalia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/chillicothe/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/boonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/fulton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/st-joseph/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/grain-valley/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/carthage/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/lees-summit/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/higginsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/union/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kirksville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/concordia/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/marshall/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/charleston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/osage-beach/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/trenton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/waynesville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/lebanon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/salem/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/warrenton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/branson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/belton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/cameron/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kennett/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/platte-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/st-louis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/new-london/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/raytown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/raymore/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/washington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/farmington/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/bonne-terre/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/jefferson-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/pleasant-hill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/sparta/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/poplar-bluff/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/malden/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/harrisonville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/republic/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/cuba/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/st-robert/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/parkville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/willow-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/affton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/arnold/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ballwin/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/bridgeton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/chesterfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/crestwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/eureka/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/fenton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ferguson/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/florissant/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/herculaneum/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/lake-saint-louis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/maryland-heights/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ofallon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/o-fallon/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/richmond-heights/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/saint-ann/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/saint-charles/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/saint-peters/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/st-charles/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/st-peters/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/sullivan/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/wentzville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/kirkwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/saint-louis/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/ellisville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/gladstone/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/fort-leonard-wood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/sikeston/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/cape-girardeau/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/overland/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hayti/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/festus/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/jasper/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/strafford/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/eagleville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/sarcoxie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/rogersville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/matthews/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/foristell/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/north-kansas-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/olivette/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hazelwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/dardenne-prairie/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/manchester/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/brentwood/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/webster-groves/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/town-and-country/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/university-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ct/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ct/bolton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ct/hamden/</loc></url>
@@ -793,341 +1561,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ny/waterford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/fort-plain/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ny/corinth/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/amarillo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/angleton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bastrop/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/baytown/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cypress/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/denton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/ennis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/fort-worth/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hillsboro/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/katy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lake-jackson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/madisonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/melissa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/new-braunfels/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pearland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/richmond/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/royse-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/temple/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/terrell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/texas-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/waller/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/wharton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/nolanville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sulphur-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/marshall/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sunnyvale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/princeton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sherman/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/queen-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/denison/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/abilene/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mckinney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bartonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/austin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/belton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/salado/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/harker-heights/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/killeen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/granbury/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/early/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/liberty-hill/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lampasas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/gun-barrel-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mabank/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/gainesville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/decatur/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/marble-falls/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/longview/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kilgore/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/gilmer/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/tyler/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mount-vernon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/palestine/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/paris/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hewitt/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/waco/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/panhandle/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/alice/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/anthony/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/aransas-pass/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/arlington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bacliff/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/balch-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/beaumont/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bedford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/beeville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bellaire/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bellmead/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/benbrook/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/boerne/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/brenham/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/brownsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bryan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/burnet/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/carrollton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cedar-hill/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cedar-park/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/channelview/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cleburne/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cleveland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/college-station/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/conroe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/converse/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/corpus-christi/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/crosby/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cross-roads/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/cuero/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/dallas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/dayton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/deer-park/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/donna/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/dripping-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/duncanville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/edinburg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/el-paso/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/euless/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/falfurrias/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/floresville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/flower-mound/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/friendswood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/frisco/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/galveston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/georgetown/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/george-west/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/gonzales/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/grand-prairie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/greenville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/groves/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/haltom-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/harlingen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hempstead/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hockley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/houston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/humble/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/huntsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hutto/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/irving/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/jarrell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/joshua/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kaufman/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kerrville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kingsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kingwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lacy-lakeview/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lake-dallas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lancaster/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/laredo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/league-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/leander/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/leon-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/little-elm/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/live-oak/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/livingston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lubbock/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lumberton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/magnolia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/manvel/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mcallen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mesquite/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/midland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mission/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/missouri-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/montgomery/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/nassau-bay/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/navasota/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/new-boston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/new-caney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/northlake/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/north-richland-hills/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/orange/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pasadena/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pearsall/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pflugerville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pharr/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/plano/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pleasanton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/porter/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/portland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/prosper/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/quinlan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/richardson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/roanoke/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/rockport/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/rosenberg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/round-rock/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/rowlett/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/saginaw/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/san-antonio/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/san-benito/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/santa-fe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/schertz/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/seabrook/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/seagoville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/seguin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/shenandoah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sinton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/socorro/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/spring/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/stafford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sugar-land/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sweeny/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/the-colony/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/the-woodlands/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/three-rivers/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/tomball/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/vidor/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/von-ormy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/waxahachie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/weatherford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/webster/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/weslaco/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/willis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/windcrest/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/wylie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/garland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hurst/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/southlake/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lewisville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sealy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/rockwall/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kyle/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/burleson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/mansfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/murphy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/nacogdoches/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/stephenville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/nash/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/wichita-falls/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/coppell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/odessa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/desoto/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/pecos/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/brookshire/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/helotes/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/andrews/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/la-porte/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/san-angelo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/copperas-cove/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/victoria/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lavon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/grapevine/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/forney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lufkin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/oak-point/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/forest-hill/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/big-spring/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/fulshear/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hickory-creek/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/del-rio/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/eagle-pass/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/borger/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/gatesville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/henderson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/port-arthur/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/celina/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/van/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/anna/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/fairfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hutchins/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/midlothian/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/ranger/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/rhome/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/texarkana/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/comfort/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sweetwater/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/dumas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/van-horn/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/bridgeport/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/quanah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/fort-stockton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/carthage/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/kermit/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/hereford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/tulia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/red-oak/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/childress/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/junction/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/monahans/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/alvarado/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/corsicana/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/buda/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/keller/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/watauga/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/manor/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sanger/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lakeway/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/allen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/elgin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/farmers-branch/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/lindale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/westworth-village/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/nederland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/azle/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/jacksonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/canutillo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/san-marcos/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/sachse/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/woodway/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tx/addison/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/athens/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/auburn/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/leeds/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/robertsdale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/loxley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/foley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/mobile/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/orange-beach/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/cottondale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/dothan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/pelham/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/birmingham/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/bessemer/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/oxford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/madison/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/huntsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/montgomery/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/tuscaloosa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/daphne/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/cullman/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/decatur/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/opelika/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/phenix-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/wetumpka/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/hanceville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/enterprise/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/troy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/grand-bay/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/muscle-shoals/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/prattville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/alabaster/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/albertville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/vestavia-hills/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/hoover/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/florence/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/jasper/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/jacksonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/gardendale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/scottsboro/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/northport/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/irvington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/mccalla/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/steele/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/moody/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/clanton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/hope-hull/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/lincoln/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/saraland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/attalla/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/guntersville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/trussville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/meridianville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/gadsden/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/al/fairhope/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/brunswick/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/calhoun/</loc></url>
@@ -1175,6 +1608,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/ellenwood/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/evans/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/fayetteville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ga/flintstone/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/flowery-branch/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/folkston/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/forest-park/</loc></url>
@@ -1221,6 +1655,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/port-wentworth/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/ringgold/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/riverdale/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ga/rocky-face/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/rome/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/rossville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/roswell/</loc></url>
@@ -1236,6 +1671,7 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/thomasville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/thomson/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/tifton/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ga/trenton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/union-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/valdosta/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/vidalia/</loc></url>
@@ -1287,11 +1723,11 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/ellabell/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/garden-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/richmond-hill/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/ga/adairsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/guyton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/bloomingdale/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/metter/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/temple/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ga/adairsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/brookhaven/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/moultrie/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/blue-ridge/</loc></url>
@@ -1381,85 +1817,6 @@
   <url><loc>https://bathroomreport.app/guide/places/sc/clinton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/sc/mt-pleasant/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/sc/greenwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/goodyear/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/anthem/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/apache-junction/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/avondale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/benson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/bisbee/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/buckeye/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/bullhead-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/camp-verde/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/casa-grande/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/cave-creek/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/chandler/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/chino-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/coolidge/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/cottonwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/douglas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/eloy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/flagstaff/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/florence/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/fountain-hills/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/gila-bend/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/gilbert/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/glendale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/globe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/gold-canyon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/heber/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/holbrook/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/kingman/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/lake-havasu-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/lakeside/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/litchfield-park/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/marana/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/maricopa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/mayer/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/mesa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/nogales/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/oro-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/page/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/parker/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/payson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/peoria/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/phoenix/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/pinetop/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/prescott/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/prescott-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/queen-creek/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/safford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/sahuarita/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/saint-johns/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/san-luis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/san-tan-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/scottsdale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/sedona/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/show-low/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/sierra-vista/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/sun-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/surprise/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/taylor/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/tempe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/tolleson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/tucson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/wickenburg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/willcox/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/williams/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/winslow/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/yuma/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/laveen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/youngtown/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/quartzsite/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/littlefield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/tonopah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/salome/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/yucca/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/ash-fork/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/chinle/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/saint-michaels/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/ganado/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/az/thatcher/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/va/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/va/mount-crawford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/va/ashburn/</loc></url>
@@ -1924,6 +2281,7 @@
   <url><loc>https://bathroomreport.app/guide/places/fl/midway/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/weston/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/gretna/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/fl/santa-rosa-beach/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/mossy-head/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/jasper/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/south-bay/</loc></url>
@@ -2021,6 +2379,7 @@
   <url><loc>https://bathroomreport.app/guide/places/oh/massillon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/mayfield-heights/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/medina/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/oh/middlefield/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/milan/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/milford/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/millersport/</loc></url>
@@ -2075,6 +2434,7 @@
   <url><loc>https://bathroomreport.app/guide/places/oh/north-canton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/mentor/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/euclid/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/oh/warrensville-heights/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/gahanna/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/painesville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/south-euclid/</loc></url>
@@ -2152,6 +2512,7 @@
   <url><loc>https://bathroomreport.app/guide/places/oh/etna/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/sidney/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/delta/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/oh/carroll/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/marengo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/beaverdam/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/oh/hartville/</loc></url>
@@ -2541,134 +2902,6 @@
   <url><loc>https://bathroomreport.app/guide/places/il/burr-ridge/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/western-springs/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/il/wood-dale/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/springfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/columbia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/bolivar/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/kansas-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/warrensburg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/independence/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/hannibal/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/mexico/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/mount-vernon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/oak-grove/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/new-florence/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/west-plains/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ava/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/bethany/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/maryville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/troy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/nevada/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/kearney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/jackson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/liberty/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/excelsior-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/hillsboro/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/perryville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/webb-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/lathrop/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/saint-joseph/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/nixa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/winfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/joplin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/peculiar/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/rolla/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/smithville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/blue-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ozark/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/sedalia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/chillicothe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/boonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/fulton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/st-joseph/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/grain-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/carthage/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/lees-summit/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/higginsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/union/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/kirksville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/concordia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/marshall/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/charleston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/osage-beach/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/trenton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/waynesville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/lebanon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/salem/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/warrenton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/branson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/belton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/cameron/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/kennett/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/platte-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/st-louis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/new-london/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/raytown/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/raymore/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/washington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/farmington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/bonne-terre/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/jefferson-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/pleasant-hill/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/sparta/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/poplar-bluff/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/malden/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/harrisonville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/republic/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/cuba/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/st-robert/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/parkville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/willow-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/affton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/arnold/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ballwin/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/bridgeton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/chesterfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/crestwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/eureka/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/fenton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ferguson/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/florissant/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/herculaneum/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/lake-saint-louis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/maryland-heights/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ofallon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/o-fallon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/richmond-heights/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/saint-ann/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/saint-charles/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/saint-peters/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/st-charles/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/st-peters/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/sullivan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/wentzville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/kirkwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/saint-louis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/ellisville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/gladstone/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/fort-leonard-wood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/sikeston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/cape-girardeau/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/overland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/hayti/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/festus/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/jasper/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/strafford/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/eagleville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/neosho/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/sarcoxie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/rogersville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/matthews/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/foristell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/north-kansas-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/olivette/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/hazelwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/dardenne-prairie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/manchester/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/brentwood/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/webster-groves/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/town-and-country/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/university-city/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/hammond/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/kokomo/</loc></url>
@@ -2815,12 +3048,13 @@
   <url><loc>https://bathroomreport.app/guide/places/in/angola/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/knightstown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/leavenworth/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/whitestown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/in/taylorsville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/fremont/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/daleville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/lawrence/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/new-palestine/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/in/speedway/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/in/whitestown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/grandville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/bridgman/</loc></url>
@@ -2955,51 +3189,6 @@
   <url><loc>https://bathroomreport.app/guide/places/mi/bloomfield-twp/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/mt-pleasant/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/mi/northville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/yankton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/harrisburg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/brookings/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/vermillion/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/sioux-falls/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/brandon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/mitchell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/aberdeen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/watertown/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/madison/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/chamberlain/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/elk-point/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/box-elder/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/sd/rapid-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/lincoln/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/schuyler/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/omaha/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/wood-river/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/kearney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/blair/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/grand-island/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/hastings/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/holdrege/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/papillion/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/plattsmouth/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/la-vista/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/elkhorn/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/south-sioux-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/gretna/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/bellevue/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/bennington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/columbus/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/fremont/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/aurora/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/elm-creek/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/norfolk/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/north-platte/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/ogallala/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/sidney/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/scottsbluff/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/big-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ne/york/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ar/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ar/mountain-home/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ar/rogers/</loc></url>
@@ -3076,6 +3265,7 @@
   <url><loc>https://bathroomreport.app/guide/places/tn/franklin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/gallatin/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/germantown/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tn/harrison/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/hendersonville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/hermitage/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/hixson/</loc></url>
@@ -3112,6 +3302,7 @@
   <url><loc>https://bathroomreport.app/guide/places/tn/clinton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/bristol/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/springfield/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tn/pulaski/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/kimball/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/fayetteville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/tullahoma/</loc></url>
@@ -3122,8 +3313,9 @@
   <url><loc>https://bathroomreport.app/guide/places/tn/holladay/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/newport/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/mt-juliet/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/tn/hurricane-mills/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/tn/goodlettsville/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tn/signal-mtn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/tn/hurricane-mills/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ia/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ia/stuart/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ia/carlisle/</loc></url>
@@ -3486,66 +3678,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ks/edgerton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ks/merriam/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ks/bonner-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/henryetta/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/atoka/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/shawnee/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/el-reno/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/altus/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/muskogee/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/oklahoma-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/okmulgee/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/glenpool/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/tulsa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/nowata/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/jenks/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/owasso/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/skiatook/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/broken-arrow/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/okemah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/edmond/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/tahlequah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/mcalester/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/bartlesville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/moore/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/claremore/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/yukon/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/midwest-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/norman/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/sallisaw/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/checotah/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/pawhuska/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/ada/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/ardmore/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/collinsville/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/wagoner/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/chickasha/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/mustang/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/marlow/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/lawton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/enid/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/hennessey/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/eufaula/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/ponca-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/bristow/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/cushing/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/guthrie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/tecumseh/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/seminole/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/del-city/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/newcastle/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/tonkawa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/stroud/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/pauls-valley/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/durant/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/woodward/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/purcell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/choctaw/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/bixby/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/sand-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/stillwater/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/sayre/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/ok/sapulpa/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/wi/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/wi/sparta/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/wi/evansville/</loc></url>
@@ -3900,6 +4032,8 @@
   <url><loc>https://bathroomreport.app/guide/places/nc/zebulon/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/locust/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/forest-city/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nc/candler/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/nc/pinehurst/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/albemarle/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/chocowinity/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/seagrove/</loc></url>
@@ -3919,7 +4053,6 @@
   <url><loc>https://bathroomreport.app/guide/places/nc/wilkesboro/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/jonesville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/columbia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nc/candler/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ca/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ca/adelanto/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ca/alhambra/</loc></url>
@@ -4314,39 +4447,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ca/emeryville/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ca/san-juan-capistrano/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ca/cypress/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/alamogordo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/albuquerque/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/belen/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/bernalillo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/cuba/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/deming/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/farmington/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/las-cruces/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/lordsburg/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/los-lunas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/moriarty/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/rio-rancho/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/santa-rosa/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/socorro/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/truth-or-consequences/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/tucumcari/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/santa-fe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/roswell/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/clovis/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/hobbs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/carlsbad/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/gallup/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/las-vegas/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/artesia/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/milan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/taos/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/aztec/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/bloomfield/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/espanola/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/los-alamos/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/kirtland/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/nm/waterflow/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/or/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/or/albany/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/or/boardman/</loc></url>
@@ -4531,9 +4631,11 @@
   <url><loc>https://bathroomreport.app/guide/places/co/alamosa/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/evans/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/windsor/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/co/delta/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/fruita/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/conifer/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/idaho-springs/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/co/fort-morgan/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/steamboat-springs/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/craig/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/limon/</loc></url>
@@ -4541,6 +4643,7 @@
   <url><loc>https://bathroomreport.app/guide/places/co/pagosa-springs/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/lone-tree/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/superior/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/co/evergreen/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/co/johnstown/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nj/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/nj/atlantic-city/</loc></url>
@@ -5414,6 +5517,8 @@
   <url><loc>https://bathroomreport.app/guide/places/id/meridian/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/middleton/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/nampa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/id/heyburn/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/id/bliss/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/burley/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/twin-falls/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/wendell/</loc></url>
@@ -5423,12 +5528,15 @@
   <url><loc>https://bathroomreport.app/guide/places/id/rigby/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/rexburg/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/emmett/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/id/fruitland/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/jerome/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/mountain-home/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/star/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/weiser/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/dubois/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/id/moscow/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/id/coeur-d-alene/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/places/id/chubbuck/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ri/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ri/cumberland/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ri/johnston/</loc></url>
@@ -5496,21 +5604,6 @@
   <url><loc>https://bathroomreport.app/guide/places/hi/kailua/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/hi/hilo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/hi/kaneohe/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/sheridan/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/cheyenne/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/evanston/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/wamsutter/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/green-river/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/buffalo/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/gillette/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/laramie/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/rock-springs/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/rawlins/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/afton/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/cody/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/casper/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/places/wy/burns/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/dc/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/dc/washington/</loc></url>
   <url><loc>https://bathroomreport.app/guide/places/ut/</loc></url>
