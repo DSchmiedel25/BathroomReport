@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.83.0';
+const BUILD = 'v2.83.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8315,7 +8315,11 @@ function closeOnboarding(){
   document.getElementById('onboardingOverlay')?.classList.remove('show');
 }
 
-if(localStorage.getItem('onboardingSeen') !== '1') openOnboarding();
+/* Someone arriving from a link to one place (a /guide/ page, a shared pin) came to see that card,
+ * so the location prompt would only cover it. Skip it this visit without marking it seen; the next
+ * ordinary visit still asks. Runs before the deep-link code strips ?loc from the address. */
+const _arrivedForOnePlace = (() => { try{ return !!new URLSearchParams(location.search).get('loc'); }catch(e){ return false; } })();
+if(localStorage.getItem('onboardingSeen') !== '1' && !_arrivedForOnePlace) openOnboarding();
 document.getElementById('onboardingInfoBtn')?.addEventListener('click', openOnboarding);
 document.getElementById('onboardingClose')?.addEventListener('click', closeOnboarding);
 document.getElementById('onboardingSearch')?.addEventListener('click', () => { closeOnboarding(); openGuestSearch('onboarding'); });
