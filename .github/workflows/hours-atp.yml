@@ -16,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | report | write | amenity-report | amenity-write | new-chain-report | new-chain-write"
+        description: "discover | report | write | amenity-report | amenity-write | new-chain-report | new-chain-write | verify-report | verify-write"
         required: true
         default: report
         type: choice
-        options: [discover, report, write, amenity-report, amenity-write, new-chain-report, new-chain-write]
+        options: [discover, report, write, amenity-report, amenity-write, new-chain-report, new-chain-write, verify-report, verify-write]
       pairs:
         description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
@@ -86,6 +86,23 @@ jobs:
             echo "::endgroup::"
           done
 
+      # verify-report / verify-write: pairs are spider:ourfile.js — flag our pins that are not on the
+      # chain's own store list (meta.notOnChainList). Never deletes.
+      - name: Verify pins against the chain's store list
+        if: ${{ startsWith(inputs.mode, 'verify') }}
+        run: |
+          mkdir -p atp
+          for pair in ${{ inputs.pairs }}; do
+            IFS=: read -r spider file <<< "$pair"
+            echo "::group::$spider -> $file"
+            if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
+              echo "no output for $spider in this run"; echo "::endgroup::"; continue
+            fi
+            if [ "${{ inputs.mode }}" = "verify-write" ]; then node tools/atp-verify-chain.js "atp/$spider.geojson" "$file" --write
+            else node tools/atp-verify-chain.js "atp/$spider.geojson" "$file"; fi
+            echo "::endgroup::"
+          done
+
       # new-chain-report: pairs are spider:chainKey:varName, e.g. thorntons_us:thorntons:thorntonsLocations.
       # Report only — shows store counts, field completeness, states and samples before a chain is added.
       - name: New chain completeness report
@@ -140,7 +157,7 @@ jobs:
           done
 
       - name: Commit filled hours
-        if: ${{ inputs.mode == 'write' || inputs.mode == 'amenity-write' || inputs.mode == 'new-chain-write' }}
+        if: ${{ inputs.mode == 'write' || inputs.mode == 'amenity-write' || inputs.mode == 'new-chain-write' || inputs.mode == 'verify-write' }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

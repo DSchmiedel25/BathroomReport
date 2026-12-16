@@ -4083,7 +4083,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.81.1';
+const BUILD = 'v2.81.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11367,9 +11367,18 @@ function demoteWrongWayRestAreas(user, list){
 /* Gas-only stations: the chain's own locator lists no convenience store there (meta.noStore,
  * set by a data pass with its source in meta.noStoreSrc). Flagged, never removed — a kiosk
  * may still let you in, and the locator can be wrong. */
-function isNoStore(loc){ return !!(loc && loc.meta && loc.meta.noStore); }
+/* Also ranked last: a pin that is not on the chain's own store list (meta.notOnChainList, set by
+ * tools/atp-verify-chain.js) — usually an OpenStreetMap label for a store that closed or changed
+ * brands. Kept and shown with a note, because the chain's list can lag too. */
+function isNoStore(loc){ return !!(loc && loc.meta && (loc.meta.noStore || loc.meta.notOnChainList)); }
 function noStoreNoteHtml(loc){
-  return isNoStore(loc) ? `<div class="no-store-note">${ico('help')} Gas only &mdash; no store listed here, so there may be no restroom</div>` : '';
+  if(!loc || !loc.meta) return '';
+  if(loc.meta.noStore) return `<div class="no-store-note">${ico('help')} Gas only &mdash; no store listed here, so there may be no restroom</div>`;
+  if(loc.meta.notOnChainList){
+    const brand = (CHAIN_REGISTRY[loc.chain] && CHAIN_REGISTRY[loc.chain].name) || 'the chain';
+    return `<div class="no-store-note">${ico('help')} Not on ${escapeHtml(brand)}&rsquo;s store list &mdash; it may have closed or changed names</div>`;
+  }
+  return '';
 }
 function demoteNoStore(list, distOf){
   if(!list.some(x => isNoStore(x.loc || x))) return list;
