@@ -189,6 +189,20 @@ async function pullGA4(token, propertyId) {
     .filter((r) => r.dims[0] && r.dims[0] !== "(not set)")
     .map((r) => ({ campaign: r.dims[0], content: r.dims[1] || "", sessions: r.mets[0] }));
 
+  // 4b. Directions opened per campaign + card design: the outcome a printed card is for. The
+  //     dashboard divides it by the cards handed out (card-print-runs.json) for a per-100 rate.
+  const dirByContent = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "sessionCampaignName" }, { name: "sessionManualAdContent" }],
+    metrics: [{ name: "eventCount" }],
+    dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "directions_open" } } },
+    limit: 100,
+  });
+  const dirKey = (c, k) => `${c}|${k || ""}`;
+  const dirs = {};
+  for (const r of rows(dirByContent)) dirs[dirKey(r.dims[0], r.dims[1])] = r.mets[0];
+  for (const c of out.campaigns) c.directions = dirs[dirKey(c.campaign, c.content)] || 0;
+
   // 5. Events we deliberately fire: sign_up, login, share, shop_click, guide_cta_click,
   //    deeplink_open, rating_submit, bathroom_now.
   const events = await runReport(token, propertyId, {

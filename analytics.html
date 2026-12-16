@@ -904,13 +904,31 @@ function render(d, fs) {
 
   const camps = (ga.campaigns || []).slice(0, 12);
   if (camps.length) {
+    /* Directions per 100 cards handed out: GA4 directions_open by campaign + design, over the
+     * counts Dave records in card-print-runs.json. Anything not recorded says "pending" rather
+     * than a number that only looks measured. "(not set)" content means a card without a tag. */
+    const runs = (d.printRuns && d.printRuns.designs) || [];
+    const runFor = (c) => runs.find(r => r.campaign === c.campaign && r.content === c.content);
+    const hasDirs = camps.some(c => typeof c.directions === "number");
     out.push(`<div class="panel"><h3>By campaign and card</h3>
       <p class="note">Content is the <code>utm_content</code> value — one per card design, so this
-        is which artwork actually gets scanned.</p>
-      <table><thead><tr><th>Campaign</th><th>Content</th><th class="n">Sessions</th></tr></thead>
-      <tbody>${camps.map(c => `<tr><td>${esc(c.campaign)}</td>
+        is which artwork actually gets scanned. <b>(not set)</b> = scans from a card with no design
+        tag. Per 100 cards uses the counts in <code>card-print-runs.json</code>; blank there shows
+        as pending.</p>
+      <table><thead><tr><th>Campaign</th><th>Content</th><th class="n">Sessions</th>
+        ${hasDirs ? '<th class="n">Directions</th>' : ""}<th class="n">Cards out</th><th class="n">Dir. / 100 cards</th></tr></thead>
+      <tbody>${camps.map(c => {
+        const notPrint = /^\(/.test(c.campaign || "");   // (direct), (organic)…: not a printed card
+        const run = runFor(c);
+        const out_ = run && Number(run.cardsDistributed) > 0 ? Number(run.cardsDistributed) : null;
+        const per = out_ && typeof c.directions === "number" ? (c.directions / out_ * 100).toFixed(1) : null;
+        return `<tr><td>${esc(c.campaign)}</td>
         <td class="muted">${esc(c.content || "—")}</td>
-        <td class="n">${n(c.sessions)}</td></tr>`).join("")}</tbody></table></div>`);
+        <td class="n">${n(c.sessions)}</td>
+        ${hasDirs ? `<td class="n">${typeof c.directions === "number" ? n(c.directions) : "—"}</td>` : ""}
+        <td class="n">${notPrint ? '<span class="muted">—</span>' : out_ ? n(out_) : '<span class="muted">pending</span>'}</td>
+        <td class="n">${notPrint ? '<span class="muted">—</span>' : per != null ? per : '<span class="muted">pending</span>'}</td></tr>`;
+      }).join("")}</tbody></table></div>`);
   }
 
   /* ---- geography ---- */
@@ -1368,6 +1386,12 @@ async function boot() {
   } catch (e) {
     fs = { ok: false, error: (e && e.message) || String(e) };
   }
+
+  // Print-run counts (cards handed out per design). Optional: missing means every rate is pending.
+  try {
+    const pr = await fetch("card-print-runs.json", { cache: "no-store" });
+    if (pr.ok) data.printRuns = await pr.json();
+  } catch (e) { /* stays pending */ }
 
   render(data, fs);
 }

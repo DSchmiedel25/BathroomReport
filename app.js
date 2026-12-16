@@ -4527,7 +4527,9 @@ function openNav(app, lat, lng, locId){
     if(app === 'google') scheme = `google.navigation:q=${lat},${lng}${walking ? '&mode=w' : ''}`;
     else if(app === 'waze') scheme = `waze://?ll=${lat},${lng}&navigate=yes`;
   }
-  if(!scheme){ window.open(web, '_blank', 'noopener'); return; }
+  // Counted on both paths: the web-link path (desktop, iPhone Waze/Google not chosen, etc.) used
+  // to go uncounted, which undercounts directions per printed card.
+  if(!scheme){ try{ track('directions_open', { app, via:'web' }); }catch(e){} window.open(web, '_blank', 'noopener'); return; }
   try{ track('directions_open', { app, via:'app' }); }catch(e){}
   if(sure){ location.href = scheme; return; }
   // Fall back to the web link only if the app didn't take over the screen.
