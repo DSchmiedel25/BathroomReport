@@ -53,6 +53,9 @@ const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 const CASES = [
   { name: "Dunkin' 339 Southern Blvd", id: 'dunkin-357999', text: '339 Southern Blvd' },
   { name: 'Speedway 351 Southern Blvd', id: 'way__1185407902', text: '351 Southern Blvd' },
+  // Reported by an outside review, Dec 16: also moved the map with no card.
+  { name: "Stewart's 470 Delaware Ave", id: 'albany-delawareave', text: '470 Delaware' },
+  { name: "Dunkin' 39 N Pearl St", id: 'dunkin-307866', text: '39 N Pearl' },
 ];
 const STATES = ['closed now', 'open 24 hours'];
 const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];

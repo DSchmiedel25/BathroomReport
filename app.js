@@ -3955,8 +3955,7 @@ var BATHROOM_FACTS = [
         const long = { Open:'Walk right in', 'Buy first':'Customers only', Key:'Ask for key', Code:'Door code' };
         return { ...g, v: long[g.v] || g.v };
       }
-      // Store or OSM data that says customers only. Shown as listed data, not a confirmation.
-      if(accessState(loc) === 'customer') return { v:'Customers only', meta:'listed', tone:'' };
+      // Listed "customers only" is already the card's access badge; a second row said it twice.
       return null;
     } },
   { key:'changing', label:'Changing table', icon:'changing',
@@ -9364,7 +9363,7 @@ function chainKeyEmptyHtml(inView){
   const present = inView ? [...inView].filter(k => chainHasData(k)) : [];
   if(!present.length){
     // Genuinely nothing mapped nearby — here zooming out is the right advice.
-    return msg('No mapped places in this area yet — try zooming out, or tap 📍 We Missed One?');
+    return msg('No mapped places in this area yet — try zooming out, or ' + (isLoggedIn() ? 'tap Add a place.' : 'sign in to add a place.'));
   }
 
   const z = map.getZoom();
@@ -9376,7 +9375,7 @@ function chainKeyEmptyHtml(inView){
     return msg('🔍 Zoom in to see ' + zoomBlocked.join(' and ') + ' around here.');
   }
 
-  return msg('Nothing mapped at this zoom yet — try zooming out, or tap 📍 We Missed One?');
+  return msg('Nothing mapped at this zoom yet — try zooming out, or ' + (isLoggedIn() ? 'tap Add a place.' : 'sign in to add a place.'));
 }
 
 // Fade + half-cut row only when the in-area list actually overflows — an affordance that lies
@@ -10157,7 +10156,8 @@ async function buildListView(){
 
   const header = document.getElementById('listViewHeader').querySelector('span');
   if(!range){
-    header.textContent = 'Closest bathrooms';
+    // Say where the distances are measured from when it isn't the person's own location.
+    header.textContent = currentListPosition.searched ? `Closest to ${currentListPosition.searched}` : 'Closest bathrooms';
   }else{
     const more = sorted.length > nearest.length && sorted[nearest.length] && sorted[nearest.length].dist <= range;
     header.textContent = `Within ${range} mi` + (nearest.length ? ` \u00b7 ${nearest.length}${more ? '+' : ''}` : '');
