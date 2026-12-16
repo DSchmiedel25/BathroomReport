@@ -144,6 +144,7 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-220/la/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-90/ma/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-93/ma/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-310/la/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-89/nh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-20/ms/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-91/vt/</loc></url>
@@ -180,6 +181,7 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-635/tx/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-680/ca/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-270/mo/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-110/ms/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-580/ca/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-16/ga/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-95/nc/</loc></url>
@@ -188,6 +190,7 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-95/ct/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-79/wv/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-29/nd/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-295/nc/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-69/in/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-64/va/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-40/az/</loc></url>
@@ -223,11 +226,13 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-39/il/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-280/oh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-182/wa/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-59/la/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-170/mo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-75/mi/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-275/fl/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-410/tx/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-280/ca/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-585/sc/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-80/oh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-59/ga/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-80/nj/</loc></url>
@@ -273,6 +278,7 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-81/md/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-68/md/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-69/mi/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-155/tn/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-81/tn/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-84/ut/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-15/az/</loc></url>
@@ -286,6 +292,7 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-64/wv/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-84/ma/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-495/ny/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-470/mo/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-820/tx/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-75/ok/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-26/nc/</loc></url>
@@ -317,9 +324,9 @@
   <url><loc>https://bathroomreport.app/guide/highways/i-95/nh/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-691/ct/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-70/ne/</loc></url>
+  <url><loc>https://bathroomreport.app/guide/highways/i-26/tn/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-66/dc/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-89/vt/</loc></url>
-  <url><loc>https://bathroomreport.app/guide/highways/i-26/tn/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-44/tx/</loc></url>
   <url><loc>https://bathroomreport.app/guide/highways/i-84/pa/</loc></url>
 </urlset>
