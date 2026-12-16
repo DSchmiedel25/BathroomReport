@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0   # needs b22005631f
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24, cache: npm }
       - name: Get the sources
         run: |
           git show b22005631f:nyc-public-locations.js > /tmp/nyc-jul29.js

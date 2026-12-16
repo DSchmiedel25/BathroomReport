@@ -24,6 +24,9 @@ on:
       - "functions/index.js"
       - "shell.css"
       - "styles.css"
+      - "skins.css"
+      - "highway.css"
+      - "vice.css"
       - "*-locations.js"
       - "regions/**"
       - "cafe-regions-manifest.js"
@@ -50,7 +53,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "24"
+          cache: npm
 
       # Parse errors are worth catching separately: audit-ui.js loads app.js as text for several
       # checks, so a syntax error there could pass silently while the app is broken in the browser.
@@ -147,12 +151,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
+          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
+      # Versions pinned in package.json / package-lock.json (firebase-tools 13, rules-unit-testing 3,
+      # firebase 10, jest 29); npm ci from the lockfile with the npm cache, instead of resolving
+      # four packages from scratch on every run (it once failed here on a registry 404).
       - name: Install test tools
-        run: npm i --no-save firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10 jest@29
+        run: npm ci --no-audit --no-fund
       - name: Firestore rules tests (emulator)
         run: npx firebase emulators:exec --only firestore --project bathroomreport-rules-test 'npx jest tests/rules.test.js'

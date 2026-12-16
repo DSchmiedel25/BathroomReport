@@ -25,7 +25,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
+          cache: npm
 
       - name: Pull GA4 + Clarity
         env:
@@ -48,5 +49,6 @@ jobs:
             echo "No change."
           else
             git commit -m "chore: analytics data $(date -u +%Y-%m-%d)"
-            git push
+            # main may have moved while this ran (nightly bake, a push): rebase and retry once.
+            git push || (git pull --rebase --no-edit origin main && git push)
           fi

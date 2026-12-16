@@ -22,8 +22,12 @@
  */
 const fs = require('fs');
 
-const css = fs.readFileSync('shell.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-          + '\n' + fs.readFileSync('styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+// Every local stylesheet index.html loads (styles, shell, vice, highway, skins …), not just two:
+// a rule that hides or overlaps a control can live in any of them.
+const CSS_FILES = [...fs.readFileSync('index.html', 'utf8').matchAll(/<link[^>]+href="([^"#?]+\.css)"/g)]
+  .map(m => m[1]).filter(h => !/^https?:/.test(h) && fs.existsSync(h));
+const css = (CSS_FILES.length ? CSS_FILES : ['shell.css', 'styles.css'])
+  .map(f => fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
 const html = fs.readFileSync('index.html', 'utf8');
 let failures = 0;
 const fail = (msg) => { console.log('  FAIL  ' + msg); failures++; };

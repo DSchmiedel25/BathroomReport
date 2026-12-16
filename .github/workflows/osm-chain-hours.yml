@@ -20,10 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 24, cache: npm }
       - name: Fetch and fill
+        id: fill
         run: |
           mkdir -p osm
+          failed=""
           for key in ${{ inputs.chains }}; do
             echo "::group::$key"
             node tools/osm-chain-hours.js query "$key" > "osm/$key.q"
@@ -36,15 +38,17 @@ jobs:
               echo "no JSON from $url: $(head -c 160 "osm/$key.json" 2>/dev/null | tr '\n' ' ')"
               sleep 5
             done
-            if [ -z "$ok" ]; then echo "Overpass failed for $key"; echo "::endgroup::"; continue; fi
+            if [ -z "$ok" ]; then echo "::warning::Overpass failed for $key"; failed="$failed $key(overpass)"; echo "::endgroup::"; continue; fi
             if [ "${{ inputs.mode }}" = "write" ]; then
-              node tools/osm-chain-hours.js fill "$key" "osm/$key.json" --write || echo "fill failed for $key"
+              node tools/osm-chain-hours.js fill "$key" "osm/$key.json" --write || { echo "::warning::fill failed for $key"; failed="$failed $key(fill)"; }
             else
-              node tools/osm-chain-hours.js fill "$key" "osm/$key.json" || echo "fill failed for $key"
+              node tools/osm-chain-hours.js fill "$key" "osm/$key.json" || { echo "::warning::fill failed for $key"; failed="$failed $key(fill)"; }
             fi
             echo "::endgroup::"
             sleep 10
           done
+          # The chains that did work still get committed below; this run then goes red at the end.
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
       - name: Commit
         if: ${{ inputs.mode == 'write' }}
         run: |
@@ -58,3 +62,13 @@ jobs:
           git commit -m "Fill missing store hours from OpenStreetMap (${{ inputs.chains }})"
           git pull --rebase origin main
           git push
+
+      # Like bake.yml: commit what worked, then fail the run if any chain was skipped or failed,
+      # so a run that filled nothing can't end green.
+      - name: Fail the run if any chain was skipped or failed
+        if: always()
+        run: |
+          if [ -n "${{ steps.fill.outputs.failed }}" ] || [ "${{ steps.fill.outcome }}" = "failure" ]; then
+            echo "::error::Chains skipped or failed:${{ steps.fill.outputs.failed }}"
+            exit 1
+          fi
