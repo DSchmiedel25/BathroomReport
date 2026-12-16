@@ -134,6 +134,9 @@ const CHAIN_REGISTRY = {
   bosPavement: { name: 'Pavement Coffeehouse', color: '#00695c', textColor: '#ffffff', dataVar: 'bosPavementLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
   bosFlour: { name: 'Flour Bakery', color: '#c8506e', textColor: '#ffffff', dataVar: 'bosFlourLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
   bosNero: { name: 'Caffè Nero', color: '#3e2723', textColor: '#ffffff', dataVar: 'bosNeroLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
+  // Regional café expansion (Dec 2026 handoff): only chains whose every live record has
+  // store-specific restroom evidence. Inventory without that stays out of the app.
+  mspDogwood: { name: 'Dogwood Coffee', color: '#3e5641', textColor: '#ffffff', dataVar: 'mspDogwoodLocations', group: 'metro', metro: 'Twin Cities', layer: 'customer' },
   bosPublic: { name: 'Public restroom', color: '#6b7280', textColor: '#ffffff', dataVar: 'bosPublicLocations', layer: 'public', shape: 'diamond' },
   // Statewide public restrooms (parks, trailheads, small towns). Same treatment as the
   // city sets, but NOT group:'metro' — 60% of these are rural, so tying them to a metro
