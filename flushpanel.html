@@ -44,6 +44,7 @@
 <script src="familyexpress-locations.js" defer></script>
 <script src="allsupsyesway-locations.js" defer></script>
 <script src="mapco-locations.js" defer></script>
+<script src="wafflehouse-locations.js" defer></script>
 <script src="stinker-locations.js" defer></script>
 <script src="quickchek-locations.js" defer></script>
 <script src="town-pump-locations.js" defer></script>
@@ -55,6 +56,7 @@
 <script src="bos-tatte-locations.js" defer></script>
 <script src="bos-starbucks-locations.js" defer></script>
 <script src="bos-pavement-locations.js" defer></script>
+<script src="msp-dogwood-locations.js" defer></script>
 <script src="bos-flour-locations.js" defer></script>
 <script src="bos-nero-locations.js" defer></script>
 <script src="bos-public-locations.js" defer></script>
@@ -1939,7 +1941,8 @@ const DATAVAR_TO_CHAIN_KEY = {
   // The only current mismatch: pilotLocations belongs to registry key 'pilotFlyingJ'.
   // Every other dataVar strips cleanly. Kept as a table rather than a special case so the next
   // divergence is a one-line addition, and audit-ui.js fails the build if one appears untabled.
-  pilotLocations: 'pilotFlyingJ'
+  pilotLocations: 'pilotFlyingJ',
+  waffleHouseLocations: 'wafflehouse'
 };
 function chainKeyForDataVar(varName){
   if(DATAVAR_TO_CHAIN_KEY[varName]) return DATAVAR_TO_CHAIN_KEY[varName];
@@ -2079,6 +2082,7 @@ $('#addSave').addEventListener('click', saveAddStore);
     ["Family Express","familyexpress","familyexpress-locations.js"],
     ["Allsup's / Yesway","allsupsyesway","allsupsyesway-locations.js"],
     ["MAPCO","mapco","mapco-locations.js"],
+    ["Waffle House","wafflehouse","wafflehouse-locations.js"],
     ["Stinker","stinker","stinker-locations.js"],
     ["Rest Area","restarea","restarea-locations.js"],
     ["Dunkin'","dunkin","dunkin-locations.js"],
@@ -2088,6 +2092,7 @@ $('#addSave').addEventListener('click', saveAddStore);
     ["Tatte Bakery","bosTatte","bos-tatte-locations.js"],
     ["Starbucks","bosStarbucks","bos-starbucks-locations.js"],
     ["Pavement Coffeehouse","bosPavement","bos-pavement-locations.js"],
+    ["Dogwood Coffee","mspDogwood","msp-dogwood-locations.js"],
     ["Flour Bakery","bosFlour","bos-flour-locations.js"],
     ["Caffè Nero","bosNero","bos-nero-locations.js"],
     ["Public restroom","bosPublic","bos-public-locations.js"],

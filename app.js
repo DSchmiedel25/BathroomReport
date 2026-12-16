@@ -107,6 +107,8 @@ const CHAIN_REGISTRY = {
   familyexpress: { name: "Family Express", color: '#0B4EA2', textColor: '#ffffff', dataVar: 'familyexpressLocations' },
   allsupsyesway: { name: "Allsup's / Yesway", color: '#C41E3A', textColor: '#ffffff', dataVar: 'allsupsyeswayLocations' },
   mapco: { name: "MAPCO", color: '#D52B1E', textColor: '#ffffff', dataVar: 'mapcoLocations' },
+  // Highway-exit diners, mostly 24 hours; fills the thin South (Dec 2026 coverage check). Restroom for customers.
+  wafflehouse: { name: "Waffle House", color: '#f2c200', textColor: '#1a1a1a', dataVar: 'waffleHouseLocations', layer: 'customer' },
   stinker: { name: "Stinker", color: '#1F7A3A', textColor: '#ffffff', dataVar: 'stinkerLocations' },
   restarea: { name: "Rest Area", color: '#1976d2', textColor: '#ffffff', dataVar: 'restareaLocations' },
   /* Dunkin' is national (9,587 stores), which is why it carries no metro: key — that field is
@@ -134,6 +136,9 @@ const CHAIN_REGISTRY = {
   bosPavement: { name: 'Pavement Coffeehouse', color: '#00695c', textColor: '#ffffff', dataVar: 'bosPavementLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
   bosFlour: { name: 'Flour Bakery', color: '#c8506e', textColor: '#ffffff', dataVar: 'bosFlourLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
   bosNero: { name: 'Caffè Nero', color: '#3e2723', textColor: '#ffffff', dataVar: 'bosNeroLocations', group: 'metro', metro: 'Boston', layer: 'customer' },
+  // Regional café expansion (Dec 2026 handoff): only chains whose every live record has
+  // store-specific restroom evidence. Inventory without that stays out of the app.
+  mspDogwood: { name: 'Dogwood Coffee', color: '#3e5641', textColor: '#ffffff', dataVar: 'mspDogwoodLocations', group: 'metro', metro: 'Twin Cities', layer: 'customer' },
   bosPublic: { name: 'Public restroom', color: '#6b7280', textColor: '#ffffff', dataVar: 'bosPublicLocations', layer: 'public', shape: 'diamond' },
   // Statewide public restrooms (parks, trailheads, small towns). Same treatment as the
   // city sets, but NOT group:'metro' — 60% of these are rural, so tying them to a metro
