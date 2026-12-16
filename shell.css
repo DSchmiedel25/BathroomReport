@@ -1949,3 +1949,7 @@ body.guest-search header #addressSearchToggle.is-gone,
 body.guest-search #addressSearchToggle.is-gone{ display:grid !important; }
 body.guest-search #searchModes{ display:none !important; }
 #onboardingSearch{ margin-top:4px; }
+
+/* Unknowns on restroom cards (app.js factsUnknownHtml): muted, plainly worded, never a badge. */
+.fact-unknowns{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.fact-unknowns .fact-known-no{ color:var(--shell-ink, inherit); font-weight:700; }

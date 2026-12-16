@@ -2091,6 +2091,27 @@ function accessibleBadgeHtml(locId){
   return '';
 }
 
+/* What nobody has confirmed yet, said plainly (Dec 2026). A blank used to read as "no" to some
+ * and "probably fine" to others. Unknown stays unknown: never yes, never no. A verified "not
+ * step-free" is a fact and says so. Hours unknown is already the hours line's job. */
+const ENTRY_KNOWN = new Set(['open', 'customers', 'key', 'code']);
+function factsUnknownHtml(locId){
+  const loc = locationsById[locId];
+  if(!loc) return '';
+  const out = [];
+  const summary = amenityCache[locId];
+  const stepFreeKnown = (summary && isConfirmedAccessible(summary)) || (loc.conf && loc.conf.accessible)
+    || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated' || isAccessLimited(loc);
+  if(!stepFreeKnown){
+    out.push(isConfirmedNotAccessible(loc)
+      ? '<span class="fact-known-no">♿ Not step-free — verified</span>'
+      : '<span>♿ Step-free access unverified</span>');
+  }
+  const lead = communityLeading(loc, 'access');
+  if(!(lead && ENTRY_KNOWN.has(lead[0]))) out.push('<span>🔑 Key requirement unknown</span>');
+  return out.length ? `<div class="fact-unknowns">${out.join('')}</div>` : '';
+}
+
 // Community data now comes from ONE aggregate-doc read per popup open (the Cloud Function
 // maintains per-amenity answer tallies in aggregates/{locId}.amen). Constant cost regardless of
 // how many people voted — replaces the old scan of every vote doc at the location (2 queries).
@@ -4060,7 +4081,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${seasonalLine}
     ${restroomDoubtLine}
     ${recencyLine}
-    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
+    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}${factsUnknownHtml(loc.id)}</div>
     <div class="popup-actions">
       <button class="btn btn-primary directions-btn" id="directions-btn-${loc.id}" data-lat="${loc.lat}" data-lng="${loc.lng}">${ico('compass','ico-lg')} Directions</button>
     </div>
@@ -4344,7 +4365,7 @@ function popupHtml(loc, agg, myVote){
     ${noStoreNoteHtml(loc)}
     ${accessBadge(loc)}
     ${hoursLine}
-    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
+    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}${factsUnknownHtml(loc.id)}</div>
     ${bathroomFactsHtml(loc)}
     ${recencyLine}
     ${hoursReportHtml}
@@ -5255,7 +5276,7 @@ async function attachAmenityHandlers(loc){
   const osmB = document.querySelector(`.popup-inner[data-locid="${loc.id}"] .osm-bathroom-section`);
   if(osmB) osmB.classList.toggle('is-empty', !osmBathroomHasContent(loc));
   const badgeEl = document.getElementById('accessible-badge-' + loc.id);
-  if(badgeEl) badgeEl.innerHTML = accessibleBadgeHtml(loc.id);
+  if(badgeEl) badgeEl.innerHTML = accessibleBadgeHtml(loc.id) + factsUnknownHtml(loc.id);
 
   // Make sure THIS person's saved answers are loaded before we compute the visit's question list,
   // so we never re-ask something they've already answered (e.g. right after a page refresh, before
