@@ -4103,8 +4103,10 @@ function metroPopupHtml(loc, agg, myVote){
         <button type="button" class="report-cat-btn" data-reason="Not a real location">${ico('help')} Not a real location</button>
         <button type="button" class="report-cat-btn" data-reason="__other__">${ico('pencil')} Other</button>
       </div>
-      <div class="report-other-row" id="report-other-row-${loc.id}" style="display:none;">
-        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" />
+      <!-- Picking a category only selects it; Send files it (Dec 2026 — a stray tap used to send). -->
+      <div class="report-other-row report-detail" id="report-other-row-${loc.id}" style="display:none;">
+        <input type="text" class="tip-input report-hours-input" id="report-hours-${loc.id}" maxlength="80" placeholder="Correct hours (optional), e.g. Mon–Fri 6 AM–10 PM" aria-label="Correct hours, optional" style="display:none;" />
+        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" aria-label="Describe the problem" />
         <button class="btn btn-amber tip-submit" id="report-submit-${loc.id}">Send</button>
       </div>
       <div class="save-note" id="report-note-${loc.id}"></div>
@@ -4118,7 +4120,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${osmFeatureBlockHtml(loc)}` : `${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to rate this bathroom, add tips, report an issue, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -4393,8 +4395,10 @@ function popupHtml(loc, agg, myVote){
         <button type="button" class="report-cat-btn" data-reason="Not a real location">${ico('help')} Not a real location</button>
         <button type="button" class="report-cat-btn" data-reason="__other__">${ico('pencil')} Other</button>
       </div>
-      <div class="report-other-row" id="report-other-row-${loc.id}" style="display:none;">
-        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" />
+      <!-- Picking a category only selects it; Send files it (Dec 2026 — a stray tap used to send). -->
+      <div class="report-other-row report-detail" id="report-other-row-${loc.id}" style="display:none;">
+        <input type="text" class="tip-input report-hours-input" id="report-hours-${loc.id}" maxlength="80" placeholder="Correct hours (optional), e.g. Mon–Fri 6 AM–10 PM" aria-label="Correct hours, optional" style="display:none;" />
+        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" aria-label="Describe the problem" />
         <button class="btn btn-amber tip-submit" id="report-submit-${loc.id}">Send</button>
       </div>
       <div class="save-note" id="report-note-${loc.id}"></div>
@@ -4409,7 +4413,7 @@ function popupHtml(loc, agg, myVote){
 ` : `${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to rate this bathroom, add tips, report an issue, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -5088,29 +5092,48 @@ function attachReportHandler(loc){
     }
   };
 
-  // Category buttons: a tap sends immediately, except "Other" which reveals the free-text row.
+  /* Choosing a category only selects it; the Send button files it. A tap used to send at once,
+   * so a slip on "Permanently closed" filed a report nobody meant. "Wrong hours" also takes the
+   * right hours and a note, both optional; "Other" needs a few words. The extra text rides in the
+   * existing reason field (200 characters in the rules), so no rules or FlushPanel change. */
+  const hoursInput = document.getElementById('report-hours-' + loc.id);
+  let picked = null;
   const newCats = cats.cloneNode(true);
   cats.parentNode.replaceChild(newCats, cats);
   newCats.addEventListener('click', (e) => {
     const btn = e.target.closest('.report-cat-btn');
     if(!btn) return;
-    const reason = btn.dataset.reason;
-    if(reason === '__other__'){
-      if(otherRow){ otherRow.style.display = 'flex'; if(input) input.focus(); }
-      return;
+    picked = btn.dataset.reason;
+    newCats.querySelectorAll('.report-cat-btn').forEach(b => {
+      const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    if(note){ note.style.color = ''; note.textContent = ''; }
+    if(!otherRow) return;
+    otherRow.style.display = 'flex';
+    const isHours = picked === 'Wrong hours', isOther = picked === '__other__';
+    if(hoursInput) hoursInput.style.display = isHours ? '' : 'none';
+    if(input){
+      input.placeholder = isOther ? 'Briefly describe the problem' : 'Add a note (optional)';
+      input.setAttribute('aria-label', isOther ? 'Describe the problem' : 'Note, optional');
     }
-    send(reason);
+    const first = isHours ? hoursInput : (isOther ? input : null);
+    if(first) first.focus();
   });
 
   if(submitBtn){
     const newSubmit = submitBtn.cloneNode(true);
     submitBtn.parentNode.replaceChild(newSubmit, submitBtn);
     newSubmit.addEventListener('click', async () => {
-      const reason = ((input && input.value) || '').trim().slice(0, 80);
-      if(!reason){ if(note){ note.style.color = '#c62828'; note.textContent = 'Briefly describe the problem first.'; } return; }
+      if(!picked) return;
+      const text = ((input && input.value) || '').trim().slice(0, 80);
+      const hrs = ((hoursInput && picked === 'Wrong hours' && hoursInput.value) || '').trim().slice(0, 80);
+      if(picked === '__other__' && !text){ if(note){ note.style.color = '#c62828'; note.textContent = 'Briefly describe the problem first.'; } return; }
+      const reason = (picked === '__other__' ? text
+        : [picked, hrs ? 'should be: ' + hrs : '', text ? 'note: ' + text : ''].filter(Boolean).join(' — ')).slice(0, 200);
       newSubmit.disabled = true; newSubmit.textContent = 'Sending…';
       await send(reason);
       if(input) input.value = '';
+      if(hoursInput) hoursInput.value = '';
       newSubmit.disabled = false; newSubmit.textContent = 'Send';
     });
   }
@@ -8172,8 +8195,8 @@ async function loadMyReports(){
     if(r.kind === 'place'){
       const when = r.when ? relativeTimeFromNow(r.when) : '';
       const lab = r.status === 'fixed' ? { text: 'Added — thank you', cls: 'mr-fixed' } : LABEL[r.status];
-      return `<div class="mr-row"><span class="mr-name"><b>${escapeHtml(r.name || 'A place you suggested')}</b>` +
-        `<small>${escapeHtml(['Suggested place', when].filter(Boolean).join(' · '))}</small></span>` +
+      return `<div class="mr-row"><span class="mr-name"><b>${escapeHtml(r.name || 'A place you added')}</b>` +
+        `<small>${escapeHtml(['Add a place', when].filter(Boolean).join(' · '))}</small></span>` +
         `<span class="mr-status ${lab.cls}">${lab.text}</span></div>`;
     }
     const loc = locationsById[r.locId];

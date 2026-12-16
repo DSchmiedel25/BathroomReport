@@ -1953,3 +1953,8 @@ body.guest-search #searchModes{ display:none !important; }
 /* Unknowns on restroom cards (app.js factsUnknownHtml): muted, plainly worded, never a badge. */
 .fact-unknowns{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:12.5px; color:var(--muted); }
 .fact-unknowns .fact-known-no{ color:var(--shell-ink, inherit); font-weight:700; }
+
+/* Report categories select, then Send (app.js attachReportHandler). */
+.report-cat-btn.on{ border-color:#c62828; background:rgba(198,40,40,.08); color:#c62828; font-weight:800; }
+.report-detail{ flex-wrap:wrap; gap:8px; }
+.report-detail .report-hours-input{ flex:1 1 100%; }
