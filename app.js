@@ -107,6 +107,8 @@ const CHAIN_REGISTRY = {
   familyexpress: { name: "Family Express", color: '#0B4EA2', textColor: '#ffffff', dataVar: 'familyexpressLocations' },
   allsupsyesway: { name: "Allsup's / Yesway", color: '#C41E3A', textColor: '#ffffff', dataVar: 'allsupsyeswayLocations' },
   mapco: { name: "MAPCO", color: '#D52B1E', textColor: '#ffffff', dataVar: 'mapcoLocations' },
+  // Highway-exit diners, mostly 24 hours; fills the thin South (Dec 2026 coverage check). Restroom for customers.
+  wafflehouse: { name: "Waffle House", color: '#f2c200', textColor: '#1a1a1a', dataVar: 'waffleHouseLocations', layer: 'customer' },
   stinker: { name: "Stinker", color: '#1F7A3A', textColor: '#ffffff', dataVar: 'stinkerLocations' },
   restarea: { name: "Rest Area", color: '#1976d2', textColor: '#ffffff', dataVar: 'restareaLocations' },
   /* Dunkin' is national (9,587 stores), which is why it carries no metro: key — that field is
