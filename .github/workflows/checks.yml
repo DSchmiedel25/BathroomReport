@@ -29,6 +29,7 @@ on:
       - "cafe-regions-manifest.js"
       - "tools/build-cafe-regions.js"
       - "tools/audit-ui.js"
+      - "tools/check-field-drops.js"
       - "tests/**"
       - ".github/workflows/checks.yml"
 
@@ -44,6 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the field-drop check compares this commit with the one before
 
       - uses: actions/setup-node@v4
         with:
@@ -110,6 +113,19 @@ jobs:
 
       - name: UI and data audit
         run: node tools/audit-ui.js
+
+      # Hand uploads don't go through the bake, so this is where they get the same guard: a
+      # location file that loses a big share of its hours, seasonal flags, closed marks or
+      # changing tables fails here (how the Jul 29 2026 NYC rebuild got through). Write
+      # [allow-field-drop] in the commit message when the drop is intended.
+      - name: No sharp loss of details in location files
+        if: github.event_name == 'push'
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          case "$MSG" in *"[allow-field-drop]"*) echo "allowed by commit message"; exit 0;; esac
+          git rev-parse -q --verify HEAD~1 >/dev/null || { echo "no parent commit"; exit 0; }
+          node tools/check-field-drops.js --base HEAD~1
 
       # The generator asserts on an unresolvable slug collision, so running it is a real check —
       # two locations that would overwrite each other's page fail the build here instead of one

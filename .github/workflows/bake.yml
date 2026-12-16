@@ -82,6 +82,9 @@ jobs:
           # changed by the bake OR by a web upload is carried into the regions automatically.
           node tools/build-cafe-regions.js
           git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js
+          # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
+          # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
+          node tools/check-field-drops.js
           if git diff --cached --quiet; then
             echo "Nothing baked tonight — no changes."; exit 0
           fi

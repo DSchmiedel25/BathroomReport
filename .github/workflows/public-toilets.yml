@@ -85,6 +85,9 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public-*-locations.js public-toilets-manifest.js osm-data/public-toilets-*.json
+          # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
+          # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
+          node tools/check-field-drops.js
           git diff --staged --quiet && echo "no changes" && exit 0
           git commit -m "Public toilets: ${{ inputs.mode }} $(date -u +%Y-%m-%d)"
           git push

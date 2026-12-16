@@ -46,6 +46,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add ./*-locations.js
+          # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
+          # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
+          node tools/check-field-drops.js
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Flag restrooms inside highway service areas (hwyOnly)"
           git pull --rebase origin main

@@ -1,0 +1,52 @@
+# One-off repair (re-runnable): put back the NYC public restroom details lost in 623f0ebd12,
+# from the Jul 29 2026 file (b22005631f) and today's NYC Open Data. See tools/restore-nyc-public.js.
+# report: before/after counts and unmatched records only. write: commits nyc-public-locations.js.
+name: Restore NYC public restroom details
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "report | write"
+        type: choice
+        options: [report, write]
+        default: report
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # needs b22005631f
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Get the sources
+        run: |
+          git show b22005631f:nyc-public-locations.js > /tmp/nyc-jul29.js
+          curl -fsSL -A "BathroomReport/1.0 (+https://bathroomreport.app)" \
+            "https://data.cityofnewyork.us/resource/i7jb-7jku.json?\$limit=5000" -o /tmp/nyc-opendata.json
+          curl -fsSL "https://data.cityofnewyork.us/api/views/i7jb-7jku.json" -o /tmp/nyc-meta.json
+          ASOF=$(node -e "const m=require('/tmp/nyc-meta.json');console.log(new Date((m.rowsUpdatedAt||m.viewLastModified)*1000).toISOString().slice(0,10))")
+          echo "ASOF=$ASOF" >> "$GITHUB_ENV"
+          echo "NYC Open Data rows updated $ASOF; $(node -e "console.log(require('/tmp/nyc-opendata.json').length)") rows"
+          # Admin/community hours live in the public/overrides summary (public read). Unreadable = stop,
+          # because without it the tool cannot tell which hours it must not touch.
+          curl -fsSL "https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/overrides" -o /tmp/overrides.json
+      - name: Restore
+        run: |
+          if [ "${{ inputs.mode }}" = "write" ]; then W=--write; else W=; fi
+          node tools/restore-nyc-public.js --old /tmp/nyc-jul29.js --opendata /tmp/nyc-opendata.json \
+            --asof "$ASOF" --overrides /tmp/overrides.json $W
+      - name: Commit
+        if: ${{ inputs.mode == 'write' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add nyc-public-locations.js
+          node tools/check-field-drops.js
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Restore NYC public restroom details lost in 623f0ebd12 (Jul 29 file + NYC Open Data $ASOF)"
+          git pull --rebase origin main
+          git push
