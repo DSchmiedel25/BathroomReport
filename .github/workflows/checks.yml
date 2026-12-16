@@ -33,6 +33,7 @@ on:
       - "tools/build-cafe-regions.js"
       - "tools/audit-ui.js"
       - "tools/check-field-drops.js"
+      - "tools/test-deeplinks.mjs"
       - "tests/**"
       - ".github/workflows/checks.yml"
 
@@ -164,3 +165,21 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Firestore rules tests (emulator)
         run: npx firebase emulators:exec --only firestore --project bathroomreport-rules-test 'npx jest tests/rules.test.js'
+
+  # /guide/ "Open in BathroomReport" links must open the place's card, closed or open (Dec 2026:
+  # a closed Dunkin' moved the map and showed no card). Real Chromium, reads only; Firebase and
+  # analytics are blocked inside the test. Playwright pinned here, not in package.json, so the
+  # rules job's npm ci stays as it is.
+  deeplinks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install Playwright (pinned)
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Guide deep links open their card
+        run: node tools/test-deeplinks.mjs

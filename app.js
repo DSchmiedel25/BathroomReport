@@ -673,8 +673,20 @@ function mapTopObstruction(){
 }
 
 
+/* The pin the app was just asked to open (a /guide/ or shared link, Bathroom Now's "View pin",
+ * a list row). It stays drawn whatever the filters say until its card closes. Without this, a
+ * place that is closed right now (hidden by default) was added, then taken off again by the
+ * filter pass the zoom kicks off, before its card could open: the map moved and no card showed
+ * (Dunkin' 339 Southern Blvd at 1 AM; the 24-hour Speedway next door was fine). */
+var _pinnedMarker = null;
+map.on('popupclose', (e) => {
+  if(!_pinnedMarker || (e.popup && e.popup._source !== _pinnedMarker)) return;
+  _pinnedMarker = null;
+  setTimeout(applyFilters, 0);   // let the normal filters have it back
+});
 function zoomToMarker(marker){
   if(!marker) return;
+  _pinnedMarker = marker;
 
   // The marker's chain may currently be hidden by the Places filter (e.g. Bathroom Now
   // or a search result pointing at a location outside the selected chains). Force it
@@ -688,6 +700,7 @@ function zoomToMarker(marker){
   // it's individually on the map. Using the map's own 'moveend' (one-shot) avoids the plugin's
   // zoomToShowLayer race that caused trouble before.
   const openWhenReady = () => {
+    if(!markerCluster.hasLayer(marker)) markerCluster.addLayer(marker);   // belt and braces, see _pinnedMarker
     marker.openPopup();
     positionSelectedMarker(marker, false);
   };
@@ -2076,6 +2089,27 @@ function accessibleBadgeHtml(locId){
     return `<div class="accessible-badge access-limited">♿ Limited step-free access — verified</div>`;
   }
   return '';
+}
+
+/* What nobody has confirmed yet, said plainly (Dec 2026). A blank used to read as "no" to some
+ * and "probably fine" to others. Unknown stays unknown: never yes, never no. A verified "not
+ * step-free" is a fact and says so. Hours unknown is already the hours line's job. */
+const ENTRY_KNOWN = new Set(['open', 'customers', 'key', 'code']);
+function factsUnknownHtml(locId){
+  const loc = locationsById[locId];
+  if(!loc) return '';
+  const out = [];
+  const summary = amenityCache[locId];
+  const stepFreeKnown = (summary && isConfirmedAccessible(summary)) || (loc.conf && loc.conf.accessible)
+    || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated' || isAccessLimited(loc);
+  if(!stepFreeKnown){
+    out.push(isConfirmedNotAccessible(loc)
+      ? '<span class="fact-known-no">♿ Not step-free — verified</span>'
+      : '<span>♿ Step-free access unverified</span>');
+  }
+  const lead = communityLeading(loc, 'access');
+  if(!(lead && ENTRY_KNOWN.has(lead[0]))) out.push('<span>🔑 Key requirement unknown</span>');
+  return out.length ? `<div class="fact-unknowns">${out.join('')}</div>` : '';
 }
 
 // Community data now comes from ONE aggregate-doc read per popup open (the Cloud Function
@@ -3921,8 +3955,7 @@ var BATHROOM_FACTS = [
         const long = { Open:'Walk right in', 'Buy first':'Customers only', Key:'Ask for key', Code:'Door code' };
         return { ...g, v: long[g.v] || g.v };
       }
-      // Store or OSM data that says customers only. Shown as listed data, not a confirmation.
-      if(accessState(loc) === 'customer') return { v:'Customers only', meta:'listed', tone:'' };
+      // Listed "customers only" is already the card's access badge; a second row said it twice.
       return null;
     } },
   { key:'changing', label:'Changing table', icon:'changing',
@@ -4047,7 +4080,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${seasonalLine}
     ${restroomDoubtLine}
     ${recencyLine}
-    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
+    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}${factsUnknownHtml(loc.id)}</div>
     <div class="popup-actions">
       <button class="btn btn-primary directions-btn" id="directions-btn-${loc.id}" data-lat="${loc.lat}" data-lng="${loc.lng}">${ico('compass','ico-lg')} Directions</button>
     </div>
@@ -4069,8 +4102,10 @@ function metroPopupHtml(loc, agg, myVote){
         <button type="button" class="report-cat-btn" data-reason="Not a real location">${ico('help')} Not a real location</button>
         <button type="button" class="report-cat-btn" data-reason="__other__">${ico('pencil')} Other</button>
       </div>
-      <div class="report-other-row" id="report-other-row-${loc.id}" style="display:none;">
-        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" />
+      <!-- Picking a category only selects it; Send files it (Dec 2026 — a stray tap used to send). -->
+      <div class="report-other-row report-detail" id="report-other-row-${loc.id}" style="display:none;">
+        <input type="text" class="tip-input report-hours-input" id="report-hours-${loc.id}" maxlength="80" placeholder="Correct hours (optional), e.g. Mon–Fri 6 AM–10 PM" aria-label="Correct hours, optional" style="display:none;" />
+        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" aria-label="Describe the problem" />
         <button class="btn btn-amber tip-submit" id="report-submit-${loc.id}">Send</button>
       </div>
       <div class="save-note" id="report-note-${loc.id}"></div>
@@ -4084,7 +4119,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${osmFeatureBlockHtml(loc)}` : `${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to rate this bathroom, add tips, report an issue, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -4100,7 +4135,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.81.3';
+const BUILD = 'v2.82.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4331,7 +4366,7 @@ function popupHtml(loc, agg, myVote){
     ${noStoreNoteHtml(loc)}
     ${accessBadge(loc)}
     ${hoursLine}
-    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}</div>
+    <div id="accessible-badge-${loc.id}">${accessibleBadgeHtml(loc.id)}${factsUnknownHtml(loc.id)}</div>
     ${bathroomFactsHtml(loc)}
     ${recencyLine}
     ${hoursReportHtml}
@@ -4359,8 +4394,10 @@ function popupHtml(loc, agg, myVote){
         <button type="button" class="report-cat-btn" data-reason="Not a real location">${ico('help')} Not a real location</button>
         <button type="button" class="report-cat-btn" data-reason="__other__">${ico('pencil')} Other</button>
       </div>
-      <div class="report-other-row" id="report-other-row-${loc.id}" style="display:none;">
-        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" />
+      <!-- Picking a category only selects it; Send files it (Dec 2026 — a stray tap used to send). -->
+      <div class="report-other-row report-detail" id="report-other-row-${loc.id}" style="display:none;">
+        <input type="text" class="tip-input report-hours-input" id="report-hours-${loc.id}" maxlength="80" placeholder="Correct hours (optional), e.g. Mon–Fri 6 AM–10 PM" aria-label="Correct hours, optional" style="display:none;" />
+        <input type="text" class="tip-input" id="report-input-${loc.id}" maxlength="80" placeholder="Briefly describe the problem" aria-label="Describe the problem" />
         <button class="btn btn-amber tip-submit" id="report-submit-${loc.id}">Send</button>
       </div>
       <div class="save-note" id="report-note-${loc.id}"></div>
@@ -4375,7 +4412,7 @@ function popupHtml(loc, agg, myVote){
 ` : `${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to rate this bathroom, add tips, report an issue, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -4489,7 +4526,9 @@ function openNav(app, lat, lng, locId){
     if(app === 'google') scheme = `google.navigation:q=${lat},${lng}${walking ? '&mode=w' : ''}`;
     else if(app === 'waze') scheme = `waze://?ll=${lat},${lng}&navigate=yes`;
   }
-  if(!scheme){ window.open(web, '_blank', 'noopener'); return; }
+  // Counted on both paths: the web-link path (desktop, iPhone Waze/Google not chosen, etc.) used
+  // to go uncounted, which undercounts directions per printed card.
+  if(!scheme){ try{ track('directions_open', { app, via:'web' }); }catch(e){} window.open(web, '_blank', 'noopener'); return; }
   try{ track('directions_open', { app, via:'app' }); }catch(e){}
   if(sure){ location.href = scheme; return; }
   // Fall back to the web link only if the app didn't take over the screen.
@@ -5054,29 +5093,48 @@ function attachReportHandler(loc){
     }
   };
 
-  // Category buttons: a tap sends immediately, except "Other" which reveals the free-text row.
+  /* Choosing a category only selects it; the Send button files it. A tap used to send at once,
+   * so a slip on "Permanently closed" filed a report nobody meant. "Wrong hours" also takes the
+   * right hours and a note, both optional; "Other" needs a few words. The extra text rides in the
+   * existing reason field (200 characters in the rules), so no rules or FlushPanel change. */
+  const hoursInput = document.getElementById('report-hours-' + loc.id);
+  let picked = null;
   const newCats = cats.cloneNode(true);
   cats.parentNode.replaceChild(newCats, cats);
   newCats.addEventListener('click', (e) => {
     const btn = e.target.closest('.report-cat-btn');
     if(!btn) return;
-    const reason = btn.dataset.reason;
-    if(reason === '__other__'){
-      if(otherRow){ otherRow.style.display = 'flex'; if(input) input.focus(); }
-      return;
+    picked = btn.dataset.reason;
+    newCats.querySelectorAll('.report-cat-btn').forEach(b => {
+      const on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    if(note){ note.style.color = ''; note.textContent = ''; }
+    if(!otherRow) return;
+    otherRow.style.display = 'flex';
+    const isHours = picked === 'Wrong hours', isOther = picked === '__other__';
+    if(hoursInput) hoursInput.style.display = isHours ? '' : 'none';
+    if(input){
+      input.placeholder = isOther ? 'Briefly describe the problem' : 'Add a note (optional)';
+      input.setAttribute('aria-label', isOther ? 'Describe the problem' : 'Note, optional');
     }
-    send(reason);
+    const first = isHours ? hoursInput : (isOther ? input : null);
+    if(first) first.focus();
   });
 
   if(submitBtn){
     const newSubmit = submitBtn.cloneNode(true);
     submitBtn.parentNode.replaceChild(newSubmit, submitBtn);
     newSubmit.addEventListener('click', async () => {
-      const reason = ((input && input.value) || '').trim().slice(0, 80);
-      if(!reason){ if(note){ note.style.color = '#c62828'; note.textContent = 'Briefly describe the problem first.'; } return; }
+      if(!picked) return;
+      const text = ((input && input.value) || '').trim().slice(0, 80);
+      const hrs = ((hoursInput && picked === 'Wrong hours' && hoursInput.value) || '').trim().slice(0, 80);
+      if(picked === '__other__' && !text){ if(note){ note.style.color = '#c62828'; note.textContent = 'Briefly describe the problem first.'; } return; }
+      const reason = (picked === '__other__' ? text
+        : [picked, hrs ? 'should be: ' + hrs : '', text ? 'note: ' + text : ''].filter(Boolean).join(' — ')).slice(0, 200);
       newSubmit.disabled = true; newSubmit.textContent = 'Sending…';
       await send(reason);
       if(input) input.value = '';
+      if(hoursInput) hoursInput.value = '';
       newSubmit.disabled = false; newSubmit.textContent = 'Send';
     });
   }
@@ -5242,7 +5300,7 @@ async function attachAmenityHandlers(loc){
   const osmB = document.querySelector(`.popup-inner[data-locid="${loc.id}"] .osm-bathroom-section`);
   if(osmB) osmB.classList.toggle('is-empty', !osmBathroomHasContent(loc));
   const badgeEl = document.getElementById('accessible-badge-' + loc.id);
-  if(badgeEl) badgeEl.innerHTML = accessibleBadgeHtml(loc.id);
+  if(badgeEl) badgeEl.innerHTML = accessibleBadgeHtml(loc.id) + factsUnknownHtml(loc.id);
 
   // Make sure THIS person's saved answers are loaded before we compute the visit's question list,
   // so we never re-ask something they've already answered (e.g. right after a page refresh, before
@@ -8138,8 +8196,8 @@ async function loadMyReports(){
     if(r.kind === 'place'){
       const when = r.when ? relativeTimeFromNow(r.when) : '';
       const lab = r.status === 'fixed' ? { text: 'Added — thank you', cls: 'mr-fixed' } : LABEL[r.status];
-      return `<div class="mr-row"><span class="mr-name"><b>${escapeHtml(r.name || 'A place you suggested')}</b>` +
-        `<small>${escapeHtml(['Suggested place', when].filter(Boolean).join(' · '))}</small></span>` +
+      return `<div class="mr-row"><span class="mr-name"><b>${escapeHtml(r.name || 'A place you added')}</b>` +
+        `<small>${escapeHtml(['Add a place', when].filter(Boolean).join(' · '))}</small></span>` +
         `<span class="mr-status ${lab.cls}">${lab.text}</span></div>`;
     }
     const loc = locationsById[r.locId];
@@ -8255,6 +8313,7 @@ function closeOnboarding(){
 if(localStorage.getItem('onboardingSeen') !== '1') openOnboarding();
 document.getElementById('onboardingInfoBtn')?.addEventListener('click', openOnboarding);
 document.getElementById('onboardingClose')?.addEventListener('click', closeOnboarding);
+document.getElementById('onboardingSearch')?.addEventListener('click', () => { closeOnboarding(); openGuestSearch('onboarding'); });
 
 document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   const btn = document.getElementById('onboardingLocate');
@@ -8288,6 +8347,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
         ? 'No problem \u2014 the map works without it. You can turn location on later in your browser settings.'
         : 'Could not get your location just now. The map still works; pan to where you are.';
       document.getElementById('onboardingClose')?.classList.add('is-gone');
+      track('guest_search_offer', { from:'location_denied' });
     },
     { enableHighAccuracy:true, timeout:10000, maximumAge:60000 }
   );
@@ -8311,10 +8371,14 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   // absent = a link someone shared directly.)
   const source = params.get('utm_source') || 'direct_share';
   const campaign = params.get('utm_campaign') || '';
-  const open = () => {
+  const open = (retry) => {
     const target = locationsById[targetId];
     const found = Boolean(target && markers[targetId]);
     if(found) zoomToMarker(markers[targetId]);
+    /* Never leave someone who tapped "Open in BathroomReport" looking at a map with no card and
+     * no word why. A cafe region that didn't download gets one retry; anything else is said. */
+    else if(!retry && isLazyCafeId(targetId) && pendingCafeCount() > 0) showHideToast('Still loading that place\u2026', () => ensureAllCafeRegions(15000).then(() => open(true)), 'Try again');
+    else showHideToast("Couldn\u2019t load that listing. It may have moved or closed \u2014 the map still works from here.");
     track('deeplink_open', {
       loc_id: targetId,
       chain: (target && target.n) || '',
@@ -8328,7 +8392,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   /* A Dunkin' or Starbucks link (about half the /guide/ pages) names a store whose region is not
    * downloaded yet, and the id alone doesn't say where it is. Fetch the coffee regions, then
    * open it — the same download every visit used to make, now only on this path. */
-  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(open);
+  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(() => open(false));
   else open();
 
   // Strip loc + any utm_* so the URL is shareable and refresh-safe. GA4 has already
@@ -8917,7 +8981,7 @@ function applyFilters(){
       const popupOpen = m.isPopupOpen && m.isPopupOpen();
       const notHidden = !isHiddenSpot(loc);   // "Hide this spot" — this person's own list
       const mustOk = passesMustHaves(loc);
-      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden && mustOk) || popupOpen){
+      if((openOk && restroomOk && accessOk && chainOk && zoomOk && notHidden && mustOk) || popupOpen || m === _pinnedMarker){
         if(!markerCluster.hasLayer(m)) markerCluster.addLayer(m);
       } else if(markerCluster.hasLayer(m)){
         markerCluster.removeLayer(m);
@@ -9299,7 +9363,7 @@ function chainKeyEmptyHtml(inView){
   const present = inView ? [...inView].filter(k => chainHasData(k)) : [];
   if(!present.length){
     // Genuinely nothing mapped nearby — here zooming out is the right advice.
-    return msg('No mapped places in this area yet — try zooming out, or tap 📍 We Missed One?');
+    return msg('No mapped places in this area yet — try zooming out, or ' + (isLoggedIn() ? 'tap Add a place.' : 'sign in to add a place.'));
   }
 
   const z = map.getZoom();
@@ -9311,7 +9375,7 @@ function chainKeyEmptyHtml(inView){
     return msg('🔍 Zoom in to see ' + zoomBlocked.join(' and ') + ' around here.');
   }
 
-  return msg('Nothing mapped at this zoom yet — try zooming out, or tap 📍 We Missed One?');
+  return msg('Nothing mapped at this zoom yet — try zooming out, or ' + (isLoggedIn() ? 'tap Add a place.' : 'sign in to add a place.'));
 }
 
 // Fade + half-cut row only when the in-area list actually overflows — an affordance that lies
@@ -10061,13 +10125,18 @@ async function buildListView(){
   // Nearest-first, so it needs the user's location. Reuse a recent fix, else request one.
   if(!currentListPosition){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
+    /* A searched city or ZIP stands in for GPS (the guest search; also signed-in search):
+     * nearest-first from there, without asking for location again. */
+    else if(addressSearchOverridePos) currentListPosition = { lat: addressSearchOverridePos.lat, lng: addressSearchOverridePos.lng, ts: Date.now(), searched: addressSearchOverridePos.label };
     else currentListPosition = await getVerifiedPosition();
   }
   /* The location lookup can take seconds. If the person switched to Saved or Trip meanwhile,
    * writing the Closest list now would replace that tab's content (it wiped the Trip form). */
   if(_listTab !== 'near') return;
   if(!currentListPosition){
-    container.innerHTML = '<div style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.</div>';
+    container.innerHTML = '<div class="list-no-loc" style="padding:22px 18px;color:var(--muted);text-align:center;line-height:1.5;">📍 Turn on location to see the bathrooms closest to you.'
+      + '<button type="button" class="btn btn-secondary list-search-btn" id="listSearchInstead" style="display:block;margin:12px auto 0;">Search city or ZIP instead</button></div>';
+    document.getElementById('listSearchInstead')?.addEventListener('click', () => { closeListPanel(); openGuestSearch('list'); });
     return;
   }
   setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
@@ -10087,7 +10156,8 @@ async function buildListView(){
 
   const header = document.getElementById('listViewHeader').querySelector('span');
   if(!range){
-    header.textContent = 'Closest bathrooms';
+    // Say where the distances are measured from when it isn't the person's own location.
+    header.textContent = currentListPosition.searched ? `Closest to ${currentListPosition.searched}` : 'Closest bathrooms';
   }else{
     const more = sorted.length > nearest.length && sorted[nearest.length] && sorted[nearest.length].dist <= range;
     header.textContent = `Within ${range} mi` + (nearest.length ? ` \u00b7 ${nearest.length}${more ? '+' : ''}` : '');
@@ -10192,7 +10262,7 @@ function applyAuthVisibility(){
   if(searchBtn) searchBtn.classList.toggle('is-gone', !loggedIn);
   // By id, not the addressSearchForm const: this can run before that const is initialised.
   const sForm = document.getElementById('addressSearchForm');
-  if(!loggedIn && sForm && sForm.classList.contains('open')) setTimeout(() => setAddressSearchOpen(false), 0);
+  if(!loggedIn && sForm && sForm.classList.contains('open') && !document.body.classList.contains('guest-search')) setTimeout(() => setAddressSearchOpen(false), 0);
   const tripDesc = document.querySelector('#planTripRow .ss-desc');
   if(tripDesc) tripDesc.textContent = loggedIn ? 'Bathrooms along your route, spaced out' : 'Sign in to plan a trip';
   /* The Filter pill stays visible signed out now: Wheelchair and Changing table work for
@@ -11617,11 +11687,22 @@ function setSearchMode(mode){
 document.getElementById('searchModes')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-smode]');
   if(!b) return;
+  if(b.dataset.smode === 'trip' && !isLoggedIn()) return;   // trip planning stays signed-in
   setSearchMode(b.dataset.smode);
   addressSearchInput.focus();
 });
+/* Search a city or ZIP without GPS or an account. Signed out the magnifier is hidden (search is
+ * a signed-in feature), so this opens the same box on purpose from the location prompt or the
+ * empty Closest list. Guests get "Find a place" only — no trip switch, trip planning stays
+ * sign-in. The ✕ shows while it is open so the box can be closed. */
+function openGuestSearch(from){
+  if(!isLoggedIn()) document.body.classList.add('guest-search');
+  track('guest_search_open', { from: from || 'other' });
+  setAddressSearchOpen(true);
+}
 function setAddressSearchOpen(open, keepMode){
   if(open && !keepMode) setSearchMode('place');
+  if(!open) document.body.classList.remove('guest-search');
   if(open) setChainKeyOpen(false);
   addressSearchForm.classList.toggle('open', open);
   addressSearchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -11664,6 +11745,7 @@ addressSearchForm.addEventListener('submit', async (e)=>{
 
   /* Plan a trip: route from here to there, then straight back to the map with the route drawn
    * and the trip bar showing. The search stays open (with the reason) only if something failed. */
+  if(_searchMode === 'trip' && !isLoggedIn()){ setSearchMode('place'); }
   if(_searchMode === 'trip'){
     addressSearchSubmit.disabled = true;
     addressSearchInput.blur();
@@ -11688,7 +11770,8 @@ addressSearchForm.addEventListener('submit', async (e)=>{
   setAddressSearchStatus('Searching…', false);
 
   try{
-    const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query);
+    // US only: a bare "12306" or "Albany" should not land in another country.
+    const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&addressdetails=0&q='+encodeURIComponent(query);
     const res = await fetch(url, addressSearchAbort ? {signal:addressSearchAbort.signal} : {});
     if(!res.ok) throw new Error('bad_status');
     const results = await res.json();
@@ -11713,13 +11796,17 @@ addressSearchForm.addEventListener('submit', async (e)=>{
       }),
       zIndexOffset:900
     }).addTo(map);
-    map.setView([lat,lng],16,{animate:true});
+    // A city or ZIP gets a wider view than a street address, so the pins around it show.
+    const wide = /^(city|town|village|hamlet|postcode|county|state|municipality|suburb|borough|administrative)$/.test(results[0].addresstype || results[0].type || '') || /^\d{5}(-\d{4})?$/.test(query);
+    map.setView([lat,lng], wide ? 13 : 16, {animate:true});
     // Bathroom Now searches from here instead of the device's GPS, until a real GPS fix
     // (Where Am I?) or another address search replaces it. The resolved place name reads better
     // in the result card than the raw query ("123 Main St" instead of whatever the person typed).
     const shortLabel = ((results[0].display_name || query).split(',')[0] || query).trim() || query;
     addressSearchOverridePos = {lat, lng, label: shortLabel};
-    track('address_search',{outcome:'found'});
+    // The Closest list follows the searched place (it fell back to "turn on location" before).
+    if(!lastKnownPos || (Date.now() - lastKnownPos.ts) > 5*60*1000) currentListPosition = { lat, lng, ts: Date.now(), searched: shortLabel };
+    track('address_search',{outcome:'found', guest: !isLoggedIn()});
     // Close the search back down to the icon — the point of collapsing it was to get the map
     // clear again once someone's done with it, and "done" here means it found something.
     setAddressSearchOpen(false);

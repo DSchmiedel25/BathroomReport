@@ -311,6 +311,9 @@
     <p class="ob-sub" id="onboardingSub">Turn on location and the map opens where you are, with the closest open bathroom one tap away.</p>
 
     <button type="button" class="ob-go" id="onboardingLocate">Use my location</button>
+    <!-- No GPS needed: look up a city or ZIP and see what is near it. Works signed out
+         (app.js openGuestSearch); trip planning stays a signed-in feature. -->
+    <button type="button" class="ob-skip ob-search" id="onboardingSearch">Search city or ZIP instead</button>
     <!-- Never a dead end. Someone who declines, or whose browser refuses, still gets the map —
          they just have to pan to it themselves. -->
     <button type="button" class="ob-skip" id="onboardingClose">Not now &mdash; just show the map</button>
@@ -739,7 +742,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.81.3">v2.81.3 · 2026-12-16</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.82.0">v2.82.0 · 2026-12-16</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -894,7 +897,7 @@ This is tracked on this device only. Log in to sync it across devices.
 <section><h3><span class="tag-verb">FIND</span></h3><p>Open the map, tap Bathroom Now for the closest option, or use the key to see which places are around you. Hours show when we have them. A spot with unknown hours still appears, and we never mark a place closed on a guess. <b>No account needed</b> for any of this.</p></section>
 <section><h3>Going somewhere with no service?</h3><p>The map remembers wherever you&rsquo;ve already looked. <b>Before you leave, pan and zoom around the area you&rsquo;re heading to</b> &mdash; the map squares and the pins you load get stored on your device, and they&rsquo;ll still be there with no signal at all. Rate, tip and answer questions as normal while you&rsquo;re out; anything you write is saved on your phone and uploads by itself the moment you get service back. Nothing is lost and there&rsquo;s nothing to press.</p></section>
 <section><h3><span class="tag-verb">RATE</span></h3><p>Ratings come from people who’ve actually been there, because you can only rate <b>when you’re on-site</b>. They cover the bathroom itself, so you know what to expect before you go. Something broken? Flag it right from the pin.</p></section>
-<section><h3><span class="tag-verb">SHARE</span></h3><p>Get directions, share a spot with a friend, leave a tip (“need a key,” “buzzer required”), or report wrong info, all from a pin. Signed out, directions open in your device’s default maps app. Spotted a place we don’t have? Send it in with We Missed One?</p></section>
+<section><h3><span class="tag-verb">SHARE</span></h3><p>Get directions, share a spot with a friend, leave a tip (“need a key,” “buzzer required”), or report wrong info, all from a pin. Signed out, directions open in your device’s default maps app. Spotted a place we don’t have? Sign in and tap <b>Add a place</b>, and we’ll check it before it goes on the map.</p></section>
 <section><h3><span class="tag-verb">IMPROVE</span></h3><p>Confirm a store’s hours, answer quick amenity questions, and build your Passport as you go. Every location is reviewed before it goes on the map, and whole data sources get rejected. One national chain claimed restrooms at 16,000 sites with no evidence behind it, so none of them are here. Nothing is <b>bulk-imported unchecked</b>, and your reports are how it keeps getting better.</p></section>
 <!-- Symbol key. The icons are drawn rather than emoji now, so the shapes carry no built-in
      meaning the way ♿ or ⛽ did — a legend is what makes replacing them safe. Built from the same
@@ -938,8 +941,8 @@ This is tracked on this device only. Log in to sync it across devices.
 <section class="hiw-faq"><h3>FAQ</h3>
 <p><b>Do I need an account?</b> No. The map, directions, and Bathroom Now all work signed out. An account adds rating, tips, and Passport, plus place filtering and a saved directions-app preference.</p>
 <p><b>Why can’t I rate this bathroom?</b> You need to be on-site (within about a third of a mile), so ratings come from real visits.</p>
-<p><b>The hours are wrong, or it’s closed.</b> Report it from the pin and we’ll review it.</p>
-<p><b>I don’t see a store I know is there.</b> We add locations by hand, so send it in and we’ll add it.</p>
+<p><b>The hours are wrong, or it’s closed.</b> Reporting needs an account: sign in, tap the pin, then <b>Report</b> &rarr; <b>Wrong hours</b>. Add the right hours or a note if you like, then tap <b>Send</b>. Not signed in? Email the details to <a href="mailto:dave@bathroomreport.app">dave@bathroomreport.app</a>.</p>
+<p><b>I don’t see a store I know is there.</b> Sign in and tap <b>Add a place</b> on the map, and we’ll check it and add it. Not signed in? Email it to <a href="mailto:dave@bathroomreport.app">dave@bathroomreport.app</a>.</p>
 <p><b>Is this affiliated with these businesses?</b> No. It’s an independent, community-created project.</p></section>
 <p class="hiw-updated">Location data last updated: August 2, 2026</p>
 </div>

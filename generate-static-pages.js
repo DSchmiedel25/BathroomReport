@@ -185,6 +185,16 @@ function normalize(raw) {
     outOfOrder: Boolean(raw.outOfOrder),
     name: raw.n || "",                               // rest areas: their own name ("Cactus City Eastbound Rest Area")
     hrsRaw: raw.hrs || (raw.hours && typeof raw.hours === "object" ? "perday" : ""),
+    // For the "What we know" block: the structured hours and the facts with where they came from.
+    hrsCode: raw.hrs == null ? "" : String(raw.hrs),
+    perDay: raw.hours && typeof raw.hours === "object" && !Array.isArray(raw.hours) ? raw.hours : null,
+    seasonal: Boolean(raw.seasonal),
+    stepFree: (raw.conf && raw.conf.accessible) ? "community"
+      : ((raw.osm && raw.osm.accessible) || raw.wheelchair === "yes" || raw.wheelchair === "designated") ? "yes"
+      : ((raw.osm && raw.osm.accessibleLimited) || raw.wheelchair === "limited") ? "limited"
+      : ((raw.osm && raw.osm.accessibleNo) || raw.wheelchair === "no") ? "no" : "",
+    dataSource: meta.dataSource || "",
+    lastVerified: meta.lastVerified || "",
     updated: raw.lastUpdated || raw.updated || meta.updated || null,
   };
 }
@@ -347,6 +357,10 @@ padding:5px 13px;font-size:.86rem;font-weight:600}
 .cta{display:inline-block;background:var(--sign);color:#fff;font-weight:700;padding:13px 22px;border-radius:12px;margin:26px 0 8px}
 .cta:hover{background:var(--sign-dark);text-decoration:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px}
+.facts-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.facts-list li{line-height:1.4}.facts-list b{display:inline-block;min-width:6.5em;color:var(--sign-dark)}
+.facts-list li.unknown{color:var(--muted)}
+.facts-note{color:var(--muted);font-size:.85rem;margin:12px 0 0}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;list-style:none}
 .grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);font-weight:600}
@@ -540,6 +554,66 @@ function buildChainScores(locations) {
 }
 const chainScoreFor = (loc) => (CHAIN_SCORES && CHAIN_SCORES[chainSlug(loc)]) || null;
 
+/* "What we know" on each page: hours, step-free access and whether a key is needed, each stated
+ * as known (with where it came from) or plainly as unknown. Unknown is never shown as yes or no. */
+const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_NAME = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+function clock12(hhmm) {
+  const h = parseInt(hhmm.slice(0, 2), 10), m = hhmm.slice(2, 4);
+  if (h === 24 || h === 0) return `12:${m} AM`;
+  return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+}
+function spanText(v) {
+  if (v === "24") return "Open 24 hours";
+  if (v === "closed") return "Closed";
+  const m = /^(\d{4})-(\d{4})$/.exec(String(v || ""));
+  return m ? `${clock12(m[1])} – ${clock12(m[2])}` : "";
+}
+function hoursKnownText(loc) {
+  if (loc.perDay) {
+    const parts = [];
+    let i = 0;
+    while (i < 7) {
+      const v = loc.perDay[DAY_ORDER[i]];
+      let j = i;
+      while (j + 1 < 7 && loc.perDay[DAY_ORDER[j + 1]] === v) j++;
+      const t = v == null ? "unknown" : (spanText(v) || "");
+      if (!t) return "";   // a value we can't read: say unknown rather than half a week
+      parts.push(`${DAY_NAME[DAY_ORDER[i]]}${j > i ? "–" + DAY_NAME[DAY_ORDER[j]] : ""} ${t}`);
+      i = j + 1;
+    }
+    return parts.length === 1 ? parts[0].replace(/^Mon–Sun /, "Every day: ") : parts.join("; ");
+  }
+  if (loc.hrsCode === "24") return "Open 24 hours";
+  if (/^\d{4}-\d{4}$/.test(loc.hrsCode)) return `Every day: ${spanText(loc.hrsCode)}`;
+  if (loc.hrsCode === "solar") return "Sunrise to sunset";
+  return "";
+}
+const SOURCE_NAME = { alltheplaces: "the chain's store listings", openstreetmap_overpass: "OpenStreetMap", nyc_opendata: "NYC Open Data" };
+function factDate(d) {
+  const t = Date.parse(d);
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+}
+function knownFactsHtml(loc) {
+  const rows = [];
+  const hrs = hoursKnownText(loc);
+  rows.push(hrs
+    ? `<li><b>Hours</b> ${esc(hrs)}${loc.seasonal ? " · seasonal, may be closed in winter" : ""}</li>`
+    : `<li class="unknown"><b>Hours</b> Hours unknown${loc.seasonal ? " · seasonal" : ""}</li>`);
+  const sf = { community: "Wheelchair accessible — confirmed by visitors", reported: "Wheelchair accessible — reported by visitors",
+    yes: "Wheelchair accessible — per OpenStreetMap", limited: "Limited step-free access — per OpenStreetMap",
+    no: "Not step-free — per OpenStreetMap" }[loc.stepFree];
+  rows.push(sf ? `<li><b>Access</b> ${esc(sf)}</li>` : `<li class="unknown"><b>Access</b> Step-free access unverified</li>`);
+  rows.push(loc.entryReported
+    ? `<li><b>Getting in</b> ${esc(PIN_FACT_CHIPS.access[loc.entryReported])} — reported by visitors</li>`
+    : `<li class="unknown"><b>Getting in</b> Key requirement unknown</li>`);
+  const when = factDate(loc.lastVerified);
+  const src = SOURCE_NAME[loc.dataSource] || "";
+  const note = src && when ? `Store details from ${src}, checked ${when}.` : when ? `Store details checked ${when}.` : "";
+  return `<div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list">${rows.join("")}</ul>` +
+    `${note ? `<p class="facts-note">${esc(note)} Unknown means nobody has confirmed it yet, not yes or no.</p>` : `<p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p>`}</div>`;
+}
+
 function locationPage(loc) {
   const url = locUrl(loc);
   const addr = fullAddress(loc);
@@ -569,6 +643,7 @@ function locationPage(loc) {
 </div>
 ${loc.outOfOrder ? `<div class="ooo">⚠ Recently reported out of order</div>` : ""}
 ${loc.noRestroomReported ? `<div class="ooo">Visitors report there may be no public restroom here — check the live map.</div>` : ""}
+${knownFactsHtml(loc)}
 ${loc.amenities.length ? `<div class="card"><p class="eyebrow" style="margin-top:0">Amenities reported here</p>
   <ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
 <a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Open in ${esc(CONFIG.siteName)} →</a>
@@ -913,6 +988,8 @@ function mergePins(loc, pins) {
       if (Array.isArray(lead) && map[lead[0]]) chips.push(map[lead[0]]);
     }
     if (p.f.hasRestroom && p.f.hasRestroom[0] === "no") out.noRestroomReported = true;
+    if (Array.isArray(p.f.access) && PIN_FACT_CHIPS.access[p.f.access[0]]) out.entryReported = p.f.access[0];
+    if (Array.isArray(p.f.accessible) && p.f.accessible[0] === "yes" && !out.stepFree) out.stepFree = "reported";
     out.amenities = [...new Set([...(out.amenities || []), ...chips])];
   }
   return out;

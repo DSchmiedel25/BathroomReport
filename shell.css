@@ -1942,3 +1942,19 @@ body:not(.logged-in) #appShell #statPillRow, body:not(.logged-in) #statPillRow{ 
 .why-signin ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
 .why-signin li{ font-size:13.5px; line-height:1.35; padding-left:22px; position:relative; }
 .why-signin li::before{ content:"\2713"; position:absolute; left:2px; top:0; color:#2ea1aa; font-weight:800; }
+
+/* Guest city/ZIP search (app.js openGuestSearch): the ✕ shows while the box is open, and the
+   Find a place / Plan a trip switch stays hidden — trip planning is signed-in. */
+body.guest-search header #addressSearchToggle.is-gone,
+body.guest-search #addressSearchToggle.is-gone{ display:grid !important; }
+body.guest-search #searchModes{ display:none !important; }
+#onboardingSearch{ margin-top:4px; }
+
+/* Unknowns on restroom cards (app.js factsUnknownHtml): muted, plainly worded, never a badge. */
+.fact-unknowns{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.fact-unknowns .fact-known-no{ color:var(--shell-ink, inherit); font-weight:700; }
+
+/* Report categories select, then Send (app.js attachReportHandler). */
+.report-cat-btn.on{ border-color:#c62828; background:rgba(198,40,40,.08); color:#c62828; font-weight:800; }
+.report-detail{ flex-wrap:wrap; gap:8px; }
+.report-detail .report-hours-input{ flex:1 1 100%; }
