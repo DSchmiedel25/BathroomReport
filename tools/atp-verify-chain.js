@@ -37,6 +37,7 @@ const nearest = (lat, lng) => {
   return best;
 };
 
+if(!off.length){ console.error('The official list is empty — nothing to compare against.'); process.exit(1); }
 const lines = fs.readFileSync(ourFile, 'utf8').split('\n');
 const today = new Date().toISOString().slice(0, 10);
 let pins = 0, matched = 0, flagged = 0, cleared = 0;

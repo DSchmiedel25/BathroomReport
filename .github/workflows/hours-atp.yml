@@ -95,9 +95,16 @@ jobs:
           for pair in ${{ inputs.pairs }}; do
             IFS=: read -r spider file <<< "$pair"
             echo "::group::$spider -> $file"
-            if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
-              echo "no output for $spider in this run"; echo "::endgroup::"; continue
-            fi
+            # A spider can fail in a given weekly run; fall back through recent runs rather than
+            # comparing against an empty list (the tool also refuses to write in that case).
+            got=
+            for rid in ${{ steps.run.outputs.run_id }} $(curl -fsSL https://data.alltheplaces.xyz/runs/history.json 2>/dev/null \
+                | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const h=JSON.parse(s);console.log((Array.isArray(h)?h:h.runs||[]).map(r=>r.run_id).filter(Boolean).reverse().slice(0,8).join(' '))}catch(e){}})"); do
+              if curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/$rid/output/$spider.geojson" -o "atp/$spider.geojson" \
+                 && [ "$(wc -c < "atp/$spider.geojson")" -gt 1000 ]; then got=$rid; break; fi
+            done
+            if [ -z "$got" ]; then echo "no output for $spider in recent runs"; echo "::endgroup::"; continue; fi
+            echo "using ATP run $got"
             if [ "${{ inputs.mode }}" = "verify-write" ]; then node tools/atp-verify-chain.js "atp/$spider.geojson" "$file" --write
             else node tools/atp-verify-chain.js "atp/$spider.geojson" "$file"; fi
             echo "::endgroup::"
