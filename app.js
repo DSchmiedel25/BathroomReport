@@ -3996,17 +3996,34 @@ function metroPopupHtml(loc, agg, myVote){
   const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
   const chain = chainFor(loc);
   const raw = (loc.metroInfo && loc.metroInfo.hoursRaw) || '';
-  const hoursLine = ((isSolarToday(loc) || loc.hrs === 'season') && formatHrsDisplay(loc))
-    ? `<div class="hours-line">${ico('clock')} ${escapeHtml(formatHrsDisplay(loc))}</div>`
-    : raw
-    ? `<div class="hours-line">${ico('clock')} ${escapeHtml(raw)}</div>`
-    : `<div class="hours-line">${ico('clock')} Hours unknown — know them? Report hours below.</div>`;
+  /* Hours read the way the store card reads them: the open status leads, then today's hours.
+   * This used to print OpenStreetMap's own text ("Mo-Su 08:00-16:00") with no status, and said
+   * "Hours unknown" for restrooms whose hours an admin had set, because it only looked at the raw
+   * tag. formatHrsDisplay covers baked, admin-set, solar and seasonal hours alike. Raw text that
+   * could not be read is still shown, labelled for what it is; nothing is guessed from it. */
+  const shown = formatHrsDisplay(loc);
+  let hoursLine;
+  if(shown){
+    const openStatus = isLocationOpenNow(loc);
+    const cls = openStatus === true ? 'status-open' : openStatus === false ? 'status-shut' : 'status-maybe';
+    const word = openStatus === true ? 'Open now' : openStatus === false ? 'Closed now' : 'Hours listed';
+    const prefix = (hasPerDayHours(loc) && shown !== 'Open 24 hours') ? 'Today ' : '';
+    hoursLine = `<div class="status-line ${cls}">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-word">${word}</span>
+      <span class="status-hours">${prefix}${escapeHtml(shown)}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : hoursSourceHtml(loc)}</span>
+    </div>`;
+  } else if(raw){
+    hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown · listed as &ldquo;${escapeHtml(raw)}&rdquo;</div>`;
+  } else {
+    hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown${isLoggedIn() ? ' — Know them? Report hours below.' : ''}</div>`;
+  }
   /* The same community hours flow the pit-stop popup has, not the old "tap Report below"
    * detour into the problem-report form. Hours sent that way arrived as free text in a
    * moderation queue; this path feeds the hourReports pipeline, where two travelers agreeing
    * makes it official with no admin in the loop. The handler already attaches by element id
    * for every popup, so sharing the markup is the entire change. */
-  const hoursReport = hoursReportBlockHtml(loc, raw);
+  const hoursReport = hoursReportBlockHtml(loc, shown || raw);
   const recency = agg ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
   const seasonalLine = seasonalNoteHtml(loc);
@@ -4289,7 +4306,7 @@ function popupHtml(loc, agg, myVote){
     hoursLine = `<div class="status-line status-maybe">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">Hours unknown</span>
-      <span class="status-hours">Know them? Report hours below.</span>
+      ${isLoggedIn() ? '<span class="status-hours">Know them? Report hours below.</span>' : ''}
     </div>`;
   }
   const recency = relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated);
@@ -10106,7 +10123,7 @@ function listRowHtml(loc, dist){
      * there would be a worse answer than the one this change removes. */
     const status = (open===true ? '🟢 Open'
       : open===false ? '🔴 Closed'
-      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unavailable'))
+      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unknown'))
       + (open !== null && hoursAssumed(loc) ? ' (unconfirmed)' : '');
     /* The chain, which the list never showed.
      *
@@ -11419,7 +11436,12 @@ function bathroomNowCard(result,fallback=false){
   // "Last rated" shows only when the aggregate actually carries a timestamp — no field, no line (never fabricated).
   const ratedWhen = agg.bathroomCount>0 ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
   const lastRatedNote = ratedWhen ? ` · rated ${ratedWhen}` : '';
-  const hoursMissingNote=open===null?'<br><small>No hours listed for this store — tap "View pin" then 🚩 to send them in.</small>':'';
+  /* open === null is either "no hours" or "hours, but too far away for this clock to judge"
+   * (OPEN_NOW_CONFIDENT_MILES). Only the first gets the note; the second shows its hours, the
+   * same way the list row does. */
+  const nowHours = todayHrsString(result.loc) ? formatHrsDisplay(result.loc) : null;
+  const openLine = open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown');
+  const hoursMissingNote=(open===null && !nowHours)?'<br><small>No hours listed for this place — tap "Details" to see more.</small>':'';
   // If we had to fall back to a spot whose access isn't recorded, say so up front rather than
   // letting someone discover it at the door.
   // (Bathroom Now never offers a confirmed-no location, so only the doubted state needs saying.)
@@ -11447,7 +11469,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}${chainBadge}<b>${escapeHtml(result.loc.n)}</b><br>${distance}${duration}<br>${open===true?'🟢 Open now':open===false?'🔴 Closed now':'⚪ Hours unavailable'}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}${chainBadge}<b>${escapeHtml(result.loc.n)}</b><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 // For Bathroom Now: drop any of the top-4 nearest candidates that are in the HARD out-of-order
 // phase, in a SINGLE batched query (Firestore `in` takes up to 10 ids, so 4 = one read cost).
