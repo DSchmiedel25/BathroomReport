@@ -4081,7 +4081,7 @@ function metroPopupHtml(loc, agg, myVote){
     ${(loc.metroInfo && loc.metroInfo.disposal) ? `<div class="hours-line">${ico('restroom')} Basic facilities (portable / chemical unit)</div>` : ''}
     ${hoursLine}
     ${hoursReport}
-    ${stillRightHtml(loc, raw)}
+    ${justHereHtml(loc, raw)}
     ${seasonalLine}
     ${restroomDoubtLine}
     ${recencyLine}
@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.83.3';
+const BUILD = 'v2.83.4';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4250,6 +4250,68 @@ function markStillRightAsked(id){
 function hoursAlreadyReported(id){
   try{ return new Set(JSON.parse(localStorage.getItem('br_hours_reported') || '[]')).has(id); }catch(e){ return false; }
 }
+/* "You were just here" — one question on the place's own card, only when the app saw the person
+ * at this place in the last 3 hours (a recorded stop) and they're signed in. This replaces the
+ * "Did you get in?" pop-up that appeared on coming back to the app (removed Dec 17). How they got
+ * in comes first; the hours question waits until that's answered or dismissed. */
+function justHereHtml(loc, hoursText){
+  return gotInHtml(loc) || stillRightHtml(loc, hoursText);
+}
+function gotInHtml(loc){
+  if(!isLoggedIn()) return '';
+  const id = String(loc.id);
+  if(!recentStopFor(id, VISIT_CHECK_MAX_MS) || visitCheckAskedToday(id)) return '';
+  const mine = myVoteCache[id] && myVoteCache[id].amenities && myVoteCache[id].amenities.access;
+  if(mine && mine !== 'unknown') return '';
+  return `<div class="still-right got-in" data-gi-loc="${escapeHtml(id)}">
+      <div class="sr-q">${ico('door')} You were just here &mdash; how did you get in?</div>
+      <div class="gi-grid">
+        <button type="button" data-gi="open">Walked right in</button>
+        <button type="button" data-gi="customers">Bought something first</button>
+        <button type="button" data-gi="key">Needed a key</button>
+        <button type="button" data-gi="code">Door code</button>
+        <button type="button" data-gi="closed">It was closed</button>
+        <button type="button" data-gi="ooo">Out of order</button>
+      </div>
+      <button type="button" class="gi-skip" data-gi="skip">I didn&rsquo;t go</button>
+      <div class="sr-note" aria-live="polite"></div>
+    </div>`;
+}
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest && e.target.closest('.got-in [data-gi]');
+  if(!btn) return;
+  const box = btn.closest('.got-in');
+  const loc = locationsById[box.dataset.giLoc];
+  const note = box.querySelector('.sr-note');
+  if(!loc) return;
+  const what = btn.dataset.gi;
+  markVisitCheckAsked(loc.id);                     // answered or dismissed: not asked again today
+  if(what === 'skip'){ track('got_in', { action:'skip' }); box.remove(); return; }
+  const btns = [...box.querySelectorAll('button[data-gi]')];
+  btns.forEach(b => b.disabled = true);
+  note.classList.remove('err'); note.textContent = nearbyWaitNote();
+  const v = await verifyNearby(loc, { allowAdmin: true, recentStopMs: VISIT_CHECK_MAX_MS });
+  if(!v.ok){
+    note.classList.add('err');
+    note.textContent = "Couldn't confirm you were here, so this wasn't saved.";
+    btns.forEach(b => b.disabled = false);
+    track('got_in', { action: what, outcome:'too_far' });
+    return;
+  }
+  let ok = true;
+  try{
+    if(['open','customers','key','code'].includes(what)) ok = await recordAccessAnswer(loc, what);
+    else if(what === 'ooo'){ await reportOutOfOrder(loc); try{ await loadOoo(loc.id); }catch(_){} }
+    else if(what === 'closed'){ const r = await logReport(loc, 'Wrong hours'); ok = r === true || r === 'duplicate'; }
+  }catch(err){ ok = false; }
+  track('got_in', { action: what, outcome: ok ? 'saved' : 'failed' });
+  if(!ok){ note.classList.add('err'); note.textContent = 'Could not save — try again.'; btns.forEach(b => b.disabled = false); return; }
+  box.querySelector('.gi-grid')?.remove(); box.querySelector('.gi-skip')?.remove();
+  note.textContent = what === 'open' ? 'Thanks — marked as walk right in.'
+    : what === 'ooo' ? 'Thanks — others will be warned.'
+    : what === 'closed' ? 'Thanks — the hours will get a second look.'
+    : 'Thanks — saved.';
+});
 function stillRightHtml(loc, hoursText){
   if(!isLoggedIn()) return '';
   const id = String(loc.id);
@@ -4375,7 +4437,7 @@ function popupHtml(loc, agg, myVote){
     ${bathroomFactsHtml(loc)}
     ${recencyLine}
     ${hoursReportHtml}
-    ${stillRightHtml(loc, hoursText)}
+    ${justHereHtml(loc, hoursText)}
     ${isMapAdmin() ? adminAmenityPanelHtml(loc) : ''}
     <div class="popup-actions">
       <button class="btn btn-primary directions-btn" id="directions-btn-${loc.id}" data-lat="${loc.lat}" data-lng="${loc.lng}">${ico('compass','ico-lg')} Directions</button>

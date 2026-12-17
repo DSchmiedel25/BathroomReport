@@ -1967,3 +1967,10 @@ body.guest-search #searchModes{ display:none !important; }
 /* Guest sign-up ask (app.js JOIN ASK): the green button is a <button>, so it needs the width and border reset. */
 #joinAsk .sa-go{ width:100%; border:0; cursor:pointer; font-family:inherit; }
 @media (prefers-reduced-motion: reduce){ #joinAsk, #joinAsk.show{ transition:none; } }
+
+/* "You were just here — how did you get in?" on the place card (app.js gotInHtml). */
+.got-in .gi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+.got-in .gi-grid button{ min-height:44px; padding:8px; border-radius:10px; border:1px solid var(--popup-border, rgba(127,127,127,.35)); background:var(--popup-bg, #fff); color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.got-in .gi-grid button:disabled{ opacity:.55; }
+.got-in .gi-skip{ display:block; width:100%; margin-top:4px; padding:8px; border:0; background:none; color:var(--popup-muted, #666); font:inherit; font-size:12.5px; cursor:pointer; }
+.got-in .sr-note.err{ color:#c62828; }
