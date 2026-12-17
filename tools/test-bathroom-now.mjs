@@ -10,6 +10,8 @@
  *   - all 10 of the first batch flagged: the second batch is checked and used
  *   - the closest 30 all flagged: the card says so and shows the next place
  *   - the lookup throws / never answers: still an answer, with a "couldn't check" note
+ *   - restroom access checked in person (pilot-access.js) wins within 0.3 mi, not beyond; a stop
+ *     checked as having no public restroom is skipped; assumed hours read "Store likely open"
  * Routing and night mode are stubbed off so the order is straight-line distance.
  *
  *   node tools/test-bathroom-now.mjs   (same env vars as test-deeplinks.mjs)
@@ -123,6 +125,33 @@ check(/Couldn.t check for out-of-order reports/.test(rt.card), 'and says it coul
 const t0 = Date.now();
 const rh = await run('hang');
 check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 6000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
+
+console.log('bathroom now: checked restroom access');
+const pv = await page.evaluate(async () => {
+  window.oooHardIds = async () => new Set();
+  const u = { lat: 42.8142, lng: -73.9396 };   // downtown Schenectady
+  await runBathroomNowFor(u); const plain = window.__picked;
+  const top = locationsById[plain];
+  // The next-closest pilot candidate within 0.3 mi of the plain answer, and one well beyond it.
+  const d = l => milesBetween(u.lat, u.lng, l.lat, l.lng);
+  const others = seedLocations.filter(l => l.id !== plain && isLocationOpenNow(l) !== false && accessState(l) !== 'unknown').sort((a, b) => d(a) - d(b));
+  const near = others.find(l => d(l) - d(top) <= 0.25);
+  const far = others.find(l => d(l) - d(top) > 0.6 && d(l) - d(top) < 3);
+  PILOT_ACCESS.checked = { [near.id]: { state: 'customers', date: '2026-12-18' } };
+  await runBathroomNowFor(u); const withNear = window.__picked; const card = document.getElementById('nearestInfo').textContent;
+  PILOT_ACCESS.checked = { [far.id]: { state: 'open', date: '2026-12-18' } };
+  await runBathroomNowFor(u); const withFar = window.__picked;
+  PILOT_ACCESS.checked = { [plain]: { state: 'no', date: '2026-12-18' } };
+  await runBathroomNowFor(u); const withNo = window.__picked;
+  PILOT_ACCESS.checked = {};
+  const pl = seedLocations.find(l => (l.meta || {}).hours_source === 'chain_default' && isLocationOpenNow(l) === true);
+  return { plain, near: near.id, withNear, card, far: far.id, withFar, withNo, row: pl ? listRowHtml(pl, 1) : '' };
+});
+check(pv.withNear === pv.near, 'a checked place up to 0.3 mi further wins over an unchecked closer one');
+check(/Restroom access checked: Customers only/.test(pv.card) && /hasn.t had its restroom checked/.test(pv.card), 'and the card says why');
+check(pv.withFar === pv.plain, 'a checked place well over 0.3 mi further does not');
+check(pv.withNo && pv.withNo !== pv.plain, 'a stop checked as having no public restroom is skipped');
+check(!pv.row || /Store likely open · restroom access unverified/.test(pv.row), 'chain-default hours read "Store likely open · restroom access unverified"');
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();

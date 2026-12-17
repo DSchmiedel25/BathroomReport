@@ -25,7 +25,7 @@ function trimTiles(){
   }, 5000);
 }
 
-const CACHE_NAME = 'bathroomreport-v403';
+const CACHE_NAME = 'bathroomreport-v404';
 
 // CORE SHELL ONLY — deliberately does NOT precache the chain data files.
 // Precaching all ~5.6 MB of location data forced a full re-download on every cache
@@ -46,6 +46,7 @@ const APP_SHELL = [
   './icon-x.png',
   './icon-cashapp.png',
   './firebase.js',
+  './pilot-access.js',
   './app.js',
   './hours-osm.js',
   // Vendored map plugins. Same-origin now, so they can be precached — as unpkg URLs they were

@@ -4044,13 +4044,13 @@ function metroPopupHtml(loc, agg, myVote){
   if(shown){
     const openStatus = isLocationOpenNow(loc);
     const cls = openStatus === true ? 'status-open' : openStatus === false ? 'status-shut' : 'status-maybe';
-    const word = openStatus === true ? 'Open now' : openStatus === false ? 'Closed now' : 'Hours listed';
+    const word = openWord(loc, openStatus);
     const prefix = (hasPerDayHours(loc) && shown !== 'Open 24 hours') ? 'Today ' : '';
     hoursLine = `<div class="status-line ${cls}">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">${word}</span>
       <span class="status-hours">${prefix}${escapeHtml(shown)}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : hoursSourceHtml(loc)}</span>
-    </div>`;
+    </div>${likelyOpenOnly(loc, openStatus) && !verifiedAccess(loc) ? `<div class="status-sub">${ACCESS_UNVERIFIED_HTML}</div>` : ''}${verifiedAccessHtml(loc)}`;
   } else if(raw){
     hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown · listed as &ldquo;${escapeHtml(raw)}&rdquo;</div>`;
   } else {
@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.84.2';
+const BUILD = 'v2.85.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4398,12 +4398,12 @@ function popupHtml(loc, agg, myVote){
   let hoursLine = '';
   if(hoursText){
     const cls = openStatus === true ? 'status-open' : openStatus === false ? 'status-shut' : 'status-maybe';
-    const word = openStatus === true ? 'Open now' : openStatus === false ? 'Closed now' : 'Hours listed';
+    const word = openWord(loc, openStatus);
     hoursLine = `<div class="status-line ${cls}">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">${word}</span>
       <span class="status-hours">${hoursPrefix}${hoursText}${hoursAssumed(loc) ? ' ' + UNCONFIRMED_HOURS_HTML : hoursSourceHtml(loc)}</span>
-    </div>`;
+    </div>${likelyOpenOnly(loc, openStatus) && !verifiedAccess(loc) ? `<div class="status-sub">${ACCESS_UNVERIFIED_HTML}</div>` : ''}${verifiedAccessHtml(loc)}`;
   } else {
     hoursLine = `<div class="status-line status-maybe">
       <span class="status-dot" aria-hidden="true"></span>
@@ -8723,6 +8723,44 @@ function hoursSourceHtml(loc){
 }
 const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hours for this kind of place, not confirmed for this one">Unconfirmed</span>';
 
+/* ---------- Store hours are not restroom access ----------
+ * "Open now" from a chain's usual hours (hoursAssumed) says the STORE is probably open, nothing
+ * about whether its restroom can be used. Those places stay on the map and in Bathroom Now, but
+ * read "Store likely open · restroom access unverified" until someone checks.
+ *
+ * Verified access comes from two places only: an in-person check in pilot-access.js, or a
+ * community answer to "How do you get in?" that has reached the confirmation bar. */
+const PILOT_ACCESS = (window.PILOT_ACCESS && typeof window.PILOT_ACCESS === 'object') ? window.PILOT_ACCESS : { stops: [], checked: {} };
+const ACCESS_USABLE = new Set(['open', 'customers', 'key', 'code']);
+function verifiedAccess(loc){
+  if(!loc) return null;
+  const p = PILOT_ACCESS.checked && PILOT_ACCESS.checked[loc.id];
+  if(p && ACCESS_USABLE.has(p.state)) return { state: p.state, date: p.date || '', source: 'checked' };
+  const s = amenityCache[loc.id];
+  const st = s ? confirmedState(amenityDefFor('access'), s.access) : null;
+  if(st && ACCESS_USABLE.has(st)) return { state: st, date: '', source: 'visitors' };
+  return null;
+}
+function pilotNoRestroom(loc){
+  const p = loc && PILOT_ACCESS.checked && PILOT_ACCESS.checked[loc.id];
+  return !!(p && p.state === 'no');
+}
+function isPilotStop(loc){ return !!(loc && Array.isArray(PILOT_ACCESS.stops) && PILOT_ACCESS.stops.includes(loc.id)); }
+/* "Open now" said honestly: true only means the store when its hours were assumed. */
+function likelyOpenOnly(loc, open){ return open === true && hoursAssumed(loc); }
+function openWord(loc, open){
+  if(open === true) return hoursAssumed(loc) ? 'Store likely open' : 'Open now';
+  return open === false ? 'Closed now' : 'Hours listed';
+}
+const ACCESS_UNVERIFIED_HTML = '<span class="access-unverified">restroom access unverified</span>';
+function verifiedAccessHtml(loc){
+  const v = verifiedAccess(loc);
+  if(!v) return '';
+  const label = escapeHtml((amenityDefFor('access').stateLabels || {})[v.state] || v.state);
+  const when = v.date ? ' · checked ' + escapeHtml(v.date) : (v.source === 'visitors' ? ' · confirmed by visitors' : '');
+  return `<div class="access-verified">${ico('check')} Restroom access checked: ${label}${when}</div>`;
+}
+
 function formatHrsDisplay(loc){
   const hrs = todayHrsString(loc);
   if(!hrs) return null;
@@ -10310,10 +10348,12 @@ function listRowHtml(loc, dist){
      * at all, or we have hours but the location is too far away for the device clock to judge
      * them (see OPEN_NOW_CONFIDENT_MILES). Saying "Hours unavailable" when the hours are right
      * there would be a worse answer than the one this change removes. */
-    const status = (open===true ? '🟢 Open'
+    const status = (likelyOpenOnly(loc, open) ? '🟡 Store likely open' + (verifiedAccess(loc) ? '' : ' · restroom access unverified')
+      : open===true ? '🟢 Open'
       : open===false ? '🔴 Closed'
       : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unknown'))
-      + (open !== null && hoursAssumed(loc) ? ' (unconfirmed)' : '');
+      + (open === false && hoursAssumed(loc) ? ' (unconfirmed)' : '')
+      + (verifiedAccess(loc) ? ' · ✓ access checked' : '');
     /* The chain, which the list never showed.
      *
      * Rows rendered loc.n only — the LOCATION name ("Watervliet Shaker Rd, Colonie"). "Stewart's
@@ -10378,8 +10418,10 @@ function applyAuthVisibility(){
   /* Address search and Plan a trip are signed-in features (Dave, Dec 2026): signed out, the app is
    * Bathroom Now and the map around you. The magnifier goes, like Add a place above; the menu row
    * stays as the one place that says trip planning exists, and leads to sign-in. */
+  /* The magnifier shows for everyone (Dave, Dec 17: "I can't search when signed out"). Signed out
+   * it opens the city/ZIP search (openGuestSearch); trip planning stays signed in. */
   const searchBtn = document.getElementById('addressSearchToggle');
-  if(searchBtn) searchBtn.classList.toggle('is-gone', !loggedIn);
+  if(searchBtn) searchBtn.classList.remove('is-gone');
   // By id, not the addressSearchForm const: this can run before that const is initialised.
   const sForm = document.getElementById('addressSearchForm');
   if(!loggedIn && sForm && sForm.classList.contains('open') && !document.body.classList.contains('guest-search')) setTimeout(() => setAddressSearchOpen(false), 0);
@@ -11631,7 +11673,9 @@ function bathroomNowCard(result,fallback=false){
    * (OPEN_NOW_CONFIDENT_MILES). Only the first gets the note; the second shows its hours, the
    * same way the list row does. */
   const nowHours = todayHrsString(result.loc) ? formatHrsDisplay(result.loc) : null;
-  const openLine = open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown');
+  const openLine = likelyOpenOnly(result.loc, open)
+    ? '🟡 Store likely open' + (verifiedAccess(result.loc) ? '' : ' · restroom access unverified')
+    : open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown');
   const hoursMissingNote=(open===null && !nowHours)?'<br><small>No hours listed for this place — tap "Details" to see more.</small>':'';
   // If we had to fall back to a spot whose access isn't recorded, say so up front rather than
   // letting someone discover it at the door.
@@ -11660,7 +11704,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *
@@ -11827,7 +11871,7 @@ function setSearchMode(mode){
   document.querySelectorAll('#searchModes [data-smode]').forEach(b => {
     const on = b.dataset.smode === _searchMode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
   });
-  const ph = _searchMode === 'trip' ? 'Where to? City or address' : 'Search an address or city';
+  const ph = _searchMode === 'trip' ? 'Where to? City or address' : (isLoggedIn() ? 'Search an address or city' : 'Search a city or ZIP');
   addressSearchInput.placeholder = ph; addressSearchInput.setAttribute('aria-label', ph);
   addressSearchSubmit.setAttribute('aria-label', _searchMode === 'trip' ? 'Plan trip' : 'Search');
   setAddressSearchStatus(null);
@@ -11868,7 +11912,7 @@ function setAddressSearchOpen(open, keepMode){
 }
 
 addressSearchToggle.addEventListener('click',()=>{
-  // Signed out (only reachable on a computer, where the magnifier shows for everyone): city/ZIP search.
+  // Signed out: the city/ZIP search.
   if(!isLoggedIn() && !addressSearchForm.classList.contains('open')){ openGuestSearch('header'); return; }
   setAddressSearchOpen(!addressSearchForm.classList.contains('open'));
 });
@@ -12074,6 +12118,34 @@ function nightCompare(a, b){
   return eff(a) - eff(b);
 }
 
+/* Prefer a place whose restroom access has been checked over a closer one nobody has checked,
+ * when the detour is small: up to 0.3 mi further, or 2 min by road when both have a drive time.
+ * Only an open-or-unknown place can win this way, never a closed one, and only against an
+ * unchecked first pick. Works on [{loc, distanceMiles, durationMinutes}], keeps the rest in order. */
+const VERIFIED_DETOUR_MI = 0.3, VERIFIED_DETOUR_MIN = 2;
+let _bnPreferred = null;   // { over: loc } when a checked place was moved ahead, for the card's note
+function preferVerifiedAccess(options){
+  _bnPreferred = null;
+  if(!options || options.length < 2) return options;
+  const top = options[0];
+  if(verifiedAccess(top.loc)) return options;
+  const small = (x) => {
+    if(Number.isFinite(x.durationMinutes) && Number.isFinite(top.durationMinutes))
+      return x.durationMinutes - top.durationMinutes <= VERIFIED_DETOUR_MIN;
+    return x.distanceMiles - top.distanceMiles <= VERIFIED_DETOUR_MI;
+  };
+  const i = options.findIndex((x, k) => k > 0 && verifiedAccess(x.loc) && isLocationOpenNow(x.loc) !== false && small(x));
+  if(i < 0) return options;
+  _bnPreferred = { over: top.loc };
+  const out = options.slice();
+  const [win] = out.splice(i, 1);
+  out.unshift(win);
+  return out;
+}
+function preferredNoteHtml(){
+  if(!_bnPreferred) return '';
+  return `<div class="now-preferred">Picked over ${escapeHtml(_bnPreferred.over.n || 'a closer place')}, which is a little closer but hasn't had its restroom checked.</div>`;
+}
 async function runBathroomNowFor(user){
   /* The nearest open bathroom may be a Dunkin' or Starbucks whose region hasn't downloaded yet.
    * Wait for the regions around this person (cached after the first time), capped so a slow
@@ -12088,7 +12160,7 @@ async function runBathroomNowFor(user){
   const CHAIN_FALLBACK_MILES = travelMode === 'foot' ? 1.5 : 20;
   // Bathroom Now ignores travel mode on purpose: it's the emergency button, so the closest
   // usable bathroom wins even if it's a city/metro spot (e.g. a Dunkin) while in road mode.
-  const usable = (loc) => isLocationOpenNow(loc) !== false && !isConfirmedNoRestroom(loc);
+  const usable = (loc) => isLocationOpenNow(loc) !== false && !isConfirmedNoRestroom(loc) && !pilotNoRestroom(loc);
   /* Hidden spots are skipped, but not silently: if one the person hid is closer than the answer,
    * the card says so. In an emergency "the closest one is the place you hated" is still worth
    * knowing — they can decide. Kept to the open, usable ones within a few miles. */
@@ -12117,7 +12189,7 @@ async function runBathroomNowFor(user){
   }
   const sortedEligible=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).sort((a,b)=>a.d-b.d).map(x=>x.loc);
   let candidates=sortedEligible.slice(0,OOO_BATCH);
-  _bnOoo = null;
+  _bnOoo = null; _bnPreferred = null;
   if(!candidates.length){
     locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;
     nearestInfo.style.display='block';
@@ -12160,17 +12232,17 @@ async function runBathroomNowFor(user){
     const options=await getRoutedOptions(user,candidates);
     options.sort(night ? nightCompare : (a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
 
-    const ranked = demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, options, x => x.distanceMiles)), x => x.distanceMiles);
+    const ranked = preferVerifiedAccess(demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, options, x => x.distanceMiles)), x => x.distanceMiles));
     options.length = 0; options.push(...ranked);
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
-    track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
+    track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true,access_checked:!!verifiedAccess(options[0].loc),pilot:isPilotStop(options[0].loc),preferred:!!_bnPreferred});
     noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(options[0].loc.id);
   }catch(e){
     const crow = l => milesBetween(user.lat,user.lng,l.lat,l.lng);
-    const loc=demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, candidates, crow)), crow)[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
+    const loc=preferVerifiedAccess(demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, candidates, crow)), crow).map(l => ({ loc: l, distanceMiles: crow(l), durationMinutes: null }))).map(x => x.loc)[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
-    track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});
+    track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false,access_checked:!!verifiedAccess(loc),pilot:isPilotStop(loc),preferred:!!_bnPreferred});
     noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }

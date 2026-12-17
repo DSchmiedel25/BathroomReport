@@ -2055,3 +2055,10 @@ body.desktop .ss-body{ max-width:none; margin:0; }
    ZIP (the guest search); address search and trip planning stay signed-in. */
 body.desktop #addressSearchToggle.is-gone{ display:grid !important; }
 body.desktop #addressSearchForm{ max-width:640px; margin-left:auto !important; margin-right:auto !important; }
+
+/* Store hours are not restroom access (app.js: likelyOpenOnly / verifiedAccess). */
+.status-sub{ margin:-2px 0 6px 18px; font-size:12.5px; color:var(--popup-muted, #6b7785); }
+.access-unverified{ font-weight:600; }
+.access-verified{ margin:4px 0 6px; font-size:13px; font-weight:700; color:#2f7d46; display:flex; align-items:center; gap:6px; }
+.access-verified .ico{ width:14px; height:14px; }
+.now-preferred{ margin-top:6px; font-size:12.5px; color:var(--shell-muted, #6b7785); }
