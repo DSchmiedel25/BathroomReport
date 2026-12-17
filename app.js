@@ -7412,6 +7412,8 @@ function noteVisitCheck(locId){
   noteHeadedTo(locId);
   // The follow-up card is off (Dec 17, Dave: "Remove that pop up completely. It's broken").
   try{ sessionStorage.removeItem('brVisitCheck'); }catch(e){}
+  // A Directions tap is a find too: the guest sign-up ask / support ask can follow on return.
+  try{ if(!sessionStorage.getItem('brAskOnReturn')) sessionStorage.setItem('brAskOnReturn', String(Date.now())); }catch(e){}
 }
 function pendingVisitCheck(){
   try{
@@ -8278,13 +8280,47 @@ document.addEventListener('visibilitychange', () => {
   //    due) waits until whichever card showed is closed.
   // "Did you get in?" / "How was it?" no longer show on return (removed Dec 17).
   let showedCard = maybeShowRateLater(700);
-  // 2) The support ask after a find (see SUPPORT above).
+  // 2) After a find: guests are asked to sign up (JOIN ASK), everyone else gets the support ask.
   let at = 0;
   try{ at = Number(sessionStorage.getItem('brAskOnReturn')) || 0; }catch(e){}
   if(!at || Date.now() - at < 2 * 60 * 1000) return;
   try{ sessionStorage.removeItem('brAskOnReturn'); }catch(e){}
-  if(showedCard) _afterCard = () => showSupportAsk('find');
-  else setTimeout(() => showSupportAsk('find'), 900);
+  const ask = (!isLoggedIn() && joinAskDue()) ? showJoinAsk : () => showSupportAsk('find');
+  if(showedCard) _afterCard = ask;
+  else setTimeout(ask, 900);
+});
+
+/* ---- JOIN ASK — "Found one? Keep track for next time." ---------------------------------------
+ * The sign-up prompt for guests, replacing the removed "How was it?" card. Shown on coming back
+ * to the app at least 2 minutes after Bathroom Now found a place or Directions opened, at most
+ * once a week, never again after "Don't ask again". All its text is static HTML. */
+const JOIN_ASK_EVERY_MS = 7 * 864e5;
+function joinAskDue(){
+  try{
+    if(localStorage.getItem('brJoinAskOff') === '1') return false;
+    return Date.now() - (Number(localStorage.getItem('brJoinAskAt')) || 0) > JOIN_ASK_EVERY_MS;
+  }catch(e){ return false; }
+}
+function showJoinAsk(){
+  const el = document.getElementById('joinAsk');
+  if(!el || isLoggedIn() || !joinAskDue()) return false;
+  try{ localStorage.setItem('brJoinAskAt', String(Date.now())); }catch(e){}
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  track('join_ask', { action:'shown' });
+  return true;
+}
+function closeJoinAsk(){
+  const el = document.getElementById('joinAsk');
+  if(el){ el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+}
+document.getElementById('joinAsk')?.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ja]');
+  if(!b) return;
+  const what = b.dataset.ja;
+  track('join_ask', { action: what });
+  if(what === 'off'){ try{ localStorage.setItem('brJoinAskOff', '1'); }catch(_){} }
+  closeJoinAsk();
+  if(what === 'signup') openAccountPanel('account');
 });
 
 document.getElementById('supportAskGo')?.addEventListener('click', () => { track('support_ask', { action:'go' }); closeSupportAsk(); });

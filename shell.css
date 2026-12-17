@@ -1529,7 +1529,7 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
 /* ===== Support ask (app.js ▸ SUPPORT) =====================================================
    A card above the bottom button, not a full-screen overlay: it asks, it does not block. Uses
    the popup tokens so every look and both modes theme it without their own rules. */
-#supportAsk, #visitCheck, #rateLater, #rateSignin{
+#supportAsk, #visitCheck, #rateLater, #rateSignin, #joinAsk{
   position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);
   max-width:420px; margin:0 auto; z-index:2600;
   background:var(--popup-bg); color:var(--popup-text);
@@ -1538,23 +1538,23 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   transform:translateY(16px); opacity:0; visibility:hidden; pointer-events:none;
   transition:transform .25s ease, opacity .25s ease, visibility 0s linear .25s;
 }
-#supportAsk.show, #visitCheck.show, #rateLater.show, #rateSignin.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
-#supportAsk .sa-x, #visitCheck .sa-x, #rateLater .sa-x, #rateSignin .sa-x{
+#supportAsk.show, #visitCheck.show, #rateLater.show, #rateSignin.show, #joinAsk.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
+#supportAsk .sa-x, #visitCheck .sa-x, #rateLater .sa-x, #rateSignin .sa-x, #joinAsk .sa-x{
   position:absolute; top:6px; right:8px; width:36px; height:36px; border:0; background:none;
   color:var(--popup-muted); font-size:24px; line-height:1; cursor:pointer;
 }
-#supportAsk .sa-title, #visitCheck .sa-title, #rateLater .sa-title, #rateSignin .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
-#supportAsk .sa-body, #rateLater .sa-body, #rateSignin .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
+#supportAsk .sa-title, #visitCheck .sa-title, #rateLater .sa-title, #rateSignin .sa-title, #joinAsk .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
+#supportAsk .sa-body, #rateLater .sa-body, #rateSignin .sa-body, #joinAsk .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
 #supportAsk .sa-meter{ margin:0 0 12px; }
 #supportAsk .sa-meter[hidden]{ display:none; }
 #supportAsk .sa-bar{ height:8px; border-radius:99px; background:rgba(127,127,127,.22); overflow:hidden; }
 #supportAsk .sa-fill{ height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg, #00c244, #7be0a0); transition:width .6s ease; }
 #supportAsk .sa-meter-text{ margin-top:5px; font-size:12.5px; font-weight:700; }
-#supportAsk .sa-go, #rateLater .sa-go, #rateSignin .sa-go{
+#supportAsk .sa-go, #rateLater .sa-go, #rateSignin .sa-go, #joinAsk .sa-go{
   display:block; text-align:center; text-decoration:none; font-weight:800; font-size:15px;
   padding:12px 14px; border-radius:12px; background:#00c244; color:#fff;
 }
-#supportAsk .sa-off, #visitCheck .sa-off, #rateLater .sa-off, #rateSignin .sa-off{
+#supportAsk .sa-off, #visitCheck .sa-off, #rateLater .sa-off, #rateSignin .sa-off, #joinAsk .sa-off{
   display:block; width:100%; margin-top:6px; padding:8px; border:0; background:none;
   color:var(--popup-muted); font-size:12.5px; cursor:pointer;
 }
@@ -1963,3 +1963,7 @@ body.guest-search #searchModes{ display:none !important; }
 .now-place{ display:block; background:none; border:0; padding:0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-height:44px; }
 .now-place b{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
 .now-place:focus-visible{ outline:2px solid currentColor; outline-offset:2px; border-radius:6px; }
+
+/* Guest sign-up ask (app.js JOIN ASK): the green button is a <button>, so it needs the width and border reset. */
+#joinAsk .sa-go{ width:100%; border:0; cursor:pointer; font-family:inherit; }
+@media (prefers-reduced-motion: reduce){ #joinAsk, #joinAsk.show{ transition:none; } }

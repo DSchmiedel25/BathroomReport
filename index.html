@@ -988,6 +988,15 @@ This is tracked on this device only. Log in to sync it across devices.
   <button type="button" class="sa-off" id="supportAskOff">Don&rsquo;t ask again</button>
 </div>
 <!-- "visitCheck" follow-up card removed Dec 17, 2026 (it got in the way). -->
+<!-- Sign-up ask for guests, shown on coming back to the app after a find. Every word is in the
+     HTML so it can't appear empty. Logic in app.js (search: JOIN ASK). -->
+<div id="joinAsk" role="dialog" aria-modal="false" aria-labelledby="joinAskTitle" aria-hidden="true">
+  <button type="button" class="sa-x" data-ja="later" aria-label="Not now">&times;</button>
+  <div class="sa-title" id="joinAskTitle">Found one? Keep track for next time.</div>
+  <p class="sa-body">A free account lets you rate bathrooms, warn others when one&rsquo;s closed or locked, and collect stamps in your Bathroom Passport. No ads, no spam.</p>
+  <button type="button" class="sa-go" data-ja="signup">Sign up free</button>
+  <button type="button" class="sa-off" data-ja="off">Don&rsquo;t ask again</button>
+</div>
 <!-- Back from directions without an account: rate first, no sign-up needed; then offer an account
      to keep it. Falls back to "Sign in to rate" if anonymous sign-in is off. Logic in app.js
      (search: Rate without an account). -->
