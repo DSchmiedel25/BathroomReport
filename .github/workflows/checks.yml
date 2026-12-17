@@ -35,6 +35,8 @@ on:
       - "tools/check-field-drops.js"
       - "tools/test-deeplinks.mjs"
       - "tools/test-bathroom-now.mjs"
+      - "access-checks.js"
+      - "pilot-access.js"
       - "tests/**"
       - ".github/workflows/checks.yml"
 

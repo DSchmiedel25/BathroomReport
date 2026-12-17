@@ -10,8 +10,9 @@
  *   - all 10 of the first batch flagged: the second batch is checked and used
  *   - the closest 30 all flagged: the card says so and shows the next place
  *   - the lookup throws / never answers: still an answer, with a "couldn't check" note
- *   - restroom access checked in person (pilot-access.js) wins within 0.3 mi, not beyond; a stop
- *     checked as having no public restroom is skipped; assumed hours read "Store likely open"
+ *   - restroom access checked in person (access-checks.js, or the admin's live override) wins
+ *     within 0.3 mi, not beyond; clearing it on the card stops it counting; assumed hours read
+ *     "Store likely open"
  * Routing and night mode are stubbed off so the order is straight-line distance.
  *
  *   node tools/test-bathroom-now.mjs   (same env vars as test-deeplinks.mjs)
@@ -137,20 +138,28 @@ const pv = await page.evaluate(async () => {
   const others = seedLocations.filter(l => l.id !== plain && isLocationOpenNow(l) !== false && accessState(l) !== 'unknown').sort((a, b) => d(a) - d(b));
   const near = others.find(l => d(l) - d(top) <= 0.25);
   const far = others.find(l => d(l) - d(top) > 0.6 && d(l) - d(top) < 3);
-  PILOT_ACCESS.checked = { [near.id]: { state: 'customers', date: '2026-12-18' } };
+  const setChecks = (o) => { for(const k of Object.keys(ACCESS_CHECKS)) delete ACCESS_CHECKS[k]; Object.assign(ACCESS_CHECKS, o); };
+  setChecks({ [fsId(near.id)]: { state: 'customers', date: '2026-12-18' } });
   await runBathroomNowFor(u); const withNear = window.__picked; const card = document.getElementById('nearestInfo').textContent;
-  PILOT_ACCESS.checked = { [far.id]: { state: 'open', date: '2026-12-18' } };
+  setChecks({ [fsId(far.id)]: { state: 'open', date: '2026-12-18' } });
   await runBathroomNowFor(u); const withFar = window.__picked;
-  PILOT_ACCESS.checked = { [plain]: { state: 'no', date: '2026-12-18' } };
-  await runBathroomNowFor(u); const withNo = window.__picked;
-  PILOT_ACCESS.checked = {};
+  // An admin clears the check on the card: the live override beats last night's copy.
+  setChecks({ [fsId(near.id)]: { state: 'customers', date: '2026-12-18' } });
+  amenityOverrideCache[near.id] = { access: '' };
+  await runBathroomNowFor(u); const cleared = window.__picked;
+  // An admin sets it on the card today: counts on this device before the bake.
+  setChecks({});
+  amenityOverrideCache[near.id] = { access: 'key' };
+  await runBathroomNowFor(u); const liveSet = window.__picked;
+  delete amenityOverrideCache[near.id];
   const pl = seedLocations.find(l => (l.meta || {}).hours_source === 'chain_default' && isLocationOpenNow(l) === true);
-  return { plain, near: near.id, withNear, card, far: far.id, withFar, withNo, row: pl ? listRowHtml(pl, 1) : '' };
+  return { plain, near: near.id, withNear, card, far: far.id, withFar, cleared, liveSet, row: pl ? listRowHtml(pl, 1) : '' };
 });
 check(pv.withNear === pv.near, 'a checked place up to 0.3 mi further wins over an unchecked closer one');
 check(/Restroom access checked: Customers only/.test(pv.card) && /hasn.t had its restroom checked/.test(pv.card), 'and the card says why');
 check(pv.withFar === pv.plain, 'a checked place well over 0.3 mi further does not');
-check(pv.withNo && pv.withNo !== pv.plain, 'a stop checked as having no public restroom is skipped');
+check(pv.cleared === pv.plain, 'a check cleared on the card stops counting at once');
+check(pv.liveSet === pv.near, 'a check set on the card counts at once on that device');
 check(!pv.row || /Store likely open · restroom access unverified/.test(pv.row), 'chain-default hours read "Store likely open · restroom access unverified"');
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

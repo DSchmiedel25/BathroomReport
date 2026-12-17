@@ -1485,7 +1485,16 @@ function adminAmenityPanelHtml(loc){
    * ADMIN_AMENITY_KEYS, so the panel was rendering a control the rest of the admin path did not
    * recognise. */
   const feats = [...BATHROOM_AMENITIES.filter(a => !isMultiState(a) && a.key !== 'hasRestroom'), ...STORE_FEATURES];
-  const rows = feats.map(a => {
+  /* Restroom access, checked in person: the access pilot's data entry (see verifiedAccess). Only
+   * the four ways in; "no public restroom" stays with the report queue, as above. — clears it. */
+  const curAccess = ov.access || '';
+  const abtn = (val, label) => `<button type="button" class="admin-am-btn" data-key="access" data-val="${val}" style="padding:6px 10px;margin:3px 4px 0 0;border-radius:6px;border:1px solid ${curAccess===val?'#2ea1aa':'#2a2e35'};background:${curAccess===val?'#0e2f33':'#1b1e23'};color:#f6f8fa;font-size:12.5px;cursor:pointer;min-height:32px;">${label}</button>`;
+  const accessRow = `<div style="margin:4px 0 10px;padding-bottom:10px;border-bottom:1px solid #2a2e35;font-size:13px;color:#f6f8fa;">
+      <div style="font-weight:700;">Restroom access, checked in person</div>
+      <div style="color:#9aa4ad;font-size:12px;margin:2px 0 2px;">Only what you saw at the door today. Counts for Bathroom Now from tomorrow morning.</div>
+      <div>${abtn('open','Walk in')}${abtn('customers','Customers only')}${abtn('key','Ask for key')}${abtn('code','Door code')}${abtn('','—')}</div>
+    </div>`;
+  const rows = accessRow + feats.map(a => {
     const cur = ov[a.key] || '';
     const btn = (val, label) => `<button type="button" class="admin-am-btn" data-key="${a.key}" data-val="${val}" style="padding:3px 9px;margin-left:4px;border-radius:6px;border:1px solid ${cur===val?'#2ea1aa':'#2a2e35'};background:${cur===val?'#0e2f33':'#1b1e23'};color:#f6f8fa;font-size:12px;cursor:pointer;">${label}</button>`;
     return `<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0;font-size:13px;color:#f6f8fa;"><span>${a.question || a.label}</span><span>${btn('yes','Yes')}${btn('no','No')}${btn('unknown','—')}</span></div>`;
@@ -1496,7 +1505,7 @@ function adminAmenityPanelHtml(loc){
   return `<div class="admin-amenity-panel" id="admin-am-${loc.id}" style="margin:8px 0;border:1px solid #2a2e35;border-radius:10px;background:#141619;overflow:hidden;">
     <button type="button" id="admin-am-head-${loc.id}" aria-expanded="${!collapsed}"
       style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;background:transparent;border:0;font-weight:600;font-size:13px;color:#2ea1aa;cursor:pointer;text-align:left;">
-      <span>Set amenities (admin) — applied live</span><span id="admin-am-arrow-${loc.id}">${collapsed ? '▸' : '▾'}</span>
+      <span>Admin: restroom access &amp; amenities</span><span id="admin-am-arrow-${loc.id}">${collapsed ? '▸' : '▾'}</span>
     </button>
     <div id="admin-am-body-${loc.id}" style="padding:0 10px 10px;${collapsed ? 'display:none;' : ''}">
       ${rows}
@@ -1538,7 +1547,8 @@ function attachAdminAmenityHandlers(loc){
         b.style.background  = on ? '#0e2f33' : '#1b1e23';
       });
       if(typeof refreshCommunityBlock === 'function') refreshCommunityBlock(loc);  // badge appears/disappears now
-      if(note){ note.textContent = '✓ Saved — live on the map'; note.style.color = '#2e7d32'; }
+      if(key === 'access') track('access_checked', { state: val || 'cleared', pilot: isPilotStop(loc) });
+      if(note){ note.textContent = key === 'access' ? '✓ Saved — shows on this card now, in Bathroom Now from tomorrow' : '✓ Saved — live on the map'; note.style.color = '#2e7d32'; }
     });
   });
 }
@@ -4140,7 +4150,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.85.1';
+const BUILD = 'v2.86.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8728,22 +8738,29 @@ const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hou
  * about whether its restroom can be used. Those places stay on the map and in Bathroom Now, but
  * read "Store likely open · restroom access unverified" until someone checks.
  *
- * Verified access comes from two places only: an in-person check in pilot-access.js, or a
- * community answer to "How do you get in?" that has reached the confirmation bar. */
-const PILOT_ACCESS = (window.PILOT_ACCESS && typeof window.PILOT_ACCESS === 'object') ? window.PILOT_ACCESS : { checked: {} };
+ * Verified access comes from two places only:
+ *   1. An admin's in-person check, set on the place card ("Checked in person", admin panel) and
+ *      stored as amenityOverrides/{id}.access. The nightly bake copies these into
+ *      access-checks.js (window.ACCESS_CHECKS) with the date, so Bathroom Now can rank on them
+ *      without a read per place; a card that has loaded its override sees it at once.
+ *   2. A community answer to "How do you get in?" that has reached the confirmation bar. */
+const PILOT_ACCESS = (window.PILOT_ACCESS && typeof window.PILOT_ACCESS === 'object') ? window.PILOT_ACCESS : {};
+const ACCESS_CHECKS = (window.ACCESS_CHECKS && typeof window.ACCESS_CHECKS === 'object') ? window.ACCESS_CHECKS : {};
 const ACCESS_USABLE = new Set(['open', 'customers', 'key', 'code']);
 function verifiedAccess(loc){
   if(!loc) return null;
-  const p = PILOT_ACCESS.checked && PILOT_ACCESS.checked[loc.id];
-  if(p && ACCESS_USABLE.has(p.state)) return { state: p.state, date: p.date || '', source: 'checked' };
+  const baked = ACCESS_CHECKS[fsId(loc.id)] || null;
+  const ov = amenityOverrideCache[loc.id];
+  if(ov && 'access' in ov){
+    // The live override wins over last night's copy, including a cleared one.
+    if(ACCESS_USABLE.has(ov.access)) return { state: ov.access, date: (baked && baked.state === ov.access) ? baked.date : '', source: 'checked' };
+  } else if(baked && ACCESS_USABLE.has(baked.state)){
+    return { state: baked.state, date: baked.date || '', source: 'checked' };
+  }
   const s = amenityCache[loc.id];
   const st = s ? confirmedState(amenityDefFor('access'), s.access) : null;
   if(st && ACCESS_USABLE.has(st)) return { state: st, date: '', source: 'visitors' };
   return null;
-}
-function pilotNoRestroom(loc){
-  const p = loc && PILOT_ACCESS.checked && PILOT_ACCESS.checked[loc.id];
-  return !!(p && p.state === 'no');
 }
 // In the pilot area (pilot-access.js `area`): any place there counts, there is no fixed list.
 function isPilotStop(loc){
@@ -8761,7 +8778,7 @@ function verifiedAccessHtml(loc){
   const v = verifiedAccess(loc);
   if(!v) return '';
   const label = escapeHtml((amenityDefFor('access').stateLabels || {})[v.state] || v.state);
-  const when = v.date ? ' · checked ' + escapeHtml(v.date) : (v.source === 'visitors' ? ' · confirmed by visitors' : '');
+  const when = v.date ? ' · checked ' + escapeHtml(v.date) : (v.source === 'visitors' ? ' · confirmed by visitors' : ' · checked in person');
   return `<div class="access-verified">${ico('check')} Restroom access checked: ${label}${when}</div>`;
 }
 
@@ -12164,7 +12181,7 @@ async function runBathroomNowFor(user){
   const CHAIN_FALLBACK_MILES = travelMode === 'foot' ? 1.5 : 20;
   // Bathroom Now ignores travel mode on purpose: it's the emergency button, so the closest
   // usable bathroom wins even if it's a city/metro spot (e.g. a Dunkin) while in road mode.
-  const usable = (loc) => isLocationOpenNow(loc) !== false && !isConfirmedNoRestroom(loc) && !pilotNoRestroom(loc);
+  const usable = (loc) => isLocationOpenNow(loc) !== false && !isConfirmedNoRestroom(loc);
   /* Hidden spots are skipped, but not silently: if one the person hid is closer than the answer,
    * the card says so. In an emergency "the closest one is the place you hated" is still worth
    * knowing — they can decide. Kept to the open, usable ones within a few miles. */
