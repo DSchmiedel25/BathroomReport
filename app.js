@@ -1473,6 +1473,20 @@ async function saveAmenityOverride(locId, key, val){
   }catch(e){ return false; }
 }
 
+/* An admin's answer to "How do you get in?" is an in-person check, not one vote of three: the
+ * same question everyone sees, and for admins it also sets amenityOverrides/{id}.access, which
+ * counts as checked at once (verifiedAccess) and reaches Bathroom Now through the nightly bake.
+ * Removing the answer clears it. Everyone else's answer stays a vote. A failed override save
+ * leaves the vote in place and says nothing: the vote was what they asked to save. */
+async function adminAccessCheck(loc, value){
+  if(!isMapAdmin() || !loc) return;
+  const state = ACCESS_USABLE.has(value) ? value : '';
+  const ok = await saveAmenityOverride(loc.id, 'access', state);
+  if(!ok) return;
+  amenityOverrideCache[loc.id] = { ...(amenityOverrideCache[loc.id] || {}), access: state };
+  track('access_checked', { state: state || 'cleared', pilot: isPilotStop(loc) });
+}
+
 // Admin-only panel: each feature with Yes / No / — (clear). Only rendered when isMapAdmin().
 function adminAmenityPanelHtml(loc){
   const ov = amenityOverrideCache[loc.id] || {};
@@ -1485,16 +1499,7 @@ function adminAmenityPanelHtml(loc){
    * ADMIN_AMENITY_KEYS, so the panel was rendering a control the rest of the admin path did not
    * recognise. */
   const feats = [...BATHROOM_AMENITIES.filter(a => !isMultiState(a) && a.key !== 'hasRestroom'), ...STORE_FEATURES];
-  /* Restroom access, checked in person: the access pilot's data entry (see verifiedAccess). Only
-   * the four ways in; "no public restroom" stays with the report queue, as above. — clears it. */
-  const curAccess = ov.access || '';
-  const abtn = (val, label) => `<button type="button" class="admin-am-btn" data-key="access" data-val="${val}" style="padding:6px 10px;margin:3px 4px 0 0;border-radius:6px;border:1px solid ${curAccess===val?'#2ea1aa':'#2a2e35'};background:${curAccess===val?'#0e2f33':'#1b1e23'};color:#f6f8fa;font-size:12.5px;cursor:pointer;min-height:32px;">${label}</button>`;
-  const accessRow = `<div style="margin:4px 0 10px;padding-bottom:10px;border-bottom:1px solid #2a2e35;font-size:13px;color:#f6f8fa;">
-      <div style="font-weight:700;">Restroom access, checked in person</div>
-      <div style="color:#9aa4ad;font-size:12px;margin:2px 0 2px;">Only what you saw at the door today. Counts for Bathroom Now from tomorrow morning.</div>
-      <div>${abtn('open','Walk in')}${abtn('customers','Customers only')}${abtn('key','Ask for key')}${abtn('code','Door code')}${abtn('','—')}</div>
-    </div>`;
-  const rows = accessRow + feats.map(a => {
+  const rows = feats.map(a => {
     const cur = ov[a.key] || '';
     const btn = (val, label) => `<button type="button" class="admin-am-btn" data-key="${a.key}" data-val="${val}" style="padding:3px 9px;margin-left:4px;border-radius:6px;border:1px solid ${cur===val?'#2ea1aa':'#2a2e35'};background:${cur===val?'#0e2f33':'#1b1e23'};color:#f6f8fa;font-size:12px;cursor:pointer;">${label}</button>`;
     return `<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0;font-size:13px;color:#f6f8fa;"><span>${a.question || a.label}</span><span>${btn('yes','Yes')}${btn('no','No')}${btn('unknown','—')}</span></div>`;
@@ -1505,7 +1510,7 @@ function adminAmenityPanelHtml(loc){
   return `<div class="admin-amenity-panel" id="admin-am-${loc.id}" style="margin:8px 0;border:1px solid #2a2e35;border-radius:10px;background:#141619;overflow:hidden;">
     <button type="button" id="admin-am-head-${loc.id}" aria-expanded="${!collapsed}"
       style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;background:transparent;border:0;font-weight:600;font-size:13px;color:#2ea1aa;cursor:pointer;text-align:left;">
-      <span>Admin: restroom access &amp; amenities</span><span id="admin-am-arrow-${loc.id}">${collapsed ? '▸' : '▾'}</span>
+      <span>Set amenities (admin) — applied live</span><span id="admin-am-arrow-${loc.id}">${collapsed ? '▸' : '▾'}</span>
     </button>
     <div id="admin-am-body-${loc.id}" style="padding:0 10px 10px;${collapsed ? 'display:none;' : ''}">
       ${rows}
@@ -1547,8 +1552,7 @@ function attachAdminAmenityHandlers(loc){
         b.style.background  = on ? '#0e2f33' : '#1b1e23';
       });
       if(typeof refreshCommunityBlock === 'function') refreshCommunityBlock(loc);  // badge appears/disappears now
-      if(key === 'access') track('access_checked', { state: val || 'cleared', pilot: isPilotStop(loc) });
-      if(note){ note.textContent = key === 'access' ? '✓ Saved — shows on this card now, in Bathroom Now from tomorrow' : '✓ Saved — live on the map'; note.style.color = '#2e7d32'; }
+      if(note){ note.textContent = '✓ Saved — live on the map'; note.style.color = '#2e7d32'; }
     });
   });
 }
@@ -1674,6 +1678,7 @@ async function removeMyAnswer(loc, key){
     return false;
   }
   removedAnswers[loc.id + ':' + key] = { value, bathroom };
+  if(key === 'access') adminAccessCheck(loc, '');
   return true;
 }
 
@@ -1692,6 +1697,7 @@ async function undoRemoveAnswer(loc, key){
   const cell = (cache[loc.id] = cache[loc.id] || {})[key];
   if(cell) cell[stash.value] = (cell[stash.value] || 0) + 1;
   delete removedAnswers[loc.id + ':' + key];
+  if(key === 'access') adminAccessCheck(loc, stash.value);
   return true;
 }
 
@@ -4150,7 +4156,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.0';
+const BUILD = 'v2.86.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5481,6 +5487,7 @@ async function attachAmenityHandlers(loc){
 
     if(note) note.textContent = '';
     if(navigator.vibrate) navigator.vibrate(10);
+    if(key === 'access' && value && value !== 'unknown') adminAccessCheck(loc, value);
 
     // Advance through this visit's question list, then re-render (next question or the thanks note).
     if(visitCursor[loc.id] != null) visitCursor[loc.id] += 1;
@@ -7554,7 +7561,7 @@ async function recordAccessAnswer(loc, value){
   myVoteCache[loc.id] = updated;
   const ok = await saveMyVote(loc.id, updated);
   if(!ok){ myVoteCache[loc.id] = prevVote; amenityCache[loc.id] = prevCache; }
-  else { try{ refreshCommunityBlock(loc); refreshVoteViews(loc); }catch(e){} }
+  else { await adminAccessCheck(loc, value); try{ refreshCommunityBlock(loc); refreshVoteViews(loc); }catch(e){} }
   return ok;
 }
 document.getElementById('visitCheck')?.addEventListener('click', async (e) => {
@@ -8739,8 +8746,8 @@ const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hou
  * read "Store likely open · restroom access unverified" until someone checks.
  *
  * Verified access comes from two places only:
- *   1. An admin's in-person check, set on the place card ("Checked in person", admin panel) and
- *      stored as amenityOverrides/{id}.access. The nightly bake copies these into
+ *   1. An admin's in-person check: their answer to "How do you get in?" on the place card
+ *      (adminAccessCheck), stored as amenityOverrides/{id}.access. The nightly bake copies these into
  *      access-checks.js (window.ACCESS_CHECKS) with the date, so Bathroom Now can rank on them
  *      without a read per place; a card that has loaded its override sees it at once.
  *   2. A community answer to "How do you get in?" that has reached the confirmation bar. */

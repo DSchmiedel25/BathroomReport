@@ -162,6 +162,29 @@ check(pv.cleared === pv.plain, 'a check cleared on the card stops counting at on
 check(pv.liveSet === pv.near, 'a check set on the card counts at once on that device');
 check(!pv.row || /Store likely open · restroom access unverified/.test(pv.row), 'chain-default hours read "Store likely open · restroom access unverified"');
 
+console.log('bathroom now: an admin answering "How do you get in?"');
+const ad = await page.evaluate(async () => {
+  const loc = locationsById['schdy-erie'];
+  const saved = [];
+  window.saveMyVote = async () => true;
+  window.saveAmenityOverride = async (id, key, val) => { saved.push([id, key, val]); return true; };
+  window.refreshCommunityBlock = () => {}; window.refreshVoteViews = () => {};
+  myVoteCache[loc.id] = emptyVote();
+  delete amenityOverrideCache[loc.id];
+  window.isMapAdmin = () => false;
+  await recordAccessAnswer(loc, 'customers');
+  const asUser = { saved: saved.length, checked: !!verifiedAccess(loc) };
+  window.isMapAdmin = () => true;
+  await recordAccessAnswer(loc, 'key');
+  const asAdmin = { saved: JSON.stringify(saved), checked: JSON.stringify(verifiedAccess(loc)) };
+  await removeMyAnswer(loc, 'access'); await new Promise(r => setTimeout(r, 50));
+  const removed = { last: JSON.stringify(saved[saved.length - 1]), checked: !!verifiedAccess(loc) };
+  return { asUser, asAdmin, removed };
+});
+check(ad.asUser.saved === 0 && !ad.asUser.checked, "a regular user's answer stays a vote");
+check(/schdy-erie","access","key"/.test(ad.asAdmin.saved) && /"state":"key"/.test(ad.asAdmin.checked), "an admin's answer counts as checked at once");
+check(/"access",""/.test(ad.removed.last) && !ad.removed.checked, "removing it clears the check");
+
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();
 server.close();
