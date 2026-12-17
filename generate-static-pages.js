@@ -182,6 +182,8 @@ function normalize(raw) {
     ratingCount: int(raw.ratingCount ?? raw.reviewCount ?? raw.votes ?? 0),
     amenities: coerceAmenities(raw.amenities ?? meta.amenities),
     hours: hrs,
+    // Listed access, for the search snippet. Only what the data says: customers-only or public.
+    accessListed: raw.metroInfo && raw.metroInfo.access === "customer" ? "customer" : raw.metroInfo && raw.metroInfo.access === "public" ? "public" : "",
     outOfOrder: Boolean(raw.outOfOrder),
     name: raw.n || "",                               // rest areas: their own name ("Cactus City Eastbound Rest Area")
     hrsRaw: raw.hrs || (raw.hours && typeof raw.hours === "object" ? "perday" : ""),
@@ -617,15 +619,18 @@ function knownFactsHtml(loc) {
 function locationPage(loc) {
   const url = locUrl(loc);
   const addr = fullAddress(loc);
-  const title = `${loc.chain} Bathroom${loc.city ? " — " + loc.city + (loc.state ? ", " + loc.state : "") : ""} | Rating & Amenities`;
-  const desc = loc.rating != null && loc.ratingCount > 0
-    ? `${loc.chain}${addr ? " at " + addr : ""}: bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. ${loc.amenities.slice(0, 3).join(", ") || "See amenities and status."}`
-    : (() => {
-        const cs = chainScoreFor(loc);
-        return `${loc.chain}${addr ? " at " + addr : ""}: bathroom info, amenities and current status.` +
-          (cs ? ` ${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5 across ${cs.count} community reports.` : "") +
-          ` Add the first rating on ${CONFIG.siteName}.`;
-      })();
+  /* Titles match what people type (Search Console, Dec 2026): a street address, or the store and
+   * "bathroom". "Speedway, 351 Southern Blvd, Albany NY: bathroom, hours & access". */
+  const place = [loc.street, [loc.city, loc.state].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const title = `${loc.chain}${place ? ", " + place : ""}: bathroom, hours & access`;
+  /* The description leads with the answers: hours, who can use it, then the rating. Unknowns say
+   * so; nothing is guessed. */
+  const hoursBit = loc.hours === "24/7" ? "Open 24 hours" : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
+  const accessBit = loc.accessListed === "customer" ? "Restroom for customers" : loc.accessListed === "public" ? "Public restroom" : "Restroom access not confirmed";
+  const rateBit = loc.rating != null && loc.ratingCount > 0
+    ? `Rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}.`
+    : (() => { const cs = chainScoreFor(loc); return cs ? `${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5 from ${cs.count} reports.` : "No ratings yet."; })();
+  const desc = `${loc.chain}${addr ? " at " + addr : ""}. ${hoursBit}. ${accessBit}. ${rateBit}`;
   const plaque = loc.rating != null
     ? `<div class="plaque"><span class="num">${loc.rating.toFixed(1)}</span><span class="of">out of 5</span><span class="word">${ratingLabel(loc.rating)}</span></div>`
     : `<div class="plaque"><span class="num">–</span><span class="of">no ratings</span><span class="word">Be first</span></div>`;
@@ -658,8 +663,10 @@ ${nearbyHtml(loc)}
 function chainPage(chainKey, locs) {
   const chain = locs[0].chain;                       // display name from the registry
   const url = `${S()}/${chainKey}/`;                 // URL from the pinned slug
-  const title = `${chain} Bathroom Ratings by Location | ${CONFIG.siteName}`;
-  const desc = `Community bathroom ratings and amenities for ${locs.length} ${chain} locations. Find clean, accessible restrooms before you stop.`;
+  // Answers the question people search: "does Speedway have a bathroom".
+  const title = `Does ${chain} have a public bathroom? Ratings at ${locs.length.toLocaleString("en-US")} locations`;
+  const rated = locs.filter((l) => l.ratingCount > 0).length;
+  const desc = `${chain} bathrooms at ${locs.length.toLocaleString("en-US")} locations: hours, who can use them and community ratings${rated ? ` (${rated} rated so far)` : ""}. Find the closest open one.`;
   const byState = groupBy(locs, (l) => l.state || "Other");
   let sections = "";
   for (const st of Object.keys(byState).sort()) {
