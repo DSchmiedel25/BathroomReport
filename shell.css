@@ -2036,3 +2036,22 @@ body.desktop .list-item:focus-visible{ outline:2px solid var(--accent); outline-
 #phoneCard.phone-only .phone-intro,
 #phoneCard.phone-only .phone-actions{ display:none; }
 @media (max-width:520px){ #phoneCard .phone-row{ flex-direction:column; align-items:center; } }
+
+/* ---------- Menu on a computer: a drawer from the left, not the full screen ----------
+   Full screen suits a phone; on a wide screen it left a narrow column floating in an empty page.
+   The panel slides in (the close code listens for its transitionend) over a dimmed map. */
+body.desktop .ss{ background:transparent; transform:none; transition:none; }
+body.desktop .ss-scrim{ display:block; position:absolute; inset:0; background:rgba(0,0,0,.45);
+  opacity:0; transition:opacity .3s ease; }
+body.desktop .ss.ss-in .ss-scrim{ opacity:1; }
+body.desktop .ss-panel{ position:relative; z-index:1; width:min(440px, 100vw); background:var(--ss-bg);
+  box-shadow:12px 0 40px rgba(0,0,0,.35); overflow:hidden;
+  transform:translateX(-100%); transition:transform .3s cubic-bezier(.22,1,.36,1); }
+body.desktop .ss.ss-in .ss-panel{ transform:none; }
+body.desktop .ss-body{ max-width:none; margin:0; }
+@media (prefers-reduced-motion:reduce){ body.desktop .ss-panel, body.desktop .ss-scrim{ transition:none; } }
+
+/* Search on a computer: the magnifier is there for everyone. Signed out it searches a city or
+   ZIP (the guest search); address search and trip planning stay signed-in. */
+body.desktop #addressSearchToggle.is-gone{ display:grid !important; }
+body.desktop #addressSearchForm{ max-width:640px; margin-left:auto !important; margin-right:auto !important; }

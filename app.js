@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.84.0';
+const BUILD = 'v2.84.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11841,6 +11841,8 @@ function setAddressSearchOpen(open, keepMode){
 }
 
 addressSearchToggle.addEventListener('click',()=>{
+  // Signed out (only reachable on a computer, where the magnifier shows for everyone): city/ZIP search.
+  if(!isLoggedIn() && !addressSearchForm.classList.contains('open')){ openGuestSearch('header'); return; }
   setAddressSearchOpen(!addressSearchForm.classList.contains('open'));
 });
 
