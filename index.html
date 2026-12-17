@@ -102,7 +102,7 @@
 <!-- Pop-up cards stay hidden even if shell.css hasn't loaded (or a session replay can't fetch it):
      the Clarity recording of Dec 17 showed "Own or manage this place?" and the old "Did you get
      in?" card laid out in the page, blank, because their only hiding rules live in shell.css. -->
-<style>#supportAsk:not(.show),#rateLater:not(.show),#joinAsk:not(.show),#claimOverlay:not(.show){display:none}</style>
+<style>#supportAsk:not(.show),#rateLater:not(.show),#joinAsk:not(.show),#claimOverlay:not(.show),#phoneCard:not(.show){display:none}</style>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="shell.css">
 <!-- TEMPORARY neon skin. Applied before first paint so Vice users never see a Classic flash.
@@ -187,6 +187,7 @@
 <h1>BATHROOM <span class="wm-accent">REPORT</span></h1>
 </div>
 <div id="headerActions">
+<button id="getPhoneBtn" type="button" aria-haspopup="dialog">Get it on your phone</button>
 <button id="addressSearchToggle" aria-label="Search an address" aria-expanded="false" aria-controls="addressSearchForm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
 <button id="accountToggle">👤 Log In</button>
 </div>
@@ -325,6 +326,31 @@
     <button type="button" class="ob-skip" id="onboardingClose">Not now &mdash; just show the map</button>
 
     <p class="ob-fine">Your location is used on your device to sort what is nearby. It stays on your device and is never sent anywhere.</p>
+  </div>
+</div>
+<!-- Desktop only: puts the app on a phone. Shown once as a welcome on a first desktop visit and from
+     the "Get it on your phone" header button. The QR is a static file (qr-phone.svg) made from a
+     fixed URL, so no outside QR service sees anything. -->
+<div id="phoneCard" role="dialog" aria-modal="true" aria-labelledby="phoneTitle">
+  <div class="phone-box">
+    <button type="button" class="phone-x" id="phoneClose" aria-label="Close">&#10005;</button>
+    <div class="phone-intro" id="phoneIntro">
+      <p class="phone-kicker">Bathroom Report</p>
+      <p class="phone-pitch">Find the closest bathroom you can actually use: convenience stores, travel stops and rest areas, with their hours and who can get in. Free, and no account needed.</p>
+    </div>
+    <h2 id="phoneTitle">Put it on your phone</h2>
+    <div class="phone-row">
+      <img src="qr-phone.svg" width="168" height="168" alt="QR code that opens bathroomreport.app on your phone">
+      <div class="phone-steps">
+        <p>Point your phone&rsquo;s camera at the code. No app store needed.</p>
+        <p><b>iPhone:</b> in Safari, tap Share, then <b>Add to Home Screen</b>.</p>
+        <p><b>Android:</b> in Chrome, tap &#8942;, then <b>Add to Home screen</b> or <b>Install app</b>.</p>
+      </div>
+    </div>
+    <div class="phone-actions" id="phoneActions">
+      <button type="button" class="btn btn-primary" id="phoneSearch">Search a city or ZIP</button>
+      <button type="button" class="btn btn-secondary" id="phoneMap">Just show the map</button>
+    </div>
   </div>
 </div>
 <div id="listViewPanel">
@@ -748,7 +774,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.83.4">v2.83.4 · 2026-12-17</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.84.0">v2.84.0 · 2026-12-17</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

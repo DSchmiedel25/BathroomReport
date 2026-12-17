@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.83.4';
+const BUILD = 'v2.84.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8415,7 +8415,12 @@ function closeOnboarding(){
  * so the location prompt would only cover it. Skip it this visit without marking it seen; the next
  * ordinary visit still asks. Runs before the deep-link code strips ?loc from the address. */
 const _arrivedForOnePlace = (() => { try{ return !!new URLSearchParams(location.search).get('loc'); }catch(e){ return false; } })();
-if(localStorage.getItem('onboardingSeen') !== '1' && !_arrivedForOnePlace) openOnboarding();
+if(!_arrivedForOnePlace){
+  /* A first visit on a computer gets the desktop welcome (what this is, and how to put it on a
+   * phone) instead of the location prompt. */
+  if(isDesktop()){ if(localStorage.getItem('deskWelcomeSeen') !== '1') openPhoneCard('welcome'); }
+  else if(localStorage.getItem('onboardingSeen') !== '1') openOnboarding();
+}
 document.getElementById('onboardingInfoBtn')?.addEventListener('click', openOnboarding);
 document.getElementById('onboardingClose')?.addEventListener('click', closeOnboarding);
 document.getElementById('onboardingSearch')?.addEventListener('click', () => { closeOnboarding(); openGuestSearch('onboarding'); });
@@ -10212,7 +10217,8 @@ async function buildSavedList(container){
     await ensureAllCafeRegions(10000);
     if(_listTab !== 'saved') return;
   }
-  const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos : currentListPosition;
+  const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos
+            : (currentListPosition && !currentListPosition.mapCenter ? currentListPosition : null);
   let rows = ids.map(id => locationsById[id]).filter(Boolean).map(loc => ({ loc, dist: pos ? milesBetween(pos.lat, pos.lng, loc.lat, loc.lng) : null }));
   if(pos) rows.sort((a, b) => a.dist - b.dist);
   const missing = ids.length - rows.length;
@@ -10227,6 +10233,14 @@ async function buildListView(){
   if(_listTab === 'trip'){ renderTripTab(container); return; }
   container.innerHTML = '<div style="padding:16px;color:#999;">Finding your location…</div>';
 
+  /* On a computer the list is always on screen, so it never asks for location by itself (a
+   * laptop's fix is often miles off anyway). Without a recent fix or a searched place it lists
+   * what is closest to the middle of the map, and follows the map as it moves. */
+  if(isDesktop() && (!currentListPosition || currentListPosition.mapCenter)){
+    if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
+    else if(addressSearchOverridePos) currentListPosition = { lat: addressSearchOverridePos.lat, lng: addressSearchOverridePos.lng, ts: Date.now(), searched: addressSearchOverridePos.label };
+    else { const c = map.getCenter(); currentListPosition = { lat: c.lat, lng: c.lng, ts: Date.now(), searched: 'the middle of the map', mapCenter: true }; }
+  }
   // Nearest-first, so it needs the user's location. Reuse a recent fix, else request one.
   if(!currentListPosition){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
@@ -10244,7 +10258,7 @@ async function buildListView(){
     document.getElementById('listSearchInstead')?.addEventListener('click', () => { closeListPanel(); openGuestSearch('list'); });
     return;
   }
-  setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
+  if(!currentListPosition.mapCenter) setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
   await ensureCafeRegionsNear(currentListPosition.lat, currentListPosition.lng, 25, 4000);
   if(_listTab !== 'near') return;   // they may have switched tabs while it loaded
 
@@ -10326,6 +10340,7 @@ function listRowHtml(loc, dist){
 }
 
 function closeListPanel(){
+  if(isDesktop()) return;   // on a computer the list is a fixed side panel, never closed
   document.getElementById('listViewPanel').classList.remove('show');
   document.body.classList.remove('list-open');
 }
@@ -11465,6 +11480,7 @@ document.getElementById('listViewItems').addEventListener('click', (e) => {
   // Delay hiding the panel until after this click event fully finishes — hiding it
   // synchronously here can cause Android Chrome to "ghost click" through to whatever
   // sits underneath at the same screen coordinates (e.g. the Where am I? button).
+  if(isDesktop()){ if(marker) zoomToMarker(marker); return; }
   setTimeout(() => {
     document.getElementById('listViewPanel').classList.remove('show');
     document.body.classList.remove('list-open');
@@ -11959,6 +11975,13 @@ locateBtn.addEventListener('click',()=>{
     return;
   }
 
+  /* On a computer, location is often off by miles, so without a fresh fix the big button asks for
+   * a city or ZIP. Where Am I? still uses the computer's location for anyone who wants that. */
+  if(isDesktop() && !(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000)){
+    track('bathroom_now',{outcome:'desktop_search'});
+    openGuestSearch('desktop_find');
+    return;
+  }
   if(!navigator.geolocation){nearestInfo.style.display='block';nearestInfo.textContent="Your browser doesn't support location.";track('bathroom_now',{outcome:'unsupported'});return;}
   /* The primary action of the whole app, tracked by OUTCOME rather than as one undifferentiated
    * tap. A tap that ends in a denied permission prompt, one that finds nothing in range, and one
@@ -12328,3 +12351,58 @@ var maybeShowInstall = function(){};
     track('install_prompt', { action: 'dismissed', reason: currentReason, times: n });
   });
 })();
+
+
+/* ============================================================
+ * DESKTOP LAYOUT and "Get it on your phone"
+ * One media query decides it; body.desktop carries it to the CSS (shell.css: DESKTOP LAYOUT).
+ * ============================================================ */
+function isDesktop(){
+  try{ return window.matchMedia('(min-width:1024px) and (min-height:560px)').matches; }catch(e){ return false; }
+}
+let _desktopOn = null, _deskListTimer = 0;
+function refreshDesktopList(){
+  if(!isDesktop() || _listTab !== 'near') return;
+  if(currentListPosition && currentListPosition.mapCenter) currentListPosition = null;
+  buildListView();
+}
+function applyDesktopLayout(){
+  const on = isDesktop();
+  if(on === _desktopOn) return;
+  _desktopOn = on;
+  document.body.classList.toggle('desktop', on);
+  const panel = document.getElementById('listViewPanel');
+  document.body.classList.remove('list-open');
+  if(on){ panel.classList.add('show'); if(_listTab === 'trip') _listTab = 'near'; refreshDesktopList(); }
+  else panel.classList.remove('show');
+  setTimeout(() => map.invalidateSize(), 0);
+}
+try{ window.matchMedia('(min-width:1024px) and (min-height:560px)').addEventListener('change', applyDesktopLayout); }catch(e){}
+map.on('moveend', () => {
+  if(!isDesktop()) return;
+  clearTimeout(_deskListTimer);
+  _deskListTimer = setTimeout(refreshDesktopList, 350);
+});
+
+function openPhoneCard(mode){
+  const card = document.getElementById('phoneCard');
+  if(!card) return;
+  card.classList.toggle('phone-only', mode !== 'welcome');
+  card.classList.add('show');
+  card.dataset.mode = mode;
+  track('phone_card_open', { via: mode });
+  requestAnimationFrame(() => document.getElementById(mode === 'welcome' ? 'phoneSearch' : 'phoneClose')?.focus());
+}
+function closePhoneCard(){
+  const card = document.getElementById('phoneCard');
+  if(!card || !card.classList.contains('show')) return;
+  card.classList.remove('show');
+  if(card.dataset.mode === 'welcome') try{ localStorage.setItem('deskWelcomeSeen', '1'); }catch(e){}
+}
+document.getElementById('getPhoneBtn')?.addEventListener('click', () => openPhoneCard('header'));
+document.getElementById('phoneClose')?.addEventListener('click', closePhoneCard);
+document.getElementById('phoneMap')?.addEventListener('click', closePhoneCard);
+document.getElementById('phoneSearch')?.addEventListener('click', () => { closePhoneCard(); openGuestSearch('desktop_welcome'); });
+document.getElementById('phoneCard')?.addEventListener('click', (e) => { if(e.target.id === 'phoneCard') closePhoneCard(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closePhoneCard(); });
+applyDesktopLayout();

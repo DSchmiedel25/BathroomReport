@@ -371,6 +371,11 @@ padding:5px 13px;font-size:.86rem;font-weight:600}
 .grid a:hover{border-color:var(--sign);text-decoration:none}
 .grid small{display:block;color:var(--muted);font-weight:400}
 .cityhdr{margin:26px 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.phone-aside{display:none}
+@media (min-width:900px){.phone-aside{display:flex;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);
+border-radius:var(--radius);padding:18px 22px;margin-top:32px;max-width:760px}
+.phone-aside img{flex:none;border-radius:8px;border:1px solid var(--line)}
+.phone-aside p{margin:0 0 6px}.phone-aside .phone-how{color:var(--muted);font-size:.86rem;margin:0}}
 .glance{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
 .glance li{display:flex;flex-direction:column;line-height:1.25;color:var(--muted);font-size:.88rem}
 .glance li b{min-width:0;font-size:1.6rem;color:var(--sign-dark)}
@@ -467,10 +472,25 @@ ${analyticsSnippet()}
 <body data-chain="${esc(chain || "")}" data-locid="${esc(locId || "")}" data-pagetype="${esc(pageType || "")}">
 <header class="topbar"><div class="wrap"><a href="${esc(homeUrl())}">▸ ${esc(CONFIG.siteName)}</a></div></header>
 <main class="wrap">
-${body}
+${withPhoneAside(body)}
 </main>
 </body>
 </html>`;
+}
+
+/* Shown on computers only (CSS hides it under 900px): someone who found a page at home or work
+ * gets the app onto their phone. The QR is a static file copied in from qr-guide.svg. */
+const PHONE_ASIDE = () => `<aside class="phone-aside" aria-label="Get it on your phone">
+<img src="${esc(S())}/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
+<div><p class="eyebrow" style="margin-top:0">Best on your phone</p>
+<p>Scan to open ${esc(CONFIG.siteName)} on your phone, then add it to your home screen. Free, no app store, no account.</p>
+<p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
+</aside>`;
+
+// Just above the page's footer links, or at the end when a page has none.
+function withPhoneAside(body) {
+  const i = body.lastIndexOf('<div class="foot"');
+  return i < 0 ? body + PHONE_ASIDE() : body.slice(0, i) + PHONE_ASIDE() + "\n" + body.slice(i);
 }
 
 /* ============================================================
@@ -1135,6 +1155,7 @@ async function main() {
   writePage(home.url, home.html);
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
+  writeFile(path.join(CONFIG.sectionPath, "qr.svg"), fs.readFileSync(path.join(__dirname, "qr-guide.svg"), "utf8"));
 
   /* SHARE INDEX — id -> page path, so the app's Share button can send a guide URL.
    *
