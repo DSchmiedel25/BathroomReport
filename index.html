@@ -99,6 +99,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@500;600;700&family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<!-- Pop-up cards stay hidden even if shell.css hasn't loaded (or a session replay can't fetch it):
+     the Clarity recording of Dec 17 showed "Own or manage this place?" and the old "Did you get
+     in?" card laid out in the page, blank, because their only hiding rules live in shell.css. -->
+<style>#supportAsk:not(.show),#rateLater:not(.show),#joinAsk:not(.show),#claimOverlay:not(.show){display:none}</style>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="shell.css">
 <!-- TEMPORARY neon skin. Applied before first paint so Vice users never see a Classic flash.
