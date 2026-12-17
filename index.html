@@ -744,7 +744,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.83.2">v2.83.2 · 2026-12-17</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.83.3">v2.83.3 · 2026-12-17</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -987,51 +987,11 @@ This is tracked on this device only. Log in to sync it across devices.
   <a class="sa-go" id="supportAskGo" href="https://bathroomreport.app/support.html?utm_source=bathroomreport.app&amp;utm_medium=app&amp;utm_campaign=support_ask" target="_blank" rel="noopener">Help keep it free</a>
   <button type="button" class="sa-off" id="supportAskOff">Don&rsquo;t ask again</button>
 </div>
-<!-- "Did you get in?" — shown on coming back to the app a few minutes after Directions.
-     Logic in app.js (search: Did you get in). Styled with the support ask's card classes. -->
-<div id="visitCheck" class="br-card" role="dialog" aria-modal="false" aria-labelledby="visitCheckTitle" aria-hidden="true">
-  <button type="button" class="sa-x" data-vc="skip" aria-label="Skip">&times;</button>
-  <div class="sa-title" id="visitCheckTitle">Did you get in?</div>
-  <div class="vc-grid">
-    <button type="button" class="vc-btn vc-good" data-vc="open"><svg class="ico" aria-hidden="true"><use href="#i-door"></use></svg> Walked right in</button>
-    <button type="button" class="vc-btn" data-vc="customers"><svg class="ico" aria-hidden="true"><use href="#i-bag"></use></svg> Bought something first</button>
-    <button type="button" class="vc-btn" data-vc="key"><svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg> Needed a key</button>
-    <button type="button" class="vc-btn" data-vc="code"><svg class="ico" aria-hidden="true"><use href="#i-keypad"></use></svg> Door code</button>
-    <button type="button" class="vc-btn vc-bad" data-vc="closed"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg> It was closed</button>
-    <button type="button" class="vc-btn vc-bad" data-vc="ooo"><svg class="ico" aria-hidden="true"><use href="#i-warning"></use></svg> Out of order</button>
-  </div>
-  <div class="vc-msg" aria-live="polite"></div>
-  <!-- Step 2, after an access answer: one tap rates the bathroom. Logic in app.js (search: Quick rating). -->
-  <div class="vc-rate" hidden>
-    <div class="vc-rate-q" id="vcRateQ">How clean was the bathroom?</div>
-    <div class="vc-stars" role="group" aria-labelledby="vcRateQ">
-      <button type="button" data-vcstar="1" aria-label="1 star, rough">&#9733;</button>
-      <button type="button" data-vcstar="2" aria-label="2 stars">&#9733;</button>
-      <button type="button" data-vcstar="3" aria-label="3 stars, okay">&#9733;</button>
-      <button type="button" data-vcstar="4" aria-label="4 stars">&#9733;</button>
-      <button type="button" data-vcstar="5" aria-label="5 stars, spotless">&#9733;</button>
-    </div>
-  </div>
-  <button type="button" class="sa-off" data-vc="skip">I didn&rsquo;t go</button>
-</div>
+<!-- "visitCheck" follow-up card removed Dec 17, 2026 (it got in the way). -->
 <!-- Back from directions without an account: rate first, no sign-up needed; then offer an account
      to keep it. Falls back to "Sign in to rate" if anonymous sign-in is off. Logic in app.js
      (search: Rate without an account). -->
-<div id="rateSignin" role="dialog" aria-modal="false" aria-labelledby="rateSigninTitle" aria-hidden="true">
-  <button type="button" class="sa-x" data-rs="later" aria-label="Not now">&times;</button>
-  <div class="sa-title" id="rateSigninTitle">How was it?</div>
-  <p class="sa-body" id="rateSigninBody">Tap to rate the bathroom &mdash; no account needed.</p>
-  <div class="vc-stars rs-stars" role="group" aria-labelledby="rateSigninTitle">
-    <button type="button" data-rsstar="1" aria-label="1 star, rough">&#9733;</button>
-    <button type="button" data-rsstar="2" aria-label="2 stars">&#9733;</button>
-    <button type="button" data-rsstar="3" aria-label="3 stars, okay">&#9733;</button>
-    <button type="button" data-rsstar="4" aria-label="4 stars">&#9733;</button>
-    <button type="button" data-rsstar="5" aria-label="5 stars, spotless">&#9733;</button>
-  </div>
-  <div class="vc-msg rs-msg" aria-live="polite"></div>
-  <button type="button" class="sa-go" data-rs="signin" hidden>Create a free account</button>
-  <button type="button" class="sa-off" data-rs="later">I didn&rsquo;t go</button>
-</div>
+<!-- "rateSignin" follow-up card removed Dec 17, 2026 (it got in the way). -->
 <!-- "Own or manage this place?" (Partners, preview only for now). Logic in app.js (search: claim). -->
 <div id="claimOverlay" class="claim-overlay" role="dialog" aria-modal="true" aria-labelledby="claimTitle" aria-hidden="true">
   <div class="claim-card">

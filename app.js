@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.83.2';
+const BUILD = 'v2.83.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7404,9 +7404,14 @@ function noteBathroomFound(){
  * later than 3 hours (by then nobody remembers). */
 const VISIT_CHECK_MIN_MS = 3 * 60 * 1000;
 const VISIT_CHECK_MAX_MS = 3 * 60 * 60 * 1000;
+/* Only for a result from where the person actually is, or a Directions tap. A result for a
+ * searched city or ZIP is someone looking, not going: asking "how was it?" a few minutes later
+ * (Clarity recording, Dec 17: a Google visitor who searched a city and browsed) just gets in
+ * the way. */
 function noteVisitCheck(locId){
   noteHeadedTo(locId);
-  try{ sessionStorage.setItem('brVisitCheck', JSON.stringify({ id: String(locId), at: Date.now() })); }catch(e){}
+  // The follow-up card is off (Dec 17, Dave: "Remove that pop up completely. It's broken").
+  try{ sessionStorage.removeItem('brVisitCheck'); }catch(e){}
 }
 function pendingVisitCheck(){
   try{
@@ -8271,20 +8276,8 @@ document.addEventListener('visibilitychange', () => {
   presenceCheck();
   // 1) How did it go? Takes precedence; then a stop waiting for a rating; the support ask (if
   //    due) waits until whichever card showed is closed.
-  const vc = pendingVisitCheck();
-  let showedCard = false;
-  if(vc){
-    try{ sessionStorage.removeItem('brVisitCheck'); }catch(e){}
-    const loc = locationsById[vc.id];
-    if(loc && isLoggedIn() && !visitCheckAskedToday(vc.id)){
-      setTimeout(() => showVisitCheck(loc), 700);
-      showedCard = true;
-    }else if(loc && !isLoggedIn() && !visitCheckAskedToday(vc.id) && !rateSigninBlocked()){
-      setTimeout(() => showRateSignin(loc), 700);
-      showedCard = true;
-    }
-  }
-  if(!showedCard) showedCard = maybeShowRateLater(700);
+  // "Did you get in?" / "How was it?" no longer show on return (removed Dec 17).
+  let showedCard = maybeShowRateLater(700);
   // 2) The support ask after a find (see SUPPORT above).
   let at = 0;
   try{ at = Number(sessionStorage.getItem('brAskOnReturn')) || 0; }catch(e){}
@@ -11553,7 +11546,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}${chainBadge}<b>${escapeHtml(result.loc.n)}</b><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 // For Bathroom Now: drop any of the top-4 nearest candidates that are in the HARD out-of-order
 // phase, in a SINGLE batched query (Firestore `in` takes up to 10 ids, so 4 = one read cost).
@@ -11838,12 +11831,17 @@ function showBathroomNowResult(result,fallback=false){
   try{ if(!localStorage.getItem('brUsedNow')){ localStorage.setItem('brUsedNow', '1'); setTimeout(syncCommunityBanner, 4000); } }catch(e){}
   nearestInfo.style.display='block'; nearestInfo.innerHTML=bathroomNowCard(result,fallback);
   document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; };
-  document.getElementById('bathroom-now-view').onclick=()=>{
+  const openNowDetails=()=>{
     nearestInfo.style.display='none';                 // dismiss the overlay first, or the pin's popup opens hidden behind it
     const m=markers[result.loc.id];
     if(m) zoomToMarker(m);
     else map.setView([result.loc.lat,result.loc.lng],16,{animate:false});  // marker not built yet — center the map anyway
   };
+  document.getElementById('bathroom-now-view').onclick=openNowDetails;
+  /* The place's name and chain badge open details too. A Clarity recording (Dec 17) showed a
+   * visitor tapping "Dunkin'" on this card several times with nothing happening before finding
+   * the Details button. */
+  document.getElementById('bathroom-now-place').onclick=()=>{ track('now_place_tap'); openNowDetails(); };
   document.getElementById('bathroom-now-directions').onclick=()=>{openNav(resolveNavApp(),result.loc.lat,result.loc.lng,result.loc.id);};
   // Center the map on the result, but DON'T auto-open its pin popup — the Bathroom Now card is the
   // primary readout (it carries the "nothing selected nearby" callout). Opening the popup on top
@@ -12013,14 +12011,14 @@ async function runBathroomNowFor(user){
     options.length = 0; options.push(...ranked);
     if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
     track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true});
-    noteBathroomFound(); noteVisitCheck(options[0].loc.id);
+    noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(options[0].loc.id);
   }catch(e){
     const crow = l => milesBetween(user.lat,user.lng,l.lat,l.lng);
     const loc=demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, candidates, crow)), crow)[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
     showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
     // Still a result, but straight-line rather than routed — the routing service failed.
     track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false});
-    noteBathroomFound(); noteVisitCheck(loc.id);
+    noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
 

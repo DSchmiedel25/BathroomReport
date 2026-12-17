@@ -1958,3 +1958,8 @@ body.guest-search #searchModes{ display:none !important; }
 .report-cat-btn.on{ border-color:#c62828; background:rgba(198,40,40,.08); color:#c62828; font-weight:800; }
 .report-detail{ flex-wrap:wrap; gap:8px; }
 .report-detail .report-hours-input{ flex:1 1 100%; }
+
+/* Bathroom Now card: the place name and chain badge are a button that opens details (app.js). */
+.now-place{ display:block; background:none; border:0; padding:0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-height:44px; }
+.now-place b{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.now-place:focus-visible{ outline:2px solid currentColor; outline-offset:2px; border-radius:6px; }
