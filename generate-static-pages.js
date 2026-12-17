@@ -711,6 +711,8 @@ const placeState = (l) => String(l.state || "").trim().toUpperCase();
 const placesStateUrl = (st) => `${S()}/places/${st.toLowerCase()}/`;
 const placesCityUrl = (st, city) => `${S()}/places/${st.toLowerCase()}/${slugify(city)}/`;
 let PLACES = null;   // state -> Map(citySlug -> { name, locs })
+const milesApart = (a, b) => 69 * Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos(a.lat * Math.PI / 180));
+const isPublicSite = (l) => l.accessListed === "public" || /public|rest area|park/i.test(l.chain);
 function buildPlaces(locations) {
   const byState = new Map();
   for (const l of locations) {
@@ -726,7 +728,25 @@ function buildPlaces(locations) {
   for (const cities of byState.values())
     for (const [k, c] of cities) if (c.locs.length < PLACES_MIN_PER_CITY) cities.delete(k);
   for (const [st, cities] of byState) if (!cities.size) byState.delete(st);
+  // A centre for each town (mean of its places), so its page can link the towns nearest it.
+  for (const cities of byState.values())
+    for (const c of cities.values()) {
+      const pts = c.locs.filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lng));
+      c.center = pts.length ? { lat: pts.reduce((a, l) => a + l.lat, 0) / pts.length, lng: pts.reduce((a, l) => a + l.lng, 0) / pts.length } : null;
+    }
   PLACES = byState;
+}
+// The towns nearest a town (any state, 30 miles), for "Nearby towns" links between city pages.
+function nearbyTowns(st, city, max) {
+  if (!city.center) return [];
+  const out = [];
+  for (const [st2, cities] of PLACES)
+    for (const c of cities.values()) {
+      if (c === city || !c.center) continue;
+      const d = milesApart(city.center, c.center);
+      if (d <= 30) out.push({ st: st2, c, d });
+    }
+  return out.sort((a, b) => a.d - b.d).slice(0, max || 8);
 }
 // The city hub a store page should link up to, if its city has one.
 function cityHubFor(loc) {
@@ -743,18 +763,44 @@ function cityPage(st, city) {
   const rated = locs.filter((l) => l.ratingCount > 0);
   const chains = [...new Set(locs.map((l) => l.chain))].sort();
   const where = `${city.name}, ${st}`;
-  const title = `Public Restrooms in ${where} — ${locs.length} Places Rated | ${CONFIG.siteName}`;
-  const desc = `${locs.length} places with restrooms in ${where}: ${chains.slice(0, 4).join(", ")}${chains.length > 4 ? " and more" : ""}.` +
-    (rated.length ? ` ${rated.length} rated by people who stopped.` : " See hours, amenities and status, and add the first rating.");
+  /* What a person deciding where to go wants first, counted from this town's own data. Each
+   * town's page differs in its numbers and its lists, not just its name. */
+  const all24 = locs.filter((l) => l.hours === "24/7" || l.hrsCode === "24");
+  const withHours = locs.filter((l) => l.hours === "24/7" || hoursKnownText(l)).length;
+  const pub = locs.filter(isPublicSite);
+  const cust = locs.filter((l) => l.accessListed === "customer").length;
+  const title = `Public bathrooms in ${where}: ${locs.length} places, hours & access`;
+  const desc = `${locs.length} places with restrooms in ${where}` +
+    (all24.length ? `, ${all24.length} open 24 hours` : "") + (pub.length ? `, ${pub.length} public restroom${pub.length === 1 ? "" : "s"}` : "") +
+    `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}. Hours and who can use each one.`;
+  const facts = [
+    `<li><b>${locs.length}</b> places with a restroom`,
+    all24.length ? `<li><b>${all24.length}</b> open 24 hours` : "",
+    pub.length ? `<li><b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)` : "",
+    cust ? `<li><b>${cust}</b> for customers` : "",
+    `<li><b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`,
+    rated.length ? `<li><b>${rated.length}</b> rated by people who stopped` : "",
+  ].filter(Boolean).join("</li>") + "</li>";
+  const short = (list) => list.slice(0, 6).map((l) => `<li><a href="${esc(locUrl(l))}">${esc(l.name && isPublicSite(l) ? l.name : l.chain)}<small>${esc(l.street || where)}</small></a></li>`).join("");
+  const lateNight = all24.length ? `<h2 class="cityhdr">Open 24 hours</h2><ul class="grid">${short(all24)}</ul>` : "";
+  const publicList = pub.length ? `<h2 class="cityhdr">Public restrooms</h2><ul class="grid">${short(pub)}</ul>` : "";
+  const near = nearbyTowns(st, city, 8);
+  const nearHtml = near.length ? `<h2 class="cityhdr">Nearby towns</h2><ul class="grid">${near.map(({ st: s2, c, d }) =>
+    `<li><a href="${esc(placesCityUrl(s2, c.name))}">${esc(c.name)}, ${esc(s2)}<small>${c.locs.length} places · ${Math.round(d)} mi</small></a></li>`).join("")}</ul>` : "";
   const items = locs.map((l) => {
     const r = l.ratingCount > 0 ? `${l.rating.toFixed(1)}★ ${ratingLabel(l.rating)}` : "Not yet rated";
     return `<li><a href="${esc(locUrl(l))}">${esc(l.chain)}<small>${esc(l.street || where)} · ${esc(r)}</small></a></li>`;
   }).join("");
   const body = `<p class="eyebrow"><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a> · Public restrooms</p>
 <h1>Public Restrooms in ${esc(where)}</h1>
-<p class="addr">${locs.length} places with restrooms${chains.length > 1 ? ` across ${chains.length} chains and public sites` : ""}${rated.length ? ` · ${rated.length} rated` : ""}. Best-rated first.</p>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list">${facts}</ul></div>
 <a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
+${lateNight}
+${publicList}
+<h2 class="cityhdr">Every place in ${esc(city.name)}</h2>
+<p class="addr" style="font-size:.9rem">${chains.length > 1 ? `${chains.length} chains and public sites. ` : ""}Best-rated first.</p>
 <ul class="grid">${items}</ul>
+${nearHtml}
 <div class="foot"><a href="${esc(placesStateUrl(st))}">More cities in ${esc(STATE_NAMES[st])}</a> &middot; <a href="${esc(homeUrl())}">All chains</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, pageType: "city" }) };
 }
@@ -931,6 +977,15 @@ function writeFile(rel, contents) {
   fs.writeFileSync(full, contents);
 }
 const relFromUrl = (url) => url.replace(CONFIG.baseUrl + "/", "").replace(/\/$/, "");
+/* LASTMOD — each sitemap entry says when that page's content last changed, so Google crawls what
+ * changed first. Pages are deterministic, so a content hash tells real changes from rebuilds:
+ * guide/lastmod.json keeps url-path -> [hash, date]; a page whose hash moved gets today's date. */
+const PAGE_HASH = new Map();
+let PREV_LASTMOD = {};
+function writePage(url, html) {
+  writeFile(path.join(relFromUrl(url), "index.html"), html);
+  PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 12));
+}
 
 /* ============================================================
  * COMMUNITY DATA  (public/pins — the app's map summary)
@@ -1021,6 +1076,8 @@ async function main() {
   if (!locations.length) { console.error("\nNo indexable locations — all records lack an address. Enrich them first."); process.exit(1); }
 
   // Clean ONLY our own section; never touch the rest of the repo.
+  // Read the page dates before the folder is cleared (see LASTMOD).
+  try { PREV_LASTMOD = JSON.parse(fs.readFileSync(path.join(CONFIG.outDir, CONFIG.sectionPath, "lastmod.json"), "utf8")); } catch (e) { PREV_LASTMOD = {}; }
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
   buildNearbyGrid(locations);
   buildPlaces(locations);
@@ -1030,24 +1087,24 @@ async function main() {
   const urls = [];
   for (const loc of locations) {
     const { url, html } = locationPage(loc);
-    writeFile(path.join(relFromUrl(url), "index.html"), html);
+    writePage(url, html);
     urls.push(url);
   }
   const byChain = groupBy(locations, (l) => l.chainSlug || slugify(l.chain));
   for (const chain of Object.keys(byChain)) {
     const { url, html } = chainPage(chain, byChain[chain]);
-    writeFile(path.join(relFromUrl(url), "index.html"), html);
+    writePage(url, html);
     urls.push(url);
   }
   const placesUrls = [];   // own sitemap, so Search Console reports their indexing separately
   let cityPages = 0;
   for (const [st, cities] of PLACES) {
     const sp = statePage(st, cities);
-    writeFile(path.join(relFromUrl(sp.url), "index.html"), sp.html);
+    writePage(sp.url, sp.html);
     placesUrls.push(sp.url);
     for (const c of cities.values()) {
       const cp = cityPage(st, c);
-      writeFile(path.join(relFromUrl(cp.url), "index.html"), cp.html);
+      writePage(cp.url, cp.html);
       placesUrls.push(cp.url);
       cityPages++;
     }
@@ -1056,12 +1113,12 @@ async function main() {
   const hwyUrls = [];
   for (const h of HWY.values()) {
     const hp = highwayPage(h);
-    writeFile(path.join(relFromUrl(hp.url), "index.html"), hp.html);
+    writePage(hp.url, hp.html);
     hwyUrls.push(hp.url);
   }
   if (HWY.size) {
     const hub = highwayHubPage();
-    writeFile(path.join(relFromUrl(hub.url), "index.html"), hub.html);
+    writePage(hub.url, hub.html);
     hwyUrls.unshift(hub.url);
   }
   console.log(`Highways: ${HWY.size} interstate-by-state pages`);
@@ -1070,7 +1127,7 @@ async function main() {
     .map(([slugKey, l]) => ({ slug: slugKey, name: l[0].chain, count: l.length }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const home = homePage(counts);
-  writeFile(path.join(relFromUrl(home.url), "index.html"), home.html);
+  writePage(home.url, home.html);
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
 
@@ -1098,9 +1155,19 @@ async function main() {
    * own. Split this way, Search Console shows indexing for hubs and store pages separately —
    * which is exactly the number that says whether the guide is working. */
   const SITEMAP_CHUNK = 40000;
+  const today0 = new Date().toISOString().slice(0, 10);
+  const prevMod = PREV_LASTMOD;
+  const nextMod = {};
+  const lastmodFor = (u) => {
+    const k = relFromUrl(u), h = PAGE_HASH.get(u);
+    const prev = prevMod[k];
+    const date = prev && prev[0] === h ? prev[1] : today0;
+    nextMod[k] = [h, date];
+    return date;
+  };
   const urlset = (list) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${list.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
+${list.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmodFor(u)}</lastmod></url>`).join("\n")}
 </urlset>`;
   const sitemapFiles = [];
   for (let i = 0; i * SITEMAP_CHUNK < urls.length; i++) {
@@ -1115,7 +1182,8 @@ ${list.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join("\n")}
     sitemapFiles.push("sitemap-highways.xml");
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = today0;
+  writeFile(path.join(CONFIG.sectionPath, "lastmod.json"), JSON.stringify(nextMod));
   writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${esc(CONFIG.baseUrl)}/sitemap.xml</loc></sitemap>
