@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.85.0';
+const BUILD = 'v2.85.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8730,7 +8730,7 @@ const UNCONFIRMED_HOURS_HTML = '<span class="hours-unconfirmed" title="Usual hou
  *
  * Verified access comes from two places only: an in-person check in pilot-access.js, or a
  * community answer to "How do you get in?" that has reached the confirmation bar. */
-const PILOT_ACCESS = (window.PILOT_ACCESS && typeof window.PILOT_ACCESS === 'object') ? window.PILOT_ACCESS : { stops: [], checked: {} };
+const PILOT_ACCESS = (window.PILOT_ACCESS && typeof window.PILOT_ACCESS === 'object') ? window.PILOT_ACCESS : { checked: {} };
 const ACCESS_USABLE = new Set(['open', 'customers', 'key', 'code']);
 function verifiedAccess(loc){
   if(!loc) return null;
@@ -8745,7 +8745,11 @@ function pilotNoRestroom(loc){
   const p = loc && PILOT_ACCESS.checked && PILOT_ACCESS.checked[loc.id];
   return !!(p && p.state === 'no');
 }
-function isPilotStop(loc){ return !!(loc && Array.isArray(PILOT_ACCESS.stops) && PILOT_ACCESS.stops.includes(loc.id)); }
+// In the pilot area (pilot-access.js `area`): any place there counts, there is no fixed list.
+function isPilotStop(loc){
+  const a = PILOT_ACCESS.area;
+  return !!(loc && a && milesBetween(a.lat, a.lng, loc.lat, loc.lng) <= a.miles);
+}
 /* "Open now" said honestly: true only means the store when its hours were assumed. */
 function likelyOpenOnly(loc, open){ return open === true && hoursAssumed(loc); }
 function openWord(loc, open){
