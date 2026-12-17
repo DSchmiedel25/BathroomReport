@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.84.1';
+const BUILD = 'v2.84.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11660,41 +11660,68 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
-// For Bathroom Now: drop any of the top-4 nearest candidates that are in the HARD out-of-order
-// phase, in a SINGLE batched query (Firestore `in` takes up to 10 ids, so 4 = one read cost).
-// Candidates past the top 4 are left untouched. Fails open — on any error, returns the list as-is.
-/* Weak signal or none: Firebase may never load (fb() waits forever) or a query may hang for
- * tens of seconds. Bathroom Now must still answer, so the out-of-order check gets 2.5 seconds and
- * is skipped after that — the same "fails open" rule as an error. */
-function filterOutHardOoo(candidates){
-  return Promise.race([
-    filterOutHardOooInner(candidates),
-    new Promise(r => setTimeout(() => r(candidates), 2500)),
-  ]);
+/* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
+ *
+ * Every place Bathroom Now could recommend is checked for a HARD out-of-order report (soft-phase
+ * ones are fine: "might be working now"). This used to check only the 4 closest, and when all 4
+ * were flagged it put those same 4 back, so the answer could be a bathroom people had just said
+ * was broken.
+ *
+ * Closest first, in batches of 10 (one Firestore `in` query each), up to OOO_MAX_BATCHES. The
+ * first batch with a working place wins. Returns { list, status, skipped }:
+ *   status 'ok'          list = the unflagged places of the first batch that has any
+ *   status 'unchecked'   the lookup failed or timed out; list = the batch it could not check,
+ *                        shown with a note saying it wasn't checked (fails open: an answer beats none)
+ *   status 'all_flagged' every place checked was flagged; list = the next places past them,
+ *                        unchecked, or empty when there are none
+ * skipped = how many flagged places were passed over, for the card's note. */
+const OOO_BATCH = 10, OOO_MAX_BATCHES = 3, OOO_LOOKUP_MS = 2500;
+async function oooHardIds(ids){
+  const {db, collection, query, where, getDocs} = await fb();
+  const snap = await getDocs(query(collection(db, 'outOfOrder'), where('locId', 'in', ids)));
+  const byLoc = {};
+  snap.forEach(d => { const r = d.data(); (byLoc[r.locId] = byLoc[r.locId] || []).push(r); });
+  const hard = new Set();
+  for(const id of ids){
+    // Same authority rule as the popup (resolveOooReports), so the two cannot drift apart.
+    if(oooStatus(resolveOooReports(byLoc[id] || [])).phase === 'hard') hard.add(id);
+  }
+  return hard;
 }
-async function filterOutHardOooInner(candidates){
-  try{
-    const topN = candidates.slice(0, 4);
-    const ids = topN.map(l => l.id);
-    if(!ids.length) return candidates;
-    const {db, collection, query, where, getDocs} = await fb();
-    const snap = await getDocs(query(collection(db, 'outOfOrder'), where('locId', 'in', ids)));
-    const byLoc = {};
-    snap.forEach(d => { const r = d.data(); (byLoc[r.locId] = byLoc[r.locId] || []).push(r); });
-    const hardSet = new Set();
-    for(const id of ids){
-      // Same authority rule as the popup — see resolveOooReports. This used to be a second,
-      // simpler implementation, so a single account could still suppress reports here even after
-      // the popup was fixed.
-      const live = resolveOooReports(byLoc[id] || []);
-      if(oooStatus(live).phase === 'hard') hardSet.add(id);
+async function pickWorkingCandidates(sorted){
+  let skipped = 0;
+  for(let b = 0; b < OOO_MAX_BATCHES; b++){
+    const batch = sorted.slice(b * OOO_BATCH, (b + 1) * OOO_BATCH);
+    if(!batch.length) break;
+    let hard;
+    try{
+      hard = await Promise.race([
+        window.oooHardIds(batch.map(l => l.id)),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), OOO_LOOKUP_MS)),
+      ]);
+    }catch(e){
+      console.error('out-of-order check failed', e);
+      return { list: batch, status: 'unchecked', skipped };
     }
-    if(!hardSet.size) return candidates;
-    const kept = candidates.filter(l => !hardSet.has(l.id));
-    return kept.length ? kept : candidates;   // never dead-end
-  }catch(e){ console.error('filterOutHardOoo failed', e); return candidates; }
+    const kept = batch.filter(l => !hard.has(l.id));
+    skipped += batch.length - kept.length;
+    if(kept.length) return { list: kept, status: 'ok', skipped };
+  }
+  const next = sorted.slice(OOO_MAX_BATCHES * OOO_BATCH, (OOO_MAX_BATCHES + 1) * OOO_BATCH);
+  return { list: next, status: 'all_flagged', skipped };
+}
+var _bnOoo = null;   // { status, skipped } from the last Bathroom Now run, read by bathroomNowCard
+function oooNoteHtml(){
+  if(!_bnOoo) return '';
+  if(_bnOoo.status === 'unchecked')
+    return `<div class="nearest-alert">Couldn't check for out-of-order reports just now.</div>`;
+  if(_bnOoo.status === 'all_flagged')
+    return `<div class="nearest-alert">${ico('warning')} The ${_bnOoo.skipped} closest places are all reported out of order. This is the next closest, not checked.</div>`;
+  if(_bnOoo.skipped)
+    return `<div class="nearest-alert">${ico('warning')} Skipped ${_bnOoo.skipped === 1 ? '1 closer place' : _bnOoo.skipped + ' closer places'} reported out of order.</div>`;
+  return '';
 }
 let userMarker=null;
 const whereAmIBtn=document.getElementById('whereAmIBtn');
@@ -12088,7 +12115,9 @@ async function runBathroomNowFor(user){
   if(nearestMiles(eligible) > CHAIN_FALLBACK_MILES){
     eligible = seedLocations.filter(notClosed);
   }
-  let candidates=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).sort((a,b)=>a.d-b.d).slice(0,10).map(x=>x.loc);
+  const sortedEligible=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).sort((a,b)=>a.d-b.d).map(x=>x.loc);
+  let candidates=sortedEligible.slice(0,OOO_BATCH);
+  _bnOoo = null;
   if(!candidates.length){
     locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;
     nearestInfo.style.display='block';
@@ -12098,18 +12127,19 @@ async function runBathroomNowFor(user){
     track('bathroom_now',{outcome:'none_found'});
     return;
   }
-  // Don't route someone to a bathroom that's actively flagged out of order. Check the 4 closest
-  // in a single batched query and drop any in the HARD phase (soft-phase ones are fine — "might
-  // be working now"). Falls through to the next closest survivor. If the check fails or all 4 are
-  // flagged (extremely unlikely), we keep the original list rather than dead-end.
-  candidates = await filterOutHardOoo(candidates);
+  // Don't route someone to a bathroom that's reported out of order (see pickWorkingCandidates).
+  const picked = await pickWorkingCandidates(sortedEligible);
+  candidates = picked.list;
+  _bnOoo = { status: picked.status, skipped: picked.skipped };
   if(!candidates.length){
     locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;
     nearestInfo.style.display='block';
-    nearestInfo.textContent='No open bathrooms found nearby right now.';
+    nearestInfo.textContent = picked.status === 'all_flagged'
+      ? 'Every open bathroom nearby is reported out of order right now.'
+      : 'No open bathrooms found nearby right now.';
     // A coverage hole, and the one outcome the person can do nothing about. If this climbs,
     // it names the places that need data before anything else does.
-    track('bathroom_now',{outcome:'none_found'});
+    track('bathroom_now',{outcome: picked.status === 'all_flagged' ? 'all_out_of_order' : 'none_found'});
     return;
   }
   /* Night mode (10 PM–5 AM on the phone's clock): read the safety ratings of the closest few

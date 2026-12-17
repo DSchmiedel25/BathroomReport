@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+/* Regression test: Bathroom Now must never recommend a restroom reported out of order.
+ *
+ * Dec 2026: only the 4 closest places were checked, and when all 4 were flagged the same 4 were
+ * put back. Now every candidate is checked, closest first in batches of 10 (pickWorkingCandidates
+ * in app.js). This drives runBathroomNowFor from Albany with the out-of-order lookup stubbed, so
+ * it reads nothing and writes nothing:
+ *   - no flags: the answer is from the first batch, no note
+ *   - the 4 closest flagged / the 5 closest flagged: the answer is none of them, the card says so
+ *   - all 10 of the first batch flagged: the second batch is checked and used
+ *   - the closest 30 all flagged: the card says so and shows the next place
+ *   - the lookup throws / never answers: still an answer, with a "couldn't check" note
+ * Routing and night mode are stubbed off so the order is straight-line distance.
+ *
+ *   node tools/test-bathroom-now.mjs   (same env vars as test-deeplinks.mjs)
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+let chromium;
+try{ ({ chromium } = await import('playwright')); }
+catch(e){ ({ chromium } = await import('playwright-core')); }
+
+const ROOT = process.env.APP_ROOT ? path.resolve(process.env.APP_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TYPES = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if(p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+const LEAFLET_DIR = process.env.LEAFLET_DIR;
+const LEAFLET_FILES = {
+  'leaflet.markercluster.js': 'leaflet.markercluster/dist/leaflet.markercluster.js',
+  'leaflet.js': 'leaflet/dist/leaflet.js',
+  'leaflet.css': 'leaflet/dist/leaflet.css',
+  'MarkerCluster.css': 'leaflet.markercluster/dist/MarkerCluster.css',
+  'MarkerCluster.Default.css': 'leaflet.markercluster/dist/MarkerCluster.Default.css',
+};
+const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
+
+const executablePath = process.env.CHROMIUM_PATH || undefined;
+const browser = await chromium.launch({ executablePath });
+let failed = 0;
+const ok = (m) => console.log('  ok    ' + m);
+const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
+const check = (cond, m) => cond ? ok(m) : bad(m);
+
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
+await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
+await ctx.route('**/*', async (route) => {
+  const u = new URL(route.request().url());
+  if(u.origin === BASE) return route.continue();
+  const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
+  if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
+  if(leaf && CDN_OK.test(u.hostname)) return route.continue();
+  return route.abort();   // Firebase, analytics, routing, tiles: nothing leaves the test
+});
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+await page.goto(`${BASE}/`);
+await page.waitForFunction(() => typeof runBathroomNowFor === 'function' && typeof markers !== 'undefined');
+
+await page.evaluate(() => {
+  window.isNightNow = () => false;
+  window.getRoutedOptions = async () => { throw new Error('routing off in test'); };
+  window.noteVisitCheck = () => {};
+  const orig = window.showBathroomNowResult;
+  window.showBathroomNowResult = (r, f) => { window.__picked = r.loc.id; return orig(r, f); };
+  /* mode: { flag: [ids] } | 'throw' | 'hang' */
+  window.__run = async (mode) => {
+    window.__picked = null; window.__calls = [];
+    window.oooHardIds = async (ids) => {
+      window.__calls.push(ids.slice());
+      if(mode === 'throw') throw new Error('lookup failed (test)');
+      if(mode === 'hang') return new Promise(() => {});
+      return new Set(ids.filter(id => mode.flag.includes(id)));
+    };
+    await runBathroomNowFor({ lat: 42.6526, lng: -73.7562 });   // downtown Albany
+    return { picked: window.__picked, calls: window.__calls, card: document.getElementById('nearestInfo').textContent };
+  };
+});
+const run = (mode) => page.evaluate(m => window.__run(m), mode);
+
+console.log('bathroom now: out-of-order');
+const base = await run({ flag: [] });
+const B0 = base.calls[0] || [];
+check(B0.length === 10, `checks the 10 closest in one lookup (got ${B0.length})`);
+check(base.picked && B0.includes(base.picked) && !/out of order/i.test(base.card), 'no flags: answer from the closest batch, no note');
+
+const r4 = await run({ flag: B0.slice(0, 4) });
+check(r4.picked && !B0.slice(0, 4).includes(r4.picked), 'the 4 closest flagged: none of them is recommended');
+check(/Skipped 4 closer places reported out of order/.test(r4.card), 'the card says 4 were skipped');
+
+const r5 = await run({ flag: B0.slice(0, 5) });
+check(r5.picked && !B0.slice(0, 5).includes(r5.picked), 'the 5 closest flagged (a flagged fifth): none of them is recommended');
+
+const r10 = await run({ flag: B0 });
+const B1 = r10.calls[1] || [];
+check(r10.calls.length === 2 && B1.length === 10 && !B1.some(id => B0.includes(id)), 'first batch all flagged: the next 10 are checked');
+check(r10.picked && B1.includes(r10.picked), 'and the answer comes from them');
+
+const r30a = await run({ flag: [...B0, ...B1] });
+const B2 = r30a.calls[2] || [];
+const r30 = await run({ flag: [...B0, ...B1, ...B2] });
+const flagged30 = new Set([...B0, ...B1, ...B2]);
+check(r30.calls.length === 3, 'stops after 3 lookups');
+check(r30.picked && !flagged30.has(r30.picked), 'closest 30 all flagged: shows the next place, not a flagged one');
+check(/closest places are all reported out of order/.test(r30.card), 'and says the closest are all reported out of order');
+
+const rt = await run('throw');
+check(rt.picked && B0.includes(rt.picked), 'lookup fails: still answers with the closest');
+check(/Couldn.t check for out-of-order reports/.test(rt.card), 'and says it could not check');
+
+const t0 = Date.now();
+const rh = await run('hang');
+check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 6000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
+
+check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
+await browser.close();
+server.close();
+console.log(failed ? `\n${failed} check(s) failed` : '\nall bathroom-now checks passed');
+process.exit(failed ? 1 : 0);

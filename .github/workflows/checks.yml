@@ -34,6 +34,7 @@ on:
       - "tools/audit-ui.js"
       - "tools/check-field-drops.js"
       - "tools/test-deeplinks.mjs"
+      - "tools/test-bathroom-now.mjs"
       - "tests/**"
       - ".github/workflows/checks.yml"
 
@@ -183,3 +184,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Guide deep links open their card
         run: node tools/test-deeplinks.mjs
+      - name: Bathroom Now skips places reported out of order
+        run: node tools/test-bathroom-now.mjs
