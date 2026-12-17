@@ -4140,7 +4140,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.83.1';
+const BUILD = 'v2.83.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4533,15 +4533,20 @@ function openNav(app, lat, lng, locId){
   }
   // Counted on both paths: the web-link path (desktop, iPhone Waze/Google not chosen, etc.) used
   // to go uncounted, which undercounts directions per printed card.
-  if(!scheme){ try{ track('directions_open', { app, via:'web' }); }catch(e){} window.open(web, '_blank', 'noopener'); return; }
-  try{ track('directions_open', { app, via:'app' }); }catch(e){}
-  if(sure){ location.href = scheme; return; }
+  /* Sent as a beacon: switching to the maps app suspends this page at once, and GA's normal
+   * queued send never left (0 directions_open in GA4 to Dec 17 against 168 Bathroom Now taps).
+   * A beacon is handed to the browser to deliver even as the page goes to the background. */
+  const navTrack = (via) => { try{ track('directions_open', { app, via, transport_type:'beacon' }); }catch(e){} };
+  if(!scheme){ navTrack('web'); window.open(web, '_blank', 'noopener'); return; }
+  navTrack('app');
+  // A short pause before handing over to the maps app gives the beacon time to queue.
+  if(sure){ setTimeout(() => { location.href = scheme; }, 150); return; }
   // Fall back to the web link only if the app didn't take over the screen.
   let left = false;
   const onHide = () => { if(document.visibilityState === 'hidden') left = true; };
   document.addEventListener('visibilitychange', onHide);
   window.addEventListener('pagehide', onHide);
-  location.href = scheme;
+  setTimeout(() => { location.href = scheme; }, 150);
   setTimeout(() => {
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
