@@ -335,9 +335,10 @@ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,s
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--sign);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:720px;margin:0 auto;padding:20px 20px 64px}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+@media (min-width:900px){.wrap{max-width:1080px;padding-left:32px;padding-right:32px}.card.facts,.addr{max-width:760px}}
 .topbar{background:var(--sign);color:#fff}
-.topbar .wrap{padding:14px 20px}
+.topbar .wrap{padding-top:14px;padding-bottom:14px}
 .topbar a{color:#fff;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.82rem}
 .eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:22px 0 6px;font-weight:700}
 h1{font-size:1.7rem;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
@@ -364,12 +365,16 @@ padding:5px 13px;font-size:.86rem;font-weight:600}
 .facts-list li.unknown{color:var(--muted)}
 .facts-note{color:var(--muted);font-size:.85rem;margin:12px 0 0}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;list-style:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+.grid li{display:flex}.grid li>a{flex:1}
 .grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);font-weight:600}
 .grid a:hover{border-color:var(--sign);text-decoration:none}
 .grid small{display:block;color:var(--muted);font-weight:400}
 .cityhdr{margin:26px 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
-@media (max-width:560px){.grid{grid-template-columns:1fr}h1{font-size:1.45rem}}
+.glance{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.glance li{display:flex;flex-direction:column;line-height:1.25;color:var(--muted);font-size:.88rem}
+.glance li b{min-width:0;font-size:1.6rem;color:var(--sign-dark)}
+@media (max-width:560px){h1{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 `;
 
@@ -793,7 +798,7 @@ function cityPage(st, city) {
   }).join("");
   const body = `<p class="eyebrow"><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a> · Public restrooms</p>
 <h1>Public Restrooms in ${esc(where)}</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list">${facts}</ul></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance">${facts}</ul></div>
 <a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
 ${lateNight}
 ${publicList}
