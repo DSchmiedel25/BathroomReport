@@ -1,14 +1,263 @@
 {
- "generatedAt": null,
+ "generatedAt": "2026-12-17T20:02:54.844Z",
  "rules": {
   "minPlaces": 5,
   "share": 0.8
  },
  "totals": {
-  "answers": 0,
-  "places": 0,
-  "adminChecked": 0
+  "answers": 61,
+  "places": 42,
+  "adminChecked": 1
  },
- "byChain": [],
- "byState": []
+ "byChain": [
+  {
+   "name": "Stewart's Shops",
+   "places": 27,
+   "checked": 1,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 11,
+      "single": 13
+     },
+     "total": 24,
+     "pattern": null
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 6,
+      "multiple": 1
+     },
+     "total": 7,
+     "pattern": "single"
+    },
+    "access": {
+     "counts": {
+      "open": 2
+     },
+     "total": 2,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Public restroom",
+   "places": 5,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 1,
+      "multiple": 4
+     },
+     "total": 5,
+     "pattern": "multiple"
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 2
+     },
+     "total": 2,
+     "pattern": null
+    },
+    "access": {
+     "counts": {
+      "open": 3
+     },
+     "total": 3,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Cumberland Farms",
+   "places": 3,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "single": 1,
+      "multiple": 1
+     },
+     "total": 2,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Speedway",
+   "places": 2,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiple": 2
+     },
+     "total": 2,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Alltown Fresh",
+   "places": 1,
+   "checked": 0,
+   "questions": {
+    "access": {
+     "counts": {
+      "open": 1
+     },
+     "total": 1,
+     "pattern": null
+    },
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 1
+     },
+     "total": 1,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Dunkin'",
+   "places": 1,
+   "checked": 0,
+   "questions": {
+    "access": {
+     "counts": {
+      "customers": 1
+     },
+     "total": 1,
+     "pattern": null
+    },
+    "restroomType": {
+     "counts": {
+      "single": 1
+     },
+     "total": 1,
+     "pattern": null
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 1
+     },
+     "total": 1,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Rest Area",
+   "places": 1,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiple": 1
+     },
+     "total": 1,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "Starbucks",
+   "places": 1,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 1
+     },
+     "total": 1,
+     "pattern": null
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 1
+     },
+     "total": 1,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "TravelCenters of America",
+   "places": 1,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiple": 1
+     },
+     "total": 1,
+     "pattern": null
+    }
+   }
+  }
+ ],
+ "byState": [
+  {
+   "name": "NY",
+   "places": 34,
+   "checked": 1,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 13,
+      "single": 15,
+      "multiple": 3
+     },
+     "total": 31,
+     "pattern": null
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 8,
+      "multiple": 1
+     },
+     "total": 9,
+     "pattern": "single"
+    },
+    "access": {
+     "counts": {
+      "open": 3,
+      "customers": 1
+     },
+     "total": 4,
+     "pattern": null
+    }
+   }
+  },
+  {
+   "name": "—",
+   "places": 8,
+   "checked": 0,
+   "questions": {
+    "restroomType": {
+     "counts": {
+      "multiPrivate": 1,
+      "multiple": 6
+     },
+     "total": 7,
+     "pattern": "multiple"
+    },
+    "genderSplit": {
+     "counts": {
+      "single": 2
+     },
+     "total": 2,
+     "pattern": null
+    },
+    "access": {
+     "counts": {
+      "open": 3
+     },
+     "total": 3,
+     "pattern": null
+    }
+   }
+  }
+ ]
 }
