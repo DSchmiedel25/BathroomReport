@@ -1,0 +1,14 @@
+{
+ "generatedAt": null,
+ "rules": {
+  "minPlaces": 5,
+  "share": 0.8
+ },
+ "totals": {
+  "answers": 0,
+  "places": 0,
+  "adminChecked": 0
+ },
+ "byChain": [],
+ "byState": []
+}

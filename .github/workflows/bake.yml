@@ -80,6 +80,13 @@ jobs:
         continue-on-error: true
         run: node tools/bake-access-checks.js
 
+      # Patterns in the restroom answers (access, layout, open to) by chain and state, for
+      # analytics.html. Aggregate counts only. A pattern is a lead to check, never applied to places.
+      - name: Restroom answer patterns
+        id: access_patterns
+        continue-on-error: true
+        run: node tools/access-patterns.js
+
       - name: Commit, bump cache, and push (only if something changed)
         run: |
           git config user.name  "bake-bot"
@@ -89,7 +96,7 @@ jobs:
           # *-locations.js (tools/build-cafe-regions.js). Rebuilt every night, so a source file
           # changed by the bake OR by a web upload is carried into the regions automatically.
           node tools/build-cafe-regions.js
-          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js access-checks.js
+          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js access-checks.js access-patterns.json
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js
@@ -132,6 +139,7 @@ jobs:
           [ "${{ steps.override_summary.outcome }}" = "failure" ] && FAILED="$FAILED override-summary"
           [ "${{ steps.bake_amenities.outcome }}" = "failure" ] && FAILED="$FAILED amenities"
           [ "${{ steps.bake_access.outcome }}" = "failure" ] && FAILED="$FAILED access-checks"
+          [ "${{ steps.access_patterns.outcome }}" = "failure" ] && FAILED="$FAILED access-patterns"
           if [ -n "$FAILED" ]; then
             echo "::error::Bake step(s) failed:$FAILED — see the step logs above."
             exit 1

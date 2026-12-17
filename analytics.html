@@ -197,6 +197,7 @@ tr:last-child td{border-bottom:0}
 
 <div class="wrap">
   <div id="app"><p class="muted">Reading analytics-data.json…</p></div>
+  <div id="accessPatterns"></div>
 
   <div class="band"><h2>Build a link</h2><span>Nothing shows up as "Facebook" unless the link says so</span></div>
   <div class="panel">
@@ -1358,6 +1359,49 @@ async function loadCommunity() {
 
   return { ok: true, ratingsByDate, tipsByDate, oooByDate, totals };
 }
+
+/* ---------- restroom answer patterns ------------------------------------
+ * access-patterns.json (tools/access-patterns.js, nightly bake): one answer per place for
+ * "How do you get in?", the room layout and "Open to" (an admin's in-person check wins, else the
+ * most common answer), grouped by chain and by state. A pattern is a lead to go and check, not
+ * a fact about any place: the app never fills in a place from it. */
+const AP_LABELS = {
+  access: { title: "How do you get in?", open: "Walk in", customers: "Customers only", key: "Key", code: "Code" },
+  restroomType: { title: "Layout", single: "Single room", multiPrivate: "Several private rooms", multiple: "Stalls" },
+  genderSplit: { title: "Open to", single: "Anyone", multiple: "Men's & women's" },
+};
+async function loadAccessPatterns() {
+  const el = document.getElementById("accessPatterns");
+  let d;
+  try { const r = await fetch("access-patterns.json", { cache: "no-store" }); if (!r.ok) throw 0; d = await r.json(); }
+  catch (e) { el.innerHTML = ""; return; }
+  const t = d.totals || {}, rules = d.rules || { minPlaces: 5, share: 0.8 };
+  const head = `<div class="band"><h2>Restroom answer patterns</h2><span>Leads to check, never filled in for a place</span></div>`;
+  if (!t.places) {
+    el.innerHTML = head + `<div class="panel"><p class="note">No answers to "How do you get in?", the layout or "Open to" yet.
+      Patterns show here once a chain or state has answers at ${rules.minPlaces}+ places and
+      ${Math.round(rules.share * 100)}% of them agree. Updated nightly.</p></div>`;
+    return;
+  }
+  const cell = (q, g) => {
+    const x = (g.questions || {})[q];
+    if (!x) return `<td class="muted">—</td>`;
+    const L = AP_LABELS[q];
+    const parts = Object.entries(x.counts).sort((a, b) => b[1] - a[1]).map(([v, c]) => `${esc(L[v] || v)} ${c}`).join(" · ");
+    return `<td>${x.pattern ? `<b>Pattern: ${esc(L[x.pattern] || x.pattern)}</b><br>` : ""}<span class="muted">${parts}</span></td>`;
+  };
+  const table = (rows, label) => `<div class="panel"><h3>${label}</h3><table>
+    <tr><th>${label === "By chain" ? "Chain" : "State"}</th><th>Places</th>${Object.keys(AP_LABELS).map(q => `<th>${AP_LABELS[q].title}</th>`).join("")}</tr>
+    ${rows.slice(0, 25).map(g => `<tr><td>${esc(g.name)}${g.checked ? ` <span class="muted">(${g.checked} checked in person)</span>` : ""}</td><td>${n(g.places)}</td>${Object.keys(AP_LABELS).map(q => cell(q, g)).join("")}</tr>`).join("")}
+  </table></div>`;
+  const found = [...(d.byChain || []), ...(d.byState || [])].some(g => Object.values(g.questions || {}).some(x => x.pattern));
+  el.innerHTML = head + `<div class="panel"><p class="note"><b>${n(t.answers)}</b> answers at <b>${n(t.places)}</b> places,
+    <b>${n(t.adminChecked)}</b> checked in person by an admin.
+    ${found ? "" : `No pattern yet: that needs answers at ${rules.minPlaces}+ places of one chain or state with ${Math.round(rules.share * 100)}% agreeing.`}
+    ${d.generatedAt ? `<span class="muted">Updated ${new Date(d.generatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.</span>` : ""}</p></div>`
+    + table(d.byChain || [], "By chain") + table(d.byState || [], "By state");
+}
+loadAccessPatterns();
 
 /* ---------- bootstrap -------------------------------------------------- */
 /* cache:'no-store' — GitHub Pages caches aggressively and a stale dashboard that looks fresh
