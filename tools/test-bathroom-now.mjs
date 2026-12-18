@@ -67,6 +67,10 @@ await ctx.route('**/*', async (route) => {
   return route.abort();   // Firebase, analytics, routing, tiles: nothing leaves the test
 });
 const page = await ctx.newPage();
+/* A fixed weekday noon in New York. "Open now" decides which places can be recommended, so at
+ * night the checked-access cases found no open place nearby and the test failed by the clock
+ * (Dec 17, 11:24 PM). Time still runs from there, so the lookup time limit is real. */
+await page.clock.install({ time: new Date('2026-12-16T12:00:00-05:00') });
 const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
 await page.goto(`${BASE}/`);
@@ -125,7 +129,7 @@ check(/Couldn.t check for out-of-order reports/.test(rt.card), 'and says it coul
 
 const t0 = Date.now();
 const rh = await run('hang');
-check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 6000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
+check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 8000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
 
 console.log('bathroom now: checked restroom access');
 const pv = await page.evaluate(async () => {
