@@ -80,6 +80,12 @@
   .count-pill:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
   /* Stats view, rendered inside the same sheet so there is one bottom-sheet style to maintain. */
+  .pin-label{background:rgba(14,20,28,.88); color:#f2f5f8; border:0; border-radius:6px; padding:2px 6px;
+    font:700 11px/1.3 system-ui,sans-serif; box-shadow:0 1px 4px rgba(0,0,0,.4); white-space:nowrap}
+  .pin-label::before{display:none}
+  #map.labels-off .pin-label{display:none}
+  .place-line{margin:-4px 0 12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .place-line .btn{padding:4px 10px; font-size:12px; min-height:32px}
   .stat-list{margin:0; padding:0}
   .stat-list div{
     display:flex; align-items:baseline; justify-content:space-between; gap:14px;
@@ -241,7 +247,7 @@
     </div>
     <button class="btn primary full" id="loginBtn">Sign in</button>
     <div class="auth-msg" id="authMsg" role="status"></div>
-    <div class="panel-version">CardMap v1.0 · 2026-08-11</div>
+    <div class="panel-version">CardMap v1.1 · 2026-12-18</div>
   </div>
 </div>
 
@@ -273,6 +279,8 @@
   <div class="sheet-grab"></div>
   <h2 id="sheetTitle">New card drop</h2>
   <p class="sub" id="sheetSub"></p>
+  <p class="place-line hidden" id="placeLine"><span id="placeName"></span>
+    <button type="button" class="btn" id="placeToLogBtn">Add to log</button></p>
 
   <div id="editorBody">
     <span style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700">Log</span>
@@ -294,6 +302,8 @@
 
   <div id="statsBody" class="hidden">
     <dl class="stat-list" id="statList"></dl>
+    <p style="font-size:12px;color:var(--muted);margin:12px 0 6px">Place names come from OpenStreetMap, looked up from each pin's spot. Check them: a pin between two shops can pick the neighbour.</p>
+    <button type="button" class="btn" id="namesToLogBtn" style="width:100%">Add place names to every pin's log</button>
     <div class="sheet-acts">
       <button class="btn primary" id="statsCloseBtn">Close</button>
     </div>
@@ -442,6 +452,90 @@ async function passiveLocate(){
       { enableHighAccuracy:false, timeout:8000, maximumAge:120000 }
     );
   }catch(e){ /* no permissions API, or it threw — distances stay hidden */ }
+}
+
+/* ---- Place names ----
+ *
+ * Each pin is labelled with the place it sits at, looked up from its coordinates with
+ * OpenStreetMap's reverse geocoder (Nominatim): the place's name if OSM has one there, then the
+ * street address. Shown on the map and in the editor; saved only when you ask (Add to log /
+ * Add place names to every pin's log), as a log entry dated to when the card was placed.
+ *
+ * Nominatim allows one request a second, so lookups queue 1.1 s apart, and every answer is
+ * cached on this device by position, so a pin is looked up once. A failed lookup just leaves
+ * the pin unnamed; nothing else depends on it. */
+const PLACE_PREFIX = '📍 ';
+const placeNames = new Map();   // drop id -> label
+let placeCache = {};
+try{ placeCache = JSON.parse(localStorage.getItem('cardmapPlaceNames') || '{}') || {}; }catch(e){ placeCache = {}; }
+const placeKey = (lat, lng) => Number(lat).toFixed(5) + ',' + Number(lng).toFixed(5);
+const placeQueue = [];
+let placeBusy = false;
+function placeLabel(j){
+  const a = (j && j.address) || {};
+  const name = (j && j.name) || a.shop || a.amenity || a.fuel || '';
+  const street = [a.house_number, a.road].filter(Boolean).join(' ');
+  const town = a.city || a.town || a.village || a.hamlet || a.suburb || '';
+  const parts = [];
+  if(name) parts.push(name);
+  if(street) parts.push(street);
+  if(town) parts.push(town);
+  return parts.join(', ');
+}
+function queuePlaceName(id){
+  const rec = drops.get(id);
+  if(!rec) return;
+  const k = placeKey(rec.data.lat, rec.data.lng);
+  if(placeCache[k]){ setPlaceName(id, placeCache[k]); return; }
+  if(!placeQueue.includes(id)) placeQueue.push(id);
+  pumpPlaceQueue();
+}
+async function pumpPlaceQueue(){
+  if(placeBusy) return;
+  placeBusy = true;
+  while(placeQueue.length){
+    const id = placeQueue.shift();
+    const rec = drops.get(id);
+    if(!rec) continue;
+    const k = placeKey(rec.data.lat, rec.data.lng);
+    if(!placeCache[k]){
+      try{
+        const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat='
+          + encodeURIComponent(rec.data.lat) + '&lon=' + encodeURIComponent(rec.data.lng));
+        if(r.ok){
+          const label = placeLabel(await r.json());
+          if(label){
+            placeCache[k] = label;
+            try{ localStorage.setItem('cardmapPlaceNames', JSON.stringify(placeCache)); }catch(e){}
+          }
+        }
+      }catch(e){ /* offline or refused: the pin stays unnamed */ }
+      await new Promise(res => setTimeout(res, 1100));
+    }
+    if(placeCache[k]) setPlaceName(id, placeCache[k]);
+  }
+  placeBusy = false;
+}
+function setPlaceName(id, label){
+  placeNames.set(id, label);
+  const rec = drops.get(id);
+  if(!rec) return;
+  rec.marker.unbindTooltip();
+  rec.marker.bindTooltip(label, { permanent:true, direction:'right', offset:[10,-18], className:'pin-label' });
+  rec.marker.options.title = markerTitle(rec.data);
+  if(rec.marker._icon) rec.marker._icon.title = rec.marker.options.title;
+  if(editingId === id) showPlaceLine(id);
+}
+// Labels only once zoomed in enough to read them without covering the map.
+function syncLabelZoom(){ if(map) $('#map').classList.toggle('labels-off', map.getZoom() < 14); }
+function hasPlaceEntry(notes){ return notes.some(n => typeof n.text === 'string' && n.text.startsWith(PLACE_PREFIX)); }
+function showPlaceLine(id){
+  const label = id ? placeNames.get(id) : null;
+  $('#placeLine').classList.toggle('hidden', !label);
+  if(!label) return;
+  $('#placeName').textContent = PLACE_PREFIX + label;
+  const inLog = Array.from($('#noteLog').querySelectorAll('textarea')).some(t => t.value.trim().startsWith(PLACE_PREFIX));
+  $('#placeToLogBtn').classList.toggle('hidden', inLog);
 }
 
 // Tooltip / accessible name for a marker.
@@ -594,6 +688,9 @@ function initMap(){
     startNewDrop(e.latlng.lat, e.latlng.lng);
   });
 
+  map.on('zoomend', syncLabelZoom);
+  syncLabelZoom();
+
   // The map lives in a flex column, so it needs a nudge after orientation changes.
   window.addEventListener('resize', () => map && map.invalidateSize());
   window.addEventListener('orientationchange', () => setTimeout(() => map && map.invalidateSize(), 250));
@@ -658,6 +755,7 @@ function addDropToMap(id, data){
       });
       const rec = drops.get(id);
       if(rec){ rec.data.lat = p.lat; rec.data.lng = p.lng; }
+      placeNames.delete(id); queuePlaceName(id);
       toast('Pin moved.');
     }catch(err){
       console.error('move failed', err && err.code);
@@ -669,6 +767,7 @@ function addDropToMap(id, data){
   });
   drops.set(id, { data, marker });
   if(!(hideGone && data.status === 'gone')) marker.addTo(map);
+  queuePlaceName(id);
 }
 
 function renderCount(){
@@ -792,6 +891,7 @@ function openSheet({ title, sub, notes, status, meta, canDelete }){
   renderNoteLog(notes || []);
   $('#metaLine').textContent = meta;
   $('#deleteBtn').classList.toggle('hidden', !canDelete);
+  showPlaceLine(editingId);
   setSheetStatus(status);
   $('#sheetScrim').classList.remove('hidden');
   $('#sheet').classList.remove('hidden');
@@ -863,7 +963,13 @@ function readNoteLog(){
     const text = row.querySelector('textarea').value.trim();
     const ts = localInputToTs(row.querySelector('input[type="datetime-local"]').value);
     return { text, ts: ts === null ? Date.now() : ts };
-  }).filter(n => n.text).sort((a, b) => a.ts - b.ts);
+  }).filter(n => n.text).sort(byTimePlaceFirst);
+}
+/* Oldest first; on a tie, a place-name entry first. It is dated to when the card was placed,
+   the same minute as the first real entry, and must not become the newest one (`note`). */
+function byTimePlaceFirst(a, b){
+  return (a.ts - b.ts)
+    || ((b.text || '').startsWith(PLACE_PREFIX) - (a.text || '').startsWith(PLACE_PREFIX));
 }
 
 /* Stats view. Reuses the sheet so there is one bottom-sheet style, one scrim and one
@@ -944,6 +1050,61 @@ document.querySelectorAll('.status-opt').forEach(b => {
 /* updateCharCount is gone with the single note field. Each log row carries its own
    maxlength, so the browser enforces the cap per entry and save re-checks it. */
 $('#addNoteBtn').addEventListener('click', () => addNoteRow('', Date.now(), true));
+
+/* Put the looked-up place name in this pin's log, dated to when the card was placed so it sits
+   first. It is an ordinary entry: edit or delete it like any other, and Save to keep it. */
+$('#placeToLogBtn').addEventListener('click', () => {
+  const label = editingId && placeNames.get(editingId);
+  if(!label) return;
+  const rec = drops.get(editingId);
+  const ts = rec && typeof rec.data.placedAt === 'number' ? rec.data.placedAt : Date.now();
+  addNoteRow((PLACE_PREFIX + label).slice(0, NOTE_MAX), ts, false);
+  syncNoteEmpty();
+  $('#placeToLogBtn').classList.add('hidden');
+  toast('Added. Tap Save to keep it.');
+});
+
+/* Every pin at once: adds a place-name entry to each drop that has a name and no place entry
+   yet. Same entry as the button above; a pin whose name has not come back yet is skipped, so
+   it is safe to run again later. Each pin is its own write, so one failure does not stop the rest. */
+$('#namesToLogBtn').addEventListener('click', async () => {
+  const todo = [];
+  drops.forEach((rec, id) => {
+    const label = placeNames.get(id);
+    if(!label) return;
+    const notes = notesFor(rec.data);
+    if(hasPlaceEntry(notes) || notes.length >= NOTES_MAX) return;
+    todo.push({ id, rec, label, notes });
+  });
+  const waiting = Array.from(drops.keys()).filter(id => !placeNames.has(id)).length;
+  if(!todo.length){
+    toast(waiting ? 'Still looking up ' + waiting + ' pin' + (waiting === 1 ? '' : 's') + '. Try again in a minute.' : 'Every named pin already has its place in the log.');
+    return;
+  }
+  if(!confirm('Add the place name to the log of ' + todo.length + ' pin' + (todo.length === 1 ? '' : 's') + '?' + (waiting ? '\n(' + waiting + ' still being looked up will be skipped.)' : ''))) return;
+  const btn = $('#namesToLogBtn');
+  btn.disabled = true;
+  let ok = 0, failed = 0;
+  for(const { id, rec, label, notes } of todo){
+    btn.textContent = 'Saving ' + (ok + failed + 1) + ' of ' + todo.length + '…';
+    const ts = typeof rec.data.placedAt === 'number' ? rec.data.placedAt : Date.now();
+    const next = [...notes, { text: (PLACE_PREFIX + label).slice(0, NOTE_MAX), ts }].sort(byTimePlaceFirst);
+    const note = next[next.length - 1].text;
+    const now = Date.now();
+    try{
+      await updateDoc(doc(db, 'cardDrops', id), { notes: next, note, updatedAt: now });
+      rec.data.notes = next; rec.data.note = note; rec.data.updatedAt = now;
+      rec.marker.options.title = markerTitle(rec.data);
+      ok++;
+    }catch(e){
+      console.error('place name save failed', id, e && e.code);
+      failed++;
+    }
+  }
+  btn.disabled = false;
+  btn.textContent = "Add place names to every pin's log";
+  toast('Added to ' + ok + ' pin' + (ok === 1 ? '' : 's') + (failed ? '; ' + failed + ' failed' : '') + '.', failed > 0);
+});
 
 $('#cancelBtn').addEventListener('click', closeSheet);
 $('#sheetScrim').addEventListener('click', closeSheet);
