@@ -806,6 +806,25 @@ function cityPage(st, city) {
     `<li><b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`,
     rated.length ? `<li><b>${rated.length}</b> rated by people who stopped` : "",
   ].filter(Boolean).join("</li>") + "</li>";
+  /* Where this town's listings come from and when they were last checked, like the store pages'
+   * "What we know" note. Grouped by source; the date is the newest check in that group. Places
+   * with no recorded source or date are counted as such, never given one. */
+  const bySrc = {};
+  for (const l of locs) {
+    const k = SOURCE_NAME[l.dataSource] || "";
+    const g = bySrc[k] = bySrc[k] || { n: 0, latest: 0, chains: {} };
+    g.n++;
+    g.chains[l.chain] = (g.chains[l.chain] || 0) + 1;
+    const t = Date.parse(l.lastVerified);
+    if (Number.isFinite(t) && t > g.latest) g.latest = t;
+  }
+  const srcParts = Object.entries(bySrc).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => {
+    const when = g.latest ? `, last checked ${factDate(new Date(g.latest).toISOString())}` : "";
+    if (k) return `${g.n} from ${k}${when}`;
+    const names = Object.entries(g.chains).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+    return `${g.n} others (${names.slice(0, 3).join(", ")}${names.length > 3 ? " and more" : ""})${when || ", check date not recorded"}`;
+  });
+  const sourcesNote = `<p class="facts-note">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
   const short = (list) => list.slice(0, 6).map((l) => `<li><a href="${esc(locUrl(l))}">${esc(l.name && isPublicSite(l) ? l.name : l.chain)}<small>${esc(l.street || where)}</small></a></li>`).join("");
   const lateNight = all24.length ? `<h2 class="cityhdr">Open 24 hours</h2><ul class="grid">${short(all24)}</ul>` : "";
   const publicList = pub.length ? `<h2 class="cityhdr">Public restrooms</h2><ul class="grid">${short(pub)}</ul>` : "";
@@ -818,7 +837,7 @@ function cityPage(st, city) {
   }).join("");
   const body = `<p class="eyebrow"><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a> · Public restrooms</p>
 <h1>Public Restrooms in ${esc(where)}</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance">${facts}</ul></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance">${facts}</ul>${sourcesNote}</div>
 <a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
 ${lateNight}
 ${publicList}
