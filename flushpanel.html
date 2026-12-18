@@ -194,6 +194,20 @@
   .pill.resolved{background:rgba(87,200,145,.14); color:var(--success)}
   .pill.dismissed{background:rgba(145,166,187,.12); color:#aab8c5}
 
+  .home-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:18px}
+  .home-tile{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; text-align:left;
+    color:inherit; font:inherit; cursor:pointer; min-height:44px}
+  .home-tile:hover{border-color:var(--accent)}
+  .home-tile:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .home-tile b{display:block; font-size:30px; line-height:1.1}
+  .home-tile span{color:var(--muted); font-size:13px}
+  .home-tile.hot b{color:#f59e0b}
+  .home-links{display:flex; flex-wrap:wrap; gap:8px}
+  .home-links a{display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:1px solid var(--line);
+    border-radius:10px; color:inherit; text-decoration:none; background:var(--surface)}
+  .ooo-phase{font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:6px}
+  .ooo-phase.hard{background:rgba(239,68,68,.15); color:#f87171}
+  .ooo-phase.soft{background:rgba(245,158,11,.15); color:#fbbf24}
   .empty{padding:40px 20px; text-align:center; color:var(--muted); background:var(--surface); border:1px dashed var(--line); border-radius:14px}
   .loading{color:var(--muted); padding:30px; text-align:center}
 
@@ -277,8 +291,10 @@
 <div class="app hidden" id="appView">
   <aside class="sidebar">
     <div class="brand"><span class="dot"></span> FlushPanel</div>
+    <button class="nav-link active" data-page="home">🏠 Needs you <span class="nav-badge" id="badgeHome">0</span></button>
     <div class="side-label">Moderation</div>
-    <button class="nav-link active" data-page="reports">⚑ Reports <span class="nav-badge" id="badgeReports">0</span></button>
+    <button class="nav-link" data-page="ooo">⚠ Out of order <span class="nav-badge" id="badgeOoo">0</span></button>
+    <button class="nav-link" data-page="reports">⚑ Reports <span class="nav-badge" id="badgeReports">0</span></button>
     <button class="nav-link" data-page="requests">＋ Location requests <span class="nav-badge" id="badgeRequests">0</span></button>
     <button class="nav-link" data-page="tips">💬 Tips</button>
     <button class="nav-link" data-page="reporters">👤 Reporters <span class="nav-badge" id="badgeReporters">0</span></button>
@@ -291,15 +307,15 @@
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.4 · 2026-08-01</div>
+      <div class="panel-version">FlushPanel v2.5 · 2026-12-18</div>
     </div>
   </aside>
 
   <main class="main">
     <div class="topbar">
       <div>
-        <h1 id="pageTitle">Reports</h1>
-        <div class="sub" id="pageSub">Flags on existing locations.</div>
+        <h1 id="pageTitle">Needs you</h1>
+        <div class="sub" id="pageSub">What is waiting, across every queue.</div>
       </div>
       <div class="toolbar">
         <button class="btn" id="refreshBtn">↻ Refresh</button>
@@ -308,8 +324,26 @@
 
     <div class="global-error hidden" id="globalError"></div>
 
+    <!-- Needs you: one count per queue, each a way into it -->
+    <section class="page active" data-view="home">
+      <div class="home-grid" id="homeGrid"><div class="loading">Loading…</div></div>
+      <h3 class="card-title" style="margin:6px 0 10px">Other tools</h3>
+      <div class="home-links">
+        <a href="cardmap.html" target="_blank" rel="noopener">🗺 CardMap</a>
+        <a href="analytics.html" target="_blank" rel="noopener">📊 Analytics</a>
+        <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Abathroomreport.app" target="_blank" rel="noopener">🔎 Google Search Console</a>
+        <a href="https://www.bing.com/webmasters/searchperf?siteUrl=https://bathroomreport.app/" target="_blank" rel="noopener">🔎 Bing Webmaster</a>
+        <a href="https://github.com/DSchmiedel25/BathroomReport/actions" target="_blank" rel="noopener">⚙ GitHub Actions</a>
+      </div>
+    </section>
+
+    <!-- Out of order: places the app currently treats as broken -->
+    <section class="page" data-view="ooo">
+      <div id="oooList"><div class="loading">Loading…</div></div>
+    </section>
+
     <!-- Reports -->
-    <section class="page active" data-view="reports">
+    <section class="page" data-view="reports">
       <div class="filter-tabs" id="reportFilters">
         <button class="filter-tab active" data-status="pending">Pending</button>
         <button class="filter-tab" data-status="resolved">Resolved</button>
@@ -785,8 +819,8 @@ document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('clic
   const page = btn.dataset.page;
   document.querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n === btn));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.view === page));
-  const _titles = { reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
-  const _subs = { reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
+  const _titles = { home:'Needs you', ooo:'Out of order', reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
+  const _subs = { home:'What is waiting, across every queue.', ooo:'Places reported out of order in the last 24 hours. Bathroom Now skips the red ones.', reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
   $('#pageTitle').textContent = _titles[page] || 'Reports';
   $('#pageSub').textContent = _subs[page] || '';
   if(page === 'tips') loadTips();
@@ -965,10 +999,12 @@ async function loadAll(){
    * permissions problem the power to blank the whole panel. The commonest cause is the most
    * mundane one: rules deployed later than the code that depends on them. Each queue now fails
    * on its own and says which one, while the rest still render. */
-  const [rep, req, rptr] = await Promise.allSettled([
+  const [rep, req, rptr, ooo] = await Promise.allSettled([
     getDocs(collection(db, 'reports')),
     getDocs(collection(db, 'missingReports')),
-    getDocs(collection(db, 'reporters'))
+    getDocs(collection(db, 'reporters')),
+    // Only the last day can be live (OOO_TOTAL_MS); a single-field range needs no index.
+    getDocs(query(collection(db, 'outOfOrder'), where('ts', '>', Date.now() - OOO_TOTAL_MS)))
   ]);
 
   const failed = [];
@@ -993,6 +1029,11 @@ async function loadAll(){
     rptr.value.forEach(d => { reporters[d.id] = { uid: d.id, ...d.data() }; });
   } else { console.error('reporters load failed', rptr.reason); failed.push('reporters'); }
 
+  if(ooo.status === 'fulfilled'){
+    oooRows = [];
+    ooo.value.forEach(d => oooRows.push(d.data() || {}));
+  } else { console.error('out-of-order load failed', ooo.reason); failed.push('out of order'); oooRows = null; }
+
   historyLoaded = false;   // a refresh should re-fetch the archive if a history tab is open
   reportHistory = [];
 
@@ -1001,7 +1042,9 @@ async function loadAll(){
   renderReports();
   renderRequests();
   renderReporters();
+  renderOoo();
   updateBadges();
+  loadTips().then(renderHome, renderHome);
 
   if(failed.length){
     const el = $('#globalError');
@@ -1020,7 +1063,129 @@ function updateBadges(){
   const pendingReports = allReports.filter(r => statusOf(r) === 'pending').length;
   $('#badgeReports').textContent = pendingReports;
   $('#badgeRequests').textContent = allRequests.length;
+  const places = oooPlaces();
+  $('#badgeOoo').textContent = places.filter(p => p.phase === 'hard').length;
+  renderHome();
 }
+
+/* ================= OUT OF ORDER =================
+ * The same lifecycle the app derives (app.js: oooStatus / resolveOooReports). Copied, because
+ * this page does not load app.js; keep the two in step. A place is broken ('hard': Bathroom Now
+ * skips it, no rating) for 12 h after its newest live report, 24 h once two or more pile up,
+ * then 'soft' (just a note) until 24 h. "Working again" files an admin clear (adminClear:true,
+ * admin-only in the rules), which ends every report up to now for that place. */
+const OOO_HARD_MS = 12 * 3600 * 1000, OOO_HARD_MAX_MS = 24 * 3600 * 1000, OOO_TOTAL_MS = 24 * 3600 * 1000;
+let oooRows = [];
+function oooResolve(rows){
+  const notFuture = t => typeof t === 'number' && t <= Date.now() + 60000;
+  let adminClearTs = 0;
+  for(const r of rows){ if(r && r.cleared && r.adminClear === true && notFuture(r.ts) && r.ts > adminClearTs) adminClearTs = r.ts; }
+  const reportsBy = new Map(), clearsBy = new Map();
+  for(const r of rows){
+    if(!r || !notFuture(r.ts)) continue;
+    if(!r.cleared && r.ts <= adminClearTs) continue;
+    const who = typeof r.reporterId === 'string' && r.reporterId ? r.reporterId : '(anon)';
+    const bucket = r.cleared ? clearsBy : reportsBy;
+    if(!bucket.has(who) || r.ts > bucket.get(who)) bucket.set(who, r.ts);
+  }
+  const outstanding = [...reportsBy.keys()].filter(k => { const c = clearsBy.get(k); return !(c && c >= reportsBy.get(k)); }).length;
+  const live = [];
+  for(const [who, ts] of reportsBy){
+    const own = clearsBy.get(who);
+    if(own && own >= ts) continue;
+    const overrules = [...clearsBy.entries()].filter(([k, t]) => k !== who && t >= ts).length;
+    if(overrules >= outstanding) continue;
+    live.push(ts);
+  }
+  return live;
+}
+function oooPhase(live, now){
+  const active = live.filter(t => now - t < OOO_TOTAL_MS).sort((a, b) => b - a);
+  if(!active.length) return null;
+  const hardMs = active.length >= 2 ? OOO_HARD_MAX_MS : OOO_HARD_MS;
+  const age = now - active[0];
+  return { phase: age < hardMs ? 'hard' : 'soft', newest: active[0], count: active.length, until: active[0] + (age < hardMs ? hardMs : OOO_TOTAL_MS) };
+}
+function oooPlaces(){
+  if(!oooRows) return [];
+  const byLoc = {};
+  for(const r of oooRows){ if(r && typeof r.locId === 'string') (byLoc[r.locId] = byLoc[r.locId] || []).push(r); }
+  const now = Date.now(), out = [];
+  for(const [locId, rows] of Object.entries(byLoc)){
+    const st = oooPhase(oooResolve(rows), now);
+    if(!st) continue;
+    const named = rows.find(r => r.locName);
+    const loc = locById[locId];
+    out.push({ locId, rows, ...st,
+      name: (named && named.locName) || (loc && (loc.n || loc.name)) || locId,
+      addr: loc ? (loc.addr || loc.a || '') : '' });
+  }
+  return out.sort((a, b) => (a.phase === b.phase ? b.newest - a.newest : (a.phase === 'hard' ? -1 : 1)));
+}
+const hrsLeft = ms => { const h = Math.max(0, ms) / 3600000; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h'; };
+function renderOoo(){
+  const list = $('#oooList');
+  if(!oooRows){ list.innerHTML = '<div class="global-error">Could not load out-of-order reports.</div>'; return; }
+  const places = oooPlaces();
+  if(!places.length){ list.innerHTML = '<div class="empty">Nothing reported out of order in the last 24 hours.</div>'; return; }
+  const now = Date.now();
+  list.innerHTML = places.map(p => `<article class="card"><div class="card-head"><div>
+      <h3 class="card-title">${esc(p.name)}<span class="ooo-phase ${p.phase}">${p.phase === 'hard' ? 'Broken' : 'Note only'}</span></h3>
+      <div class="sub">${p.addr ? esc(p.addr) + ' · ' : ''}${p.count} ${p.count === 1 ? 'report' : 'reports'} · newest ${esc(new Date(p.newest).toLocaleString())} · ${p.phase === 'hard' ? 'ends on its own in ' : 'gone in '}${hrsLeft(p.until - now)}</div>
+    </div></div>
+    <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn" href="https://bathroomreport.app/?loc=${encodeURIComponent(p.locId)}" target="_blank" rel="noopener">Open on map</a>
+      <button class="btn primary" data-ooo-clear="${esc(p.locId)}">Working again</button>
+    </div></article>`).join('');
+}
+$('#oooList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-ooo-clear]');
+  if(!btn) return;
+  const locId = btn.getAttribute('data-ooo-clear');
+  const place = oooPlaces().find(p => p.locId === locId);
+  if(!place) return;
+  if(!confirm('Mark ' + place.name + ' as working again?\n\nThis ends all ' + place.count + ' report' + (place.count === 1 ? '' : 's') + ' there, so Bathroom Now sends people to it again. Anyone can report it again afterwards.')) return;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const row = { locId, reporterId: currentUser.uid, ts: Date.now(), cleared: true, adminClear: true };
+    await addDoc(collection(db, 'outOfOrder'), row);
+    oooRows.push(row);
+    renderOoo(); updateBadges();
+    toast('Marked working again.');
+  }catch(err){
+    console.error('admin clear failed', err && err.code);
+    btn.disabled = false; btn.textContent = 'Working again';
+    toast(err && err.code === 'permission-denied'
+      ? 'Refused: the rules that allow this may not be deployed yet.'
+      : 'Could not save. Try again.', true);
+  }
+});
+
+/* ================= NEEDS YOU ================= */
+function renderHome(){
+  const grid = $('#homeGrid');
+  if(!grid) return;
+  const pending = allReports.filter(r => statusOf(r) === 'pending').length;
+  const places = oooPlaces();
+  const hard = places.filter(p => p.phase === 'hard').length;
+  const weekAgo = Date.now() - 7 * 86400000;
+  let newTips = null;
+  if(allTips) newTips = Object.values(allTips).reduce((n, list) => n + list.filter(t => (t.ts || 0) > weekAgo).length, 0);
+  const tiles = [
+    ['ooo', hard, hard === 1 ? 'place marked broken' : 'places marked broken', 'Bathroom Now skips these. Wrong ones send people elsewhere.'],
+    ['reports', pending, pending === 1 ? 'report to review' : 'reports to review', ''],
+    ['requests', allRequests.length, allRequests.length === 1 ? 'place request' : 'place requests', ''],
+    ['tips', newTips, 'new tips this week', newTips === null ? 'loading…' : ''],
+  ];
+  grid.innerHTML = tiles.map(([page, n, label, hint]) =>
+    `<button type="button" class="home-tile${n ? ' hot' : ''}" data-go="${page}"><b>${n === null ? '…' : n}</b><span>${esc(label)}${hint ? '<br>' + esc(hint) : ''}</span></button>`).join('');
+  const total = hard + pending + allRequests.length;
+  $('#badgeHome').textContent = total;
+}
+$('#homeGrid').addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if(t) document.querySelector('.nav-link[data-page="' + t.dataset.go + '"]')?.click();
+});
 
 // ================= REPORTS =================
 document.querySelectorAll('#reportFilters .filter-tab').forEach(tab =>

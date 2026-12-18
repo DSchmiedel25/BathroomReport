@@ -537,8 +537,15 @@ service cloud.firestore {
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.locId is string
         && request.resource.data.keys().hasOnly([
-             'locId','locName','lat','lng','reporterId','ts','cleared'
+             'locId','locName','lat','lng','reporterId','ts','cleared','adminClear'
            ])
+        /* adminClear: an admin's "Working again" from FlushPanel. The app treats it as ending
+         * every report at that place up to its ts (resolveOooReports), where an ordinary clear is
+         * one vote. So only an admin may set it, only as true, and only on a clear. */
+        && (!('adminClear' in request.resource.data)
+            || (request.resource.data.adminClear == true
+                && request.resource.data.cleared == true
+                && isAdmin()))
         /* ts drives the entire out-of-order lifecycle and was accepted as any number. A document
          * dated years ahead either suppressed every real report at that location forever
          * (cleared:true) or pinned it broken forever (cleared:false), because the client derives

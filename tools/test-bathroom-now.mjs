@@ -189,6 +189,24 @@ check(ad.asUser.saved === 0 && !ad.asUser.checked, "a regular user's answer stay
 check(/schdy-erie","access","key"/.test(ad.asAdmin.saved) && /"state":"key"/.test(ad.asAdmin.checked), "an admin's answer counts as checked at once");
 check(/"access",""/.test(ad.removed.last) && !ad.removed.checked, "removing it clears the check");
 
+console.log("out-of-order: an admin's Working again");
+const oc = await page.evaluate(() => {
+  const now = Date.now(), H = 3600000;
+  const three = [1, 2, 3].map(i => ({ reporterId: 'u' + i, ts: now - i * H, cleared: false }));
+  return {
+    plain: resolveOooReports(three).length,
+    oneClear: resolveOooReports([...three, { reporterId: 'x', ts: now - 60000, cleared: true }]).length,
+    adminClear: resolveOooReports([...three, { reporterId: 'adm', ts: now - 60000, cleared: true, adminClear: true }]).length,
+    afterAdmin: resolveOooReports([...three, { reporterId: 'adm', ts: now - 90 * 60000, cleared: true, adminClear: true },
+      { reporterId: 'u9', ts: now - 60000, cleared: false }]).length,
+    fakeAdmin: resolveOooReports([...three, { reporterId: 'x', ts: now - 60000, cleared: false, adminClear: true }]).length,
+  };
+});
+check(oc.plain === 3 && oc.oneClear === 3, "one person's clear does not overrule three reports");
+check(oc.adminClear === 0, "an admin clear ends all three");
+check(oc.afterAdmin === 2, "reports filed after an admin clear still count (u1 and u9)");
+check(oc.fakeAdmin === 4, "adminClear on a report that is not a clear ends nothing (it is just a 4th report)");
+
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();
 server.close();

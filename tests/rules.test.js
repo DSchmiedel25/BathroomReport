@@ -325,6 +325,23 @@ describe('outOfOrder — RB-03, timestamps are clamped', () => {
       report(ME, { ts: Date.now() + 9e10 })));
   });
 
+  /* adminClear ends everyone's reports at a place (FlushPanel "Working again"), so it must be
+   * an admin's, a clear, and true. */
+  test('an admin can file an admin clear', async () => {
+    await assertSucceeds(addDoc(collection(asAdmin(), 'outOfOrder'),
+      report(ADMIN, { cleared: true, adminClear: true })));
+  });
+  test('a regular user cannot file an admin clear', async () => {
+    await assertFails(addDoc(collection(asMe(), 'outOfOrder'),
+      report(ME, { cleared: true, adminClear: true })));
+  });
+  test('an admin clear must be a clear, and true', async () => {
+    await assertFails(addDoc(collection(asAdmin(), 'outOfOrder'),
+      report(ADMIN, { cleared: false, adminClear: true })));
+    await assertFails(addDoc(collection(asAdmin(), 'outOfOrder'),
+      report(ADMIN, { cleared: true, adminClear: false })));
+  });
+
   test('reports are immutable — no update, no delete', async () => {
     let id;
     await testEnv.withSecurityRulesDisabled(async (ctx) => {

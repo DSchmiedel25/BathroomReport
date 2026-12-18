@@ -4156,7 +4156,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.2';
+const BUILD = 'v2.86.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6680,8 +6680,16 @@ function resolveOooReports(rows){
   const notFuture = (t) => typeof t === 'number' && t <= Date.now() + 60000;
   const reportsBy = new Map();   // reporterId -> newest report ts
   const clearsBy  = new Map();   // reporterId -> newest clear ts
+  /* An admin's "Working again" (FlushPanel; the rules let only an admin set adminClear) ends
+   * every report filed up to that moment, however many people filed them. A report filed after
+   * it starts a new cycle as usual. */
+  let adminClearTs = 0;
+  for(const r of (rows || [])){
+    if(r && r.cleared && r.adminClear === true && notFuture(r.ts) && r.ts > adminClearTs) adminClearTs = r.ts;
+  }
   for(const r of (rows || [])){
     if(!r || !notFuture(r.ts)) continue;
+    if(!r.cleared && r.ts <= adminClearTs) continue;
     const who = typeof r.reporterId === 'string' && r.reporterId ? r.reporterId : '(anon)';
     const bucket = r.cleared ? clearsBy : reportsBy;
     if(!bucket.has(who) || r.ts > bucket.get(who)) bucket.set(who, r.ts);
