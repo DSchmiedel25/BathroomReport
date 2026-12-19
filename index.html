@@ -316,6 +316,13 @@
     </div>
     <h2 id="onboardingTitle">Find a bathroom near you</h2>
     <p class="ob-sub" id="onboardingSub">Turn on location and the map opens where you are, with the closest open bathroom one tap away.</p>
+    <!-- Shown only to someone who scanned a printed QR (shirt, card): they have no idea what this
+         site is yet. app.js maybeQrIntro swaps the title and sub and unhides this list. -->
+    <ul class="ob-points" id="obQrPoints" hidden>
+      <li>Closest open bathroom in one tap</li>
+      <li>Real ratings from people who went</li>
+      <li>Directions in your maps app</li>
+    </ul>
 
     <button type="button" class="ob-go" id="onboardingLocate">Use my location</button>
     <!-- No GPS needed: look up a city or ZIP and see what is near it. Works signed out
@@ -774,7 +781,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.86.3">v2.86.3 · 2026-12-18</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.86.4">v2.86.4 · 2026-12-19</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

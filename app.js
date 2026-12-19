@@ -4156,7 +4156,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.3';
+const BUILD = 'v2.86.4';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8439,8 +8439,39 @@ function closeOnboarding(){
 /* Someone arriving from a link to one place (a /guide/ page, a shared pin) came to see that card,
  * so the location prompt would only cover it. Skip it this visit without marking it seen; the next
  * ordinary visit still asks. Runs before the deep-link code strips ?loc from the address. */
+/* Someone who scanned a printed QR code (the shirt, a card) has never heard of this site. Every such
+ * scan opens the location prompt with a short "what this is" on top, even for a returning visitor;
+ * the desktop "Get it on your phone" QR is left out, because that person just saw the site.
+ * sessionStorage keeps a reload of the same tab from showing it twice. */
+function qrScanSource(){
+  try{
+    const q = new URLSearchParams(location.search);
+    const src = (q.get('utm_source') || '').toLowerCase(), med = (q.get('utm_medium') || '').toLowerCase();
+    if(src === 'desktop') return '';
+    if(src === 'shirt' || med === 'print') return 'shirt';
+    if(src === 'qr' || med === 'physical_card') return 'card';
+  }catch(e){}
+  return '';
+}
+function maybeQrIntro(){
+  const kind = qrScanSource();
+  if(!kind) return false;
+  try{ if(sessionStorage.getItem('qrIntroShown') === '1') return false; sessionStorage.setItem('qrIntroShown', '1'); }catch(e){}
+  const card = document.getElementById('onboardingCard');
+  const title = document.getElementById('onboardingTitle'), sub = document.getElementById('onboardingSub');
+  const pts = document.getElementById('obQrPoints');
+  if(!card || !title || !sub || !pts) return false;
+  card.classList.add('ob-qr');
+  title.textContent = 'You scanned Bathroom Report';
+  sub.textContent = 'A free map of clean public bathrooms. No account, no ads.';
+  pts.hidden = false;
+  openOnboarding();
+  track('qr_intro', { kind });
+  return true;
+}
 const _arrivedForOnePlace = (() => { try{ return !!new URLSearchParams(location.search).get('loc'); }catch(e){ return false; } })();
-if(!_arrivedForOnePlace){
+if(!_arrivedForOnePlace && !isDesktop() && maybeQrIntro()){ /* the QR intro is the prompt this visit */ }
+else if(!_arrivedForOnePlace){
   /* A first visit on a computer gets the desktop welcome (what this is, and how to put it on a
    * phone) instead of the location prompt. */
   if(isDesktop()){ if(localStorage.getItem('deskWelcomeSeen') !== '1') openPhoneCard('welcome'); }
