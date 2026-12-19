@@ -1,13 +1,7 @@
 {
-  "generated": "2026-12-18T15:46:27.614Z",
+  "generated": "2026-12-19T14:59:14.242Z",
   "ga4": {
     "daily": {
-      "2026-09-19": {
-        "activeUsers": 1,
-        "newUsers": 0,
-        "sessions": 1,
-        "pageViews": 2
-      },
       "2026-09-21": {
         "activeUsers": 2,
         "newUsers": 1,
@@ -483,10 +477,10 @@
         "pageViews": 49
       },
       "2026-12-18": {
-        "activeUsers": 2,
-        "newUsers": 2,
-        "sessions": 3,
-        "pageViews": 4
+        "activeUsers": 16,
+        "newUsers": 15,
+        "sessions": 19,
+        "pageViews": 32
       }
     },
     "signupsByDate": {
@@ -496,7 +490,7 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 144,
+        "sessions": 145,
         "users": 95
       },
       {
@@ -508,14 +502,14 @@
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 42,
+        "sessions": 41,
         "users": 12
       },
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 19,
-        "users": 15
+        "sessions": 33,
+        "users": 28
       },
       {
         "source": "facebook.com",
@@ -567,6 +561,12 @@
       },
       {
         "source": "guide",
+        "medium": "",
+        "sessions": 1,
+        "users": 0
+      },
+      {
+        "source": "guide",
         "medium": "organic",
         "sessions": 1,
         "users": 1
@@ -579,12 +579,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-12-03",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 1
-      },
       {
         "date": "2026-12-05",
         "source": "(direct)",
@@ -719,12 +713,6 @@
       },
       {
         "date": "2026-12-17",
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 3
-      },
-      {
-        "date": "2026-12-17",
         "source": "desktop",
         "medium": "qr",
         "sessions": 2
@@ -739,12 +727,24 @@
         "date": "2026-12-18",
         "source": "google",
         "medium": "organic",
-        "sessions": 2
+        "sessions": 16
+      },
+      {
+        "date": "2026-12-18",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 3
       },
       {
         "date": "2026-12-18",
         "source": "(direct)",
         "medium": "(none)",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-18",
+        "source": "guide",
+        "medium": "",
         "sessions": 1
       }
     ],
@@ -752,13 +752,13 @@
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 126,
-        "directions": 0
+        "sessions": 143,
+        "directions": 1
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
-        "sessions": 42,
+        "sessions": 41,
         "directions": 0
       },
       {
@@ -768,22 +768,16 @@
         "directions": 0
       },
       {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 18,
-        "directions": 1
-      },
-      {
         "campaign": "(organic)",
         "content": "(not set)",
-        "sessions": 12,
+        "sessions": 17,
         "directions": 0
       },
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 7,
-        "directions": 0
+        "sessions": 16,
+        "directions": 1
       },
       {
         "campaign": "(ai-assistant)",
@@ -792,8 +786,14 @@
         "directions": 0
       },
       {
-        "campaign": "get_on_phone",
+        "campaign": "(direct)",
         "content": "",
+        "sessions": 2,
+        "directions": 0
+      },
+      {
+        "campaign": "get_on_phone",
+        "content": "(not set)",
         "sessions": 2,
         "directions": 0
       },
@@ -802,18 +802,24 @@
         "content": "fl-sarasota",
         "sessions": 1,
         "directions": 0
+      },
+      {
+        "campaign": "location_page",
+        "content": "",
+        "sessions": 1,
+        "directions": 0
       }
     ],
     "events": {
-      "bathroom_now": 200,
+      "bathroom_now": 198,
       "rating_submit": 53,
-      "deeplink_open": 13,
-      "guide_cta_click": 11,
-      "install_prompt": 9,
+      "deeplink_open": 17,
+      "guide_cta_click": 14,
+      "install_prompt": 10,
       "login": 6,
       "share": 4,
+      "directions_open": 3,
       "list_range": 3,
-      "directions_open": 2,
       "rate_signin": 2,
       "visit_check": 2,
       "cant_wait": 1,
@@ -853,6 +859,10 @@
         "sessions": 1
       },
       {
+        "page": "/guide/dunkin/11602-metropolitan-ave-richmond-hill-9387",
+        "sessions": 1
+      },
+      {
         "page": "/guide/dunkin/339-southern-blvd-albany-7999",
         "sessions": 1
       },
@@ -861,11 +871,23 @@
         "sessions": 1
       },
       {
+        "page": "/guide/dunkin/484-9th-ave-new-york-0511",
+        "sessions": 1
+      },
+      {
         "page": "/guide/dunkin/711-atlantic-ave-boston-8723",
         "sessions": 1
       },
       {
+        "page": "/guide/dunkin/7910-springfield-blvd-oakland-gardens-5226",
+        "sessions": 1
+      },
+      {
         "page": "/guide/highways/i-15/ca",
+        "sessions": 1
+      },
+      {
+        "page": "/guide/highways/i-88/il",
         "sessions": 1
       },
       {
@@ -881,7 +903,7 @@
         "sessions": 1
       },
       {
-        "page": "/guide/places/md",
+        "page": "/guide/places/al/huntsville",
         "sessions": 1
       },
       {
@@ -893,11 +915,27 @@
         "sessions": 1
       },
       {
+        "page": "/guide/places/oh/urbana",
+        "sessions": 1
+      },
+      {
+        "page": "/guide/speedway/2139-north-mannheim-road-northlake-5848",
+        "sessions": 1
+      },
+      {
         "page": "/guide/starbucks/1187-w-henderson-ave-suite-a-porterville-8587",
         "sessions": 1
       },
       {
+        "page": "/guide/starbucks/1845-herndon-ave-windmill-marketplace-f-clovis-5458",
+        "sessions": 1
+      },
+      {
         "page": "/guide/starbucks/2300-venice-blvd-los-angeles-7125",
+        "sessions": 1
+      },
+      {
+        "page": "/guide/starbucks/2453-harbor-blvd-marina-village-shopping-center-ventura-2609",
         "sessions": 1
       },
       {
@@ -909,7 +947,11 @@
         "sessions": 1
       },
       {
-        "page": "/guide/starbucks/penn-1-concourse-level-space-c122-new-york-0995",
+        "page": "/guide/starbucks/6214-old-dominion-center-chesterbrook-shopping-center-mclean-3517",
+        "sessions": 1
+      },
+      {
+        "page": "/guide/starbucks/6911-east-chase-parkway-montgomery-4978",
         "sessions": 1
       }
     ],
@@ -917,20 +959,20 @@
       {
         "state": "New York",
         "country": "United States",
-        "users": 38,
-        "sessions": 132
+        "users": 40,
+        "sessions": 134
       },
       {
         "state": "California",
         "country": "United States",
-        "users": 21,
-        "sessions": 22
+        "users": 23,
+        "sessions": 24
       },
       {
         "state": "Virginia",
         "country": "United States",
-        "users": 14,
-        "sessions": 14
+        "users": 15,
+        "sessions": 15
       },
       {
         "state": "Illinois",
@@ -947,35 +989,35 @@
       {
         "state": "Iowa",
         "country": "United States",
-        "users": 10,
-        "sessions": 10
+        "users": 11,
+        "sessions": 11
+      },
+      {
+        "state": "Georgia",
+        "country": "United States",
+        "users": 6,
+        "sessions": 9
       },
       {
         "state": "Massachusetts",
         "country": "United States",
         "users": 6,
-        "sessions": 30
+        "sessions": 31
       },
       {
         "state": "Washington",
         "country": "United States",
-        "users": 5,
-        "sessions": 6
-      },
-      {
-        "state": "Georgia",
-        "country": "United States",
-        "users": 4,
+        "users": 6,
         "sessions": 7
       },
       {
-        "state": "Florida",
+        "state": "Kentucky",
         "country": "United States",
-        "users": 3,
-        "sessions": 3
+        "users": 4,
+        "sessions": 4
       },
       {
-        "state": "Kentucky",
+        "state": "Florida",
         "country": "United States",
         "users": 3,
         "sessions": 3
@@ -1005,6 +1047,18 @@
         "sessions": 3
       },
       {
+        "state": "Ohio",
+        "country": "United States",
+        "users": 3,
+        "sessions": 3
+      },
+      {
+        "state": "Alabama",
+        "country": "United States",
+        "users": 2,
+        "sessions": 3
+      },
+      {
         "state": "County Dublin",
         "country": "Ireland",
         "users": 2,
@@ -1012,12 +1066,6 @@
       },
       {
         "state": "New Hampshire",
-        "country": "United States",
-        "users": 2,
-        "sessions": 2
-      },
-      {
-        "state": "Ohio",
         "country": "United States",
         "users": 2,
         "sessions": 2
@@ -1033,6 +1081,12 @@
         "country": "Morocco",
         "users": 2,
         "sessions": 3
+      },
+      {
+        "state": "Texas",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
       },
       {
         "state": "Arizona",
@@ -1072,6 +1126,12 @@
       },
       {
         "state": "Minnesota",
+        "country": "United States",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Missouri",
         "country": "United States",
         "users": 1,
         "sessions": 1
@@ -1119,13 +1179,19 @@
         "sessions": 1
       },
       {
-        "state": "Texas",
+        "state": "Tennessee",
         "country": "United States",
         "users": 1,
         "sessions": 1
       },
       {
         "state": "West Virginia",
+        "country": "United States",
+        "users": 1,
+        "sessions": 1
+      },
+      {
+        "state": "Wisconsin",
         "country": "United States",
         "users": 1,
         "sessions": 1
@@ -1168,19 +1234,19 @@
         "users": 6
       },
       {
-        "city": "Schenectady",
-        "state": "New York",
-        "users": 6
-      },
-      {
         "city": "Los Angeles",
         "state": "California",
-        "users": 5
+        "users": 6
       },
       {
         "city": "New York",
         "state": "New York",
-        "users": 5
+        "users": 6
+      },
+      {
+        "city": "Schenectady",
+        "state": "New York",
+        "users": 6
       },
       {
         "city": "Saratoga Springs",
@@ -1273,6 +1339,16 @@
         "users": 1
       },
       {
+        "city": "Bay Minette",
+        "state": "Alabama",
+        "users": 1
+      },
+      {
+        "city": "Bellingham",
+        "state": "Washington",
+        "users": 1
+      },
+      {
         "city": "Berea",
         "state": "Kentucky",
         "users": 1
@@ -1288,13 +1364,8 @@
         "users": 1
       },
       {
-        "city": "Blackstone",
-        "state": "Virginia",
-        "users": 1
-      },
-      {
-        "city": "Cairo",
-        "state": "New York",
+        "city": "Birmingham",
+        "state": "Alabama",
         "users": 1
       }
     ],
@@ -7969,6 +8040,59 @@
         "ReferrerUrl.sessionsCount": 5,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 14
+      },
+      "2026-12-18": {
+        "DeadClickCount.sessionsCount": 17,
+        "DeadClickCount.sessionsWithMetricPercentage": 5.88,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 94.12,
+        "DeadClickCount.pagesViews": 1,
+        "DeadClickCount.subTotal": 1,
+        "ExcessiveScroll.sessionsCount": 17,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 17,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 17,
+        "QuickbackClick.sessionsWithMetricPercentage": 23.53,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 76.47,
+        "QuickbackClick.pagesViews": 4,
+        "QuickbackClick.subTotal": 4,
+        "ScriptErrorCount.sessionsCount": 17,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 17,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 80.38,
+        "Traffic.totalSessionCount": 17,
+        "Traffic.totalBotSessionCount": 3,
+        "Traffic.distinctUserCount": 16,
+        "Traffic.pagesPerSessionPercentage": 1.5294117647058822,
+        "EngagementTime.totalTime": 69,
+        "EngagementTime.activeTime": 25,
+        "Browser.name": "MobileSafari",
+        "Browser.sessionsCount": 9,
+        "Device.name": "Mobile",
+        "Device.sessionsCount": 15,
+        "OS.name": "IOS",
+        "OS.sessionsCount": 13,
+        "Country.name": "United States",
+        "Country.sessionsCount": 17,
+        "PageTitle.name": "Bathroom Report — Public Bathroom Finder: Clean Restrooms Open Near You",
+        "PageTitle.sessionsCount": 4,
+        "ReferrerUrl.name": "www.google.com",
+        "ReferrerUrl.sessionsCount": 12,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 4
       }
     }
   },
@@ -7984,15 +8108,15 @@
         "sessions": 1
       },
       "2026-12-18": {
-        "activeUsers": 1,
-        "sessions": 2
+        "activeUsers": 4,
+        "sessions": 5
       }
     },
     "funnel": {
-      "page_view": 12,
-      "view_item": 5,
-      "add_to_cart": 0,
-      "begin_checkout": 0,
+      "page_view": 20,
+      "view_item": 8,
+      "add_to_cart": 1,
+      "begin_checkout": 2,
       "purchase": 0
     },
     "sources": [
@@ -8000,7 +8124,7 @@
         "source": "(direct)",
         "medium": "(none)",
         "campaign": "(direct)",
-        "sessions": 5
+        "sessions": 8
       },
       {
         "source": "bathroomreport.app",
@@ -8010,6 +8134,18 @@
       }
     ],
     "items": [
+      {
+        "name": "Bathroom Report Signature Hoodie",
+        "viewed": 2,
+        "carted": 0,
+        "bought": 0
+      },
+      {
+        "name": "Bathroom Report Signature Tee",
+        "viewed": 2,
+        "carted": 1,
+        "bought": 0
+      },
       {
         "name": "Bathroom Report Collector Series – Stained Glass Edition (002)",
         "viewed": 1,
@@ -8030,12 +8166,6 @@
       },
       {
         "name": "Bathroom Report Premium Signature Hoodie",
-        "viewed": 1,
-        "carted": 0,
-        "bought": 0
-      },
-      {
-        "name": "Bathroom Report Signature Hoodie",
         "viewed": 1,
         "carted": 0,
         "bought": 0
