@@ -335,7 +335,10 @@ service cloud.firestore {
              'wasFirst','wasChanged'
            ])
         && validVoteShape();
-      allow delete: if authed() && resource.data.clientId == request.auth.uid;
+      /* Admins too: FlushPanel's activity feed and user lookup remove a bad or abusive rating.
+       * recomputeBathroomAggregate fires on the delete, so the place's totals and its activity
+       * entry follow, exactly as when the owner deletes their own. */
+      allow delete: if (authed() && resource.data.clientId == request.auth.uid) || isAdmin();
     }
 
 

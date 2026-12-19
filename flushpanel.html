@@ -62,6 +62,8 @@
 <script src="bos-public-locations.js" defer></script>
 <script src="nyc-public-locations.js" defer></script>
 <script src="ny-public-locations.js" defer></script>
+<script src="pilot-access.js" defer></script>
+<script src="access-checks.js" defer></script>
 
 <style>
   :root{
@@ -301,13 +303,20 @@
     <button class="nav-link" data-page="addloc">➕ Add location</button>
     <button class="nav-link" data-page="bakereview">🕐 Bake review</button>
     <button class="nav-link" data-page="ovreview">📝 Override review</button>
+    <div class="side-label">Insight</div>
+    <button class="nav-link" data-page="activity">🕒 Activity</button>
+    <button class="nav-link" data-page="users">🔍 Users</button>
+    <button class="nav-link" data-page="pilot">✅ Access pilot</button>
+    <button class="nav-link" data-page="nofind">📍 Couldn't find</button>
+    <button class="nav-link" data-page="cleanup">🧹 Clean-up</button>
+    <button class="nav-link" data-page="nightly">🌙 Nightly update</button>
     <div class="side-label">Money</div>
     <button class="nav-link" data-page="supporters">Supporters</button>
     <button class="nav-link" data-page="partners">Partners <span class="nav-badge" id="badgePartners">0</span></button>
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.5 · 2026-12-18</div>
+      <div class="panel-version">FlushPanel v2.6 · 2026-12-18</div>
     </div>
   </aside>
 
@@ -335,6 +344,52 @@
         <a href="https://www.bing.com/webmasters/searchperf?siteUrl=https://bathroomreport.app/" target="_blank" rel="noopener">🔎 Bing Webmaster</a>
         <a href="https://github.com/DSchmiedel25/BathroomReport/actions" target="_blank" rel="noopener">⚙ GitHub Actions</a>
       </div>
+    </section>
+
+    <!-- Activity: everything the community added recently, newest first -->
+    <section class="page" data-view="activity">
+      <div class="filter-tabs" id="actFilters">
+        <button class="filter-tab active" data-days="1">24 hours</button>
+        <button class="filter-tab" data-days="7">7 days</button>
+        <button class="filter-tab" data-days="30">30 days</button>
+      </div>
+      <div id="activityList"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Users: one person's ratings, tips and reports, and what to do about them -->
+    <section class="page" data-view="users">
+      <div class="card">
+        <div class="fld" style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="userQ" type="search" placeholder="Username (start of it is fine) or user ID" style="flex:1;min-width:220px;min-height:44px" autocomplete="off">
+          <button class="btn primary" id="userGo">Find</button>
+        </div>
+      </div>
+      <div id="userResults"></div>
+    </section>
+
+    <!-- Access pilot: in-person restroom checks in the Capital Region -->
+    <section class="page" data-view="pilot">
+      <div id="pilotView"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Couldn't find: where Bathroom Now came up empty -->
+    <section class="page" data-view="nofind">
+      <div id="nofindView"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Clean-up: likely duplicates, confirmed no-restroom pins, unconfirmed hours people use -->
+    <section class="page" data-view="cleanup">
+      <div class="filter-tabs" id="cleanFilters">
+        <button class="filter-tab active" data-kind="dupes">Likely duplicates</button>
+        <button class="filter-tab" data-kind="norestroom">No public restroom</button>
+        <button class="filter-tab" data-kind="hours">Hours unconfirmed, rated lately</button>
+      </div>
+      <div id="cleanupList"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Nightly update: did last night's jobs run? -->
+    <section class="page" data-view="nightly">
+      <div id="nightlyView"><div class="loading">Open to load…</div></div>
     </section>
 
     <!-- Out of order: places the app currently treats as broken -->
@@ -702,7 +757,8 @@ function buildSeedIndex(){
   for(const key of Object.keys(window)){
     const val = window[key];
     if(Array.isArray(val) && /Locations$/.test(key)){
-      val.forEach(l => { if(l && l.id && !locById[l.id]) locById[l.id] = l; });
+      const ck = chainKeyForDataVar(key);
+      val.forEach(l => { if(l && l.id && !locById[l.id]){ locById[l.id] = l; if(!l._ck) l._ck = ck; } });
     }
   }
 }
@@ -819,11 +875,17 @@ document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('clic
   const page = btn.dataset.page;
   document.querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n === btn));
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.view === page));
-  const _titles = { home:'Needs you', ooo:'Out of order', reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
-  const _subs = { home:'What is waiting, across every queue.', ooo:'Places reported out of order in the last 24 hours. Bathroom Now skips the red ones.', reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
+  const _titles = { home:'Needs you', ooo:'Out of order', activity:'Activity', users:'Users', pilot:'Access pilot', nofind:"Couldn't find", cleanup:'Clean-up', nightly:'Nightly update', reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
+  const _subs = { activity:'Ratings, tips and out-of-order reports, newest first. Bursts from one person are flagged.', users:'Everything one person has added, and what to do about it.', pilot:'Restroom access checked in person, Capital Region.', nofind:'Where people tapped Bathroom Now and got nothing usable.', cleanup:'Data worth a second look. Nothing here changes unless you act.', nightly:'The jobs that keep the data fresh, newest run of each.', home:'What is waiting, across every queue.', ooo:'Places reported out of order in the last 24 hours. Bathroom Now skips the red ones.', reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
   $('#pageTitle').textContent = _titles[page] || 'Reports';
   $('#pageSub').textContent = _subs[page] || '';
   if(page === 'tips') loadTips();
+  if(page === 'activity') loadActivity();
+  if(page === 'pilot') loadPilot();
+  if(page === 'nofind') loadNoFind();
+  if(page === 'cleanup') loadCleanup();
+  if(page === 'nightly') loadNightly();
+  if(page === 'users') setTimeout(() => $('#userQ').focus(), 50);
   if(page === 'bakereview') loadBakeReview();
   if(page === 'ovreview') loadOverrideReview();
   if(page === 'supporters'){ loadSupporterPanel(); loadThanksList(); }
@@ -1160,6 +1222,415 @@ $('#oooList').addEventListener('click', async e => {
       : 'Could not save. Try again.', true);
   }
 });
+
+
+/* =====================================================================
+ * INSIGHT — activity feed, user lookup, access pilot, "couldn't find", clean-up, nightly.
+ * Everything here reads; the only writes are the explicit buttons (remove a rating or tip,
+ * mute, remove a pin), each behind a confirm.
+ * ===================================================================== */
+/* Records store coordinates as strings and their name as a short local label ("Erie Blvd,
+ * Schenectady"), with the chain coming from which data file they are in. */
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
+const chainName = (l) => (l && l._ck && window.FP_CHAIN_NAMES && window.FP_CHAIN_NAMES[l._ck]) || (l && l._ck ? l._ck.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()) : '');
+const locLabel = (l) => { if(!l) return ''; const c = chainName(l); return c ? c + (l.n && l.n !== c ? ', ' + l.n : '') : (l.n || l.name || l.id); };
+const placeName = (locId) => { const l = locById[locId]; return l ? locLabel(l) : locId; };
+const placeAddr = (locId) => { const l = locById[locId]; return (l && (l.addr || l.a)) || ''; };
+const mapLink = (locId) => `<a class="btn" href="https://bathroomreport.app/?loc=${encodeURIComponent(locId)}" target="_blank" rel="noopener">Open on map</a>`;
+const ago = (ts) => {
+  const m = Math.round((Date.now() - ts) / 60000);
+  if(m < 60) return Math.max(1, m) + ' min ago';
+  const h = Math.round(m / 60);
+  return h < 48 ? h + ' h ago' : Math.round(h / 24) + ' days ago';
+};
+const STARS = (n) => (typeof n === 'number' && n > 0) ? '★'.repeat(Math.round(n)) + '☆'.repeat(Math.max(0, 5 - Math.round(n))) : '';
+
+/* Remove one rating. Deleting the vote is enough: recomputeBathroomAggregate rewrites the place's
+ * totals and drops its activity entry. */
+async function removeVote(v){
+  await deleteDoc(doc(db, 'votes', v.id));
+}
+/* Remove one tip, current shape only (the legacy shared array is handled in the Tips tab). */
+async function removeTipEntry(locId, entryId, text){
+  await deleteDoc(doc(db, 'tips', fsId(locId), 'entries', entryId));
+  try{
+    const acts = await getDocs(query(collection(db, 'activity'), where('locId', '==', locId)));
+    const doomed = []; acts.forEach(d => { const a = d.data() || {}; if(a.type === 'tip' && a.text === text) doomed.push(d.ref); });
+    await Promise.all(doomed.map(r => deleteDoc(r)));
+  }catch(e){ console.warn('activity cleanup for removed tip failed (non-fatal)', e); }
+  if(allTips && allTips[locId]) allTips[locId] = allTips[locId].filter(t => t.id !== entryId);
+}
+
+/* ---------------- Activity ---------------- */
+let actDays = 1;
+let actCache = {};   // days -> items
+document.querySelectorAll('#actFilters .filter-tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('#actFilters .filter-tab').forEach(x => x.classList.toggle('active', x === t));
+  actDays = Number(t.dataset.days); loadActivity();
+}));
+async function fetchActivity(days){
+  const since = Date.now() - days * DAY_MS;
+  const items = [];
+  const [votes, ooo] = await Promise.allSettled([
+    getDocs(query(collection(db, 'votes'), where('lastUpdated', '>', since))),
+    getDocs(query(collection(db, 'outOfOrder'), where('ts', '>', since))),
+  ]);
+  if(votes.status === 'fulfilled') votes.value.forEach(d => {
+    const v = d.data() || {};
+    const ratings = [v.bathroom ? 'Bathroom ' + STARS(v.bathroom) : '', v.store ? 'Store ' + STARS(v.store) : ''].filter(Boolean).join(' · ');
+    const answers = Object.keys(v.amenities || {}).length;
+    items.push({ kind: 'rating', id: d.id, ts: v.lastUpdated || v.ratedAt || 0, uid: v.clientId || '', user: v.username || '',
+      locId: v.locId, text: (ratings || 'Answers only') + (answers ? ` · ${answers} answer${answers === 1 ? '' : 's'}` : '') });
+  });
+  else console.error('activity: votes', votes.reason);
+  if(ooo.status === 'fulfilled') ooo.value.forEach(d => {
+    const r = d.data() || {};
+    items.push({ kind: 'ooo', id: d.id, ts: r.ts || 0, uid: r.reporterId || '', user: '', locId: r.locId,
+      text: r.adminClear ? 'Marked working again (admin)' : r.cleared ? 'Said it works again' : 'Reported out of order' });
+  });
+  else console.error('activity: outOfOrder', ooo.reason);
+  try{ await loadTips(); }catch(e){}
+  if(allTips) Object.entries(allTips).forEach(([locId, list]) => list.forEach(t => {
+    if(!t.legacy && t.ts > since) items.push({ kind: 'tip', id: t.id, ts: t.ts, uid: t.uid || '', user: '', locId, text: '“' + t.text + '”' });
+  }));
+  const failed = [votes, ooo].some(r => r.status === 'rejected');
+  return { items: items.sort((a, b) => b.ts - a.ts), failed };
+}
+/* A burst: one person doing 8+ things within an hour. Real visitors rate a stop or two a day. */
+function burstUsers(items){
+  const byUid = {};
+  items.forEach(i => { if(i.uid) (byUid[i.uid] = byUid[i.uid] || []).push(i.ts); });
+  const out = new Set();
+  for(const [uid, ts] of Object.entries(byUid)){
+    ts.sort((a, b) => a - b);
+    for(let i = 0, j = 0; j < ts.length; j++){ while(ts[j] - ts[i] > 3600000) i++; if(j - i + 1 >= 8){ out.add(uid); break; } }
+  }
+  return out;
+}
+async function loadActivity(){
+  const list = $('#activityList');
+  list.innerHTML = '<div class="loading">Loading…</div>';
+  if(!actCache[actDays]) actCache[actDays] = await fetchActivity(actDays);
+  const { items, failed } = actCache[actDays];
+  const bursts = burstUsers(items);
+  const names = {}; items.forEach(i => { if(i.uid && i.user) names[i.uid] = i.user; });
+  const who = (i) => i.uid ? (names[i.uid] || 'user ' + i.uid.slice(0, 6)) : 'unknown';
+  const icon = { rating: '★', tip: '💬', ooo: '⚠' };
+  list.innerHTML = (failed ? '<div class="global-error">Some of this could not load. Showing what did.</div>' : '')
+    + (bursts.size ? `<div class="card" style="border-color:#f59e0b"><b>⚡ Busy accounts:</b> ${[...bursts].map(u => `<button class="mini" data-user="${esc(u)}">${esc(names[u] || u.slice(0, 8))}</button>`).join(' ')} <span class="sub">8+ actions within an hour. Worth a look.</span></div>` : '')
+    + (items.length ? '' : '<div class="empty">Nothing new in this window.</div>')
+    + items.slice(0, 300).map(i => `<article class="card" style="padding:12px 16px"><div class="card-head"><div>
+        <div><b>${icon[i.kind]} ${esc(placeName(i.locId))}</b> <span class="sub">${esc(ago(i.ts))}</span></div>
+        <div>${esc(i.text)}</div>
+        <div class="sub">by <button class="mini" data-user="${esc(i.uid)}">${esc(who(i))}</button>${bursts.has(i.uid) ? ' <span class="spam-count">⚡ busy</span>' : ''}</div>
+      </div><div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${mapLink(i.locId)}
+        ${i.kind === 'rating' ? `<button class="btn" data-rm-vote="${esc(i.id)}">Remove rating</button>` : ''}
+        ${i.kind === 'tip' ? `<button class="btn" data-rm-tip="${esc(i.id)}" data-loc="${esc(i.locId)}">Remove tip</button>` : ''}
+        ${i.kind === 'ooo' && !i.text.startsWith('Marked') ? `<button class="btn" data-go-ooo="1">Out of order tab</button>` : ''}
+      </div></div></article>`).join('')
+    + (items.length > 300 ? `<div class="sub">Showing the newest 300 of ${items.length}.</div>` : '');
+}
+async function handleInsightClick(e){
+  const u = e.target.closest('[data-user]');
+  if(u && u.dataset.user){ openUser(u.dataset.user); return; }
+  if(e.target.closest('[data-go-ooo]')){ document.querySelector('.nav-link[data-page="ooo"]').click(); return; }
+  const rv = e.target.closest('[data-rm-vote]');
+  if(rv){
+    const id = rv.dataset.rmVote;
+    if(!confirm('Remove this rating? The place\u2019s totals update automatically. This cannot be undone.')) return;
+    rv.disabled = true;
+    try{ await removeVote({ id }); actCache = {}; userCache = {}; toast('Rating removed.'); rv.closest('.card').remove(); }
+    catch(err){ console.error(err); rv.disabled = false; toast(err && err.code === 'permission-denied' ? 'Refused: the rule that allows this may not be deployed yet.' : 'Could not remove.', true); }
+    return;
+  }
+  const rt = e.target.closest('[data-rm-tip]');
+  if(rt){
+    const locId = rt.dataset.loc, id = rt.dataset.rmTip;
+    const tip = (allTips && allTips[locId] || []).find(t => t.id === id);
+    if(!tip || !confirm('Remove this tip?\n\n' + tip.text)) return;
+    rt.disabled = true;
+    try{ await removeTipEntry(locId, id, tip.text); actCache = {}; userCache = {}; toast('Tip removed.'); rt.closest('.card').remove(); }
+    catch(err){ console.error(err); rt.disabled = false; toast('Could not remove tip.', true); }
+  }
+}
+$('#activityList').addEventListener('click', handleInsightClick);
+
+/* ---------------- Users ---------------- */
+let userCache = {};
+$('#userGo').addEventListener('click', findUsers);
+$('#userQ').addEventListener('keydown', e => { if(e.key === 'Enter') findUsers(); });
+async function findUsers(){
+  const q = $('#userQ').value.trim();
+  const box = $('#userResults');
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="loading">Searching…</div>';
+  const found = {};
+  try{
+    // Usernames live on each vote. A range on one field needs no extra index.
+    const snap = await getDocs(query(collection(db, 'votes'), where('username', '>=', q), where('username', '<=', q + '\uf8ff')));
+    snap.forEach(d => { const v = d.data() || {}; if(v.clientId) found[v.clientId] = v.username || ''; });
+  }catch(e){ console.error('user search', e); }
+  if(/^[A-Za-z0-9]{20,}$/.test(q)) found[q] = found[q] || '';
+  const ids = Object.keys(found);
+  if(!ids.length){ box.innerHTML = '<div class="empty">No one by that name has rated anything. Paste a user ID to look one up directly.</div>'; return; }
+  if(ids.length === 1){ openUser(ids[0]); return; }
+  box.innerHTML = ids.map(u => `<button class="home-tile" data-user="${esc(u)}" style="margin:0 8px 8px 0"><b style="font-size:16px">${esc(found[u] || '(no name)')}</b><span>${esc(u)}</span></button>`).join('');
+}
+async function openUser(uid){
+  document.querySelector('.nav-link[data-page="users"]').click();
+  const box = $('#userResults');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  if(!userCache[uid]){
+    const [votes, ooo] = await Promise.allSettled([
+      getDocs(query(collection(db, 'votes'), where('clientId', '==', uid))),
+      getDocs(query(collection(db, 'outOfOrder'), where('reporterId', '==', uid))),
+    ]);
+    try{ await loadTips(); }catch(e){}
+    // Filtered again here, so a bulk remove can only ever touch this person's own records.
+    const v = []; if(votes.status === 'fulfilled') votes.value.forEach(d => { const x = d.data() || {}; if(x.clientId === uid) v.push({ id: d.id, ...x }); });
+    const o = []; if(ooo.status === 'fulfilled') ooo.value.forEach(d => { const x = d.data() || {}; if(x.reporterId === uid) o.push(x); });
+    const t = []; if(allTips) Object.entries(allTips).forEach(([locId, list]) => list.forEach(x => { if(x.uid === uid) t.push({ ...x, locId }); }));
+    const r = allReports.filter(x => x.reporterId === uid);
+    userCache[uid] = { votes: v.sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0)), ooo: o.sort((a, b) => b.ts - a.ts), tips: t.sort((a, b) => b.ts - a.ts), reports: r,
+      failed: [votes, ooo].some(x => x.status === 'rejected') };
+  }
+  renderUser(uid);
+}
+function renderUser(uid){
+  const d = userCache[uid], box = $('#userResults');
+  const name = (d.votes.find(v => v.username) || {}).username || '(no name)';
+  const rep = reporters[uid];
+  const muted = isMuted(rep);
+  box.innerHTML = `<div class="card">
+      <h3 class="card-title">${esc(name)}</h3>
+      <div class="sub">${esc(uid)}</div>
+      <div style="margin:8px 0">${d.votes.length} ratings · ${d.tips.length} tips · ${d.ooo.filter(x => !x.cleared).length} out-of-order reports · ${d.reports.length} open reports${rep && rep.spamCount ? ` · <span class="spam-count">${rep.spamCount} marked spam</span>` : ''}</div>
+      <div class="sub">${muted ? '🔇 ' + esc(muteLabel(rep)) + '. ' : ''}Muting stops this person filing reports. It does not block ratings or tips; remove those below.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        ${muted ? `<button class="btn" data-mute="0">Unmute</button>` : `<button class="btn" data-mute="7">Mute 7 days</button><button class="btn" data-mute="30">Mute 30 days</button><button class="btn" data-mute="-1">Mute indefinitely</button>`}
+        ${d.votes.length ? `<button class="btn" data-rm-all-votes="1">Remove all ${d.votes.length} ratings</button>` : ''}
+        ${d.tips.length ? `<button class="btn" data-rm-all-tips="1">Remove all ${d.tips.length} tips</button>` : ''}
+      </div>
+      ${d.failed ? '<div class="global-error" style="margin-top:10px">Some of this could not load.</div>' : ''}
+    </div>`
+    + d.votes.slice(0, 100).map(v => `<article class="card" style="padding:10px 16px"><div class="card-head"><div>
+        <b>★ ${esc(placeName(v.locId))}</b> <span class="sub">${esc(ago(v.lastUpdated || v.ratedAt || 0))}</span>
+        <div class="sub">${[v.bathroom ? 'Bathroom ' + STARS(v.bathroom) : '', v.store ? 'Store ' + STARS(v.store) : ''].filter(Boolean).join(' · ') || 'Answers only'}</div>
+      </div><div style="display:flex;gap:6px">${mapLink(v.locId)}<button class="btn" data-rm-vote="${esc(v.id)}">Remove</button></div></div></article>`).join('')
+    + d.tips.map(t => `<article class="card" style="padding:10px 16px"><div class="card-head"><div>
+        <b>💬 ${esc(placeName(t.locId))}</b> <span class="sub">${esc(ago(t.ts))}</span><div>“${esc(t.text)}”</div>
+      </div><div style="display:flex;gap:6px">${mapLink(t.locId)}<button class="btn" data-rm-tip="${esc(t.id)}" data-loc="${esc(t.locId)}">Remove</button></div></div></article>`).join('');
+  box.dataset.uid = uid;
+}
+$('#userResults').addEventListener('click', async e => {
+  const uid = $('#userResults').dataset.uid;
+  const m = e.target.closest('[data-mute]');
+  if(m && uid){
+    const days = Number(m.dataset.mute);
+    const rep = reporters[uid] || { uid, spamCount: 0, helpfulCount: 0, blockedAttempts: 0, muteTier: 0 };
+    const next = { ...rep, uid, muted: days !== 0, mutedUntil: days > 0 ? Date.now() + days * DAY_MS : 0 };
+    m.disabled = true;
+    try{ await setDoc(doc(db, 'reporters', uid), next, { merge: true }); reporters[uid] = next; renderReporters(); renderUser(uid); toast(days === 0 ? 'Unmuted.' : 'Muted.'); }
+    catch(err){ console.error(err); m.disabled = false; toast('Could not save.', true); }
+    return;
+  }
+  if(e.target.closest('[data-rm-all-votes]') && uid){
+    const d = userCache[uid];
+    if(!confirm(`Remove all ${d.votes.length} of this person's ratings? Totals update automatically. This cannot be undone.`)) return;
+    let ok = 0; for(const v of d.votes){ try{ await removeVote(v); ok++; }catch(err){ console.error(err); } }
+    toast(`Removed ${ok} of ${d.votes.length}.`, ok < d.votes.length); delete userCache[uid]; actCache = {}; openUser(uid); return;
+  }
+  if(e.target.closest('[data-rm-all-tips]') && uid){
+    const d = userCache[uid];
+    if(!confirm(`Remove all ${d.tips.length} of this person's tips?`)) return;
+    let ok = 0; for(const t of d.tips){ try{ await removeTipEntry(t.locId, t.id, t.text); ok++; }catch(err){ console.error(err); } }
+    toast(`Removed ${ok} of ${d.tips.length}.`, ok < d.tips.length); delete userCache[uid]; actCache = {}; openUser(uid); return;
+  }
+  handleInsightClick(e);
+});
+
+/* ---------------- Access pilot ---------------- */
+const ACCESS_WORDS = { open: 'Walk in', customers: 'Customers only', key: 'Ask for key', code: 'Door code' };
+async function loadPilot(){
+  const view = $('#pilotView');
+  view.innerHTML = '<div class="loading">Loading…</div>';
+  const area = (window.PILOT_ACCESS && window.PILOT_ACCESS.area) || { lat: 42.80, lng: -73.80, miles: 25 };
+  const baked = window.ACCESS_CHECKS || {};
+  const live = {};
+  try{
+    const snap = await getDocs(query(collection(db, 'amenityOverrides'), where('access', 'in', Object.keys(ACCESS_WORDS))));
+    snap.forEach(d => { live[d.id] = (d.data() || {}).access; });
+  }catch(e){ console.error('pilot: overrides', e); }
+  const mi = (a, b, c, d) => { const R = 3958.8, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  const inArea = Object.values(locById).filter(l => Number.isFinite(num(l.lat)) && mi(area.lat, area.lng, num(l.lat), num(l.lng)) <= area.miles);
+  const town = (l) => { const parts = String(l.addr || '').split(',').map(x => x.trim()); const i = parts.findIndex(x => /^[A-Z]{2}(\s+\d{5})?/.test(x)); return i > 0 ? parts[i - 1] : (parts.length >= 2 ? parts[parts.length - 2] : 'Other'); };
+  const checked = inArea.filter(l => live[fsId(l.id)]);
+  const byTown = {};
+  inArea.forEach(l => { const t = town(l); const g = byTown[t] = byTown[t] || { t, total: 0, done: 0 }; g.total++; if(live[fsId(l.id)]) g.done++; });
+  const towns = Object.values(byTown).sort((a, b) => b.total - a.total).slice(0, 15);
+  const outside = Object.keys(live).filter(id => !inArea.some(l => fsId(l.id) === id));
+  view.innerHTML = `<div class="home-grid">
+      <div class="home-tile"><b>${checked.length}</b><span>checked in person</span></div>
+      <div class="home-tile"><b>${inArea.length - checked.length}</b><span>still unchecked in the area</span></div>
+      <div class="home-tile"><b>${inArea.length ? Math.round(checked.length / inArea.length * 100) : 0}%</b><span>of ${inArea.length} places</span></div>
+    </div>
+    <div class="card"><h3 class="card-title">Checked</h3>
+      ${checked.length ? checked.sort((a, b) => ((baked[fsId(b.id)] || {}).date || '').localeCompare((baked[fsId(a.id)] || {}).date || '')).map(l => {
+        const st = live[fsId(l.id)], b = baked[fsId(l.id)];
+        return `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span></span><span>${esc(ACCESS_WORDS[st] || st)}${b && b.date ? ' · ' + esc(b.date) : ' · today'}</span></div>`;
+      }).join('') : '<div class="sub">None yet. Answer "How do you get in?" on a place card while signed in as an admin.</div>'}
+      ${outside.length ? `<div class="sub" style="margin-top:8px">Plus ${outside.length} checked outside the pilot area.</div>` : ''}
+    </div>
+    <div class="card"><h3 class="card-title">By town</h3>
+      ${towns.map(g => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${esc(g.t)}</span><span>${g.done} / ${g.total}</span></div>`).join('')}
+    </div>`;
+}
+
+/* ---------------- Couldn't find ---------------- */
+async function loadNoFind(){
+  const view = $('#nofindView');
+  view.innerHTML = '<div class="loading">Loading…</div>';
+  let d = null;
+  try{ const r = await fetch('analytics-data.json', { cache: 'no-store' }); if(r.ok) d = await r.json(); }catch(e){}
+  const rows = d && d.ga4 && d.ga4.noneFound;
+  if(!Array.isArray(rows)){
+    view.innerHTML = `<div class="card"><p>This needs one setting in Google Analytics: register the <b>outcome</b> event parameter.</p>
+      <p class="sub">GA4 → Admin → Custom definitions → Create custom dimension → Dimension name <b>outcome</b>, Scope <b>Event</b>, Event parameter <b>outcome</b>. Numbers start from the day it is registered, and show here after the next nightly analytics pull.</p></div>`;
+    return;
+  }
+  if(!rows.length){ view.innerHTML = '<div class="empty">Nobody came up empty in the last 90 days.</div>'; return; }
+  const label = { none_found: 'Nothing nearby', all_out_of_order: 'All nearby out of order' };
+  view.innerHTML = `<div class="card"><p class="sub">City is where the visitor's network is, from Google Analytics, not their exact spot: the app sends no coordinates. Use it to pick areas to add places.</p>
+    ${rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.city || '(unknown)')}</b>${r.state ? ', ' + esc(r.state) : ''} <span class="sub">${esc(label[r.outcome] || r.outcome)}</span></span><span>${r.count}</span></div>`).join('')}</div>`;
+}
+
+/* ---------------- Clean-up ---------------- */
+let cleanKind = 'dupes';
+const cleanSkip = (() => { try{ return new Set(JSON.parse(localStorage.getItem('fpCleanSkip') || '[]')); }catch(e){ return new Set(); } })();
+const saveSkip = () => { try{ localStorage.setItem('fpCleanSkip', JSON.stringify([...cleanSkip])); }catch(e){} };
+document.querySelectorAll('#cleanFilters .filter-tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('#cleanFilters .filter-tab').forEach(x => x.classList.toggle('active', x === t));
+  cleanKind = t.dataset.kind; loadCleanup();
+}));
+let dupeCache = null;
+function findDupes(){
+  if(dupeCache) return dupeCache;
+  // Bucket by ~20 m cells and compare neighbours: every pair closer than 15 m.
+  const cell = 0.0002, grid = new Map(), out = [];
+  const locs = Object.values(locById).map(l => ({ l, la: num(l.lat), ln: num(l.lng) })).filter(x => Number.isFinite(x.la) && Number.isFinite(x.ln));
+  for(const x of locs){ const k = Math.floor(x.la / cell) + ':' + Math.floor(x.ln / cell); (grid.get(k) || grid.set(k, []).get(k)).push(x); }
+  const m = (a, b) => { const dy = (a.la - b.la) * 111320, dx = (a.ln - b.ln) * 111320 * Math.cos(a.la * Math.PI / 180); return Math.hypot(dx, dy); };
+  const streetNo = (l) => (String(l.addr || '').match(/^\s*(\d+)/) || [])[1] || '';
+  for(const x of locs){
+    const l = x.l;
+    const ci = Math.floor(x.la / cell), cj = Math.floor(x.ln / cell);
+    for(let di = -1; di <= 1; di++) for(let dj = -1; dj <= 1; dj++){
+      for(const y of (grid.get((ci + di) + ':' + (cj + dj)) || [])){
+        const o = y.l;
+        if(o.id <= l.id) continue;
+        const d = m(x, y);
+        if(d >= 15) continue;
+        const sameChain = !!(l._ck && l._ck === o._ck);
+        // Same street number (or both blank) reads as one store listed twice; different numbers
+        // at one spot means a coordinate is wrong, which is a fix, not a removal.
+        const sameAddr = streetNo(l) === streetNo(o);
+        out.push({ a: l, b: o, d, same: sameChain, sameAddr });
+      }
+    }
+  }
+  dupeCache = out.sort((x, y) => ((y.same && y.sameAddr) - (x.same && x.sameAddr)) || (y.same - x.same) || (x.d - y.d));
+  return dupeCache;
+}
+let recentVoteLocs = null;
+async function loadCleanup(){
+  const list = $('#cleanupList');
+  list.innerHTML = '<div class="loading">Working it out…</div>';
+  await new Promise(r => setTimeout(r, 30));
+  let rows = [];
+  if(cleanKind === 'dupes'){
+    rows = findDupes().filter(p => !cleanSkip.has('d:' + p.a.id + '|' + p.b.id)).slice(0, 150).map(p => ({
+      key: 'd:' + p.a.id + '|' + p.b.id,
+      html: `<b>${esc(locLabel(p.a))}</b> and <b>${esc(locLabel(p.b))}</b> <span class="sub">${p.d.toFixed(0)} m apart${p.same ? ' · same chain' : ''}</span>
+        <div class="sub">${esc(p.a.addr || p.a.id)}<br>${esc(p.b.addr || p.b.id)}</div>
+        ${p.sameAddr ? '' : '<div class="sub">Different addresses at one spot: one of them is probably on the wrong spot, not a duplicate.</div>'}`,
+      acts: `${mapLink(p.a.id)}${p.sameAddr ? `<button class="btn" data-rm-pin="${esc(p.b.id)}">Remove the second</button>` : mapLink(p.b.id)}` }));
+  } else if(cleanKind === 'norestroom'){
+    rows = Object.values(locById).filter(l => l.confNo && l.confNo.hasRestroom && !cleanSkip.has('n:' + l.id)).slice(0, 300).map(l => ({
+      key: 'n:' + l.id,
+      html: `<b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span><div class="sub">Visitors confirmed there's no public restroom. The app already hides it from Bathroom Now; removing the pin takes it off the map.</div>`,
+      acts: `${mapLink(l.id)}<button class="btn" data-rm-pin="${esc(l.id)}">Remove pin</button>` }));
+  } else {
+    if(!recentVoteLocs){
+      recentVoteLocs = {};
+      try{
+        const snap = await getDocs(query(collection(db, 'votes'), where('lastUpdated', '>', Date.now() - 30 * DAY_MS)));
+        snap.forEach(d => { const v = d.data() || {}; if(v.locId) recentVoteLocs[v.locId] = (recentVoteLocs[v.locId] || 0) + 1; });
+      }catch(e){ console.error('cleanup: votes', e); }
+    }
+    const assumed = l => { const m = l.meta || {}; return m.hrsSrc === 'assumed_24_7' || m.hours_source === 'chain_default' || (!l.hours && !l.hrs); };
+    rows = Object.entries(recentVoteLocs).map(([id, n]) => ({ l: locById[id], n })).filter(x => x.l && assumed(x.l) && !cleanSkip.has('h:' + x.l.id))
+      .sort((a, b) => b.n - a.n).map(({ l, n }) => ({
+        key: 'h:' + l.id,
+        html: `<b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span><div class="sub">${n} rating${n === 1 ? '' : 's'} in 30 days, hours ${l.hours || l.hrs ? 'are the chain\u2019s usual, not this store\u2019s' : 'unknown'}. Check them in person or on the store's page.</div>`,
+        acts: mapLink(l.id) }));
+  }
+  list.innerHTML = rows.length ? rows.map(r => `<article class="card" style="padding:12px 16px"><div class="card-head"><div>${r.html}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${r.acts}<button class="btn" data-skip="${esc(r.key)}">Skip</button></div></div></article>`).join('')
+    : '<div class="empty">Nothing here. Good.</div>';
+}
+$('#cleanupList').addEventListener('click', async e => {
+  const sk = e.target.closest('[data-skip]');
+  if(sk){ cleanSkip.add(sk.dataset.skip); saveSkip(); sk.closest('.card').remove(); return; }
+  const rp = e.target.closest('[data-rm-pin]');
+  if(rp){
+    const id = rp.dataset.rmPin, l = locById[id] || {};
+    if(!confirm('Permanently remove this pin?\n\n' + (locLabel(l) || id) + '\n' + (l.addr || '') + '\n\nIt goes at the next nightly update and cannot be undone. Only for duplicates, closed stores, or places with no public restroom.')) return;
+    rp.disabled = true;
+    const payload = { remove: true, removedAt: Date.now(), removedByAdmin: currentUser.email || currentUser.uid };
+    if(l.chain) payload.chain = l.chain;
+    if(l.n) payload.locName = locLabel(l);
+    if(l._ck && !payload.chain) payload.chain = l._ck;
+    try{ await setDoc(doc(db, 'overrides', fsId(id)), payload, { merge: true }); syncOverrideSummary(fsId(id)); toast('Pin flagged for removal.'); rp.closest('.card').remove(); }
+    catch(err){ console.error(err); rp.disabled = false; toast('Could not flag for removal.', true); }
+  }
+});
+
+/* ---------------- Nightly update ---------------- */
+const JOBS = [
+  ['bake.yml', 'Nightly data update', 'Hours, amenities, access checks, answer patterns'],
+  ['seo-pages.yml', 'Guide pages', 'City, chain and store pages, sitemaps, Bing notice'],
+  ['analytics.yml', 'Analytics pull', 'Google Analytics and Clarity numbers for the dashboards'],
+  ['deploy-rules.yml', 'Database rules', 'Runs when the rules change'],
+  ['checks.yml', 'Checks', 'Tests on every change'],
+];
+async function loadNightly(){
+  const view = $('#nightlyView');
+  view.innerHTML = '<div class="loading">Asking GitHub…</div>';
+  const api = 'https://api.github.com/repos/DSchmiedel25/BathroomReport/actions';
+  const cards = await Promise.all(JOBS.map(async ([file, title, what]) => {
+    try{
+      const r = await fetch(`${api}/workflows/${file}/runs?branch=main&per_page=1`);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const run = ((await r.json()).workflow_runs || [])[0];
+      if(!run) return `<div class="card"><b>${esc(title)}</b><div class="sub">No runs yet.</div></div>`;
+      let failedSteps = [];
+      if(run.conclusion === 'failure'){
+        try{
+          const j = await (await fetch(`${api}/runs/${run.id}/jobs`)).json();
+          (j.jobs || []).forEach(job => (job.steps || []).forEach(st => { if(st.conclusion === 'failure') failedSteps.push(job.name + ': ' + st.name); }));
+        }catch(e){}
+      }
+      const ok = run.conclusion === 'success', running = run.status !== 'completed';
+      const badge = running ? '⏳ running' : ok ? '✅ ok' : run.conclusion === 'cancelled' ? '⏹ cancelled' : '❌ ' + (run.conclusion || 'failed');
+      return `<div class="card"><div class="card-head"><div><b>${esc(title)}</b> <span class="sub">${esc(what)}</span>
+          <div>${badge} · ${esc(ago(Date.parse(run.updated_at)))}${run.head_commit ? ' · <span class="sub">' + esc((run.head_commit.message || '').split('\n')[0].slice(0, 90)) + '</span>' : ''}</div>
+          ${failedSteps.length ? `<div class="spam-count">Failed: ${failedSteps.map(esc).join(', ')}</div>` : ''}
+        </div><a class="btn" href="${esc(run.html_url)}" target="_blank" rel="noopener">Open</a></div></div>`;
+    }catch(e){ return `<div class="card"><b>${esc(title)}</b><div class="sub">Could not ask GitHub (${esc(e.message)}). GitHub allows 60 checks an hour from one address.</div></div>`; }
+  }));
+  view.innerHTML = cards.join('');
+}
 
 /* ================= NEEDS YOU ================= */
 function renderHome(){
@@ -2005,7 +2476,7 @@ async function loadTips(){
         if(!parent) return;
         const r = d.data() || {};
         if(typeof r.text !== 'string' || !r.text) return;
-        (allTips[parent.id] = allTips[parent.id] || []).push({ text: r.text, id: d.id, ts: r.ts || 0 });
+        (allTips[parent.id] = allTips[parent.id] || []).push({ text: r.text, id: d.id, ts: r.ts || 0, uid: r.uid || '' });
       });
     }catch(err){ console.error('tip entries load failed', err); }
     Object.keys(allTips).forEach(k => allTips[k].sort((a,b) => (a.ts||0) - (b.ts||0)));
@@ -2265,6 +2736,8 @@ $('#addSave').addEventListener('click', saveAddStore);
     ["Public restroom","nyPublic","ny-public-locations.js"],
   ];
   var CHAINS = CHAIN_TABLE.map(function(r){ return [r[0], r[1]]; });
+  // Chain display names for the module script (Insight tabs): chain key -> "Stewart's Shops".
+  window.FP_CHAIN_NAMES = {}; CHAIN_TABLE.forEach(function(r){ window.FP_CHAIN_NAMES[r[1]] = r[0]; });
   var FILE = {}; CHAIN_TABLE.forEach(function(r){ FILE[r[1]] = r[2]; });
   var DAYS = [["sun","Sun"],["mon","Mon"],["tue","Tue"],["wed","Wed"],["thu","Thu"],["fri","Fri"],["sat","Sat"]];
   var mode = 'unknown';

@@ -251,6 +251,28 @@ async function pullGA4(token, propertyId) {
     out.bathroomNow = null;
   }
 
+  /* 5d. Where Bathroom Now came up empty: the "nothing nearby" and "all nearby out of order"
+   *     outcomes by city (GA's city, from the visitor's network, not their location; the app
+   *     sends no coordinates). FlushPanel's "Couldn't find" tab reads this. Needs the same
+   *     `outcome` dimension as 5c, and fails soft the same way. */
+  try {
+    const nf = await runReport(token, propertyId, {
+      dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+      dimensions: [{ name: "customEvent:outcome" }, { name: "city" }, { name: "region" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { andGroup: { expressions: [
+        { filter: { fieldName: "eventName", stringFilter: { value: "bathroom_now" } } },
+        { filter: { fieldName: "customEvent:outcome", inListFilter: { values: ["none_found", "all_out_of_order"] } } },
+      ] } },
+      limit: 200,
+    });
+    out.noneFound = rows(nf).map(r => ({ outcome: r.dims[0], city: r.dims[1], state: r.dims[2], count: r.mets[0] }))
+      .sort((a, b) => b.count - a.count);
+  } catch (e) {
+    console.warn("  ! no-result-by-city unavailable — register `outcome` under Admin → Custom definitions");
+    out.noneFound = null;
+  }
+
   // 6. Guide landing pages — which SEO pages Google actually sends people to.
   const landing = await runReport(token, propertyId, {
     dateRanges: dateRange(GA4_LOOKBACK_DAYS),

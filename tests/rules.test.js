@@ -304,6 +304,26 @@ describe('activity — type-specific fields', () => {
   });
 });
 
+describe('votes — admin moderation delete', () => {
+  const seedVote = async (uid) => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(uid, 'locX')), { clientId: uid, locId: 'locX', store: 4, lastUpdated: Date.now() });
+    });
+  };
+  test('an admin can delete someone else\'s vote', async () => {
+    await seedVote(THEM);
+    await assertSucceeds(deleteDoc(doc(asAdmin(), 'votes', voteId(THEM, 'locX'))));
+  });
+  test('a regular user still cannot delete someone else\'s vote', async () => {
+    await seedVote(THEM);
+    await assertFails(deleteDoc(doc(asMe(), 'votes', voteId(THEM, 'locX'))));
+  });
+  test('the owner can still delete their own vote', async () => {
+    await seedVote(ME);
+    await assertSucceeds(deleteDoc(doc(asMe(), 'votes', voteId(ME, 'locX'))));
+  });
+});
+
 describe('outOfOrder — RB-03, timestamps are clamped', () => {
   const report = (uid, extra = {}) => ({
     locId: 'loc1', locName: 'Test', lat: 42, lng: -73,
