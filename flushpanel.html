@@ -1248,7 +1248,7 @@ const STARS = (n) => (typeof n === 'number' && n > 0) ? '★'.repeat(Math.round(
 /* Remove one rating. Deleting the vote is enough: recomputeBathroomAggregate rewrites the place's
  * totals and drops its activity entry. */
 async function removeVote(v){
-  await deleteDoc(doc(db, 'votes', v.id));
+  await deleteDoc(doc(db, 'votes', fsId(v.id)));   // a doc id from a snapshot: fsId leaves it as is
 }
 /* Remove one tip, current shape only (the legacy shared array is handled in the Tips tab). */
 async function removeTipEntry(locId, entryId, text){
