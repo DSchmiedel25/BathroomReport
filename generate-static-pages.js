@@ -1026,6 +1026,79 @@ const relFromUrl = (url) => url.replace(CONFIG.baseUrl + "/", "").replace(/\/$/,
  * guide/lastmod.json keeps url-path -> [hash, date]; a page whose hash moved gets today's date. */
 const PAGE_HASH = new Map();
 let PREV_LASTMOD = {};
+let PREV_MOVED = {};
+/* MOVED PAGES — GitHub Pages cannot send a real redirect, and the guide folder is rebuilt from
+ * scratch every night, so any page whose address changes (a city spelling fixed, a store renumbered,
+ * a chain folder renamed) would leave its old URL a 404 that Google keeps asking for. Instead, every
+ * address the guide has ever published that no longer has a page gets a tiny stub that forwards to
+ * the same store's new page (matched on street number + street + city words), or to the chain's
+ * page when the store is gone. An instant meta refresh plus a canonical is treated by Google as a
+ * permanent redirect. guide/moved.json carries the old -> new list from one build to the next. */
+const ADDR_ABBR = { street:"st", avenue:"ave", av:"ave", road:"rd", drive:"dr", boulevard:"blvd", lane:"ln",
+  highway:"hwy", parkway:"pkwy", place:"pl", court:"ct", north:"n", south:"s", east:"e", west:"w",
+  route:"rt", rte:"rt", turnpike:"tpke", square:"sq", terrace:"ter", circle:"cir", expressway:"expy",
+  one:"1", plaza:"plz", center:"ctr", mount:"mt", saint:"st", fort:"ft" };
+// Chain folders that were merged or renamed; their old store URLs look for a match in the new folder.
+const FOLDER_ALIAS = { "nyc-dunkin": ["dunkin"], "bos-dunkin": ["dunkin"], "travel-centers-of-america": ["travelcenters"], "pilot": ["pilot-flying-j"] };
+const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
+function writeMovedStubs() {
+  const section = CONFIG.sectionPath;
+  const live = (rel) => fs.existsSync(path.join(CONFIG.outDir, rel, "index.html")) && !STUBS.has(rel);
+  // Index the store pages that exist now: folder + first address word (usually the street number).
+  const idx = new Map();
+  for (const u of PAGE_HASH.keys()) {
+    const rel = relFromUrl(u), parts = rel.split("/");
+    if (parts.length !== 3 || parts[0] !== section) continue;
+    const t = slugTokens(parts[2]);
+    const k = parts[1] + "|" + (t[0] || "");
+    if (!idx.has(k)) idx.set(k, []);
+    idx.get(k).push([rel, t]);
+  }
+  const homeFor = (folder) => [folder, ...(FOLDER_ALIAS[folder] || [])].map((f) => `${section}/${f}`).find(live) || section;
+  const match = (rel) => {
+    const parts = rel.split("/");
+    if (parts.length !== 3) return null;
+    const t = slugTokens(parts[2]);
+    if (!t.length) return null;
+    let best = null;
+    for (const f of [parts[1], ...(FOLDER_ALIAS[parts[1]] || [])]) {
+      for (const [cand, ct] of idx.get(f + "|" + t[0]) || []) {
+        const a = new Set(t), b = new Set(ct);
+        const inter = [...a].filter((x) => b.has(x)).length;
+        // "oaklawn" vs "oak-lawn": the same words with a dash moved count as a full match.
+        const score = t.join("") === ct.join("") ? 1 : inter / new Set([...a, ...b]).size;
+        if (score >= 0.6 && (!best || score > best[0])) best = [score, cand];
+      }
+    }
+    return best && best[1];
+  };
+  const old = new Set([...Object.keys(PREV_MOVED), ...Object.keys(PREV_LASTMOD)]);
+  const next = {};
+  let toStore = 0, toChain = 0;
+  for (const rel of [...old].sort()) {
+    if (!rel.startsWith(section + "/") || live(rel)) continue;   // still a real page: nothing to do
+    const prevTarget = PREV_MOVED[rel];
+    let target = prevTarget && live(prevTarget) && prevTarget.split("/").length === 3 ? prevTarget : match(rel);
+    if (target) toStore++; else { target = homeFor(rel.split("/")[1]); toChain++; }
+    next[rel] = target;
+  }
+  for (const [rel, target] of Object.entries(next)) {
+    const to = `${CONFIG.baseUrl}/${target}/`;
+    writeFile(path.join(rel, "index.html"), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>This page has moved — Bathroom Report</title>
+<link rel="canonical" href="${esc(to)}">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>location.replace(${JSON.stringify(to)});</script>
+</head><body><p>This page has moved: <a href="${esc(to)}">${esc(to)}</a></p></body></html>
+`);
+    STUBS.add(rel);
+  }
+  writeFile(path.join(section, "moved.json"), JSON.stringify(next, null, 0));
+  console.log(`  + ${Object.keys(next).length} moved-page forwards (${toStore} to the same store's new page, ${toChain} to a chain page)`);
+}
+const STUBS = new Set();
 function writePage(url, html) {
   writeFile(path.join(relFromUrl(url), "index.html"), html);
   PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 12));
@@ -1122,6 +1195,7 @@ async function main() {
   // Clean ONLY our own section; never touch the rest of the repo.
   // Read the page dates before the folder is cleared (see LASTMOD).
   try { PREV_LASTMOD = JSON.parse(fs.readFileSync(path.join(CONFIG.outDir, CONFIG.sectionPath, "lastmod.json"), "utf8")); } catch (e) { PREV_LASTMOD = {}; }
+  try { PREV_MOVED = JSON.parse(fs.readFileSync(path.join(CONFIG.outDir, CONFIG.sectionPath, "moved.json"), "utf8")); } catch (e) { PREV_MOVED = {}; }
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
   buildNearbyGrid(locations);
   buildPlaces(locations);
@@ -1229,6 +1303,7 @@ ${list.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmodFor(u)}</lastmod
 
   const today = today0;
   writeFile(path.join(CONFIG.sectionPath, "lastmod.json"), JSON.stringify(nextMod));
+  writeMovedStubs();
   writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${esc(CONFIG.baseUrl)}/sitemap.xml</loc></sitemap>
