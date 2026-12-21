@@ -48,6 +48,26 @@ const addrKey = (a) => {
   return rest.length ? t[i] + ' ' + rest[0] : '';
 };
 const ADDR_M = 2000;
+/* Street name alone (no house number): the same store often carries a slightly different number
+ * on the chain's list than on our pin (Pilot, 4607 vs 4610 S Harding St, 213 m apart). Same
+ * street within STREET_M counts as the same store. */
+const STREET_M = 500;
+const streetKey = (a) => {
+  const t = String(a || '').toLowerCase().replace(/[.,#]/g, ' ').split(/\s+/).filter(Boolean).map(w => ABBR[w] || w);
+  const i = t.findIndex(w => /^\d+[a-z]?$/.test(w));
+  const rest = t.slice(i + 1).filter(w => !['n','s','e','w','ne','nw','se','sw','st','ave','rd','dr','blvd','hwy','ln','pkwy','ct','pl'].includes(w));
+  return i >= 0 && rest.length ? rest.slice(0, 2).join(' ') : '';
+};
+const streetMatch = (r, lat, lng) => {
+  const k = streetKey(String(r.addr || '').split(',')[0]); if(!k) return null;
+  const a = Math.floor(lat / CELL), b = Math.floor(lng / CELL);
+  let best = null;
+  for(let i = -1; i <= 1; i++) for(let j = -1; j <= 1; j++) for(const o of grid.get((a + i) + ',' + (b + j)) || []){
+    if(used.has(o) || streetKey(o.addr) !== k) continue;
+    const d = m(lat, lng, o.lat, o.lng); if(d <= STREET_M && (!best || d < best.d)) best = { o, d };
+  }
+  return best && best.o;
+};
 const addrMatch = (r, lat, lng) => {
   const k = addrKey(String(r.addr || '').split(',')[0]); if(!k) return null;
   const a = Math.floor(lat / CELL), b = Math.floor(lng / CELL), span = Math.ceil(ADDR_M / 111000 / CELL);
@@ -70,7 +90,7 @@ for(let i = 0; i < lines.length; i++){
   const before = JSON.stringify(r);
   // A pin whose street address matches an official store within ADDR_M is the same store with a
   // loose pin (Circle K, Dec 2026: hundreds 200-400 m off at the identical address).
-  const am = n && n.d > MATCH_M ? addrMatch(r, +r.lat, +r.lng) : null;
+  const am = n && n.d > MATCH_M ? (addrMatch(r, +r.lat, +r.lng) || streetMatch(r, +r.lat, +r.lng)) : null;
   if(am){ matched++; used.add(am); if(r.meta && r.meta.notOnChainList){ delete r.meta.notOnChainList; cleared++; } addrMatched++; }
   else if(n && n.d <= MATCH_M){
     matched++; used.add(n.o);
