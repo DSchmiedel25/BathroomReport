@@ -4156,7 +4156,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.4';
+const BUILD = 'v2.86.5';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8521,6 +8521,34 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
 
 // ("How it works" opens the info page — wired in index.html's chrome script)
 
+/* A /guide/ city or highway page's "Find the closest one open now" link carries the area that page
+ * covers (?view=south,west,north,east), so the map opens on that town or stretch of road rather
+ * than the default view. A ?loc= link (one place) wins. Anything malformed or outside the US
+ * area the app covers is ignored and the map opens as usual. */
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get('view');
+  if(!raw || params.get('loc')) return;
+  const v = raw.split(',').map(Number);
+  const ok = v.length === 4 && v.every(Number.isFinite)
+    && v[0] < v[2] && v[1] < v[3]
+    && v[0] >= 17 && v[2] <= 72 && v[1] >= -180 && v[3] <= -60
+    && (v[2] - v[0]) <= 15 && (v[3] - v[1]) <= 20;
+  if(ok){
+    try{ map.fitBounds([[v[0], v[1]], [v[2], v[3]]], { maxZoom: 14, animate: false }); }catch(e){}
+    track('guide_view_open', { campaign: params.get('utm_campaign') || '' });
+  }
+  // Drop it from the address bar along with the utm_* tags (stripped by the block below, or here
+  // when there is no ?loc), so a refresh or a share does not keep pinning the map there.
+  params.delete('view');
+  if(!params.get('loc')){
+    const keep = new URLSearchParams();
+    params.forEach((val, k) => { if(!k.startsWith('utm_')) keep.append(k, val); });
+    const qs = keep.toString();
+    history.replaceState({}, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+})();
+
 // If this page was opened via a shared link or a /guide/ SEO page (?loc=xyz),
 // jump straight to that pin. We also report the arrival to GA4 and then scrub the
 // tracking params out of the URL, so a refresh or a re-share doesn't carry UTMs
@@ -8565,7 +8593,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   // captured them by this point. replaceState leaves no extra history entry.
   const keep = new URLSearchParams();
   params.forEach((v, k) => {
-    if(k !== 'loc' && !k.startsWith('utm_')) keep.append(k, v);
+    if(k !== 'loc' && k !== 'view' && !k.startsWith('utm_')) keep.append(k, v);
   });
   const qs = keep.toString();
   history.replaceState({}, '', location.pathname + (qs ? '?' + qs : '') + location.hash);

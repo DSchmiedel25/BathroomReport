@@ -871,7 +871,7 @@ function cityPage(st, city) {
   const body = `<p class="eyebrow"><a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a> · Public restrooms</p>
 <h1>Public Restrooms in ${esc(where)}</h1>
 <div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance">${facts}</ul>${sourcesNote}</div>
-<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
+<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}${viewParam(locs)}`)}">Find the closest one open now →</a>
 ${lateNight}
 ${publicList}
 <h2 class="cityhdr" id="every">Every place in ${esc(city.name)}</h2>
@@ -988,6 +988,17 @@ function buildHighways(locations, allGeo) {
   for (const l of allGeo) if ((l.chainSlug || "") === "restarea") add(l, "rest", HWY_REST_NEAR_M);
   for (const [k, h] of HWY) if (h.items.length < HWY_MIN_PLACES) HWY.delete(k);
 }
+/* The area a city or highway page covers, as ?view=south,west,north,east for the app, so
+ * "Find the closest one open now" opens the map there instead of on the app's default (Albany).
+ * Five decimals is about a metre; a little padding keeps edge pins off the screen edge. */
+function viewParam(points) {
+  const pts = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+  if (!pts.length) return "";
+  let s = 90, w = 180, n = -90, e = -180;
+  for (const p of pts) { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lng); e = Math.max(e, p.lng); }
+  const pad = 0.01;
+  return `&view=${[s - pad, w - pad, n + pad, e + pad].map((v) => v.toFixed(5)).join(",")}`;
+}
 const hwyUrl = (num, st) => `${S()}/highways/i-${String(num).toLowerCase()}/${st.toLowerCase()}/`;
 const hwyHubUrl = () => `${S()}/highways/`;
 // "5325 SUMMER AVE" / "1071 wayne ave" read as shouting or typos on a list; written normally here only.
@@ -1022,7 +1033,7 @@ function highwayPage(h) {
   const body = `<p class="eyebrow"><a href="${esc(hwyHubUrl())}">Highways</a> · ${esc(road)}</p>
 <h1>Bathrooms Along ${esc(road)} in ${esc(where)}</h1>
 <p class="addr">${items.length} places within about a mile of ${esc(road)}, ${eastWest ? "west to east" : "south to north"}. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
-<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=highway_page&utm_content=${encodeURIComponent("i-" + h.num + "-" + h.st.toLowerCase())}`)}">Find the closest one open now →</a>
+<a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=highway_page&utm_content=${encodeURIComponent("i-" + h.num + "-" + h.st.toLowerCase())}${viewParam(items.map((x) => x.l))}`)}">Find the closest one open now →</a>
 <ul class="grid">${li}</ul>
 ${otherLinks}
 <div class="foot"><a href="${esc(hwyHubUrl())}">All highways</a> &middot; <a href="${esc(placesStateUrl(h.st))}">${esc(where)} by city</a> &middot; <a href="${esc(homeUrl())}">Guide home</a></div>`;
