@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21T17:07:49.742Z",
+  "generated": "2026-12-21T18:57:28.969Z",
   "ga4": {
     "daily": {
       "2026-09-22": {
@@ -489,10 +489,10 @@
         "pageViews": 58
       },
       "2026-12-21": {
-        "activeUsers": 6,
-        "newUsers": 6,
-        "sessions": 6,
-        "pageViews": 7
+        "activeUsers": 9,
+        "newUsers": 8,
+        "sessions": 9,
+        "pageViews": 10
       }
     },
     "signupsByDate": {
@@ -508,8 +508,8 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 66,
-        "users": 58
+        "sessions": 68,
+        "users": 60
       },
       {
         "source": "address_override",
@@ -554,6 +554,12 @@
         "users": 3
       },
       {
+        "source": "shirt",
+        "medium": "print",
+        "sessions": 3,
+        "users": 1
+      },
+      {
         "source": "stripe.lightning.force.com",
         "medium": "referral",
         "sessions": 3,
@@ -570,12 +576,6 @@
         "medium": "",
         "sessions": 2,
         "users": 0
-      },
-      {
-        "source": "shirt",
-        "medium": "print",
-        "sessions": 2,
-        "users": 1
       },
       {
         "source": "aimanhunt.online",
@@ -809,15 +809,21 @@
       },
       {
         "date": "2026-12-21",
+        "source": "google",
+        "medium": "organic",
+        "sessions": 5
+      },
+      {
+        "date": "2026-12-21",
         "source": "(direct)",
         "medium": "(none)",
         "sessions": 3
       },
       {
         "date": "2026-12-21",
-        "source": "google",
-        "medium": "organic",
-        "sessions": 3
+        "source": "shirt",
+        "medium": "print",
+        "sessions": 1
       }
     ],
     "campaigns": [
@@ -842,7 +848,7 @@
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 28,
+        "sessions": 30,
         "directions": 1
       },
       {
@@ -876,6 +882,12 @@
         "directions": 0
       },
       {
+        "campaign": "shirt",
+        "content": "",
+        "sessions": 2,
+        "directions": 0
+      },
+      {
         "campaign": "city_page",
         "content": "fl-sarasota",
         "sessions": 1,
@@ -884,12 +896,6 @@
       {
         "campaign": "location_page",
         "content": "(not set)",
-        "sessions": 1,
-        "directions": 0
-      },
-      {
-        "campaign": "shirt",
-        "content": "",
         "sessions": 1,
         "directions": 0
       },
@@ -952,6 +958,10 @@
     "guidePages": [
       {
         "page": "/guide/places/ca/visalia",
+        "sessions": 2
+      },
+      {
+        "page": "/guide/places/nh/epping",
         "sessions": 2
       },
       {
@@ -1045,16 +1055,18 @@
       {
         "page": "/guide/nyc-starbucks/150-east-42nd-street-1451",
         "sessions": 1
-      },
-      {
-        "page": "/guide/nyc-starbucks/37-64-junction-boulevard-ny-9732",
-        "sessions": 1
       }
     ],
     "guideNext": {
       "/guide/places/ca/visalia": {
         "sessions": 2,
         "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/nh/epping": {
+        "sessions": 2,
+        "views": 4,
         "toApp": 0,
         "directions": 0
       },
@@ -1262,12 +1274,6 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/nh/epping": {
-        "sessions": 1,
-        "views": 3,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/places/nh/meredith": {
         "sessions": 1,
         "views": 1,
@@ -1304,6 +1310,12 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/places/oh/cambridge": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/oh/urbana": {
         "sessions": 1,
         "views": 1,
@@ -1335,6 +1347,12 @@
         "directions": 0
       },
       "/guide/places/wa/tukwila": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/wi/monona": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1493,6 +1511,12 @@
         "sessions": 34
       },
       {
+        "state": "Ohio",
+        "country": "United States",
+        "users": 7,
+        "sessions": 7
+      },
+      {
         "state": "Washington",
         "country": "United States",
         "users": 7,
@@ -1511,12 +1535,6 @@
         "sessions": 9
       },
       {
-        "state": "Ohio",
-        "country": "United States",
-        "users": 6,
-        "sessions": 6
-      },
-      {
         "state": "Texas",
         "country": "United States",
         "users": 6,
@@ -1527,6 +1545,12 @@
         "country": "United States",
         "users": 5,
         "sessions": 5
+      },
+      {
+        "state": "Pennsylvania",
+        "country": "United States",
+        "users": 5,
+        "sessions": 6
       },
       {
         "state": "Alabama",
@@ -1557,12 +1581,6 @@
         "country": "United States",
         "users": 4,
         "sessions": 4
-      },
-      {
-        "state": "Pennsylvania",
-        "country": "United States",
-        "users": 4,
-        "sessions": 5
       },
       {
         "state": "Maharashtra",
@@ -1834,6 +1852,11 @@
       {
         "city": "Buffalo",
         "state": "New York",
+        "users": 2
+      },
+      {
+        "city": "Cincinnati",
+        "state": "Ohio",
         "users": 2
       },
       {
