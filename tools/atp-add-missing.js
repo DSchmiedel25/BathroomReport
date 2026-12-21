@@ -104,12 +104,12 @@ const metaInherit = {};
   for (const k of mk) { if (SKIP_META.has(k)) continue; const v = share((r) => r.meta && r.meta[k]); if (v !== undefined && typeof v !== 'object') metaInherit[k] = v; } }
 
 /* ---- build the additions ----------------------------------------------- */
-const tidy = (t) => (t && t === t.toUpperCase() && /[A-Z]{2}/.test(t))
+const tidy = (t) => (t && ((t === t.toUpperCase() && /[A-Z]{2}/.test(t)) || (t === t.toLowerCase() && /[a-z]{2}/.test(t))))
   ? t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(Ne|Nw|Se|Sw|Us|Sr|Hwy)\b/g, (m) => (m.length === 2 ? m.toUpperCase() : m))
   : t;
 const routeCaps = (t) => t && t.replace(/\b(Pa|Il|Ny|Oh|In|Ky|Tn|Fl|Us|Sr|Nj|Md|Va|Wv|Mi|Wi|Mo|Ia)-(\d)/g, (m, a, b) => a.toUpperCase() + '-' + b);
 const STATE = /^[A-Z]{2}$/;
-const add = [], seen = new Set();
+const add = [], seen = new Set(), diag = [];
 const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0 };
 for (const f of feats) {
   const p = f.properties || {}, c = (f.geometry || {}).coordinates;
@@ -121,6 +121,7 @@ for (const f of feats) {
   const country = p['addr:country'] || p.country || '';
   if (country && country !== 'US') { skip.outsideUS++; continue; }
   if (/permanently closed|closed permanently|coming soon/i.test(String(p.name || '') + ' ' + String(p.disused || '') + ' ' + String(p.opening_date || ''))) { skip.closed++; continue; }
+  if (p.opening_date && /^\d{4}-\d{2}(-\d{2})?$/.test(String(p.opening_date)) && String(p.opening_date) > today) { skip.closed++; continue; } // not open yet
   const street = routeCaps(tidy(p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' ')));
   if (onMap(lat, lng, street)) { skip.matched++; continue; }
   const city = tidy(p['addr:city'] || '');
@@ -131,7 +132,9 @@ for (const f of feats) {
   seen.add(dk);
   const zip = String(p['addr:postcode'] || '').slice(0, 5);
   const tail = [city, [STATE.test(state) ? state : '', zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const ref = String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '');
+  // a ref that is a web address (".../locations/123#AutomotiveBusiness") becomes its store number
+  const rawRef = String(p.ref || '');
+  const ref = (/^https?:/i.test(rawRef) ? ((rawRef.match(/(\d{2,})(?!.*\d{2,})/) || [])[1] || '') : rawRef).replace(/[^A-Za-z0-9_-]/g, '');
   let id = ref ? `${chainKey}-${ref}` : `${chainKey}-atp-${dk.replace(/[.,-]/g, '')}`;
   if (ids.has(id)) id = `${chainKey}-atp-${ref || dk.replace(/[.,-]/g, '')}`;
   if (ids.has(id)) { skip.dupe++; continue; }             // never reuse an id
@@ -146,9 +149,9 @@ for (const f of feats) {
   for (const [k, v] of Object.entries(inherit)) rec[k] = typeof v === 'object' ? { ...v } : v;
   if (p.phone) rec.phone = String(p.phone).split(';')[0].trim();
   if (STATE.test(state)) rec.state = state;
-  rec.meta = { ...metaInherit, city, state: STATE.test(state) ? state : '', zip, [refKey]: String(p.ref || ''),
+  rec.meta = { ...metaInherit, city, state: STATE.test(state) ? state : '', zip, [refKey]: ref,
     dataSource: 'alltheplaces (chain store locator)', lastVerified: today, addedFromAtp: RUN || today };
-  add.push(rec);
+  add.push(rec); diag.push(p);
 }
 
 /* ---- report ------------------------------------------------------------- */
@@ -174,3 +177,11 @@ if (WRITE && add.length) {
   fs.writeFileSync(ourFile, lines.join('\n'));
   console.log(`wrote ${ourFile} (+${add.length})`);
 }
+
+/* ---- what kind of places are being added (to spot non-store entries) ---- */
+{ const tally = (fn) => { const m = {}; diag.forEach((p) => { const v = fn(p); if (v) m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} ${n}`).join(', '); };
+  console.log('  names: ' + tally((p) => p.name || p.brand));
+  console.log('  kinds: ' + tally((p) => p.shop || p.amenity || p['@type'] || ''));
+  console.log('  ref shapes: ' + tally((p) => String(p.ref || '').replace(/\d+/g, '#').slice(0, 60)));
+  console.log('  opening dates: ' + (tally((p) => p.opening_date ? String(p.opening_date).slice(0, 7) : '') || 'none'));
+  diag.slice(0, 12).forEach((p, i) => console.log('  sample: ' + add[i].addr + ' | ' + (p.website || '') )); }
