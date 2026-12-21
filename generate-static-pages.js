@@ -379,6 +379,15 @@ border-radius:var(--radius);padding:18px 22px;margin-top:32px;max-width:760px}
 .glance{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
 .glance li{display:flex;flex-direction:column;line-height:1.25;color:var(--muted);font-size:.88rem}
 .glance li b{min-width:0;font-size:1.6rem;color:var(--sign-dark)}
+.glance li a{display:flex;flex-direction:column;color:inherit;position:relative;padding-right:18px;border-radius:8px}
+.glance li a:hover{text-decoration:none}.glance li a:hover b{text-decoration:underline}
+.glance-go{position:absolute;right:0;top:4px;color:var(--sign);font-weight:700}
+.cityhdr[id]{scroll-margin-top:12px}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 8px}
+.cta-row .cta{margin:0}
+.cta-dir{display:inline-block;background:#fff;color:var(--sign-dark);border:2px solid var(--sign);font-weight:700;padding:11px 20px;border-radius:12px;min-height:44px;box-sizing:border-box}
+.cta-dir:hover{background:var(--sign);color:#fff;text-decoration:none}
 @media (max-width:560px){h1{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 `;
@@ -417,6 +426,26 @@ function analyticsSnippet() {
 </script>`;
   }
   out += `<script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -676,7 +705,7 @@ ${loc.noRestroomReported ? `<div class="ooo">Visitors report there may be no pub
 ${knownFactsHtml(loc)}
 ${loc.amenities.length ? `<div class="card"><p class="eyebrow" style="margin-top:0">Amenities reported here</p>
   <ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>` : ""}
-<a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Open in ${esc(CONFIG.siteName)} →</a>
+<div class="cta-row">${Number.isFinite(loc.lat) && Number.isFinite(loc.lng) ? `<a class="cta-dir" data-lat="${loc.lat}" data-lng="${loc.lng}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`)}">🧭 Directions</a>` : ""}<a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Open in ${esc(CONFIG.siteName)} →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 ${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${loc.ratingCount > 0 ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change. ·
@@ -798,13 +827,17 @@ function cityPage(st, city) {
   const desc = `${locs.length} places with restrooms in ${where}` +
     (all24.length ? `, ${all24.length} open 24 hours` : "") + (pub.length ? `, ${pub.length} public restroom${pub.length === 1 ? "" : "s"}` : "") +
     `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}. Hours and who can use each one.`;
+  /* Each "At a glance" number is a jump link to the list it counts (Clarity showed people
+   * tapping these tiles and getting nothing). The 24-hour and public lists show only 6, so
+   * their tiles jump there; the rest go to the full list. */
+  const tile = (target, html) => `<li><a href="#${target}">${html}<span class="glance-go" aria-hidden="true">↓</span></a>`;
   const facts = [
-    `<li><b>${locs.length}</b> places with a restroom`,
-    all24.length ? `<li><b>${all24.length}</b> open 24 hours` : "",
-    pub.length ? `<li><b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)` : "",
-    cust ? `<li><b>${cust}</b> for customers` : "",
-    `<li><b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`,
-    rated.length ? `<li><b>${rated.length}</b> rated by people who stopped` : "",
+    tile("every", `<b>${locs.length}</b> places with a restroom`),
+    all24.length ? tile("open-24", `<b>${all24.length}</b> open 24 hours`) : "",
+    pub.length ? tile("public", `<b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
+    cust ? tile("every", `<b>${cust}</b> for customers`) : "",
+    tile("every", `<b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`),
+    rated.length ? tile("every", `<b>${rated.length}</b> rated by people who stopped`) : "",
   ].filter(Boolean).join("</li>") + "</li>";
   /* Where this town's listings come from and when they were last checked, like the store pages'
    * "What we know" note. Grouped by source; the date is the newest check in that group. Places
@@ -826,8 +859,8 @@ function cityPage(st, city) {
   });
   const sourcesNote = `<p class="facts-note">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
   const short = (list) => list.slice(0, 6).map((l) => `<li><a href="${esc(locUrl(l))}">${esc(l.name && isPublicSite(l) ? l.name : l.chain)}<small>${esc(l.street || where)}</small></a></li>`).join("");
-  const lateNight = all24.length ? `<h2 class="cityhdr">Open 24 hours</h2><ul class="grid">${short(all24)}</ul>` : "";
-  const publicList = pub.length ? `<h2 class="cityhdr">Public restrooms</h2><ul class="grid">${short(pub)}</ul>` : "";
+  const lateNight = all24.length ? `<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid">${short(all24)}</ul>` : "";
+  const publicList = pub.length ? `<h2 class="cityhdr" id="public">Public restrooms</h2><ul class="grid">${short(pub)}</ul>` : "";
   const near = nearbyTowns(st, city, 8);
   const nearHtml = near.length ? `<h2 class="cityhdr">Nearby towns</h2><ul class="grid">${near.map(({ st: s2, c, d }) =>
     `<li><a href="${esc(placesCityUrl(s2, c.name))}">${esc(c.name)}, ${esc(s2)}<small>${c.locs.length} places · ${Math.round(d)} mi</small></a></li>`).join("")}</ul>` : "";
@@ -841,7 +874,7 @@ function cityPage(st, city) {
 <a class="cta" href="${esc(`${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}`)}">Find the closest one open now →</a>
 ${lateNight}
 ${publicList}
-<h2 class="cityhdr">Every place in ${esc(city.name)}</h2>
+<h2 class="cityhdr" id="every">Every place in ${esc(city.name)}</h2>
 <p class="addr" style="font-size:.9rem">${chains.length > 1 ? `${chains.length} chains and public sites. ` : ""}Best-rated first.</p>
 <ul class="grid">${items}</ul>
 ${nearHtml}
