@@ -1450,6 +1450,7 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
   .ob-fine{ font-size:12px; line-height:1.5; margin:18px 0 0; opacity:.75; }
   /* QR-scan intro: what the site is, before it asks for anything. */
   #onboardingCard.ob-qr .ob-sub{ margin-bottom:14px; }
+  .ob-points[hidden]{ display:none; }   /* display:inline-block below would otherwise beat the hidden attribute */
   .ob-points{ list-style:none; margin:0 auto 20px; padding:0; text-align:left; display:inline-block; font-size:14px; line-height:1.45; }
   .ob-points li{ position:relative; padding-left:24px; margin:0 0 6px; }
   .ob-points li::before{ content:"\2713"; position:absolute; left:0; top:0; color:var(--accent); font-weight:800; }
