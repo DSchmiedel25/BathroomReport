@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/il/">Illinois</a> · Public restrooms</p>
 <h1>Public Restrooms in Troy, IL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>8</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>2</b> for customers</li><li><b>6</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 4 others (Casey's, Circle K, Pilot Flying J), last checked Jul 31, 2026; 2 from the chain's store listings, last checked Sep 21, 2026; 2 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>8</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>6</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 others (Casey's, Circle K, Pilot Flying J), last checked Jul 31, 2026; 2 from the chain's store listings, last checked Sep 21, 2026; 2 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=il-troy">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/536-edwardsville-rd-troy-lerd/">Circle K<small>536 EDWARDSVILLE RD</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/820-edwardsville-rd-troy-249/">Pilot Flying J<small>820 Edwardsville Rd</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/536-edwardsville-rd-troy-lerd/">Circle K<small>536 EDWARDSVILLE RD</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/820-edwardsville-rd-troy-249/">Pilot Flying J<small>820 Edwardsville Rd</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Troy</h2>
+<h2 class="cityhdr" id="every">Every place in Troy</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/302-e-us-highway-40-troy-0745/">Casey's<small>302 E US Highway 40 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/440-edwardsville-rd-troy-5660/">Casey's<small>440 Edwardsville Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/536-edwardsville-rd-troy-lerd/">Circle K<small>536 EDWARDSVILLE RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/809-edwardsville-road-troy-9817/">Dunkin'<small>809 Edwardsville Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/820-edwardsville-rd-troy-249/">Pilot Flying J<small>820 Edwardsville Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2112-troy-blvd-troy-5800/">Starbucks<small>2112 Troy Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/819-edwardsville-rd-troy-9668/">TravelCenters of America<small>819 Edwardsville Rd. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/819-edwardsville-road-troy-1549/">TravelCenters of America<small>819 Edwardsville Road · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/il/maryville/">Maryville, IL<small>2 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/edwardsville/">Edwardsville, IL<small>5 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/collinsville/">Collinsville, IL<small>5 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/caseyville/">Caseyville, IL<small>2 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/pontoon-beach/">Pontoon Beach, IL<small>2 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/o-fallon/">O Fallon, IL<small>3 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/ofallon/">O'Fallon, IL<small>5 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/il/fairview-heights/">Fairview Heights, IL<small>5 places · 11 mi</small></a></li></ul>

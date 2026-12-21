@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Port St Lucie, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>8</b> places with a restroom</li><li><b>4</b> open 24 hours</li><li><b>5</b> for customers</li><li><b>8</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 2 others (Waffle House, Wawa), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>8</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>4</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>5</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 2 others (Waffle House, Wawa), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-port-st-lucie">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wafflehouse/1931-sw-gatlin-blvd-port-st-lucie-2437/">Waffle House<small>1931 SW Gatlin Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/10308-sw-tradition-pkwy-port-st-lucie-4317/">Wawa<small>10308 sw tradition pkwy</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/260-se-prima-vista-blvd-port-st-lucie-123/">Wawa<small>260 se prima vista blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/730-sw-becker-rd-port-st-lucie-125/">Wawa<small>730 sw becker rd</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wafflehouse/1931-sw-gatlin-blvd-port-st-lucie-2437/">Waffle House<small>1931 SW Gatlin Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/10308-sw-tradition-pkwy-port-st-lucie-4317/">Wawa<small>10308 sw tradition pkwy</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/260-se-prima-vista-blvd-port-st-lucie-123/">Wawa<small>260 se prima vista blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/730-sw-becker-rd-port-st-lucie-125/">Wawa<small>730 sw becker rd</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Port St Lucie</h2>
+<h2 class="cityhdr" id="every">Every place in Port St Lucie</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/11121-sw-village-pkwy-port-st-lucie-0553/">Starbucks<small>11121 SW Village Pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1789-nw-saint-lucie-west-blvd-port-st-lucie-7611/">Starbucks<small>1789 NW Saint Lucie West Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/179-sw-port-st-lucie-blvd-port-st-lucie-1675/">Starbucks<small>179 SW Port St Lucie Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2209-sw-gatlin-blvd-port-st-lucie-1548/">Starbucks<small>2209 SW Gatlin Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1931-sw-gatlin-blvd-port-st-lucie-2437/">Waffle House<small>1931 SW Gatlin Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/10308-sw-tradition-pkwy-port-st-lucie-4317/">Wawa<small>10308 sw tradition pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/260-se-prima-vista-blvd-port-st-lucie-123/">Wawa<small>260 se prima vista blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/730-sw-becker-rd-port-st-lucie-125/">Wawa<small>730 sw becker rd · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/port-saint-lucie/">Port Saint Lucie, FL<small>25 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/jensen-beach/">Jensen Beach, FL<small>4 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/palm-city/">Palm City, FL<small>4 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/fort-pierce/">Fort Pierce, FL<small>25 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/stuart/">Stuart, FL<small>17 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/indiantown/">Indiantown, FL<small>2 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/hobe-sound/">Hobe Sound, FL<small>3 places · 20 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/vero-beach/">Vero Beach, FL<small>18 places · 26 mi</small></a></li></ul>

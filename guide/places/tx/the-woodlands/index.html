@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/tx/">Texas</a> · Public restrooms</p>
 <h1>Public Restrooms in The Woodlands, TX</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>7</b> for customers</li><li><b>9</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 7 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 7 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=tx-the-woodlands">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1480-sawdust-rd-the-woodlands-strd/">Circle K<small>1480 SAWDUST RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8101-woodlands-pkwy-the-woodlands-pkwy/">Circle K<small>8101 WOODLANDS PKWY</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1480-sawdust-rd-the-woodlands-strd/">Circle K<small>1480 SAWDUST RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8101-woodlands-pkwy-the-woodlands-pkwy/">Circle K<small>8101 WOODLANDS PKWY</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in The Woodlands</h2>
+<h2 class="cityhdr" id="every">Every place in The Woodlands</h2>
 <p class="addr" style="font-size:.9rem">2 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1480-sawdust-rd-the-woodlands-strd/">Circle K<small>1480 SAWDUST RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8101-woodlands-pkwy-the-woodlands-pkwy/">Circle K<small>8101 WOODLANDS PKWY · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10716-kuykendahl-rd-the-woodlands-0107/">Starbucks<small>10716 Kuykendahl Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1440-g-lake-woodlands-dr-pinecroft-specialty-center-the-woodlands-5650/">Starbucks<small>1440-G Lake Woodlands Dr., Pinecroft Specialty Center · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1950-hughes-landing-blvd-suite-1400-the-woodlands-9025/">Starbucks<small>1950 Hughes Landing Blvd, Suite 1400 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3000-research-forest-dr-the-woodlands-8150/">Starbucks<small>3000 Research Forest Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4775-w-panther-creek-a-160-the-woodlands-8952/">Starbucks<small>4775 W. Panther Creek, A-160 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/9595-six-pines-970-the-woodlands-9809/">Starbucks<small>9595 Six Pines, 970 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/9955-woodlands-pkwy-the-woodlands-0753/">Starbucks<small>9955 Woodlands Pkwy · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/tx/shenandoah/">Shenandoah, TX<small>2 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/spring/">Spring, TX<small>25 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/conroe/">Conroe, TX<small>25 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/tomball/">Tomball, TX<small>11 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/magnolia/">Magnolia, TX<small>4 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/porter/">Porter, TX<small>3 places · 15 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/montgomery/">Montgomery, TX<small>5 places · 17 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/tx/new-caney/">New Caney, TX<small>4 places · 17 mi</small></a></li></ul>

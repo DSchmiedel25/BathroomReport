@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=way-670907903&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wawa">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="40.215014" data-lng="-75.546344" href="https://www.google.com/maps/dir/?api=1&amp;destination=40.215014,-75.546344">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=way-670907903&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wawa">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/west-ridge-pike-limerick-township-5897/">Sheetz<small>West Ridge Pike · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6-kugler-rd-limerick-8288/">Dunkin'<small>6 Kugler Rd · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/934-main-street-royersford-2096/">Wawa<small>934 Main Street · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/100-diamond-way-105-royersford-3023/">Starbucks<small>100 Diamond Way, 105 · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/800-main-st-royersford-1477/">Dunkin'<small>800 Main St · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/33-w-ridge-pike-limerick-crossing-shopping-center-ste-275-royersford-0939/">Starbucks<small>33 W Ridge Pike, Limerick Crossing Shopping Center, Ste 275 · 2.4 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

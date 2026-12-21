@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ma/">Massachusetts</a> · Public restrooms</p>
 <h1>Public Restrooms in Chelsea, MA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>10</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>10</b> for customers</li><li><b>10</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>10</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>10</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>10</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ma-chelsea">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/276-beacham-st-chelsea-0236/">Dunkin'<small>276 Beacham St</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/276-beacham-st-chelsea-0236/">Dunkin'<small>276 Beacham St</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Chelsea</h2>
+<h2 class="cityhdr" id="every">Every place in Chelsea</h2>
 <p class="addr" style="font-size:.9rem">2 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/12-washington-st-chelsea-3602/">Dunkin'<small>12 Washington St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/130-broadway-chelsea-8979/">Dunkin'<small>130 Broadway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/234-everett-ave-chelsea-0054/">Dunkin'<small>234 Everett Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/276-beacham-st-chelsea-0236/">Dunkin'<small>276 Beacham St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/356-eastern-ave-chelsea-6511/">Dunkin'<small>356 Eastern Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/372-washington-ave-chelsea-2880/">Dunkin'<small>372 Washington Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/83-everett-ave-chelsea-3479/">Dunkin'<small>83 Everett Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/936-942-broadway-chelsea-2613/">Dunkin'<small>936-942 Broadway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1100-revere-beach-parkway-unit-1-o-chelsea-4748/">Starbucks<small>1100 Revere Beach Parkway, Unit 1-O · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/164-everett-ave-chelsea-9149/">Starbucks<small>164 Everett Ave · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ma/boston/">Boston, MA<small>117 places · 1 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/charlestown/">Charlestown, MA<small>5 places · 1 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/south-boston/">South Boston, MA<small>5 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/east-boston/">East Boston, MA<small>5 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/roxbury/">Roxbury, MA<small>4 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/cambridge/">Cambridge, MA<small>27 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/somerville/">Somerville, MA<small>16 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/brookline/">Brookline, MA<small>7 places · 3 mi</small></a></li></ul>

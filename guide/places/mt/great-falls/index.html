@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/mt/">Montana</a> · Public restrooms</p>
 <h1>Public Restrooms in Great Falls, MT</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>18</b> places with a restroom</li><li><b>7</b> open 24 hours</li><li><b>3</b> for customers</li><li><b>12</b> with hours on file; 6 unknown</li></ul><p class="facts-note">Where this comes from: 11 from OpenStreetMap, last checked Jul 27, 2026; 4 others (Circle K, Love's), check date not recorded; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>18</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>7</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>3</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file; 6 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 11 from OpenStreetMap, last checked Jul 27, 2026; 4 others (Circle K, Love's), check date not recorded; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=mt-great-falls">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1601-fox-farm-rd-great-falls-rmrd/">Circle K<small>1601 FOX FARM RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/601-nw-bypass-great-falls-pass/">Circle K<small>601 NW BYPASS</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1020-15th-street-north-great-falls-2306/">Holiday<small>1020 15th Street North</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1601-fox-farm-road-great-falls-9408/">Holiday<small>1601 Fox Farm Road</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2260-10th-ave-s-great-falls-1395/">Holiday<small>2260 10TH AVE S</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/601-northwest-bypass-great-falls-5893/">Holiday<small>601 Northwest Bypass</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1601-fox-farm-rd-great-falls-rmrd/">Circle K<small>1601 FOX FARM RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/601-nw-bypass-great-falls-pass/">Circle K<small>601 NW BYPASS</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1020-15th-street-north-great-falls-2306/">Holiday<small>1020 15th Street North</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1601-fox-farm-road-great-falls-9408/">Holiday<small>1601 Fox Farm Road</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2260-10th-ave-s-great-falls-1395/">Holiday<small>2260 10TH AVE S</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/601-northwest-bypass-great-falls-5893/">Holiday<small>601 Northwest Bypass</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Great Falls</h2>
+<h2 class="cityhdr" id="every">Every place in Great Falls</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1428-3rd-st-nw-great-falls-stnw/">Circle K<small>1428 3RD ST NW · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1601-fox-farm-rd-great-falls-rmrd/">Circle K<small>1601 FOX FARM RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/601-nw-bypass-great-falls-pass/">Circle K<small>601 NW BYPASS · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1020-15th-street-north-great-falls-2306/">Holiday<small>1020 15th Street North · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1428-3rd-street-northwest-great-falls-4824/">Holiday<small>1428 3rd Street Northwest · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1601-fox-farm-road-great-falls-9408/">Holiday<small>1601 Fox Farm Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2260-10th-ave-s-great-falls-1395/">Holiday<small>2260 10TH AVE S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/601-northwest-bypass-great-falls-5893/">Holiday<small>601 Northwest Bypass · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/3219-airport-drive-great-falls-6318/">Love's<small>3219 Airport Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1205-3rd-st-nw-great-falls-2943/">Starbucks<small>1205 3rd St NW · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1626-10th-ave-s-great-falls-8327/">Starbucks<small>1626 10th Ave S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3157-10th-ave-s-great-falls-8978/">Starbucks<small>3157 10th Ave S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/1400-10th-avenue-south-great-falls-p-59/">Town Pump<small>1400 10th Avenue South · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/1411-10th-avenue-south-great-falls-p-14/">Town Pump<small>1411 10th Avenue South · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/3700-31st-street-southwest-great-falls-p-18/">Town Pump<small>3700 31st Street Southwest · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/401-10th-avenue-south-great-falls-p-58/">Town Pump<small>401 10th Avenue South · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/505-northwest-bypass-great-falls-p-61/">Town Pump<small>505 Northwest Bypass · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/town-pump/700-10th-avenue-south-great-falls-p-46/">Town Pump<small>700 10th Avenue South · Not yet rated</small></a></li></ul>
 

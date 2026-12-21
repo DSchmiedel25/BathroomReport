@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Sanford, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>13</b> places with a restroom</li><li><b>6</b> open 24 hours</li><li><b>6</b> for customers</li><li><b>11</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 8 others (Circle K, Wawa, Waffle House), last checked Dec 16, 2026; 5 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>13</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>6</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>6</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>11</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 others (Circle K, Wawa, Waffle House), last checked Dec 16, 2026; 5 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-sanford">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/2500-s-french-ave-sanford-have/">Circle K<small>2500 S FRENCH AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2631-s-sanford-ave-sanford-dave/">Circle K<small>2631 S SANFORD AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5690-w-sr-46-sanford-sr46/">Circle K<small>5690 W SR 46</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/336-w-lake-mary-blvd-sanford-2344/">Waffle House<small>336 W Lake Mary Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2690-w-25th-st-sanford-2970/">Wawa<small>2690 w 25th st</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/4660-west-state-route-46-sanford-0484/">Wawa<small>4660 West State Route 46</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/2500-s-french-ave-sanford-have/">Circle K<small>2500 S FRENCH AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2631-s-sanford-ave-sanford-dave/">Circle K<small>2631 S SANFORD AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5690-w-sr-46-sanford-sr46/">Circle K<small>5690 W SR 46</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/336-w-lake-mary-blvd-sanford-2344/">Waffle House<small>336 W Lake Mary Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2690-w-25th-st-sanford-2970/">Wawa<small>2690 w 25th st</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/4660-west-state-route-46-sanford-0484/">Wawa<small>4660 West State Route 46</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Sanford</h2>
+<h2 class="cityhdr" id="every">Every place in Sanford</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/2500-s-french-ave-sanford-have/">Circle K<small>2500 S FRENCH AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2631-s-sanford-ave-sanford-dave/">Circle K<small>2631 S SANFORD AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4140-sr-46-sanford-sr46/">Circle K<small>4140 SR 46 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5690-w-sr-46-sanford-sr46/">Circle K<small>5690 W SR 46 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/7499-n-ronald-reagan-blvd-sanford-blvd/">Circle K<small>7499 N RONALD REAGAN BLVD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3768-s-orlando-dr-sanford-8646/">Dunkin'<small>3768 S Orlando Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4510-w-state-road-46-sanford-9744/">Dunkin'<small>4510 W State Road 46 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/287-high-water-ln-sanford-0692/">Starbucks<small>287 High Water Ln · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3764-s-orlando-dr-sanford-2239/">Starbucks<small>3764 S Orlando Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4700-w-state-road-46-ste-1020-sanford-3294/">Starbucks<small>4700 W State Road 46, Ste 1020 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/336-w-lake-mary-blvd-sanford-2344/">Waffle House<small>336 W Lake Mary Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2690-w-25th-st-sanford-2970/">Wawa<small>2690 w 25th st · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/4660-west-state-route-46-sanford-0484/">Wawa<small>4660 West State Route 46 · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/lake-mary/">Lake Mary, FL<small>8 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/debary/">Debary, FL<small>3 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/longwood/">Longwood, FL<small>9 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/winter-springs/">Winter Springs, FL<small>7 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/orange-city/">Orange City, FL<small>8 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/casselberry/">Casselberry, FL<small>11 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/deltona/">Deltona, FL<small>19 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/altamonte-springs/">Altamonte Springs, FL<small>11 places · 10 mi</small></a></li></ul>

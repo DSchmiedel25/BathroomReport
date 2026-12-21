@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/mn/">Minnesota</a> · Public restrooms</p>
 <h1>Public Restrooms in Roseville, MN</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>4</b> for customers</li><li><b>8</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 5 from the chain's store listings, last checked Sep 21, 2026; 3 others (Speedway, Circle K), check date not recorded; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 5 from the chain's store listings, last checked Sep 21, 2026; 3 others (Speedway, Circle K), check date not recorded; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=mn-roseville">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/speedway/2151-dale-st-n-roseville-3016/">Speedway<small>2151 Dale St N</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2172-lexington-ave-n-roseville-1604/">Speedway<small>2172 Lexington Ave N</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/speedway/2151-dale-st-n-roseville-3016/">Speedway<small>2151 Dale St N</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2172-lexington-ave-n-roseville-1604/">Speedway<small>2172 Lexington Ave N</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Roseville</h2>
+<h2 class="cityhdr" id="every">Every place in Roseville</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1215-larpenteur-ave-west-roseville-west/">Circle K<small>1215 LARPENTEUR AVE WEST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/2425-rice-st-roseville-5733/">Dunkin'<small>2425 Rice St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/2465-fairview-ave-n-roseville-2874/">Dunkin'<small>2465 Fairview Ave N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/1583-w-cr-c-roseville-8350/">Holiday<small>1583 W CR C · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2151-dale-st-n-roseville-3016/">Speedway<small>2151 Dale St N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2172-lexington-ave-n-roseville-1604/">Speedway<small>2172 Lexington Ave N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2785-hamline-ave-n-roseville-p-46/">Speedway<small>2785 Hamline Ave N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1820-hwy-36-hwy-36-fairview-roseville-6680/">Starbucks<small>1820 Hwy 36, Hwy 36 &amp; Fairview · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2305-fairview-avenue-roseville-8398/">Starbucks<small>2305 Fairview Avenue · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/mn/arden-hills/">Arden Hills, MN<small>3 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/new-brighton/">New Brighton, MN<small>3 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/saint-paul/">Saint Paul, MN<small>31 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/shoreview/">Shoreview, MN<small>3 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/st-paul/">St. Paul, MN<small>13 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/vadnais-heights/">Vadnais Heights, MN<small>3 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/minneapolis/">Minneapolis, MN<small>41 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/maplewood/">Maplewood, MN<small>9 places · 7 mi</small></a></li></ul>

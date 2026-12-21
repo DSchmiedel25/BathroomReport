@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-9037&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="37.79676" data-lng="-122.42209" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.79676,-122.42209">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-9037&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/1899-union-street-san-francisco-1720/">Starbucks<small>1899 Union Street · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/499-bay-st-san-francisco-8644/">Starbucks<small>499 Bay St · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1100-van-ness-ave-2b-san-francisco-6765/">Starbucks<small>1100 Van Ness Ave, 2B · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3735-buchanan-san-francisco-8097/">Starbucks<small>3735 Buchanan · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2132-chestnut-st-san-francisco-5803/">Starbucks<small>2132 Chestnut St · 0.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/390-stockton-st-san-francisco-2349/">Starbucks<small>390 Stockton St · 1.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

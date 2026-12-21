@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 5:00 AM – 10:00 PM; Sun 6:00 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-355335&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.1208205" data-lng="-83.8271355" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.1208205,-83.8271355">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-355335&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/5748-old-winder-hwy-100-braselton-5081/">Starbucks<small>5748 Old Winder Hwy, 100 · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1935-hwy-211-hoschton-1720/">Waffle House<small>1935 Hwy 211 · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1975-hwy-211-nw-hoschton-11nw/">Circle K<small>1975 HWY 211 NW · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/7415-spout-springs-flowery-branch-1764/">Waffle House<small>7415 Spout Springs · 2.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/7425-spout-springs-road-flowery-branch-5800/">Dunkin'<small>7425 Spout Springs Road · 2.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/7342-spout-springs-rd-flowery-branch-gsrd/">Circle K<small>7342 SPOUT SPRINGS RD · 2.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Plantation, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>10</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>8</b> for customers</li><li><b>10</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>10</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>10</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-plantation">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wawa/100-s-pine-island-rd-plantation-p-60/">Wawa<small>100 s pine island rd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/13-s-sr-7-plantation-p-58/">Wawa<small>13 s sr 7</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wawa/100-s-pine-island-rd-plantation-p-60/">Wawa<small>100 s pine island rd</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/13-s-sr-7-plantation-p-58/">Wawa<small>13 s sr 7</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Plantation</h2>
+<h2 class="cityhdr" id="every">Every place in Plantation</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/11-n-state-road-7-plantation-0755/">Dunkin'<small>11 N State Road 7 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/560-n-pine-island-rd-plantation-3778/">Dunkin'<small>560 N Pine Island Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/7823-sunrise-blvd-plantation-0284/">Dunkin'<small>7823 Sunrise Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/120-s-pine-island-rd-plantation-7182/">Starbucks<small>120 S Pine Island Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1891-n-pine-island-rd-plantation-9762/">Starbucks<small>1891 N Pine Island Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/6981-w-broward-blvd-plantation-towne-square-ste-3a-plantation-2425/">Starbucks<small>6981 W Broward Blvd, Plantation Towne Square, Ste 3A · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/7900-w-sunrise-blvd-suite-a-plantation-7423/">Starbucks<small>7900 W Sunrise Blvd, Suite A · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/827-n-nob-hill-rd-viscaya-square-shopping-center-plantation-5322/">Starbucks<small>827 N Nob Hill Rd, Viscaya Square Shopping Center · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/100-s-pine-island-rd-plantation-p-60/">Wawa<small>100 s pine island rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/13-s-sr-7-plantation-p-58/">Wawa<small>13 s sr 7 · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/lauderhill/">Lauderhill, FL<small>7 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/davie/">Davie, FL<small>16 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/sunrise/">Sunrise, FL<small>11 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/lauderdale-lakes/">Lauderdale Lakes, FL<small>2 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/tamarac/">Tamarac, FL<small>5 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/north-lauderdale/">North Lauderdale, FL<small>4 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/fort-lauderdale/">Fort Lauderdale, FL<small>36 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/cooper-city/">Cooper City, FL<small>2 places · 6 mi</small></a></li></ul>

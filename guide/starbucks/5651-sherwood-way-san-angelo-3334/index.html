@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 4:30 AM – 9:30 PM; Sun 5:00 AM – 9:30 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-1023334&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="31.4274" data-lng="-100.51141" href="https://www.google.com/maps/dir/?api=1&amp;destination=31.4274,-100.51141">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-1023334&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/4301-college-hills-blvd-san-angelo-4640/">Allsup's / Yesway<small>4301 College Hills Blvd · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/3808-arden-road-san-angelo-4639/">Allsup's / Yesway<small>3808 Arden Road · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3217-sherwood-san-angelo-3727/">Starbucks<small>3217 Sherwood · 2.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1225-knickerbocker-rd-san-angelo-3428/">Starbucks<small>1225 Knickerbocker Rd. · 3.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/4028-s-bryant-blvd-san-angelo-5105/">Allsup's / Yesway<small>4028 S Bryant Blvd · 4.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/401-w-third-street-san-angelo-5659/">Starbucks<small>401 W. Third Street · 4.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

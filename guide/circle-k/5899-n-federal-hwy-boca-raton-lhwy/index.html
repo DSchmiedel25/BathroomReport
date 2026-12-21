@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 6:00 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-bocaraton-nfederalhwy&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="26.401843" data-lng="-80.07631" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.401843,-80.07631">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-bocaraton-nfederalhwy&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/347-yamato-rd-boca-raton-2723/">Dunkin'<small>347 Yamato Rd · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/698-yamato-rd-building-1-boca-raton-8262/">Starbucks<small>698 Yamato Rd, Building #1 · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1200-yamato-rd-boca-raton-9396/">Dunkin'<small>1200 Yamato Rd · 2.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1830-n-federal-hwy-federal-5th-unit-1-boca-raton-0283/">Starbucks<small>1830 N Federal Hwy, Federal &amp; 5th, Unit 1 · 2.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1911-s-federal-hwy-delray-beach-4530/">Dunkin'<small>1911 S Federal Hwy · 2.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1999-nw-2nd-ave-boca-raton-1144/">Dunkin'<small>1999 NW 2nd Ave · 2.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

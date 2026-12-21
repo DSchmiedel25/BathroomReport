@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 4:30 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-350465&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.69941" data-lng="-75.40183" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.69941,-75.40183">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-350465&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/201-college-park-lane-1-georgetown-1750/">Starbucks<small>201 College Park Lane, 1 · 0.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/20983-dupont-boulevard-georgetown-6806/">Wawa<small>20983 Dupont Boulevard · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/21092-arrow-safety-road-georgetown-449/">Royal Farms<small>21092 Arrow Safety Road · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/26454-lewes-georgetown-hwy-harbeson-309/">Royal Farms<small>26454 Lewes Georgetown Hwy · 6.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/16979-beach-highway-ellendale-19941-168/">Royal Farms<small>16979 Beach Highway, Ellendale, 19941 · 7.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/28512-dupont-boulevard-millsboro-2136/">Wawa<small>28512 Dupont Boulevard · 9.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

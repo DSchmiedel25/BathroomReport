@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/la/">Louisiana</a> · Public restrooms</p>
 <h1>Public Restrooms in Opelousas, LA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>4</b> places with a restroom</li><li><b>4</b> open 24 hours</li><li><b>1</b> for customers</li><li><b>4</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 4 others (Circle K, Love's, RaceTrac and more), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>4</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>4</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>1</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 others (Circle K, Love's, RaceTrac and more), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=la-opelousas">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/719-creswell-ln-opelousas-llln/">Circle K<small>719 CRESWELL LN</small></a></li><li><a href="https://bathroomreport.app/guide/loves/4158-i-49-frontage-rd-opelousas-3701/">Love's<small>4158 I-49 Frontage Rd</small></a></li><li><a href="https://bathroomreport.app/guide/racetrac/1018-east-landry-street-opelousas-0570/">RaceTrac<small>1018 East Landry Street</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1635-creswell-ln-ext-opelousas-2128/">Waffle House<small>1635 Creswell Ln Ext</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/719-creswell-ln-opelousas-llln/">Circle K<small>719 CRESWELL LN</small></a></li><li><a href="https://bathroomreport.app/guide/loves/4158-i-49-frontage-rd-opelousas-3701/">Love's<small>4158 I-49 Frontage Rd</small></a></li><li><a href="https://bathroomreport.app/guide/racetrac/1018-east-landry-street-opelousas-0570/">RaceTrac<small>1018 East Landry Street</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1635-creswell-ln-ext-opelousas-2128/">Waffle House<small>1635 Creswell Ln Ext</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Opelousas</h2>
+<h2 class="cityhdr" id="every">Every place in Opelousas</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/719-creswell-ln-opelousas-llln/">Circle K<small>719 CRESWELL LN · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/4158-i-49-frontage-rd-opelousas-3701/">Love's<small>4158 I-49 Frontage Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/racetrac/1018-east-landry-street-opelousas-0570/">RaceTrac<small>1018 East Landry Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1635-creswell-ln-ext-opelousas-2128/">Waffle House<small>1635 Creswell Ln Ext · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/la/breaux-bridge/">Breaux Bridge, LA<small>4 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/scott/">Scott, LA<small>3 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/lafayette/">Lafayette, LA<small>35 places · 21 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/rayne/">Rayne, LA<small>4 places · 21 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/eunice/">Eunice, LA<small>3 places · 21 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/crowley/">Crowley, LA<small>3 places · 27 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/broussard/">Broussard, LA<small>5 places · 27 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/la/youngsville/">Youngsville, LA<small>3 places · 28 mi</small></a></li></ul>

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/tx/">Texas</a> · Public restrooms</p>
 <h1>Public Restrooms in Odessa, TX</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>15</b> places with a restroom</li><li><b>10</b> open 24 hours</li><li><b>7</b> for customers</li><li><b>15</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 8 others (Pilot Flying J, Allsup's / Yesway, Love's and more), last checked Dec 15, 2026; 7 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>15</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>10</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>15</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 others (Pilot Flying J, Allsup's / Yesway, Love's and more), last checked Dec 15, 2026; 7 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=tx-odessa">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/16460-s-hwy-385-odessa-8455/">Allsup's / Yesway<small>16460 S Hwy 385</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/8550-fm-1053-odessa-7657/">Allsup's / Yesway<small>8550 Fm 1053</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3145-meteor-crater-rd-odessa-8144/">Dunkin'<small>3145 Meteor Crater Rd</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4200-tx-302-odessa-7643/">Dunkin'<small>4200 TX-302</small></a></li><li><a href="https://bathroomreport.app/guide/loves/1901-west-interstate-20-odessa-2664/">Love's<small>1901 West Interstate 20</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/3145-meteor-crater-road-odessa-0189/">Pilot Flying J<small>3145 Meteor Crater Road</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/16460-s-hwy-385-odessa-8455/">Allsup's / Yesway<small>16460 S Hwy 385</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/8550-fm-1053-odessa-7657/">Allsup's / Yesway<small>8550 Fm 1053</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3145-meteor-crater-rd-odessa-8144/">Dunkin'<small>3145 Meteor Crater Rd</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4200-tx-302-odessa-7643/">Dunkin'<small>4200 TX-302</small></a></li><li><a href="https://bathroomreport.app/guide/loves/1901-west-interstate-20-odessa-2664/">Love's<small>1901 West Interstate 20</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/3145-meteor-crater-road-odessa-0189/">Pilot Flying J<small>3145 Meteor Crater Road</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Odessa</h2>
+<h2 class="cityhdr" id="every">Every place in Odessa</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/16460-s-hwy-385-odessa-8455/">Allsup's / Yesway<small>16460 S Hwy 385 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/8550-fm-1053-odessa-7657/">Allsup's / Yesway<small>8550 Fm 1053 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3145-meteor-crater-rd-odessa-8144/">Dunkin'<small>3145 Meteor Crater Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4200-tx-302-odessa-7643/">Dunkin'<small>4200 TX-302 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/1901-west-interstate-20-odessa-2664/">Love's<small>1901 West Interstate 20 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/3145-meteor-crater-road-odessa-0189/">Pilot Flying J<small>3145 Meteor Crater Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/4200-kermit-highway-odessa-0347/">Pilot Flying J<small>4200 Kermit Highway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/5900-e-i-20-odessa-580/">Pilot Flying J<small>5900 E I-20 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6001-south-us-highway-385-odessa-0348/">Pilot Flying J<small>6001 South US Highway 385 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/1050-s-john-ben-shepperd-pkwy-odessa-0995/">QuikTrip<small>1050 S John Ben Shepperd Pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1821-e-8th-street-odessa-9525/">Starbucks<small>1821 E 8TH STREET · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1923-e-87th-st-odessa-2548/">Starbucks<small>1923 E 87th St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2016-e-42nd-odessa-4275/">Starbucks<small>2016 E. 42nd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5011-east-42nd-street-suite-a-odessa-4478/">Starbucks<small>5011 East 42nd Street, Suite A · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/8011-hwy-191-sr-wb-odessa-3777/">Starbucks<small>8011 Hwy 191 SR WB · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/tx/midland/">Midland, TX<small>14 places · 19 mi</small></a></li></ul>

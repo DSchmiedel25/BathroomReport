@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ri/">Rhode Island</a> · Public restrooms</p>
 <h1>Public Restrooms in Cranston, RI</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>15</b> places with a restroom</li><li><b>13</b> for customers</li><li><b>14</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 13 from the chain's store listings, last checked Sep 21, 2026; 2 others (Cumberland Farms, Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>15</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>13</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>14</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 13 from the chain's store listings, last checked Sep 21, 2026; 2 others (Cumberland Farms, Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ri-cranston">Find the closest one open now →</a>
 
 
-<h2 class="cityhdr">Every place in Cranston</h2>
+<h2 class="cityhdr" id="every">Every place in Cranston</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/cumberland-farms/webster-avenue-cranston-0368/">Cumberland Farms<small>Webster Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1111-park-ave-cranston-1402/">Dunkin'<small>1111 Park Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1288-oaklawn-ave-cranston-7151/">Dunkin'<small>1288 Oaklawn Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/189-sockanosset-cross-rd-cranston-8805/">Dunkin'<small>189 Sockanosset Cross Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/235-atwood-ave-cranston-6079/">Dunkin'<small>235 Atwood Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/283-park-ave-cranston-6989/">Dunkin'<small>283 Park Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/480-pontiac-ave-cranston-3821/">Dunkin'<small>480 Pontiac Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/548-reservoir-avenue-cranston-9713/">Dunkin'<small>548 Reservoir Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/630-reservoir-ave-cranston-0245/">Dunkin'<small>630 Reservoir Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/644-oaklawn-ave-cranston-8939/">Dunkin'<small>644 Oaklawn Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/8-chapel-view-blvd-cranston-5604/">Dunkin'<small>8 Chapel View Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/900-cranston-st-cranston-6476/">Dunkin'<small>900 Cranston St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/305-phenix-avenue-cranston-7753/">Speedway<small>305 Phenix Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1-chapel-view-boulevard-cranston-9544/">Starbucks<small>1 Chapel View Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4-midway-rd-the-village-at-garden-city-cranston-7574/">Starbucks<small>4 Midway Rd, The Village at Garden City · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ri/warwick/">Warwick, RI<small>26 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/johnston/">Johnston, RI<small>10 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/providence/">Providence, RI<small>26 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/east-providence/">East Providence, RI<small>6 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/west-warwick/">West Warwick, RI<small>6 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/north-providence/">North Providence, RI<small>9 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/seekonk/">Seekonk, MA<small>8 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ri/rumford/">Rumford, RI<small>3 places · 7 mi</small></a></li></ul>

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ia/">Iowa</a> · Public restrooms</p>
 <h1>Public Restrooms in Cedar Falls, IA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>4</b> open 24 hours</li><li><b>2</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 6 others (Casey's), last checked Jul 31, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>4</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 6 others (Casey's), last checked Jul 31, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ia-cedar-falls">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/601-main-street-cedar-falls-7123/">Casey's<small>601 Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2019-college-st-cedar-falls-239/">Kwik Trip<small>2019 COLLEGE ST</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/4515-coneflower-pkwy-cedar-falls-238/">Kwik Trip<small>4515 CONEFLOWER PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/7500-nordic-dr-cedar-falls-240/">Kwik Trip<small>7500 NORDIC DR</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/601-main-street-cedar-falls-7123/">Casey's<small>601 Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2019-college-st-cedar-falls-239/">Kwik Trip<small>2019 COLLEGE ST</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/4515-coneflower-pkwy-cedar-falls-238/">Kwik Trip<small>4515 CONEFLOWER PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/7500-nordic-dr-cedar-falls-240/">Kwik Trip<small>7500 NORDIC DR</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Cedar Falls</h2>
+<h2 class="cityhdr" id="every">Every place in Cedar Falls</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/1225-fountains-way-cedar-falls-3768/">Casey's<small>1225 Fountains Way · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1525-w-ridgeway-ave-cedar-falls-552/">Casey's<small>1525 W Ridgeway Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1620-w-1st-st-cedar-falls-7920/">Casey's<small>1620 W 1st St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2425-center-street-cedar-falls-6060/">Casey's<small>2425 Center Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/5226-university-avenue-cedar-falls-8037/">Casey's<small>5226 University Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/5908-nordic-drive-cedar-falls-5131/">Casey's<small>5908 Nordic Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/601-main-street-cedar-falls-7123/">Casey's<small>601 Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6004-university-ave-cedar-falls-2940/">Dunkin'<small>6004 University Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2019-college-st-cedar-falls-239/">Kwik Trip<small>2019 COLLEGE ST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/4515-coneflower-pkwy-cedar-falls-238/">Kwik Trip<small>4515 CONEFLOWER PKWY · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/7500-nordic-dr-cedar-falls-240/">Kwik Trip<small>7500 NORDIC DR · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/6421-university-ave-space-c-cedar-falls-1965/">Starbucks<small>6421 University Ave., Space C · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ia/waterloo/">Waterloo, IA<small>17 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/evansdale/">Evansdale, IA<small>3 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/denver/">Denver, IA<small>2 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/waverly/">Waverly, IA<small>5 places · 14 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/grundy-center/">Grundy Center, IA<small>2 places · 20 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/independence/">Independence, IA<small>4 places · 28 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ia/oelwein/">Oelwein, IA<small>3 places · 30 mi</small></a></li></ul>

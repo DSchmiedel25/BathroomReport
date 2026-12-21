@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1548&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.00026" data-lng="-84.7036" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.00026,-84.7036">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1548&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/1805-dennis-kemp-ln-nw-kennesaw-7052/">Starbucks<small>1805 Dennis Kemp Ln NW · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/3275-cobb-pkwy-acworth-1149/">Waffle House<small>3275 Cobb Pkwy · 2.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3139-cobb-pkwy-nw-kennesaw-9086/">Dunkin'<small>3139 Cobb Pkwy NW · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/8655-hiram-acworth-hwy-dallas-0954/">Starbucks<small>8655 Hiram Acworth Hwy · 3.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/8624-dallas-acworth-dallas-1941/">Waffle House<small>8624 Dallas Acworth · 3.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/8879-dallas-acworth-hwy-dallas-5013/">Dunkin'<small>8879 Dallas Acworth Hwy · 3.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li class="unknown"><b>Hours</b> Hours unknown</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=caseys-way-668596275&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=caseys">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="37.010735" data-lng="-94.736534" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.010735,-94.736534">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=caseys-way-668596275&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=caseys">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/711-south-main-street-66739-2501/">Casey's<small>711 South Main Street, 66739 · 7.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1117-s-state-line-ave-joplin-4410/">Allsup's / Yesway<small>1117 S State Line Ave · 8.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/4500-hwy-43-joplin-317/">Pilot Flying J<small>4500 Hwy 43 · 10.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/4240-highway-43-joplin-p-80/">TravelCenters of America<small>4240 Highway 43 · 10.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/4013-state-rte-43-joplin-1120/">Love's<small>4013 State Rte 43 · 10.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2764-w-32nd-st-joplin-308/">Casey's<small>2764 W 32nd St · 10.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

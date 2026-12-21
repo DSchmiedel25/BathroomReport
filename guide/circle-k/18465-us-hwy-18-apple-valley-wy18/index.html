@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li class="unknown"><b>Hours</b> Hours unknown</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-applevalley-ushwy18&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.523808" data-lng="-117.217062" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.523808,-117.217062">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-applevalley-ushwy18&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/14880-dale-evans-parkway-900-apple-valley-8574/">Starbucks<small>14880 Dale Evans Parkway, #900 · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/18165-hwy-18-suite-1-apple-valley-8439/">Starbucks<small>18165 Hwy 18, Suite 1 · 3.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/20920-bear-valley-rd-apple-valley-eyrd/">Circle K<small>20920 BEAR VALLEY RD · 3.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/12218-apple-valley-road-home-depot-plaza-suite-a-apple-valley-6876/">Starbucks<small>12218 Apple Valley Road, Home Depot Plaza, Suite A · 3.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/17080-bear-valley-rd-suite-d-victorville-4309/">Starbucks<small>17080 Bear Valley Rd, Suite D · 5.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/17003-bear-valley-rd-hesperia-9849/">Starbucks<small>17003 Bear Valley Rd · 5.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

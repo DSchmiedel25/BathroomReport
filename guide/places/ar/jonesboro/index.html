@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ar/">Arkansas</a> · Public restrooms</p>
 <h1>Public Restrooms in Jonesboro, AR</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>16</b> places with a restroom</li><li><b>12</b> open 24 hours</li><li><b>5</b> for customers</li><li><b>15</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 13 others (Maverik, Waffle House, Casey's and more), last checked Dec 16, 2026; 2 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>16</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>12</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>5</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>15</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 13 others (Maverik, Waffle House, Casey's and more), last checked Dec 16, 2026; 2 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ar-jonesboro">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/5101-e-parker-rd-jonesboro-3859/">Love's<small>5101 E Parker Rd</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2214-east-johnson-avenue-jonesboro-0223/">Maverik<small>2214 East Johnson Avenue</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2607-red-wolf-boulevard-jonesboro-0224/">Maverik<small>2607 Red Wolf Boulevard</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3105-stadium-boulevard-jonesboro-0225/">Maverik<small>3105 Stadium Boulevard</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3418-east-johnson-avenue-jonesboro-0226/">Maverik<small>3418 East Johnson Avenue</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3920-southwest-drive-jonesboro-0227/">Maverik<small>3920 Southwest Drive</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/5101-e-parker-rd-jonesboro-3859/">Love's<small>5101 E Parker Rd</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2214-east-johnson-avenue-jonesboro-0223/">Maverik<small>2214 East Johnson Avenue</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2607-red-wolf-boulevard-jonesboro-0224/">Maverik<small>2607 Red Wolf Boulevard</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3105-stadium-boulevard-jonesboro-0225/">Maverik<small>3105 Stadium Boulevard</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3418-east-johnson-avenue-jonesboro-0226/">Maverik<small>3418 East Johnson Avenue</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3920-southwest-drive-jonesboro-0227/">Maverik<small>3920 Southwest Drive</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Jonesboro</h2>
+<h2 class="cityhdr" id="every">Every place in Jonesboro</h2>
 <p class="addr" style="font-size:.9rem">7 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/2920-s-caraway-rd-jonesboro-3331/">Casey's<small>2920 S Caraway Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/5101-e-parker-rd-jonesboro-3859/">Love's<small>5101 E Parker Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2214-east-johnson-avenue-jonesboro-0223/">Maverik<small>2214 East Johnson Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2607-red-wolf-boulevard-jonesboro-0224/">Maverik<small>2607 Red Wolf Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3105-stadium-boulevard-jonesboro-0225/">Maverik<small>3105 Stadium Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3418-east-johnson-avenue-jonesboro-0226/">Maverik<small>3418 East Johnson Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3920-southwest-drive-jonesboro-0227/">Maverik<small>3920 Southwest Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/4810-east-highland-drive-jonesboro-0228/">Maverik<small>4810 East Highland Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/680-southwest-drive-jonesboro-0229/">Maverik<small>680 Southwest Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/5750-commerce-square-jonesboro-0187/">Pilot Flying J<small>5750 Commerce Square · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/131-southwest-drive-jonesboro-6365/">Starbucks<small>131 Southwest Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3725-e-johnson-ave-jonesboro-1546/">Starbucks<small>3725 E Johnson Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/3021-dr-mlk-jr-dr-jonesboro-3742/">TravelCenters of America<small>3021 DR MLK JR DR · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/2905-phillips-dr-jonesboro-698/">Waffle House<small>2905 Phillips Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/4207-e-johnson-ave-jonesboro-2576/">Waffle House<small>4207 E Johnson Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/719-east-parker-rd-jonesboro-1793/">Waffle House<small>719 East Parker Rd · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ar/paragould/">Paragould, AR<small>5 places · 18 mi</small></a></li></ul>

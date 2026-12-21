@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Fri 4:30 AM – 8:00 PM; Sat–Sun 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-1053652&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="41.30151" data-lng="-73.22407" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.30151,-73.22407">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-1053652&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/395-monroe-turnpike-monroe-3042/">Dunkin'<small>395 Monroe Turnpike · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6540-main-st-trumbull-9646/">Dunkin'<small>6540 Main St · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/135-main-st-monroe-9303/">Dunkin'<small>135 Main St · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/cumberland-farms/455-main-street-monroe-ct-06468-1222/">Cumberland Farms<small>455 Main Street, Monroe, CT, 06468 · 2.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/525-main-street-ste-1-monroe-7933/">Starbucks<small>525 Main Street, Ste #1 · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/695-main-street-monroe-4944/">Dunkin'<small>695 Main Street · 3.3 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

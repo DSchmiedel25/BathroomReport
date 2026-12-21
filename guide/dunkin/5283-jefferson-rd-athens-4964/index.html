@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 6:00 AM – 9:00 PM; Sun 7:30 AM – 9:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-364964&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.9930909" data-lng="-83.4361868" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.9930909,-83.4361868">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-364964&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/990-prince-ave-athens-eave/">Circle K<small>990 PRINCE AVE · 3.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/racetrac/2625-atlanta-highway-athens-0606/">RaceTrac<small>2625 Atlanta Highway · 3.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/771-prince-ave-athens-1816/">Dunkin'<small>771 Prince Ave · 3.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/196-alps-rd-ste-45a-athens-0687/">Starbucks<small>196 Alps Rd, Ste 45A · 3.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/3668-atlanta-hwy-athens-0541/">QuikTrip<small>3668 Atlanta Hwy · 3.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10-huntington-rd-athens-7801/">Starbucks<small>10 Huntington Rd · 4.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 12:00 AM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=current-lafargeville-36111-route-180&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=fastrac">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="44.191335" data-lng="-75.968428" href="https://www.google.com/maps/dir/?api=1&amp;destination=44.191335,-75.968428">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=current-lafargeville-36111-route-180&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=fastrac">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/stewarts/634-james-st-clayton-esst/">Stewart's Shops<small>634 James St · 6.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stewarts/8722-noble-st-evans-mills-oble/">Stewart's Shops<small>8722 Noble St · 10.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/23582-nys-route-342-watertown-2893/">Dunkin'<small>23582 NYS Route 342 · 11.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/23179-nys-rt-342-watertown-t342/">Circle K<small>23179 NYS RT 342 · 11.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/26370-us-route-11-evans-mills-7453/">Dunkin'<small>26370 US Route 11 · 11.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stewarts/101-w-main-st-brownville-main/">Stewart's Shops<small>101 W Main St · 13.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ks/">Kansas</a> · Public restrooms</p>
 <h1>Public Restrooms in Topeka, KS</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>13</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>5</b> for customers</li><li><b>13</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 7 others (Casey's, Love's, QuikTrip), last checked Jul 31, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>13</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>5</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>13</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 7 others (Casey's, Love's, QuikTrip), last checked Jul 31, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ks-topeka">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/1811-northwest-brickyard-road-topeka-0274/">Love's<small>1811 Northwest Brickyard Road</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/2901-se-fremont-st-topeka-0660/">QuikTrip<small>2901 SE Fremont St</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/1811-northwest-brickyard-road-topeka-0274/">Love's<small>1811 Northwest Brickyard Road</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/2901-se-fremont-st-topeka-0660/">QuikTrip<small>2901 SE Fremont St</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Topeka</h2>
+<h2 class="cityhdr" id="every">Every place in Topeka</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/1404-southwest-17th-street-topeka-5329/">Casey's<small>1404 Southwest 17th Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2133-north-kansas-avenue-topeka-9833/">Casey's<small>2133 North Kansas Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2611-se-california-topeka-226/">Casey's<small>2611 Se California · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/4441-southeast-california-avenue-topeka-3161/">Casey's<small>4441 Southeast California Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/600-se-rice-rd-topeka-1000/">Casey's<small>600 SE Rice Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/6741-southwest-21st-street-topeka-0929/">Casey's<small>6741 Southwest 21st Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1500-sw-6th-ave-topeka-8961/">Dunkin'<small>1500 SW 6th Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4009-sw-21st-st-topeka-3805/">Dunkin'<small>4009 SW 21st St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/1811-northwest-brickyard-road-topeka-0274/">Love's<small>1811 Northwest Brickyard Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/2901-se-fremont-st-topeka-0660/">QuikTrip<small>2901 SE Fremont St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1223-sw-wanamaker-road-400-topeka-4793/">Starbucks<small>1223 SW Wanamaker Road, 400 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3020-sw-wanamaker-rd-topeka-5386/">Starbucks<small>3020 SW Wanamaker Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/563-nw-us-highway-24-topeka-9921/">Starbucks<small>563 NW US HIGHWAY 24 · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ks/lawrence/">Lawrence, KS<small>12 places · 25 mi</small></a></li></ul>

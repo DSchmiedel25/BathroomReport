@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ga/">Georgia</a> · Public restrooms</p>
 <h1>Public Restrooms in Griffin, GA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>7</b> places with a restroom</li><li><b>5</b> open 24 hours</li><li><b>6</b> for customers</li><li><b>7</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 5 others (Waffle House, Circle K), last checked Dec 16, 2026; 2 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>7</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>5</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>6</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 5 others (Waffle House, Circle K), last checked Dec 16, 2026; 2 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ga-griffin">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3420-jackson-rd-griffin-onrd/">Circle K<small>3420 JACKSON RD</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1408-hwy-16-west-griffin-1772/">Waffle House<small>1408 Hwy 16 West</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1702-n-expressway-griffin-694/">Waffle House<small>1702 N. Expressway</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1710-zebulon-rd-griffin-1296/">Waffle House<small>1710 Zebulon Rd</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/429-east-taylor-st-griffin-2212/">Waffle House<small>429 East Taylor St.</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3420-jackson-rd-griffin-onrd/">Circle K<small>3420 JACKSON RD</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1408-hwy-16-west-griffin-1772/">Waffle House<small>1408 Hwy 16 West</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1702-n-expressway-griffin-694/">Waffle House<small>1702 N. Expressway</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1710-zebulon-rd-griffin-1296/">Waffle House<small>1710 Zebulon Rd</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/429-east-taylor-st-griffin-2212/">Waffle House<small>429 East Taylor St.</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Griffin</h2>
+<h2 class="cityhdr" id="every">Every place in Griffin</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3420-jackson-rd-griffin-onrd/">Circle K<small>3420 JACKSON RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1800-n-expressway-griffin-0398/">Dunkin'<small>1800 N Expressway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1633-12-n-expressway-griffin-8579/">Starbucks<small>1633 1/2 N Expressway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1408-hwy-16-west-griffin-1772/">Waffle House<small>1408 Hwy 16 West · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1702-n-expressway-griffin-694/">Waffle House<small>1702 N. Expressway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1710-zebulon-rd-griffin-1296/">Waffle House<small>1710 Zebulon Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/429-east-taylor-st-griffin-2212/">Waffle House<small>429 East Taylor St. · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ga/locust-grove/">Locust Grove, GA<small>9 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/hampton/">Hampton, GA<small>4 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/zebulon/">Zebulon, GA<small>2 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/jackson/">Jackson, GA<small>9 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/mcdonough/">Mcdonough, GA<small>21 places · 14 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/senoia/">Senoia, GA<small>3 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/barnesville/">Barnesville, GA<small>2 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ga/fayetteville/">Fayetteville, GA<small>12 places · 17 mi</small></a></li></ul>

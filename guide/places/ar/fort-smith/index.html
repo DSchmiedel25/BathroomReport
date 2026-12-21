@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ar/">Arkansas</a> · Public restrooms</p>
 <h1>Public Restrooms in Fort Smith, AR</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>14</b> places with a restroom</li><li><b>6</b> open 24 hours</li><li><b>5</b> for customers</li><li><b>13</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 8 others (Casey's, Circle K, Waffle House), last checked Dec 16, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>14</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>6</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>5</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>13</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 others (Casey's, Circle K, Waffle House), last checked Dec 16, 2026; 6 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ar-fort-smith">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/2000-phoenix-ave-fort-smith-3551/">Casey's<small>2000 Phoenix Ave</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/6600-phoenix-ave-fort-smith-8537/">Casey's<small>6600 Phoenix Ave</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3120-jenny-lind-fort-smith-lind/">Circle K<small>3120 JENNY LIND</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4101-brooken-hill-dr-fort-smith-lldr/">Circle K<small>4101 BROOKEN HILL DR</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2112-dodson-ave-fort-smith-7993/">Maverik<small>2112 Dodson Ave.</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/9009-hwy-71-south-fort-smith-1432/">Waffle House<small>9009 Hwy 71 South</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/2000-phoenix-ave-fort-smith-3551/">Casey's<small>2000 Phoenix Ave</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/6600-phoenix-ave-fort-smith-8537/">Casey's<small>6600 Phoenix Ave</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3120-jenny-lind-fort-smith-lind/">Circle K<small>3120 JENNY LIND</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4101-brooken-hill-dr-fort-smith-lldr/">Circle K<small>4101 BROOKEN HILL DR</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2112-dodson-ave-fort-smith-7993/">Maverik<small>2112 Dodson Ave.</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/9009-hwy-71-south-fort-smith-1432/">Waffle House<small>9009 Hwy 71 South</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Fort Smith</h2>
+<h2 class="cityhdr" id="every">Every place in Fort Smith</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/12000-highway-71-s-fort-smith-p-33/">Casey's<small>12000 Highway 71 S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2000-phoenix-ave-fort-smith-3551/">Casey's<small>2000 Phoenix Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/415-garrison-avenue-fort-smith-2577/">Casey's<small>415 Garrison Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/6600-phoenix-ave-fort-smith-8537/">Casey's<small>6600 Phoenix Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/8800-jenny-lind-rd-fort-smith-9657/">Casey's<small>8800 Jenny Lind Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/9102-rogers-ave-fort-smith-4336/">Casey's<small>9102 Rogers Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3120-jenny-lind-fort-smith-lind/">Circle K<small>3120 JENNY LIND · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4101-brooken-hill-dr-fort-smith-lldr/">Circle K<small>4101 BROOKEN HILL DR · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/7401-phoenix-ave-fort-smith-0180/">Dunkin'<small>7401 Phoenix Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2112-dodson-ave-fort-smith-7993/">Maverik<small>2112 Dodson Ave. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2424-bass-pro-dr-fort-smith-8231/">Starbucks<small>2424 Bass Pro Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3850-park-south-road-fort-smith-6100/">Starbucks<small>3850 Park South Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4601-phoenix-avenue-fort-smith-7212/">Starbucks<small>4601 Phoenix Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/9009-hwy-71-south-fort-smith-1432/">Waffle House<small>9009 Hwy 71 South · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ar/van-buren/">Van Buren, AR<small>6 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ar/greenwood/">Greenwood, AR<small>2 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ok/sallisaw/">Sallisaw, OK<small>2 places · 25 mi</small></a></li></ul>

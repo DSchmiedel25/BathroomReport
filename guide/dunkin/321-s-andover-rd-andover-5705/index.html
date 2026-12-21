@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-355705&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="37.6824717" data-lng="-97.1360218" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.6824717,-97.1360218">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-355705&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/301-s-andover-rd-andover-5412/">Starbucks<small>301 S. Andover Rd. · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/300-south-andover-road-andover-181/">Casey's<small>300 South Andover Road · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2036-north-andover-road-andover-6703/">Casey's<small>2036 North Andover Road · 2.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/11661-e-kellogg-ave-wichita-3418/">Starbucks<small>11661 E. Kellogg Ave · 3.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/11223-e-central-ave-wichita-0665/">QuikTrip<small>11223 E Central Ave · 4.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/12825-e-21st-st-n-wichita-0666/">QuikTrip<small>12825 E 21st St N · 4.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

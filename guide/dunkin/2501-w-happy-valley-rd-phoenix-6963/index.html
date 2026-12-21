@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 7:00 AM – 9:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-366963&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.7124363" data-lng="-112.1122362" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.7124363,-112.1122362">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-366963&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/2501-west-happy-valley-road-50-1200-phoenix-5793/">Starbucks<small>2501 West Happy Valley Road, #50-1200 · 0.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1850-w-happy-valley-rd-phoenix-eyrd/">Circle K<small>1850 W HAPPY VALLEY RD · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/24838-n-35th-ave-phoenix-ve-5/">Circle K<small>24838 N 35TH AVE · 1.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3860-w-happy-valley-road-100-glendale-5367/">Starbucks<small>3860 W. Happy Valley Road, 100 · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2311-w-deer-valley-rd-phoenix-rd-3/">Circle K<small>2311 W DEER VALLEY RD · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2702-w-deer-valley-rd-phoenix-rd-4/">Circle K<small>2702 W DEER VALLEY RD · 2.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

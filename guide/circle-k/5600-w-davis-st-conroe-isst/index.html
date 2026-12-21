@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-conroe-wdavisst&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="30.3407" data-lng="-95.521581" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.3407,-95.521581">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-conroe-wdavisst&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/2016-n-fm-3083-w-conroe-083w/">Circle K<small>2016 N FM 3083 W · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1403-north-loop-336-suite-a-conroe-5705/">Starbucks<small>1403 North Loop 336, Suite A · 2.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1116-league-line-rd-conroe-1589/">Waffle House<small>1116 League Line Rd · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1101-n-loop-336-w-conroe-336w/">Circle K<small>1101 N LOOP 336 W · 3.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/620-n-fm-3083-rd-w-conroe-3rdw/">Circle K<small>620 N FM 3083 RD W · 3.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/1224-wilson-rd-conroe-0909/">QuikTrip<small>1224 Wilson Rd · 3.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

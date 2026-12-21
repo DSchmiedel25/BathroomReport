@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-scottsdale-emountainviewrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.575475" data-lng="-111.863562" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.575475,-111.863562">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-scottsdale-emountainviewrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/9301-e-shea-blvd-mercado-del-rancho-shopping-center-scottsdale-1989/">Starbucks<small>9301 E Shea Blvd, Mercado del Rancho Shopping Center · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/10240-n-90th-st-scottsdale-9191/">Dunkin'<small>10240 N 90th St · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8999-e-via-linda-scottsdale-inda/">Circle K<small>8999 E Via Linda · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8890-e-shea-blvd-scottsdale-vd-3/">Circle K<small>8890 E SHEA BLVD · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/9290-e-via-de-ventura-suite-101-scottsdale-5742/">Starbucks<small>9290 E Via De Ventura, Suite 101 · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/11218-n-frank-lloyd-wright-bvd-scottsdale-9228/">Dunkin'<small>11218 N Frank Lloyd Wright Bvd · 1.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

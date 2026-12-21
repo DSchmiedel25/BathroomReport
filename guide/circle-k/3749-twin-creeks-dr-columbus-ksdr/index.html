@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-columbus-twincreeksdr&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="39.979135" data-lng="-83.103435" href="https://www.google.com/maps/dir/?api=1&amp;destination=39.979135,-83.103435">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-columbus-twincreeksdr&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/pilot-flying-j/3600-interchange-road-columbus-0048/">Pilot Flying J<small>3600 Interchange Road · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/900-wilson-road-columbus-402/">Waffle House<small>900 Wilson Road · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/799-north-wilson-road-columbus-2742/">Speedway<small>799 North Wilson Road · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/thorntons/2333-n-wilson-rd-columbus-501/">Thorntons<small>2333 N. Wilson Rd. · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3788-w-broad-st-columbus-9549/">Dunkin'<small>3788 W Broad St · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/3605-west-broad-street-columbus-7417/">Speedway<small>3605 West Broad Street · 1.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

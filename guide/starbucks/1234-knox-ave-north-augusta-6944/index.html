@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Fri 4:30 AM – 9:00 PM; Sat–Sun 5:00 AM – 9:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-16944&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.50375" data-lng="-81.95962" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.50375,-81.95962">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-16944&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1201-knox-avenue-north-augusta-6595/">Dunkin'<small>1201 Knox Avenue · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/421-w-martintown-rd-north-augusta-rd-2/">Circle K<small>421 W MARTINTOWN RD · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/321-georgia-ave-north-augusta-se-4/">Waffle House<small>321 Georgia Ave · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/226-georgia-ave-north-augusta-aave/">Circle K<small>226 GEORGIA AVE · 1.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/5747-jefferson-davis-hwy-north-augusta-117/">Parker's<small>5747 Jefferson Davis Hwy · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1488-reynolds-st-augusta-dsst/">Circle K<small>1488 REYNOLDS ST · 2.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

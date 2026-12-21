@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=way__1029171215&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=speedway">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="41.7143666" data-lng="-87.7410008" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.7143666,-87.7410008">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=way__1029171215&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=speedway">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/9500-s-50th-ct-oak-lawn-7030/">Dunkin'<small>9500 S 50th Ct · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5135-w-95th-st-oak-lawn-8385/">Starbucks<small>5135 W 95th St · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10301-s-cicero-oak-lawn-2719/">Starbucks<small>10301 S. Cicero · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/thorntons/9138-cicero-ave-s-oak-lawn-113/">Thorntons<small>9138 Cicero Ave. S. · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/10601-s-cicero-ave-oak-lawn-oave/">Circle K<small>10601 S CICERO AVE · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/8940-s-cicero-ave-oak-lawn-8724/">Dunkin'<small>8940 S Cicero Ave · 1.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

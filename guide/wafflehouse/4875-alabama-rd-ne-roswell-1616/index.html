@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1616&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.06749" data-lng="-84.42585" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.06749,-84.42585">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1616&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/4691-woodstock-rd-roswell-3213/">Dunkin'<small>4691 Woodstock Rd · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4646-woodstock-rd-suite-100-roswell-6613/">Starbucks<small>4646 Woodstock Rd, Suite 100 · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/4635-woodstock-rd-roswell-0589/">QuikTrip<small>4635 Woodstock Rd · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/680-w-crossville-rd-roswell-8761/">Starbucks<small>680 W Crossville Rd · 2.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3631-sandy-plains-rd-marietta-5648/">Starbucks<small>3631 Sandy Plains Rd · 2.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/600-claremore-professional-way-woodstock-8663/">Dunkin'<small>600 Claremore Professional Way · 2.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

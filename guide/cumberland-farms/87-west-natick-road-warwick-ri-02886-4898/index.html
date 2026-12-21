@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=node-8347414898&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=cumberland-farms">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="41.728099" data-lng="-71.476985" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.728099,-71.476985">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=node-8347414898&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=cumberland-farms">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1288-oaklawn-ave-cranston-7151/">Dunkin'<small>1288 Oaklawn Ave · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/578-greenwich-ave-warwick-8461/">Starbucks<small>578 Greenwich Ave · 0.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/708-greenwich-ave-warwick-5768/">Dunkin'<small>708 Greenwich Ave · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/895-bald-hill-rd-warwick-0885/">Dunkin'<small>895 Bald Hill Rd · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/346-providence-street-west-warwick-4121/">Speedway<small>346 Providence Street · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/341-providence-st-warwick-8829/">Dunkin'<small>341 Providence St · 1.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

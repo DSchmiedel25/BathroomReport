@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=loves-way-225342495&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=loves">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="40.554205" data-lng="-85.548653" href="https://www.google.com/maps/dir/?api=1&amp;destination=40.554205,-85.548653">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=loves-way-225342495&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=loves">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6255-in-18-marion-1086/">Pilot Flying J<small>6255 IN-18 · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4970-beaner-blvd-gas-city-7890/">Starbucks<small>4970 Beaner Blvd · 5.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/300-e-main-st-gas-city-inst/">Circle K<small>300 E MAIN ST · 5.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/601-w-main-st-gas-city-2495/">Casey's<small>601 W Main St · 6.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/4502-south-adams-street-marion-3400/">Speedway<small>4502 South Adams Street · 6.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/209-w-38th-st-marion-thst/">Circle K<small>209 W 38TH ST · 6.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

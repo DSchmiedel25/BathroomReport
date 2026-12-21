@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-349201&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="36.3334615" data-lng="-82.3902537" href="https://www.google.com/maps/dir/?api=1&amp;destination=36.3334615,-82.3902537">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-349201&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/2008-n-roan-st-johnson-city-2723/">Starbucks<small>2008 N Roan St · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/2600-north-roan-st-johnson-city-2162/">Waffle House<small>2600 North Roan St · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1150-w-state-of-franklin-rd-10-johnson-city-9829/">Starbucks<small>1150 W. State of Franklin Rd, 10 · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/344-j-l-seehorn-jr-rd-johnson-city-9502/">Dunkin'<small>344 J L Seehorn Jr Rd · 2.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/2693-boones-creek-rd-i-26-exit-17-johnson-city-1238/">Waffle House<small>2693 Boones Creek Rd, I 26, Exit 17 · 3.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/510-north-state-of-franklin-rd-johnson-city-1121/">Waffle House<small>510 North State Of, Franklin Rd · 3.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

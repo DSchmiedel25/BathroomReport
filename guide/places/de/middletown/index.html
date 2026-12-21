@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/de/">Delaware</a> · Public restrooms</p>
 <h1>Public Restrooms in Middletown, DE</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>11</b> places with a restroom</li><li><b>4</b> open 24 hours</li><li><b>8</b> for customers</li><li><b>11</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 7 from the chain's store listings, last checked Sep 21, 2026; 4 others (Wawa, Royal Farms, Waffle House), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>11</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>4</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>11</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 7 from the chain's store listings, last checked Sep 21, 2026; 4 others (Wawa, Royal Farms, Waffle House), last checked Dec 16, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=de-middletown">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/royalfarms/840-middletown-warwick-road-middletown-ms-5/">Royal Farms<small>840 Middletown Warwick Road</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/598-west-main-st-middletown-1512/">Waffle House<small>598 West Main St</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/528-west-main-street-middletown-4193/">Wawa<small>528 West Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/690-middletown-odessa-road-middletown-2917/">Wawa<small>690 Middletown Odessa Road</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/royalfarms/840-middletown-warwick-road-middletown-ms-5/">Royal Farms<small>840 Middletown Warwick Road</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/598-west-main-st-middletown-1512/">Waffle House<small>598 West Main St</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/528-west-main-street-middletown-4193/">Wawa<small>528 West Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/690-middletown-odessa-road-middletown-2917/">Wawa<small>690 Middletown Odessa Road</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Middletown</h2>
+<h2 class="cityhdr" id="every">Every place in Middletown</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/2480-dupont-pkwy-middletown-3879/">Dunkin'<small>2480 Dupont Pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/362-main-st-middletown-0434/">Dunkin'<small>362 Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/4495-summit-bridge-rd-middletown-3102/">Dunkin'<small>4495 Summit Bridge Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/5234-summit-bridge-rd-middletown-3334/">Dunkin'<small>5234 Summit Bridge Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/755-middletown-warwick-rd-middletown-7211/">Dunkin'<small>755 Middletown Warwick Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/840-middletown-warwick-road-middletown-ms-5/">Royal Farms<small>840 Middletown Warwick Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1004e-bunker-hill-road-middletown-9191/">Starbucks<small>1004E Bunker Hill Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/454-e-main-st-middletown-crossing-middletown-7801/">Starbucks<small>454 E Main St, Middletown Crossing · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/598-west-main-st-middletown-1512/">Waffle House<small>598 West Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/528-west-main-street-middletown-4193/">Wawa<small>528 West Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/690-middletown-odessa-road-middletown-2917/">Wawa<small>690 Middletown Odessa Road · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/de/bear/">Bear, DE<small>5 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/md/elkton/">Elkton, MD<small>8 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/de/smyrna/">Smyrna, DE<small>5 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/de/newark/">Newark, DE<small>24 places · 14 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/md/north-east/">North East, MD<small>4 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/de/new-castle/">New Castle, DE<small>13 places · 17 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/nj/pennsville/">Pennsville, NJ<small>4 places · 17 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/nj/carneys-point/">Carney'S Point, NJ<small>4 places · 20 mi</small></a></li></ul>

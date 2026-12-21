@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/az/">Arizona</a> · Public restrooms</p>
 <h1>Public Restrooms in Maricopa, AZ</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>8</b> places with a restroom</li><li><b>5</b> open 24 hours</li><li><b>3</b> for customers</li><li><b>8</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 5 others (Circle K, QuikTrip), check date not recorded; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>8</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>5</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>3</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 5 others (Circle K, QuikTrip), check date not recorded; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=az-maricopa">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/18141-n-john-wayne-pkwy-maricopa-pkwy/">Circle K<small>18141 N JOHN WAYNE PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/21212-n-john-wayne-pkwy-maricopa-wy-2/">Circle K<small>21212 N JOHN WAYNE PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/41433-w-honeycutt-rd-maricopa-ttrd/">Circle K<small>41433 W HONEYCUTT RD</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/20530-n-john-wayne-pkwy-maricopa-0414/">QuikTrip<small>20530 N John Wayne Pkwy</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/21212-north-john-wayne-parkway-maricopa-0415/">QuikTrip<small>21212 North John Wayne Parkway</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/18141-n-john-wayne-pkwy-maricopa-pkwy/">Circle K<small>18141 N JOHN WAYNE PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/21212-n-john-wayne-pkwy-maricopa-wy-2/">Circle K<small>21212 N JOHN WAYNE PKWY</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/41433-w-honeycutt-rd-maricopa-ttrd/">Circle K<small>41433 W HONEYCUTT RD</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/20530-n-john-wayne-pkwy-maricopa-0414/">QuikTrip<small>20530 N John Wayne Pkwy</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/21212-north-john-wayne-parkway-maricopa-0415/">QuikTrip<small>21212 North John Wayne Parkway</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Maricopa</h2>
+<h2 class="cityhdr" id="every">Every place in Maricopa</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/18141-n-john-wayne-pkwy-maricopa-pkwy/">Circle K<small>18141 N JOHN WAYNE PKWY · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/21212-n-john-wayne-pkwy-maricopa-wy-2/">Circle K<small>21212 N JOHN WAYNE PKWY · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/41433-w-honeycutt-rd-maricopa-ttrd/">Circle K<small>41433 W HONEYCUTT RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/15406-n-maricopa-rd-maricopa-1854/">Dunkin'<small>15406 N Maricopa Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/20595-s-john-wayne-parkway-maricopa-4968/">Dunkin'<small>20595 S John Wayne Parkway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/20530-n-john-wayne-pkwy-maricopa-0414/">QuikTrip<small>20530 N John Wayne Pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/21212-north-john-wayne-parkway-maricopa-0415/">QuikTrip<small>21212 North John Wayne Parkway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/21423-n-john-wayne-pkwy-suite-101-maricopa-9091/">Starbucks<small>21423 N. John Wayne Pkwy, Suite 101 · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/az/chandler/">Chandler, AZ<small>57 places · 19 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/casa-grande/">Casa Grande, AZ<small>15 places · 22 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/guadalupe/">Guadalupe, AZ<small>2 places · 22 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/laveen/">Laveen, AZ<small>2 places · 23 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/tempe/">Tempe, AZ<small>52 places · 24 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/gilbert/">Gilbert, AZ<small>38 places · 24 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/queen-creek/">Queen Creek, AZ<small>14 places · 27 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/san-tan-valley/">San Tan Valley, AZ<small>6 places · 28 mi</small></a></li></ul>

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=pilot-osm-1390&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=pilot-flying-j">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="32.18095" data-lng="-81.457119" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.18095,-81.457119">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=pilot-osm-1390&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=pilot-flying-j">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/11151-hwy-280e-ellabell-778/">Love's<small>11151 Hwy 280E · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/11151-us-280-ellabell-4379/">Love's<small>11151 US 280 · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/4480-hwy-80-ellabell-s-31/">Parker's<small>4480 Hwy 80 · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/1493-old-river-rd-bloomingdale-108/">Parker's<small>1493 Old River Rd · 5.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/4440-s-highway-17-guyton-s-92/">Parker's<small>4440 S Highway 17 · 5.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/2887-us-highway-80-bloomingdale-s-97/">Parker's<small>2887 US Highway 80 · 7.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

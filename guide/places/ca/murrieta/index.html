@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ca/">California</a> · Public restrooms</p>
 <h1>Public Restrooms in Murrieta, CA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>10</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K, Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>10</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 10 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K, Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ca-murrieta">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/39850-los-alamos-rd-murrieta-osrd/">Circle K<small>39850 LOS ALAMOS RD</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/39055-winchester-road-murrieta-0165/">Speedway<small>39055 Winchester Road</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/39850-los-alamos-rd-murrieta-osrd/">Circle K<small>39850 LOS ALAMOS RD</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/39055-winchester-road-murrieta-0165/">Speedway<small>39055 Winchester Road</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Murrieta</h2>
+<h2 class="cityhdr" id="every">Every place in Murrieta</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/39850-los-alamos-rd-murrieta-osrd/">Circle K<small>39850 LOS ALAMOS RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/40361-murrieta-hot-springs-rd-murrieta-4087/">Dunkin'<small>40361 Murrieta Hot Springs Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/39055-winchester-road-murrieta-0165/">Speedway<small>39055 Winchester Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/23811-washington-ave-ste-101-plaza-de-oro-murrieta-4002/">Starbucks<small>23811 Washington Ave, Ste 101, Plaza de Oro · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/25040-hancock-ave-murrieta-9980/">Starbucks<small>25040 Hancock Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/25175-madison-ave-101-murrieta-8241/">Starbucks<small>25175 Madison Ave, 101 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/27890-clinton-keith-road-a-murrieta-8293/">Starbucks<small>27890 Clinton Keith Road, A · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/28060-clinton-keith-rd-murrieta-3540/">Starbucks<small>28060 Clinton Keith Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/39589-los-alamos-murrieta-6766/">Starbucks<small>39589 Los Alamos · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/40465-alta-murrieta-dr-murrieta-5998/">Starbucks<small>40465 Alta Murrieta Dr. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/40735-murrieta-hot-springs-rd-murrieta-7233/">Starbucks<small>40735 Murrieta Hot Springs Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/41032-california-oaks-rd-cal-oaks-plaza-murrieta-5666/">Starbucks<small>41032 California Oaks Rd, Cal Oaks Plaza · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ca/wildomar/">Wildomar, CA<small>4 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/temecula/">Temecula, CA<small>14 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/winchester/">Winchester, CA<small>2 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/menifee/">Menifee, CA<small>5 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/lake-elsinore/">Lake Elsinore, CA<small>12 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/fallbrook/">Fallbrook, CA<small>3 places · 14 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/hemet/">Hemet, CA<small>7 places · 17 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/perris/">Perris, CA<small>10 places · 17 mi</small></a></li></ul>

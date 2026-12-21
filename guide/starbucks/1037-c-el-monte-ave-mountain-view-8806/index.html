@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-8806&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="37.39082" data-lng="-122.09472" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.39082,-122.09472">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-8806&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1970-w-el-camino-real-mountain-view-real/">Circle K<small>1970 W EL CAMINO REAL · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/750-castro-st-park-place-south-mountain-view-1148/">Starbucks<small>750 Castro St, Park Place South · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/565-san-antonio-road-28-mountain-view-6466/">Starbucks<small>565 San Antonio Road, 28 · 1.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/59-el-camino-real-mountain-view-real/">Circle K<small>59 EL CAMINO REAL · 1.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/580-n-rengstorff-avenue-mountain-view-6324/">Starbucks<small>580 N Rengstorff Avenue · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/296-main-st-los-altos-2115/">Starbucks<small>296 Main St · 1.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

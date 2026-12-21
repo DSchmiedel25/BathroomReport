@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=lakegeorge-us9S&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=stewarts">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="43.363597" data-lng="-73.700126" href="https://www.google.com/maps/dir/?api=1&amp;destination=43.363597,-73.700126">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=lakegeorge-us9S&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=stewarts">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1412-state-route-9-lake-george-3953/">Dunkin'<small>1412 State Route 9 · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1454-us-9-1-lake-george-9155/">Starbucks<small>1454 U.S. 9, #1 · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stewarts/1002-us-9-queensbury-us9/">Stewart's Shops<small>1002 US-9 · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/cumberland-farms/966-united-states-route-9-queensbury-ny-12804-8362/">Cumberland Farms<small>966 United States Route 9, Queensbury, NY, 12804 · 1.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stewarts/347-aviation-rd-queensbury-onrd/">Stewart's Shops<small>347 Aviation Rd · 2.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/474-aviation-rd-queensbury-3755/">Dunkin'<small>474 Aviation Rd · 2.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

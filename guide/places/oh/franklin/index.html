@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/oh/">Ohio</a> · Public restrooms</p>
 <h1>Public Restrooms in Franklin, OH</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>7</b> places with a restroom</li><li><b>5</b> open 24 hours</li><li><b>3</b> for customers</li><li><b>7</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 4 others (Speedway, Pilot Flying J, Waffle House), last checked Dec 16, 2026; 3 from the chain's store listings, last checked Aug 9, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>7</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>5</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>3</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 others (Speedway, Pilot Flying J, Waffle House), last checked Dec 16, 2026; 3 from the chain's store listings, last checked Aug 9, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=oh-franklin">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6830-franklin-lebanon-road-franklin-0008/">Pilot Flying J<small>6830 Franklin Lebanon Road</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/100-watkins-glen-dr-franklin-833/">Sheetz<small>100 Watkins Glen Dr</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/1295-east-2nd-street-franklin-2082/">Speedway<small>1295 East 2nd Street</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/200-south-main-street-franklin-0661/">Speedway<small>200 South Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/6840-franklin-franklin-551/">Waffle House<small>6840 Franklin</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6830-franklin-lebanon-road-franklin-0008/">Pilot Flying J<small>6830 Franklin Lebanon Road</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/100-watkins-glen-dr-franklin-833/">Sheetz<small>100 Watkins Glen Dr</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/1295-east-2nd-street-franklin-2082/">Speedway<small>1295 East 2nd Street</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/200-south-main-street-franklin-0661/">Speedway<small>200 South Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/6840-franklin-franklin-551/">Waffle House<small>6840 Franklin</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Franklin</h2>
+<h2 class="cityhdr" id="every">Every place in Franklin</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1275-east-2nd-street-franklin-6706/">Dunkin'<small>1275 East 2nd Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6830-franklin-lebanon-rd-franklin-7246/">Dunkin'<small>6830 Franklin Lebanon Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6830-franklin-lebanon-road-franklin-0008/">Pilot Flying J<small>6830 Franklin Lebanon Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/100-watkins-glen-dr-franklin-833/">Sheetz<small>100 Watkins Glen Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/1295-east-2nd-street-franklin-2082/">Speedway<small>1295 East 2nd Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/200-south-main-street-franklin-0661/">Speedway<small>200 South Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/6840-franklin-franklin-551/">Waffle House<small>6840 Franklin · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/oh/springboro/">Springboro, OH<small>5 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/liberty-township/">Liberty Township, OH<small>8 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/middletown/">Middletown, OH<small>9 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/miamisburg/">Miamisburg, OH<small>6 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/west-carrollton/">West Carrollton, OH<small>2 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/monroe/">Monroe, OH<small>5 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/centerville/">Centerville, OH<small>7 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/oh/moraine/">Moraine, OH<small>3 places · 10 mi</small></a></li></ul>

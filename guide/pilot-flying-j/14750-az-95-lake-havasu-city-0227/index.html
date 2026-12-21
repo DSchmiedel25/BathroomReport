@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -66,7 +86,7 @@
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 <div class="card"><p class="eyebrow" style="margin-top:0">Amenities reported here</p>
   <ul class="chips"><li>Diesel</li></ul></div>
-<a class="cta" href="https://bathroomreport.app/?loc=pilot-0227&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=pilot-flying-j">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.728252" data-lng="-114.315761" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.728252,-114.315761">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=pilot-0227&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=pilot-flying-j">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/14875-az-95-lake-havasu-city-3829/">Love's<small>14875 AZ 95 · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/restarea/i-40-westbound-yucca-929/">Rest Area<small>I-40 Westbound · 12.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/restarea/i-40-eastbound-yucca-930/">Rest Area<small>I-40 Eastbound · 12.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3201-n-hwy-95-lake-havasu-city-wy95/">Circle K<small>3201 N HWY 95 · 13.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/12551-s-mohave-center-blvd-yucca-p-48/">Pilot Flying J<small>12551 S Mohave Center Blvd · 13.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

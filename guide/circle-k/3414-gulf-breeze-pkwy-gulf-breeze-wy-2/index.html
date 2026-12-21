@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-gulfbreeze-gulfbreezepkwy-2&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="30.387741" data-lng="-87.081602" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.387741,-87.081602">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-gulfbreeze-gulfbreezepkwy-2&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/3703-gulf-breeze-pkwy-gulf-breeze-5617/">Starbucks<small>3703 Gulf Breeze Pkwy · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/5330-gulf-breeze-pkwy-gulf-breeze-p-49/">Casey's<small>5330 Gulf Breeze Pkwy · 4.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1101-gulf-breeze-pkwy-gulf-breeze-pkwy/">Circle K<small>1101 GULF BREEZE PKWY · 5.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/711-quietwater-beach-rd-pensacola-beach-chrd/">Circle K<small>711 QUIETWATER BEACH RD · 5.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/3340-gulf-breeze-gulf-breeze-1262/">Waffle House<small>3340 Gulf Breeze · 5.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/831-gulf-breeze-pkwy-gulf-breeze-158/">Waffle House<small>831 Gulf Breeze Pkwy · 5.3 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Fri 3:00 AM – 8:00 PM; Sat–Sun 4:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-10032&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.5726" data-lng="-121.57978" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.5726,-121.57978">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-10032&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/maverik/3975-lake-rd-west-sacramento-0180/">Maverik<small>3975 Lake Rd · 0.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2801-evergreen-ave-west-sacramento-nave/">Circle K<small>2801 EVERGREEN AVE · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/715-harbor-point-place-riverpointe-plaza-100-west-sacramento-2831/">Starbucks<small>715 Harbor Point Place, Riverpointe Plaza, 100 · 1.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2155-town-center-plaza-southport-town-center-190-west-sacramento-8901/">Starbucks<small>2155 Town Center Plaza, Southport Town Center, 190 · 2.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1705-w-capitol-ave-west-sacramento-lave/">Circle K<small>1705 W CAPITOL AVE · 2.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/2828-el-centro-road-sacramento-0006/">Pilot Flying J<small>2828 El Centro Road · 3.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

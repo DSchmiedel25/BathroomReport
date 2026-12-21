@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/nm/">New Mexico</a> · Public restrooms</p>
 <h1>Public Restrooms in Roswell, NM</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>14</b> places with a restroom</li><li><b>11</b> open 24 hours</li><li><b>1</b> public restroom (parks, rest areas, city sites)</li><li><b>2</b> for customers</li><li><b>13</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 10 others (Allsup's / Yesway), last checked Dec 15, 2026; 3 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 26, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>14</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>11</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#public"><b>1</b> public restroom (parks, rest areas, city sites)<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>13</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 10 others (Allsup's / Yesway), last checked Dec 15, 2026; 3 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 26, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=nm-roswell">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1500-n-garden-ave-roswell-4516/">Allsup's / Yesway<small>1500 N Garden Ave</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1618-se-main-st-roswell-4510/">Allsup's / Yesway<small>1618 SE Main St.</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2200-s-sunset-ave-roswell-4512/">Allsup's / Yesway<small>2200 S. Sunset Ave</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2501-n-main-st-roswell-4508/">Allsup's / Yesway<small>2501 N Main St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2515-w-2nd-st-roswell-4511/">Allsup's / Yesway<small>2515 W 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/411-w-2nd-st-roswell-4507/">Allsup's / Yesway<small>411 W 2nd St.</small></a></li></ul>
-<h2 class="cityhdr">Public restrooms</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/restarea/nm-285-roswell-1120/">Mesa Rest Area<small>NM 285</small></a></li></ul>
-<h2 class="cityhdr">Every place in Roswell</h2>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1500-n-garden-ave-roswell-4516/">Allsup's / Yesway<small>1500 N Garden Ave</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1618-se-main-st-roswell-4510/">Allsup's / Yesway<small>1618 SE Main St.</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2200-s-sunset-ave-roswell-4512/">Allsup's / Yesway<small>2200 S. Sunset Ave</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2501-n-main-st-roswell-4508/">Allsup's / Yesway<small>2501 N Main St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2515-w-2nd-st-roswell-4511/">Allsup's / Yesway<small>2515 W 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/411-w-2nd-st-roswell-4507/">Allsup's / Yesway<small>411 W 2nd St.</small></a></li></ul>
+<h2 class="cityhdr" id="public">Public restrooms</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/restarea/nm-285-roswell-1120/">Mesa Rest Area<small>NM 285</small></a></li></ul>
+<h2 class="cityhdr" id="every">Every place in Roswell</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1500-n-garden-ave-roswell-4516/">Allsup's / Yesway<small>1500 N Garden Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1618-se-main-st-roswell-4510/">Allsup's / Yesway<small>1618 SE Main St. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2200-s-sunset-ave-roswell-4512/">Allsup's / Yesway<small>2200 S. Sunset Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2501-n-main-st-roswell-4508/">Allsup's / Yesway<small>2501 N Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2515-w-2nd-st-roswell-4511/">Allsup's / Yesway<small>2515 W 2nd St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/411-w-2nd-st-roswell-4507/">Allsup's / Yesway<small>411 W 2nd St. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/501-w-mcgaffey-st-roswell-4514/">Allsup's / Yesway<small>501 W McGaffey St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/520-e-2nd-st-roswell-4506/">Allsup's / Yesway<small>520 E 2nd St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/5500-n-main-st-roswell-4448/">Allsup's / Yesway<small>5500 N Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/6000-s-main-roswell-4513/">Allsup's / Yesway<small>6000 S. Main · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/800-n-main-st-roswell-5801/">Dunkin'<small>800 N Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/1410-se-main-st-roswell-7857/">Maverik<small>1410 SE Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/restarea/nm-285-roswell-1120/">Rest Area<small>NM 285 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1309-n-main-st-roswell-8288/">Starbucks<small>1309 N Main St · Not yet rated</small></a></li></ul>
 

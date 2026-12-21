@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-1021169&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="28.0435" data-lng="-82.58208" href="https://www.google.com/maps/dir/?api=1&amp;destination=28.0435,-82.58208">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-1021169&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/racetrac/7621-west-linebaugh-avenue-tampa-c-87/">RaceTrac<small>7621 West Linebaugh Avenue · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/8809-w-waters-ave-tampa-3104/">Dunkin'<small>8809 W Waters Ave · 1.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/8310-wilsky-blvd-tampa-2329/">Waffle House<small>8310 Wilsky Blvd · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/8705-citrus-park-dr-tampa-rkdr/">Circle K<small>8705 CITRUS PARK DR · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/6017-w-linebaugh-ave-tampa-have/">Circle K<small>6017 W LINEBAUGH AVE · 2.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6017-w-linebaugh-ave-tampa-8474/">Dunkin'<small>6017 W Linebaugh Ave · 2.4 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

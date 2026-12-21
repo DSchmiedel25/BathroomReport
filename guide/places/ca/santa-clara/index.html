@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ca/">California</a> · Public restrooms</p>
 <h1>Public Restrooms in Santa Clara, CA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>9</b> for customers</li><li><b>9</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 9 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 9 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ca-santa-clara">Find the closest one open now →</a>
 
 
-<h2 class="cityhdr">Every place in Santa Clara</h2>
+<h2 class="cityhdr" id="every">Every place in Santa Clara</h2>
 <p class="addr" style="font-size:.9rem">Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/200-saratoga-ave-pruneridge-shopping-center-santa-clara-2484/">Starbucks<small>200 Saratoga Ave, Pruneridge Shopping Center · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2030-wyatt-dr-110-santa-clara-6419/">Starbucks<small>2030 Wyatt Dr, 110 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2370-el-camino-real-santa-clara-5262/">Starbucks<small>2370 El Camino Real · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2855-stevens-creek-blvd-ste-2400-santa-clara-1839/">Starbucks<small>2855 Stevens Creek Blvd, Ste 2400 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3113-mission-college-bldg-5-santa-clara-1569/">Starbucks<small>3113 Mission College, Bldg 5 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3253-coronado-pl-santa-clara-7198/">Starbucks<small>3253 Coronado Pl · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3555-monroe-street-monticello-village-65-santa-clara-9545/">Starbucks<small>3555 Monroe Street, Monticello Village, 65 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3605-el-camino-real-santa-clara-2317/">Starbucks<small>3605 El Camino Real · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/495-el-camino-real-santa-clara-5941/">Starbucks<small>495 El Camino Real · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ca/sunnyvale/">Sunnyvale, CA<small>5 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/cupertino/">Cupertino, CA<small>3 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/campbell/">Campbell, CA<small>6 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/san-jose/">San Jose, CA<small>57 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/saratoga/">Saratoga, CA<small>2 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/milpitas/">Milpitas, CA<small>4 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/mountain-view/">Mountain View, CA<small>7 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/los-altos/">Los Altos, CA<small>2 places · 8 mi</small></a></li></ul>

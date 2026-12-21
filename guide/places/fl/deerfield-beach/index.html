@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Deerfield Beach, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>3</b> open 24 hours</li><li><b>8</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 9 from the chain's store listings, last checked Sep 21, 2026; 3 others (Circle K, Speedway, Wawa), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>3</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 9 from the chain's store listings, last checked Sep 21, 2026; 3 others (Circle K, Speedway, Wawa), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-deerfield-beach">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4791-n-dixie-hwy-deerfield-beach-ehwy/">Circle K<small>4791 N DIXIE HWY</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/20-sw-12th-ave-deerfield-beach-1197/">Wawa<small>20 sw 12th ave</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2271-w-sample-rd-deerfield-beach-p-44/">Wawa<small>2271 w sample rd</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4791-n-dixie-hwy-deerfield-beach-ehwy/">Circle K<small>4791 N DIXIE HWY</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/20-sw-12th-ave-deerfield-beach-1197/">Wawa<small>20 sw 12th ave</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2271-w-sample-rd-deerfield-beach-p-44/">Wawa<small>2271 w sample rd</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Deerfield Beach</h2>
+<h2 class="cityhdr" id="every">Every place in Deerfield Beach</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4791-n-dixie-hwy-deerfield-beach-ehwy/">Circle K<small>4791 N DIXIE HWY · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1101-s-powerline-rd-deerfield-beach-3634/">Dunkin'<small>1101 S Powerline Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/119-n-federal-hwy-deerfield-beach-4757/">Dunkin'<small>119 N Federal Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1305-s-military-trail-deerfield-beach-1663/">Dunkin'<small>1305 S Military Trail · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1724-hillsboro-blvd-deerfield-beach-2240/">Dunkin'<small>1724 Hillsboro Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/273-w-hillsboro-blvd-deerfield-beach-3673/">Dunkin'<small>273 W Hillsboro Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/811-se-10th-st-deerfield-beach-1155/">Dunkin'<small>811 SE 10th St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/714-south-federal-highway-deerfield-beach-4925/">Speedway<small>714 South Federal Highway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/130-s-federal-hwy-deerfield-beach-5169/">Starbucks<small>130 S Federal Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3349-w-hillsboro-blvd-deerfield-beach-6785/">Starbucks<small>3349 W Hillsboro Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/20-sw-12th-ave-deerfield-beach-1197/">Wawa<small>20 sw 12th ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2271-w-sample-rd-deerfield-beach-p-44/">Wawa<small>2271 w sample rd · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/pompano-beach/">Pompano Beach, FL<small>18 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/coconut-creek/">Coconut Creek, FL<small>5 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/boca-raton/">Boca Raton, FL<small>27 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/parkland/">Parkland, FL<small>2 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/margate/">Margate, FL<small>8 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/coral-springs/">Coral Springs, FL<small>14 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/north-lauderdale/">North Lauderdale, FL<small>4 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/oakland-park/">Oakland Park, FL<small>4 places · 9 mi</small></a></li></ul>

@@ -49,5 +49,14 @@ border-radius:var(--radius);padding:18px 22px;margin-top:32px;max-width:760px}
 .glance{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
 .glance li{display:flex;flex-direction:column;line-height:1.25;color:var(--muted);font-size:.88rem}
 .glance li b{min-width:0;font-size:1.6rem;color:var(--sign-dark)}
+.glance li a{display:flex;flex-direction:column;color:inherit;position:relative;padding-right:18px;border-radius:8px}
+.glance li a:hover{text-decoration:none}.glance li a:hover b{text-decoration:underline}
+.glance-go{position:absolute;right:0;top:4px;color:var(--sign);font-weight:700}
+.cityhdr[id]{scroll-margin-top:12px}
+html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 8px}
+.cta-row .cta{margin:0}
+.cta-dir{display:inline-block;background:#fff;color:var(--sign-dark);border:2px solid var(--sign);font-weight:700;padding:11px 20px;border-radius:12px;min-height:44px;box-sizing:border-box}
+.cta-dir:hover{background:var(--sign);color:#fff;text-decoration:none}
 @media (max-width:560px){h1{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-donna-ebusinesshwy83&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="26.168919" data-lng="-98.042743" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.168919,-98.042743">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-donna-ebusinesshwy83&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1818-e-ih-2-donna-eih2/">Circle K<small>1818 E IH 2 · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3225-e-expwy-83-weslaco-wy83/">Circle K<small>3225 E EXPWY 83 · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/545-i-2-donna-7128/">Love's<small>545 I-2 · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1915-west-expressway-83-weslaco-0437/">Starbucks<small>1915 West Expressway 83 · 2.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/955-w-interstate-2-donna-ate2/">Circle K<small>955 W INTERSTATE 2 · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1620-s-texas-blvd-weslaco-4018/">Starbucks<small>1620 S Texas Blvd · 3.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

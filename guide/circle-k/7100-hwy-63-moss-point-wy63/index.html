@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-mosspoint-hwy63&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="30.444719" data-lng="-88.529661" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.444719,-88.529661">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-mosspoint-hwy63&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wafflehouse/7200-tanner-ln-moss-point-1379/">Waffle House<small>7200 Tanner Ln · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/6705-ms-63-moss-point-0297/">Pilot Flying J<small>6705 MS 63 · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/6701-hwy-63-moss-point-455/">Waffle House<small>6701 Hwy 63 · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/4411-denny-ave-pascagoula-1479/">Waffle House<small>4411 Denny Ave · 4.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3865-denny-avenue-pascagoula-4199/">Starbucks<small>3865 Denny Avenue · 4.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1423-denny-ave-pascagoula-1275/">Waffle House<small>1423 Denny Ave · 5.2 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=node__9409071610&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=speedway">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="35.3832259" data-lng="-80.5830968" href="https://www.google.com/maps/dir/?api=1&amp;destination=35.3832259,-80.5830968">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=node__9409071610&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=speedway">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/279-warren-c-coleman-blvd-s-concord-lvds/">Circle K<small>279 WARREN C COLEMAN BLVD S · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/1862-warren-c-coleman-blvd-concord-0178/">QuikTrip<small>1862 Warren C Coleman Blvd · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/278-concord-pkwy-concord-1601/">Waffle House<small>278 Concord Pkwy · 1.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/3416-us-highway-601s-concord-2311/">Waffle House<small>3416 US Highway 601s · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/859-concord-pkwy-s-concord-0148/">QuikTrip<small>859 Concord Pkwy S · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/30-raiford-dr-concord-4497/">Dunkin'<small>30 Raiford Dr · 2.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

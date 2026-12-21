@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=sheetz-565&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=sheetz">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="37.554881" data-lng="-77.941762" href="https://www.google.com/maps/dir/?api=1&amp;destination=37.554881,-77.941762">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=sheetz-565&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=sheetz">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/2650-wilton-square-place-powhatan-7919/">Dunkin'<small>2650 Wilton Square Place · 6.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/2600-anderson-highway-powhatan-331/">Sheetz<small>2600 Anderson Highway · 6.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2113-anderson-hwy-powhatan-0163/">Starbucks<small>2113 Anderson Hwy · 8.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/2738-fairground-road-goochland-6816/">Dunkin'<small>2738 Fairground Road · 10.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/150-pike-view-drive-midlothian-3153/">Wawa<small>150 Pike View Drive · 13.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/15605-wc-commons-way-westchester-commons-bldg-10-midlothian-8745/">Starbucks<small>15605 WC Commons Way, Westchester Commons, Bldg 10 · 13.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

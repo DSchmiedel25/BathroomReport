@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-437&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.57485" data-lng="-92.58981" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.57485,-92.58981">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-437&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1220-ar-35-benton-ar35/">Circle K<small>1220 AR-35 · 0.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/17332-i-30-benton-8438/">Starbucks<small>17332 I-30 · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2202-lincoln-rd-benton-7983/">Maverik<small>2202 LINCOLN RD · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2908-congo-rd-benton-gord/">Circle K<small>2908 CONGO RD · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/20701-i-30-benton-0385/">Starbucks<small>20701 I-30 · 3.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/7901-alcoa-road-benton-0221/">Pilot Flying J<small>7901 Alcoa Road · 4.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

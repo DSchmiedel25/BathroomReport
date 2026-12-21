@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 6:00 AM – 12:00 AM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=parkers-5&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=parkers">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="31.713309" data-lng="-81.746482" href="https://www.google.com/maps/dir/?api=1&amp;destination=31.713309,-81.746482">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=parkers-5&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=parkers">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1-e-cypress-st-ludowici-ssst/">Circle K<small>1 E CYPRESS ST · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/4501-savannah-hwy-jesup-s-63/">Parker's<small>4501 Savannah Hwy · 7.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/5890-w-oglethorpe-hwy-hinesville-s-60/">Parker's<small>5890 W. Oglethorpe Hwy · 7.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/parkers/2475-hwy-196-west-hinesville-s-17/">Parker's<small>2475 Hwy 196 West · 9.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1099-n-first-st-jesup-1559/">Waffle House<small>1099 N First St · 10.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/310-n-1st-st-jesup-stst/">Circle K<small>310 N 1ST ST · 10.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Pembroke Pines, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>15</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>12</b> for customers</li><li><b>14</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 13 from the chain's store listings, last checked Sep 21, 2026; 2 others (Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>15</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>14</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 13 from the chain's store listings, last checked Sep 21, 2026; 2 others (Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-pembroke-pines">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wawa/1600-s-hiatus-rd-pembroke-pines-p-69/">Wawa<small>1600 s hiatus rd</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/wawa/1600-s-hiatus-rd-pembroke-pines-p-69/">Wawa<small>1600 s hiatus rd</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Pembroke Pines</h2>
+<h2 class="cityhdr" id="every">Every place in Pembroke Pines</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/11970-pines-blvd-pembroke-pines-0907/">Dunkin'<small>11970 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/16630-sheridan-st-pembroke-pines-2891/">Dunkin'<small>16630 Sheridan St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/17720-pines-blvd-pembroke-pines-0051/">Dunkin'<small>17720 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1799-n-university-dr-pembroke-pines-6176/">Dunkin'<small>1799 N University Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/7200-pines-blvd-pembroke-pines-1131/">Dunkin'<small>7200 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/9121-pembroke-rd-pembroke-pines-5149/">Dunkin'<small>9121 Pembroke Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/9901-pines-blvd-pembroke-pines-1898/">Dunkin'<small>9901 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/19600-pines-boulevard-pembroke-pines-8576/">Speedway<small>19600 Pines Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/7721-pines-boulevard-pembroke-pines-4441/">Speedway<small>7721 Pines Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/11255-pines-blvd-ste-102-pembroke-pines-1451/">Starbucks<small>11255 Pines Blvd, Ste 102 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/15810-pines-blvd-pembroke-pines-0892/">Starbucks<small>15810 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/18310-pines-blvd-pembroke-pines-8140/">Starbucks<small>18310 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2000-n-flamingo-rd-pembroke-pines-4681/">Starbucks<small>2000 N Flamingo Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/9700-pines-blvd-pembroke-pines-0446/">Starbucks<small>9700 Pines Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/1600-s-hiatus-rd-pembroke-pines-p-69/">Wawa<small>1600 s hiatus rd · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/miramar/">Miramar, FL<small>11 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/cooper-city/">Cooper City, FL<small>2 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/southwest-ranches/">Southwest Ranches, FL<small>2 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/davie/">Davie, FL<small>16 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/miami-gardens/">Miami Gardens, FL<small>9 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/miami-lakes/">Miami Lakes, FL<small>3 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/hollywood/">Hollywood, FL<small>18 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/weston/">Weston, FL<small>4 places · 8 mi</small></a></li></ul>

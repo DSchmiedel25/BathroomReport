@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/az/">Arizona</a> · Public restrooms</p>
 <h1>Public Restrooms in Kingman, AZ</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>11</b> places with a restroom</li><li><b>5</b> open 24 hours</li><li><b>4</b> for customers</li><li><b>9</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 5 others (Circle K, Love's, Maverik), check date not recorded; 5 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>11</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>5</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 5 others (Circle K, Love's, Maverik), check date not recorded; 5 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=az-kingman">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3019-airway-blvd-kingman-blvd/">Circle K<small>3019 AIRWAY BLVD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3130-stockton-hill-kingman-hill/">Circle K<small>3130 STOCKTON HILL</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4008-stockton-hill-rd-kingman-llrd/">Circle K<small>4008 STOCKTON HILL RD</small></a></li><li><a href="https://bathroomreport.app/guide/loves/6035-east-minerva-lane-kingman-9583/">Love's<small>6035 East Minerva Lane</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3480-e-andy-devine-ave-kingman-0084/">Maverik<small>3480 E Andy Devine Ave</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3019-airway-blvd-kingman-blvd/">Circle K<small>3019 AIRWAY BLVD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3130-stockton-hill-kingman-hill/">Circle K<small>3130 STOCKTON HILL</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4008-stockton-hill-rd-kingman-llrd/">Circle K<small>4008 STOCKTON HILL RD</small></a></li><li><a href="https://bathroomreport.app/guide/loves/6035-east-minerva-lane-kingman-9583/">Love's<small>6035 East Minerva Lane</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3480-e-andy-devine-ave-kingman-0084/">Maverik<small>3480 E Andy Devine Ave</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Kingman</h2>
+<h2 class="cityhdr" id="every">Every place in Kingman</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/3019-airway-blvd-kingman-blvd/">Circle K<small>3019 AIRWAY BLVD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3130-stockton-hill-kingman-hill/">Circle K<small>3130 STOCKTON HILL · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4008-stockton-hill-rd-kingman-llrd/">Circle K<small>4008 STOCKTON HILL RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3535-stockton-hill-rd-kingman-6931/">Dunkin'<small>3535 Stockton Hill Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/970-s-blake-ranch-rd-kingman-9958/">Dunkin'<small>970 S Blake Ranch Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/6035-east-minerva-lane-kingman-9583/">Love's<small>6035 East Minerva Lane · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/3480-e-andy-devine-ave-kingman-0084/">Maverik<small>3480 E Andy Devine Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3441-e-andy-devine-ave-kingman-9200/">Starbucks<small>3441 E Andy Devine Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3765-stockton-hill-road-kingman-8141/">Starbucks<small>3765 Stockton Hill Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/946-west-beale-street-kingman-5663/">TravelCenters of America<small>946 West Beale Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/970-south-blake-ranch-road-kingman-129/">TravelCenters of America<small>970 South Blake Ranch Road · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/az/yucca/">Yucca, AZ<small>4 places · 26 mi</small></a></li></ul>

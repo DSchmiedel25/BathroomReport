@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=qt-0516&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=quiktrip">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="32.133274" data-lng="-111.037908" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.133274,-111.037908">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=qt-0516&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=quiktrip">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/2840-w-los-reales-rd-tucson-esrd/">Circle K<small>2840 W LOS REALES RD · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4600-w-valencia-rd-tucson-rd-2/">Circle K<small>4600 W VALENCIA RD · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5680-s-mission-rd-tucson-onrd/">Circle K<small>5680 S MISSION RD · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1765-w-valencia-rd-tucson-9541/">Starbucks<small>1765 W Valencia Rd · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1555-w-valencia-rd-tucson-rd-3/">Circle K<small>1555 W VALENCIA RD · 2.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1720-w-irvington-tucson-gton/">Circle K<small>1720 W IRVINGTON · 2.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

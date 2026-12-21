@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-2127&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="36.7149" data-lng="-76.1875" href="https://www.google.com/maps/dir/?api=1&amp;destination=36.7149,-76.1875">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-2127&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1444-mt-pleasant-rd-chesapeake-6065/">Dunkin'<small>1444 Mt Pleasant Rd · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/471-kempsville-road-chesapeake-6050/">Wawa<small>471 Kempsville Road · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/249-hanbury-rd-100-chesapeake-8106/">Starbucks<small>249 Hanbury Rd, 100 · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/2150-centerville-turnpike-virginia-beach-315/">Royal Farms<small>2150 Centerville Turnpike · 3.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1108-volvo-pkwy-chesapeake-6916/">Dunkin'<small>1108 Volvo Pkwy · 4.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/101-hillcrest-parkway-chesapeake-4005/">Wawa<small>101 Hillcrest Parkway · 4.4 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

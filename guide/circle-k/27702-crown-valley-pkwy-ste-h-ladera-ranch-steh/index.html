@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-laderaranch-crownvalleypkwysteh&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.563298" data-lng="-117.646991" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.563298,-117.646991">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-laderaranch-crownvalleypkwysteh&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/27702-crown-valley-pkwy-suite-e-3-ladera-ranch-5204/">Starbucks<small>27702 Crown Valley Pkwy, Suite E-3 · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/27622-antonio-pkwy-ladera-ranch-3184/">Starbucks<small>27622 Antonio Pkwy · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/28562-oso-parkway-las-flores-f-rancho-santa-margarita-1813/">Starbucks<small>28562 Oso Parkway, Las Flores, #F · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/28622-oso-pkwy-rancho-santa-margarita-3367/">Starbucks<small>28622 Oso Pkwy · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/28391-marguerite-pkwy-ste-b-mission-viejo-7768/">Starbucks<small>28391 Marguerite Pkwy, Ste B · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/26052-marguerite-pkwy-mission-viejo-pkwy/">Circle K<small>26052 MARGUERITE PKWY · 1.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

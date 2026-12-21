@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/nm/">New Mexico</a> · Public restrooms</p>
 <h1>Public Restrooms in Carlsbad, NM</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>10</b> open 24 hours</li><li><b>2</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 9 others (Allsup's / Yesway), last checked Dec 15, 2026; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>10</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 9 others (Allsup's / Yesway), last checked Dec 15, 2026; 3 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=nm-carlsbad">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1010-s-canal-st-carlsbad-4587/">Allsup's / Yesway<small>1010 S Canal St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/102-e-church-st-carlsbad-4586/">Allsup's / Yesway<small>102 E Church St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1807-e-green-street-carlsbad-7374/">Allsup's / Yesway<small>1807 E. Green Street</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2301-w-lea-st-carlsbad-4581/">Allsup's / Yesway<small>2301 W Lea St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2302-w-texas-st-carlsbad-4584/">Allsup's / Yesway<small>2302 W Texas St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2417-w-pierce-st-lite-carlsbad-4588/">Allsup's / Yesway<small>2417 W Pierce St (Lite)</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1010-s-canal-st-carlsbad-4587/">Allsup's / Yesway<small>1010 S Canal St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/102-e-church-st-carlsbad-4586/">Allsup's / Yesway<small>102 E Church St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1807-e-green-street-carlsbad-7374/">Allsup's / Yesway<small>1807 E. Green Street</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2301-w-lea-st-carlsbad-4581/">Allsup's / Yesway<small>2301 W Lea St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2302-w-texas-st-carlsbad-4584/">Allsup's / Yesway<small>2302 W Texas St</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2417-w-pierce-st-lite-carlsbad-4588/">Allsup's / Yesway<small>2417 W Pierce St (Lite)</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Carlsbad</h2>
+<h2 class="cityhdr" id="every">Every place in Carlsbad</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/allsupsyesway/1010-s-canal-st-carlsbad-4587/">Allsup's / Yesway<small>1010 S Canal St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/102-e-church-st-carlsbad-4586/">Allsup's / Yesway<small>102 E Church St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/1807-e-green-street-carlsbad-7374/">Allsup's / Yesway<small>1807 E. Green Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2301-w-lea-st-carlsbad-4581/">Allsup's / Yesway<small>2301 W Lea St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2302-w-texas-st-carlsbad-4584/">Allsup's / Yesway<small>2302 W Texas St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2417-w-pierce-st-lite-carlsbad-4588/">Allsup's / Yesway<small>2417 W Pierce St (Lite) · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/3220-national-park-hwy-carlsbad-4582/">Allsup's / Yesway<small>3220 National Park Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/4412-national-parks-hwy-carlsbad-5101/">Allsup's / Yesway<small>4412 National Parks Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/920-w-mermod-st-carlsbad-4585/">Allsup's / Yesway<small>920 W Mermod St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/851-south-canal-street-carlsbad-4261/">Dunkin'<small>851 South Canal Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/1908-e-greene-st-carlsbad-8000/">Maverik<small>1908 E Greene St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1208-pierce-carlsbad-1234/">Starbucks<small>1208 Pierce · Not yet rated</small></a></li></ul>
 

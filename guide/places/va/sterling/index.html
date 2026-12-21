@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/va/">Virginia</a> · Public restrooms</p>
 <h1>Public Restrooms in Sterling, VA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>6</b> open 24 hours</li><li><b>6</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 6 others (Sheetz, Wawa), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>6</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>6</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 6 others (Sheetz, Wawa), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=va-sterling">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/21384-windmill-parc-drive-sterling-666/">Sheetz<small>21384 Windmill Parc Drive</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/42855-yardley-ridge-drive-sterling-649/">Sheetz<small>42855 Yardley Ridge Drive</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/45550-dulles-plaza-sterling-622/">Sheetz<small>45550 Dulles Plaza</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/old-ox-road-sterling-9703/">Sheetz<small>Old Ox Road</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/23055-oakgrove-road-sterling-7702/">Wawa<small>23055 Oakgrove Road</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/45950-russell-branch-parkway-sterling-0880/">Wawa<small>45950 Russell Branch Parkway</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/21384-windmill-parc-drive-sterling-666/">Sheetz<small>21384 Windmill Parc Drive</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/42855-yardley-ridge-drive-sterling-649/">Sheetz<small>42855 Yardley Ridge Drive</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/45550-dulles-plaza-sterling-622/">Sheetz<small>45550 Dulles Plaza</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/old-ox-road-sterling-9703/">Sheetz<small>Old Ox Road</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/23055-oakgrove-road-sterling-7702/">Wawa<small>23055 Oakgrove Road</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/45950-russell-branch-parkway-sterling-0880/">Wawa<small>45950 Russell Branch Parkway</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Sterling</h2>
+<h2 class="cityhdr" id="every">Every place in Sterling</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/20789-great-falls-plaza-sterling-4243/">Dunkin'<small>20789 Great Falls Plaza · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/23070-oak-grove-rd-sterling-4775/">Dunkin'<small>23070 Oak Grove Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/47010-community-plz-sterling-5797/">Dunkin'<small>47010 Community Plz · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/21384-windmill-parc-drive-sterling-666/">Sheetz<small>21384 Windmill Parc Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/42855-yardley-ridge-drive-sterling-649/">Sheetz<small>42855 Yardley Ridge Drive · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/45550-dulles-plaza-sterling-622/">Sheetz<small>45550 Dulles Plaza · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/old-ox-road-sterling-9703/">Sheetz<small>Old Ox Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/210-21-southbank-street-sterling-9091/">Starbucks<small>210-21 Southbank Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3-pidgeon-hill-drive-countryside-marketplace-sterling-7789/">Starbucks<small>3 Pidgeon Hill Drive, Countryside Marketplace · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/46900-community-plz-sterling-3889/">Starbucks<small>46900 Community Plz · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/23055-oakgrove-road-sterling-7702/">Wawa<small>23055 Oakgrove Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/45950-russell-branch-parkway-sterling-0880/">Wawa<small>45950 Russell Branch Parkway · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/va/ashburn/">Ashburn, VA<small>13 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/herndon/">Herndon, VA<small>6 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/reston/">Reston, VA<small>5 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/chantilly/">Chantilly, VA<small>9 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/south-riding/">South Riding, VA<small>2 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/leesburg/">Leesburg, VA<small>7 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/oakton/">Oakton, VA<small>2 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/va/vienna/">Vienna, VA<small>7 places · 11 mi</small></a></li></ul>

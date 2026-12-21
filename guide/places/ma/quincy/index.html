@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ma/">Massachusetts</a> · Public restrooms</p>
 <h1>Public Restrooms in Quincy, MA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>11</b> for customers</li><li><b>12</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 11 from the chain's store listings, last checked Sep 21, 2026; 1 others (Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>11</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>12</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 11 from the chain's store listings, last checked Sep 21, 2026; 1 others (Speedway), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ma-quincy">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/109-franklin-street-quincy-4789/">Dunkin'<small>109 Franklin Street</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/238-hancock-st-quincy-8150/">Speedway<small>238 Hancock St</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/109-franklin-street-quincy-4789/">Dunkin'<small>109 Franklin Street</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/238-hancock-st-quincy-8150/">Speedway<small>238 Hancock St</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Quincy</h2>
+<h2 class="cityhdr" id="every">Every place in Quincy</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/100-granite-st-quincy-9600/">Dunkin'<small>100 Granite St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/109-franklin-street-quincy-4789/">Dunkin'<small>109 Franklin Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/195-newport-ave-quincy-8015/">Dunkin'<small>195 Newport Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/243-quincy-ave-quincy-8201/">Dunkin'<small>243 Quincy Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/360-364-sea-street-quincy-5586/">Dunkin'<small>360-364 Sea Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/366-centre-st-quincy-2944/">Dunkin'<small>366 Centre St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/543-southern-artery-quincy-0255/">Dunkin'<small>543 Southern Artery · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/550-adams-st-quincy-2693/">Dunkin'<small>550 Adams St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/588-washington-st-quincy-6890/">Dunkin'<small>588 Washington St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/687-hancock-st-quincy-6820/">Dunkin'<small>687 Hancock St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/238-hancock-st-quincy-8150/">Speedway<small>238 Hancock St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1245-hancock-st-quincy-3434/">Starbucks<small>1245 Hancock St · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ma/milton/">Milton, MA<small>2 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/north-quincy/">North Quincy, MA<small>2 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/braintree/">Braintree, MA<small>12 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/dorchester/">Dorchester, MA<small>12 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/weymouth/">Weymouth, MA<small>9 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/hingham/">Hingham, MA<small>5 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/randolph/">Randolph, MA<small>4 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/south-weymouth/">South Weymouth, MA<small>2 places · 6 mi</small></a></li></ul>

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li class="unknown"><b>Hours</b> Hours unknown</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from OpenStreetMap, checked Jul 27, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=ta-way-193818614&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=travelcenters">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.714165" data-lng="-116.17639" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.714165,-116.17639">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=ta-way-193818614&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=travelcenters">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/loves/45761-dillon-road-coachella-6498/">Love's<small>45761 Dillon Road · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/48151-grapefruit-blvd-a-coachella-7300/">Starbucks<small>48151 Grapefruit Blvd, A · 1.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/83945-avenue-44-indio-0534/">Starbucks<small>83945 Avenue 44 · 1.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/50150-cesar-chavez-st-coachella-4075/">Starbucks<small>50150 Cesar Chavez St · 2.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/83073-avenue-48-c-1-coachella-8622/">Starbucks<small>83073 Avenue 48, C-1 · 2.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/82710-state-highway-111-indio-3796/">Starbucks<small>82710 STATE HIGHWAY 111 · 2.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

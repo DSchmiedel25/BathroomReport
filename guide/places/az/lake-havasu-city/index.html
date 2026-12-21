@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/az/">Arizona</a> · Public restrooms</p>
 <h1>Public Restrooms in Lake Havasu City, AZ</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>10</b> places with a restroom</li><li><b>6</b> open 24 hours</li><li><b>3</b> for customers</li><li><b>9</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 6 others (Circle K, Love's, Maverik and more), last checked Jul 31, 2026; 4 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>10</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>6</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>3</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 6 others (Circle K, Love's, Maverik and more), last checked Jul 31, 2026; 4 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=az-lake-havasu-city">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1731-industrial-blvd-lake-havasu-city-blvd/">Circle K<small>1731 INDUSTRIAL BLVD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1791-kiowa-ave-lake-havasu-city-aave/">Circle K<small>1791 KIOWA AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3201-n-hwy-95-lake-havasu-city-wy95/">Circle K<small>3201 N HWY 95</small></a></li><li><a href="https://bathroomreport.app/guide/loves/14875-az-95-lake-havasu-city-3829/">Love's<small>14875 AZ 95</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2197-mcculloch-blvd-n-lake-havasu-city-0141/">Maverik<small>2197 McCulloch Blvd N</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/14750-az-95-lake-havasu-city-0227/">Pilot Flying J<small>14750 AZ 95</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1731-industrial-blvd-lake-havasu-city-blvd/">Circle K<small>1731 INDUSTRIAL BLVD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1791-kiowa-ave-lake-havasu-city-aave/">Circle K<small>1791 KIOWA AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3201-n-hwy-95-lake-havasu-city-wy95/">Circle K<small>3201 N HWY 95</small></a></li><li><a href="https://bathroomreport.app/guide/loves/14875-az-95-lake-havasu-city-3829/">Love's<small>14875 AZ 95</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2197-mcculloch-blvd-n-lake-havasu-city-0141/">Maverik<small>2197 McCulloch Blvd N</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/14750-az-95-lake-havasu-city-0227/">Pilot Flying J<small>14750 AZ 95</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Lake Havasu City</h2>
+<h2 class="cityhdr" id="every">Every place in Lake Havasu City</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1731-industrial-blvd-lake-havasu-city-blvd/">Circle K<small>1731 INDUSTRIAL BLVD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1791-kiowa-ave-lake-havasu-city-aave/">Circle K<small>1791 KIOWA AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3201-n-hwy-95-lake-havasu-city-wy95/">Circle K<small>3201 N HWY 95 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/85-lake-havasu-ave-n-lake-havasu-city-6018/">Dunkin'<small>85 Lake Havasu Ave N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/14875-az-95-lake-havasu-city-3829/">Love's<small>14875 AZ 95 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2197-mcculloch-blvd-n-lake-havasu-city-0141/">Maverik<small>2197 McCulloch Blvd N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2660-sweetwater-ave-lake-havasu-city-7810/">Maverik<small>2660 Sweetwater Ave. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/14750-az-95-lake-havasu-city-0227/">Pilot Flying J<small>14750 AZ 95 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1881-kiowa-ave-lake-havasu-city-8289/">Starbucks<small>1881 Kiowa Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/52-lake-havasu-avenue-south-lake-havasu-city-5827/">Starbucks<small>52 Lake Havasu Avenue South · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/az/yucca/">Yucca, AZ<small>4 places · 25 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/parker/">Parker, AZ<small>2 places · 26 mi</small></a></li></ul>

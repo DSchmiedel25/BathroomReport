@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 4:30 AM – 9:00 PM; Sun 5:00 AM – 9:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-7016&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="34.71156" data-lng="-82.25597" href="https://www.google.com/maps/dir/?api=1&amp;destination=34.71156,-82.25597">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-7016&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/697-fairview-rd-simpsonville-6538/">Dunkin'<small>697 Fairview Rd · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/3845-grandview-dr-simpsonville-610/">Waffle House<small>3845 Grandview Dr · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/200-harrison-bridge-rd-simpsonville-0372/">QuikTrip<small>200 Harrison Bridge Rd · 0.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1300-n-main-st-fountain-inn-inst/">Circle K<small>1300 N MAIN ST · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/3005-grandview-dr-simpsonville-0873/">QuikTrip<small>3005 Grandview Dr · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/1000-w-georgia-road-simpsonville-2398/">Waffle House<small>1000 W. Georgia Road · 2.2 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

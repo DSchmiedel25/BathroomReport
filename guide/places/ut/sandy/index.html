@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ut/">Utah</a> · Public restrooms</p>
 <h1>Public Restrooms in Sandy, UT</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>3</b> open 24 hours</li><li><b>4</b> for customers</li><li><b>7</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 4 others (Maverik, Speedway), last checked Jul 31, 2026; 4 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>3</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 others (Maverik, Speedway), last checked Jul 31, 2026; 4 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ut-sandy">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/maverik/10640-holiday-park-dr-sandy-0138/">Maverik<small>10640 Holiday Park Dr</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/412-west-9000-south-sandy-0507/">Maverik<small>412 West 9000 South</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/9380-south-700-east-sandy-0508/">Maverik<small>9380 South 700 East</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/maverik/10640-holiday-park-dr-sandy-0138/">Maverik<small>10640 Holiday Park Dr</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/412-west-9000-south-sandy-0507/">Maverik<small>412 West 9000 South</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/9380-south-700-east-sandy-0508/">Maverik<small>9380 South 700 East</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Sandy</h2>
+<h2 class="cityhdr" id="every">Every place in Sandy</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/jacksons/9812-south-700-east-sandy-0729/">Jacksons<small>9812 South 700 East · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/10640-holiday-park-dr-sandy-0138/">Maverik<small>10640 Holiday Park Dr · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/412-west-9000-south-sandy-0507/">Maverik<small>412 West 9000 South · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/9380-south-700-east-sandy-0508/">Maverik<small>9380 South 700 East · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/95-w-10600-south-sandy-5596/">Speedway<small>95 W 10600 South · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/130-west-10600-south-suite-a-sandy-6344/">Starbucks<small>130 West 10600 South, Suite A · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1960-e-9400-s-sandy-8522/">Starbucks<small>1960 E 9400 S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/56-w-9000-s-sandy-3273/">Starbucks<small>56 W 9000 S · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/9354-s-village-shop-drive-sandy-8151/">Starbucks<small>9354 S. Village Shop Drive · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ut/midvale/">Midvale, UT<small>6 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/draper/">Draper, UT<small>7 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/south-jordan/">South Jordan, UT<small>8 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/west-jordan/">West Jordan, UT<small>12 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/murray/">Murray, UT<small>6 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/bluffdale/">Bluffdale, UT<small>2 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/riverton/">Riverton, UT<small>6 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ut/taylorsville/">Taylorsville, UT<small>4 places · 7 mi</small></a></li></ul>

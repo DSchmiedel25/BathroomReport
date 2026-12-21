@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-357673&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="32.9784046" data-lng="-115.5040284" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.9784046,-115.5040284">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-357673&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/pilot-flying-j/234-ben-hulse-highway-brawley-0120/">Pilot Flying J<small>234 Ben Hulse Highway · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1050-s-brawley-avenue-suite-101-brawley-5717/">Starbucks<small>1050 S. Brawley Avenue, Suite 101 · 2.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/123-e-main-st-westmorland-inst/">Circle K<small>123 E MAIN ST · 7.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/loves/551-w-main-st-westmorland-7988/">Love's<small>551 W Main St · 8.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/802-n-imperial-ave-imperial-9998/">Starbucks<small>802 N Imperial Ave · 9.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/131-west-main-st-calipatria-inst/">Circle K<small>131 WEST MAIN ST · 10.2 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

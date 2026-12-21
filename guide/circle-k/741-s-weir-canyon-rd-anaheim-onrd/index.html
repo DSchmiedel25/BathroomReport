@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-anaheim-sweircanyonrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.862299" data-lng="-117.738399" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.862299,-117.738399">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-anaheim-sweircanyonrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/8295-e-santa-ana-canyon-rd-anaheim-0411/">Starbucks<small>8295 E Santa Ana Canyon Rd · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/945-n-weir-canyon-blvd-anaheim-blvd/">Circle K<small>945 N WEIR CANYON BLVD · 0.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/21440-yorba-linda-blvd-yorba-linda-blvd/">Circle K<small>21440 YORBA LINDA BLVD · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/20605-yorba-linda-blvd-yorba-linda-7570/">Starbucks<small>20605 Yorba Linda Blvd · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5741-e-santa-ana-canyon-road-anaheim-hills-4591/">Starbucks<small>5741 E. Santa Ana Canyon Road · 2.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5655-e-la-palma-anaheim-hills-5109/">Starbucks<small>5655 E. La Palma · 3.0 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

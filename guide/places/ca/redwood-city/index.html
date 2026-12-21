@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ca/">California</a> · Public restrooms</p>
 <h1>Public Restrooms in Redwood City, CA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>8</b> for customers</li><li><b>8</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 8 from the chain's store listings, last checked Sep 21, 2026; 1 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 from the chain's store listings, last checked Sep 21, 2026; 1 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ca-redwood-city">Find the closest one open now →</a>
 
 
-<h2 class="cityhdr">Every place in Redwood City</h2>
+<h2 class="cityhdr" id="every">Every place in Redwood City</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/602-el-camino-real-redwood-city-real/">Circle K<small>602 EL CAMINO REAL · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/593-woodside-rd-redwood-city-8133/">Dunkin'<small>593 Woodside Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1045-el-camino-real-redwood-city-5796/">Starbucks<small>1045 El Camino Real · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1900-el-camino-real-redwood-city-4921/">Starbucks<small>1900 El Camino Real · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/264-redwood-shores-pkwy-redwood-shores-marketplace-redwood-city-1770/">Starbucks<small>264 Redwood Shores Pkwy, Redwood Shores Marketplace · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/400-walnut-road-redwood-city-2066/">Starbucks<small>400 Walnut Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/490-el-camino-real-120-redwood-city-1786/">Starbucks<small>490 El Camino Real, 120 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/820-woodside-rd-redwood-city-1258/">Starbucks<small>820 Woodside Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/995-marsh-rd-marsh-manor-redwood-city-9227/">Starbucks<small>995 Marsh Rd, Marsh Manor · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ca/san-carlos/">San Carlos, CA<small>6 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/menlo-park/">Menlo Park, CA<small>4 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/belmont/">Belmont, CA<small>2 places · 4 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/palo-alto/">Palo Alto, CA<small>5 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/foster-city/">Foster City, CA<small>2 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/san-mateo/">San Mateo, CA<small>6 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/mountain-view/">Mountain View, CA<small>7 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ca/los-altos/">Los Altos, CA<small>2 places · 10 mi</small></a></li></ul>

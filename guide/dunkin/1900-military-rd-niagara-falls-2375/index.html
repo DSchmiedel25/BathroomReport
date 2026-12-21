@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Thu 10:00 AM – 7:00 PM; Fri–Sat 9:00 AM – 8:00 PM; Sun 9:30 AM – 6:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-342375&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="43.097757" data-lng="-78.979183" href="https://www.google.com/maps/dir/?api=1&amp;destination=43.097757,-78.979183">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-342375&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/1540-military-rd-niagara-falls-7026/">Dunkin'<small>1540 Military Rd · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/6690-niagara-falls-blvd-100-niagara-falls-7142/">Starbucks<small>6690 Niagara Falls Blvd, 100 · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6601-niagara-falls-blvd-niagara-falls-1780/">Dunkin'<small>6601 Niagara Falls Blvd · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/7001-packard-road-niagara-falls-1872/">Speedway<small>7001 Packard Road · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/6021-porter-rd-niagara-falls-p-63/">TravelCenters of America<small>6021 Porter Rd · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/621-niagara-st-niagara-falls-8072/">Dunkin'<small>621 Niagara St · 3.9 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

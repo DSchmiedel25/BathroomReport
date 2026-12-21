@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-broadway-nmainst&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="35.461943" data-lng="-79.056803" href="https://www.google.com/maps/dir/?api=1&amp;destination=35.461943,-79.056803">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-broadway-nmainst&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/12457-hwy-421-s-broadway-421s/">Circle K<small>12457 HWY 421 S · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/1413-broadway-rd-sanford-ayrd/">Circle K<small>1413 BROADWAY RD · 3.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3108-s-horner-blvd-sanford-4291/">Dunkin'<small>3108 S Horner Blvd · 4.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4690-hwy-87-s-sanford-y87s/">Circle K<small>4690 HWY 87 S · 4.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2905-horner-boulevard-sanford-5357/">Starbucks<small>2905 Horner Boulevard · 4.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/2621-s-horner-blvd-sanford-1783/">Waffle House<small>2621 S Horner Blvd · 4.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

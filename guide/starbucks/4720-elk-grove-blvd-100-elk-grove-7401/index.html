@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 4:30 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-7401&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.40774" data-lng="-121.44968" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.40774,-121.44968">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-7401&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/5060-laguna-blvd-suite-125-elk-grove-4758/">Starbucks<small>5060 Laguna Blvd, Suite 125 · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/7580-elk-grove-blvd-elk-grove-8059/">Starbucks<small>7580 Elk Grove Blvd · 1.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10064-bruceville-road-100-elk-grove-9704/">Starbucks<small>10064 Bruceville Road, 100 · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2300-longport-court-suite-100-elk-grove-7090/">Starbucks<small>2300 Longport Court, Suite 100 · 2.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/8450-elk-grove-blvd-ste-100-elk-grove-5546/">Starbucks<small>8450 Elk Grove Blvd, Ste 100 · 3.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/9190-e-stockton-blvd-elk-grove-vd-2/">Circle K<small>9190 E STOCKTON BLVD · 3.4 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

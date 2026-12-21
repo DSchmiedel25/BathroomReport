@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/or/">Oregon</a> · Public restrooms</p>
 <h1>Public Restrooms in Hillsboro, OR</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>11</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>8</b> for customers</li><li><b>9</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 8 from the chain's store listings, last checked Sep 21, 2026; 3 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>11</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 from the chain's store listings, last checked Sep 21, 2026; 3 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=or-hillsboro">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/jacksons/7400-east-main-street-hillsboro-8780/">Jacksons<small>7400 East Main Street</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/jacksons/7400-east-main-street-hillsboro-8780/">Jacksons<small>7400 East Main Street</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Hillsboro</h2>
+<h2 class="cityhdr" id="every">Every place in Hillsboro</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/jacksons/6950-northeast-cornell-road-hillsboro-2587/">Jacksons<small>6950 Northeast Cornell Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/jacksons/7400-east-main-street-hillsboro-8780/">Jacksons<small>7400 East Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/plaid-pantry/984-southwest-baseline-street-hillsboro-8496/">Plaid Pantry<small>984 Southwest Baseline Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1221-ne-48th-ave-hillsboro-7575/">Starbucks<small>1221 NE 48th Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2002-ne-stucki-ave-hillsboro-3717/">Starbucks<small>2002 NE Stucki Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/215-se-10th-ave-hillsboro-7048/">Starbucks<small>215 SE 10th Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2521-se-tualatin-valley-highway-hillsboro-6813/">Starbucks<small>2521 SE Tualatin Valley Highway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2995-se-75th-ave-hillsboro-6910/">Starbucks<small>2995 SE 75th Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5222-ne-brookwood-pkwy-hillsboro-5955/">Starbucks<small>5222 NE Brookwood Pkwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/7399-ne-butler-st-crossroads-at-orenco-hillsboro-6569/">Starbucks<small>7399 NE Butler St, Crossroads at Orenco · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/7415-ne-imbrie-dr-hillsboro-0055/">Starbucks<small>7415 NE Imbrie Dr · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/or/beaverton/">Beaverton, OR<small>13 places · 5 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/tigard/">Tigard, OR<small>11 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/sherwood/">Sherwood, OR<small>2 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/lake-oswego/">Lake Oswego, OR<small>8 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/tualatin/">Tualatin, OR<small>3 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/portland/">Portland, OR<small>83 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/newberg/">Newberg, OR<small>4 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/or/oak-grove/">Oak Grove, OR<small>2 places · 16 mi</small></a></li></ul>

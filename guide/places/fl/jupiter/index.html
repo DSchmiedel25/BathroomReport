@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/fl/">Florida</a> · Public restrooms</p>
 <h1>Public Restrooms in Jupiter, FL</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>8</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>6</b> for customers</li><li><b>8</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>8</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>6</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 6 from the chain's store listings, last checked Sep 21, 2026; 2 others (Circle K), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=fl-jupiter">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/126-w-indiantown-rd-jupiter-wnrd/">Circle K<small>126 W INDIANTOWN RD</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/126-w-indiantown-rd-jupiter-wnrd/">Circle K<small>126 W INDIANTOWN RD</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Jupiter</h2>
+<h2 class="cityhdr" id="every">Every place in Jupiter</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/126-w-indiantown-rd-jupiter-wnrd/">Circle K<small>126 W INDIANTOWN RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/600-center-st-jupiter-erst/">Circle K<small>600 CENTER ST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/131-alt-aia-jupiter-2539/">Dunkin'<small>131 Alt Aia · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/6274-w-indiantown-rd-jupiter-1046/">Dunkin'<small>6274 W Indiantown Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2525-military-trail-ste-101-jupiter-7454/">Starbucks<small>2525 Military Trail, Ste 101 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2770-w-indiantown-rd-jupiter-8608/">Starbucks<small>2770 W Indiantown Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/287-e-indiantown-road-b-10-jupiter-8847/">Starbucks<small>287 E Indiantown Road, B-10 · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5500-military-trl-abacoa-plaza-jupiter-8925/">Starbucks<small>5500 Military Trl, Abacoa Plaza · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/fl/tequesta/">Tequesta, FL<small>2 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/palm-beach-gardens/">Palm Beach Gardens, FL<small>12 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/lake-park/">Lake Park, FL<small>2 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/riviera-beach/">Riviera Beach, FL<small>3 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/hobe-sound/">Hobe Sound, FL<small>3 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/west-palm-beach/">West Palm Beach, FL<small>40 places · 15 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/royal-palm-beach/">Royal Palm Beach, FL<small>6 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/fl/stuart/">Stuart, FL<small>17 places · 18 mi</small></a></li></ul>

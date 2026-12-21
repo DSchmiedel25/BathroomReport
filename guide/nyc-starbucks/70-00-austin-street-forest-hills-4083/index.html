@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li class="unknown"><b>Hours</b> Hours unknown</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=node__2768914083&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=nyc-starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="40.7209581" data-lng="-73.8472844" href="https://www.google.com/maps/dir/?api=1&amp;destination=40.7209581,-73.8472844">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=node__2768914083&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=nyc-starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/nyc-gregorys/107-28-71st-ave-forest-hills-t1nk/">Gregorys Coffee<small>107-28 71st Ave · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/nyc-starbucks/108-01-queens-boulevard-forest-hills-2274/">Starbucks<small>108-01 Queens Boulevard · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/10721-71st-ave-forest-hills-0050/">Dunkin'<small>10721 71st Ave · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/71-67-yellowstone-blvd-forest-hills-1708/">Dunkin'<small>71-67 Yellowstone Blvd · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/7302-austin-st-forest-hills-3779/">Dunkin'<small>7302 Austin St · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/nyc-starbucks/10102-queens-boulevard-forest-hills-1133/">Starbucks<small>10102 Queens Boulevard · 0.5 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

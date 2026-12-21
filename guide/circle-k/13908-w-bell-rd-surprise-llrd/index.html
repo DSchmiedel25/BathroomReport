@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-surprise-wbellrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="33.638776" data-lng="-112.359615" href="https://www.google.com/maps/dir/?api=1&amp;destination=33.638776,-112.359615">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-surprise-wbellrd&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/14369-w-bell-rd-surprise-1100/">Starbucks<small>14369 W Bell Rd · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/14007-w-grand-ave-surprise-0497/">QuikTrip<small>14007 W Grand Ave · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/14031-w-grand-avenue-surprise-3226/">Dunkin'<small>14031 W Grand Avenue · 0.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/18885-reems-road-105-surprise-7296/">Starbucks<small>18885 Reems Road, #105 · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/14559-w-grand-ave-surprise-dave/">Circle K<small>14559 W GRAND AVE · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/14290-n-litchfield-rd-surprise-9832/">Starbucks<small>14290 N Litchfield Rd · 1.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

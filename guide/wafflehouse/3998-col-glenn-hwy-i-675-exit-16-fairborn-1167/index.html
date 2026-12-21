@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1167&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="39.77512" data-lng="-84.07915" href="https://www.google.com/maps/dir/?api=1&amp;destination=39.77512,-84.07915">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1167&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/3979-colonel-glenn-hwy-beavercreek-1916/">Casey's<small>3979 Colonel Glenn Hwy · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/4215-colonel-glenn-hwy-beavercreek-855/">Sheetz<small>4215 Colonel Glenn Hwy · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3800-colonel-glenn-highway-fairborn-8593/">Starbucks<small>3800 Colonel Glenn Highway · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/2570-colonel-glenn-hwy-fairborn-5921/">Speedway<small>2570 Colonel Glenn Hwy · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/2730-north-fairfield-road-beavercreek-5649/">Dunkin'<small>2730 North Fairfield Road · 1.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/5500-airway-road-dayton-2670/">Speedway<small>5500 Airway Road · 1.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

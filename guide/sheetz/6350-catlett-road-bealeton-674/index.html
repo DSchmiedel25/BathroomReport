@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=sheetz-674&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=sheetz">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.583346" data-lng="-77.768846" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.583346,-77.768846">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=sheetz-674&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=sheetz">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/11830-hall-st-bealeton-9560/">Starbucks<small>11830 Hall St · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/10101-james-madison-highway-bealeton-2712/">Sheetz<small>10101 James Madison Highway · 3.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/10088-james-madison-hwy-bealeton-405/">Royal Farms<small>10088 James Madison Hwy · 3.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/700-james-madison-hwy-warrenton-9941/">Dunkin'<small>700 James Madison Hwy · 7.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/510-frost-avenue-warrenton-5973/">Wawa<small>510 Frost Avenue · 9.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/600-blackwell-road-warrenton-243/">Sheetz<small>600 Blackwell Road · 10.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

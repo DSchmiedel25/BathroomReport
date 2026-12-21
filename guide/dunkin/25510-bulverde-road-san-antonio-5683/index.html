@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 6:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-365683&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="29.6809133" data-lng="-98.4399533" href="https://www.google.com/maps/dir/?api=1&amp;destination=29.6809133,-98.4399533">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-365683&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/quiktrip/26631-us-hwy-281-n-san-antonio-0289/">QuikTrip<small>26631 U.S. Hwy 281 N · 1.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/22606-us-281-north-san-antonio-6630/">Starbucks<small>22606 US 281 North · 2.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/20138-stone-oak-pkwy-san-antonio-7394/">Starbucks<small>20138 Stone Oak Pkwy · 3.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1723-n-loop-1604-e-102-san-antonio-0069/">Starbucks<small>1723 N Loop 1604 E, 102 · 5.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/18235-bulverde-rd-san-antonio-3432/">Dunkin'<small>18235 Bulverde Rd · 5.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/18738-tuscany-stone-san-antonio-6872/">Starbucks<small>18738 Tuscany Stone · 5.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

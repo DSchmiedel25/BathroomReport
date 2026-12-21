@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/pa/">Pennsylvania</a> · Public restrooms</p>
 <h1>Public Restrooms in Morgantown, PA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>3</b> places with a restroom</li><li><b>2</b> open 24 hours</li><li><b>1</b> for customers</li><li><b>3</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 2 others (Sheetz, Wawa), check date not recorded; 1 from the chain's store listings, last checked Aug 9, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>3</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>2</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>1</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>3</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 2 others (Sheetz, Wawa), check date not recorded; 1 from the chain's store listings, last checked Aug 9, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=pa-morgantown">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/3830-main-street-morgantown-9543/">Sheetz<small>3830 Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2837-main-street-morgantown-7491/">Wawa<small>2837 Main Street</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/3830-main-street-morgantown-9543/">Sheetz<small>3830 Main Street</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2837-main-street-morgantown-7491/">Wawa<small>2837 Main Street</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Morgantown</h2>
+<h2 class="cityhdr" id="every">Every place in Morgantown</h2>
 <p class="addr" style="font-size:.9rem">3 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/2822-main-street-morgantown-3482/">Dunkin'<small>2822 Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/3830-main-street-morgantown-9543/">Sheetz<small>3830 Main Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/2837-main-street-morgantown-7491/">Wawa<small>2837 Main Street · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/pa/elverson/">Elverson, PA<small>3 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/douglassville/">Douglassville, PA<small>5 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/parkesburg/">Parkesburg, PA<small>4 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/coatesville/">Coatesville, PA<small>2 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/chester-springs/">Chester Springs, PA<small>3 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/reading/">Reading, PA<small>19 places · 12 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/thorndale/">Thorndale, PA<small>2 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/pa/gap/">Gap, PA<small>4 places · 13 mi</small></a></li></ul>

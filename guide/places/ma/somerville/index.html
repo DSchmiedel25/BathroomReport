@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/ma/">Massachusetts</a> · Public restrooms</p>
 <h1>Public Restrooms in Somerville, MA</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>16</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>14</b> for customers</li><li><b>14</b> with hours on file; 2 unknown</li></ul><p class="facts-note">Where this comes from: 12 from the chain's store listings, last checked Sep 21, 2026; 4 others (Caffè Nero, Cumberland Farms, Speedway and more), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>16</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>14</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>14</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 12 from the chain's store listings, last checked Sep 21, 2026; 4 others (Caffè Nero, Cumberland Farms, Speedway and more), check date not recorded. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=ma-somerville">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/504-broadway-somerville-2531/">Dunkin'<small>504 Broadway</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/504-broadway-somerville-2531/">Dunkin'<small>504 Broadway</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Somerville</h2>
+<h2 class="cityhdr" id="every">Every place in Somerville</h2>
 <p class="addr" style="font-size:.9rem">6 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/bos-nero/375-assembly-row-somerville-0869/">Caffè Nero<small>375 Assembly Row · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/cumberland-farms/701-somerville-ave-somerville-eave/">Cumberland Farms<small>701 Somerville Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/14-mcgrath-hwy-somerville-8377/">Dunkin'<small>14 McGrath Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/154-highland-ave-somerville-8737/">Dunkin'<small>154 Highland Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/220-broadway-somerville-4654/">Dunkin'<small>220 Broadway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/282-somerville-ave-somerville-0572/">Dunkin'<small>282 Somerville Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/379-alewife-brook-pky-somerville-2804/">Dunkin'<small>379 Alewife Brook Pky · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/504-broadway-somerville-2531/">Dunkin'<small>504 Broadway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/519-somerville-ave-somerville-2673/">Dunkin'<small>519 Somerville Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/709-mcgrath-hwy-somerville-4194/">Dunkin'<small>709 McGrath Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/76-middlesex-avenue-somerville-8303/">Dunkin'<small>76 Middlesex Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/850-broadway-somerville-8017/">Dunkin'<small>850 Broadway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/709-mcgrath-highway-somerville-2271/">Speedway<small>709 McGrath Highway · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/700-grand-union-blvd-assembly-row-shops-somerville-6517/">Starbucks<small>700 Grand Union Blvd, Assembly Row Shops · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/711-723-somerville-ave-somerville-3954/">Starbucks<small>711-723 Somerville Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/bos-tatte/305-assembly-row-somerville-yrow/">Tatte Bakery<small>305 Assembly Row · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/ma/cambridge/">Cambridge, MA<small>27 places · 1 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/medford/">Medford, MA<small>12 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/charlestown/">Charlestown, MA<small>5 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/everett/">Everett, MA<small>8 places · 2 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/chelsea/">Chelsea, MA<small>10 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/allston/">Allston, MA<small>8 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/boston/">Boston, MA<small>117 places · 3 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/ma/malden/">Malden, MA<small>10 places · 3 mi</small></a></li></ul>

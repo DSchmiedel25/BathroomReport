@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/id/">Idaho</a> · Public restrooms</p>
 <h1>Public Restrooms in Nampa, ID</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>15</b> places with a restroom</li><li><b>4</b> open 24 hours</li><li><b>4</b> for customers</li><li><b>8</b> with hours on file; 7 unknown</li></ul><p class="facts-note">Where this comes from: 9 others (Stinker, Maverik), last checked Dec 16, 2026; 5 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>15</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>4</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>8</b> with hours on file; 7 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 9 others (Stinker, Maverik), last checked Dec 16, 2026; 5 from the chain's store listings, last checked Sep 21, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=id-nampa">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/maverik/2211-n-franklin-blvd-nampa-0088/">Maverik<small>2211 N Franklin Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2516-west-karcher-road-nampa-0348/">Maverik<small>2516 West Karcher Road</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/555-northside-blvd-nampa-7783/">Maverik<small>555 Northside Blvd.</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/723-12th-ave-rd-nampa-0098/">Maverik<small>723 12th Ave Rd</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/maverik/2211-n-franklin-blvd-nampa-0088/">Maverik<small>2211 N Franklin Blvd</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2516-west-karcher-road-nampa-0348/">Maverik<small>2516 West Karcher Road</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/555-northside-blvd-nampa-7783/">Maverik<small>555 Northside Blvd.</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/723-12th-ave-rd-nampa-0098/">Maverik<small>723 12th Ave Rd</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Nampa</h2>
+<h2 class="cityhdr" id="every">Every place in Nampa</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/jacksons/100-caldwell-boulevard-nampa-0780/">Jacksons<small>100 Caldwell Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2211-n-franklin-blvd-nampa-0088/">Maverik<small>2211 N Franklin Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/2516-west-karcher-road-nampa-0348/">Maverik<small>2516 West Karcher Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/555-northside-blvd-nampa-7783/">Maverik<small>555 Northside Blvd. · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/723-12th-ave-rd-nampa-0098/">Maverik<small>723 12th Ave Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1324-12th-ave-rd-nampa-6628/">Starbucks<small>1324 12th Ave Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1401-n-happy-valley-rd-nampa-6597/">Starbucks<small>1401 N Happy Valley Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1451-caldwell-blvd-nampa-6862/">Starbucks<small>1451 Caldwell Blvd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/5-6th-st-n-nampa-9576/">Starbucks<small>5 6th St N · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/1902-north-franklin-boulevard-nampa-b841/">Stinker<small>1902 North Franklin Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/224-holly-street-nampa-ed77/">Stinker<small>224 Holly Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/2316-12th-avenue-road-nampa-9dd3/">Stinker<small>2316 12th Avenue Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/3319-garrity-boulevard-nampa-97eb/">Stinker<small>3319 Garrity Boulevard · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/524-12th-avenue-road-nampa-8d1b/">Stinker<small>524 12th Avenue Road · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/stinker/803-12th-avenue-road-nampa-7af6/">Stinker<small>803 12th Avenue Road · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/id/star/">Star, ID<small>2 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/caldwell/">Caldwell, ID<small>14 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/meridian/">Meridian, ID<small>27 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/middleton/">Middleton, ID<small>2 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/kuna/">Kuna, ID<small>3 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/eagle/">Eagle, ID<small>5 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/garden-city/">Garden City, ID<small>8 places · 15 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/id/boise/">Boise, ID<small>68 places · 16 mi</small></a></li></ul>

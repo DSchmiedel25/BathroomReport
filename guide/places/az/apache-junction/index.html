@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/az/">Arizona</a> · Public restrooms</p>
 <h1>Public Restrooms in Apache Junction, AZ</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>9</b> places with a restroom</li><li><b>8</b> open 24 hours</li><li><b>2</b> for customers</li><li><b>9</b> with hours on file</li></ul><p class="facts-note">Where this comes from: 8 others (Circle K, QuikTrip, Waffle House), last checked Dec 16, 2026; 1 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>9</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>8</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>9</b> with hours on file<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 8 others (Circle K, QuikTrip, Waffle House), last checked Dec 16, 2026; 1 from the chain's store listings, last checked Sep 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=az-apache-junction">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1550-w-apache-trail-apache-junction-rail/">Circle K<small>1550 W APACHE TRAIL</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2341-s-ironwood-dr-apache-junction-oddr/">Circle K<small>2341 S IRONWOOD DR</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2360-w-broadway-ave-apache-junction-yave/">Circle K<small>2360 W BROADWAY AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2933-s-tomahawk-rd-apache-junction-wkrd/">Circle K<small>2933 S TOMAHAWK RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3135-w-superstition-apache-junction-tion/">Circle K<small>3135 W SUPERSTITION</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/85-w-superstition-blvd-apache-junction-blvd/">Circle K<small>85 W SUPERSTITION BLVD</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1550-w-apache-trail-apache-junction-rail/">Circle K<small>1550 W APACHE TRAIL</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2341-s-ironwood-dr-apache-junction-oddr/">Circle K<small>2341 S IRONWOOD DR</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2360-w-broadway-ave-apache-junction-yave/">Circle K<small>2360 W BROADWAY AVE</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2933-s-tomahawk-rd-apache-junction-wkrd/">Circle K<small>2933 S TOMAHAWK RD</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3135-w-superstition-apache-junction-tion/">Circle K<small>3135 W SUPERSTITION</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/85-w-superstition-blvd-apache-junction-blvd/">Circle K<small>85 W SUPERSTITION BLVD</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Apache Junction</h2>
+<h2 class="cityhdr" id="every">Every place in Apache Junction</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/1550-w-apache-trail-apache-junction-rail/">Circle K<small>1550 W APACHE TRAIL · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2341-s-ironwood-dr-apache-junction-oddr/">Circle K<small>2341 S IRONWOOD DR · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2360-w-broadway-ave-apache-junction-yave/">Circle K<small>2360 W BROADWAY AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/2933-s-tomahawk-rd-apache-junction-wkrd/">Circle K<small>2933 S TOMAHAWK RD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/3135-w-superstition-apache-junction-tion/">Circle K<small>3135 W SUPERSTITION · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/85-w-superstition-blvd-apache-junction-blvd/">Circle K<small>85 W SUPERSTITION BLVD · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/21-e-old-west-hwy-apache-junction-0386/">QuikTrip<small>21 E Old West Hwy · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2580-w-apache-trail-apache-junction-7815/">Starbucks<small>2580 W. Apache Trail · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/wafflehouse/101-e-29th-ave-apache-junction-1588/">Waffle House<small>101 E 29th Ave · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/az/gold-canyon/">Gold Canyon, AZ<small>2 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/mesa/">Mesa, AZ<small>103 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/queen-creek/">Queen Creek, AZ<small>14 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/gilbert/">Gilbert, AZ<small>38 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/san-tan-valley/">San Tan Valley, AZ<small>6 places · 14 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/fountain-hills/">Fountain Hills, AZ<small>3 places · 15 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/chandler/">Chandler, AZ<small>57 places · 19 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/az/tempe/">Tempe, AZ<small>52 places · 22 mi</small></a></li></ul>

@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 15, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=allsupsyesway-4476&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=allsupsyesway">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="32.432428" data-lng="-99.751053" href="https://www.google.com/maps/dir/?api=1&amp;destination=32.432428,-99.751053">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=allsupsyesway-4476&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=allsupsyesway">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/dunkin/2901-s-14th-st-abilene-6611/">Dunkin'<small>2901 S 14th St · 0.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1390-barrow-st-abilene-4396/">Starbucks<small>1390 Barrow St · 0.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2310-barrow-st-abilene-4474/">Allsup's / Yesway<small>2310 Barrow St. · 1.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2401-s-1st-st-abilene-4472/">Allsup's / Yesway<small>2401 S 1st St · 1.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/802-grape-street-abilene-4480/">Allsup's / Yesway<small>802 Grape Street · 1.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/allsupsyesway/2550-s-clack-st-abilene-4470/">Allsup's / Yesway<small>2550 S Clack St · 2.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

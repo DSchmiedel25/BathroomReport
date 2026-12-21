@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Fri 5:00 AM – 10:30 PM; Sat–Sun 5:30 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-1027177&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="36.77208" data-lng="-119.7909" href="https://www.google.com/maps/dir/?api=1&amp;destination=36.77208,-119.7909">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-1027177&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/2035-e-shields-manchester-center-fresno-6682/">Starbucks<small>2035 E. Shields, Manchester Center · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/247-e-olive-ave-fresno-eave/">Circle K<small>247 E OLIVE AVE · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3152-n-millbrook-ave-101-fresno-3702/">Starbucks<small>3152 N Millbrook Ave, 101 · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/getgo/4591-north-blackstone-avenue-fresno-3915/">GetGo<small>4591 North Blackstone Avenue · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/3177-north-cedar-avenue-fresno-4507/">Speedway<small>3177 North Cedar Avenue · 2.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1100-u-st-fresno-4369/">Starbucks<small>1100 U St · 2.1 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

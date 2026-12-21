@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 4:30 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Aug 9, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=dunkin-346525&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="43.1182889" data-lng="-70.7240739" href="https://www.google.com/maps/dir/?api=1&amp;destination=43.1182889,-70.7240739">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=dunkin-346525&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=dunkin">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/306-us-route-1-kittery-2211/">Starbucks<small>306 US Route 1 · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/103-us-rt-1-byp-kittery-1byp/">Circle K<small>103 US RT 1 BYP · 1.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/162-harold-l-dow-hwy-eliot-whwy/">Circle K<small>162 HAROLD L DOW HWY · 2.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/151-harold-l-dow-hwy-eliot-9743/">Dunkin'<small>151 Harold L Dow Hwy · 2.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/cumberland-farms/28-levesque-drive-eliot-me-03903-4007/">Cumberland Farms<small>28 Levesque Drive, Eliot, ME, 03903 · 2.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/454-us-rt-1-york-srt1/">Circle K<small>454 US RT 1 · 3.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

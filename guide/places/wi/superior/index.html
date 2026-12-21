@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/wi/">Wisconsin</a> · Public restrooms</p>
 <h1>Public Restrooms in Superior, WI</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>12</b> places with a restroom</li><li><b>7</b> open 24 hours</li><li><b>2</b> for customers</li><li><b>11</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 9 others (Kwik Trip, Circle K, Speedway), last checked Jul 25, 2026; 2 from the chain's store listings, last checked Aug 9, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>12</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>7</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>11</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 9 others (Kwik Trip, Circle K, Speedway), last checked Jul 25, 2026; 2 from the chain's store listings, last checked Aug 9, 2026; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=wi-superior">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4827-e-2nd-st-superior-ndst/">Circle K<small>4827 E 2ND ST</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2111-tower-ave-superior-6017/">Holiday<small>2111 TOWER AVE</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/1419-banks-ave-superior-515/">Kwik Trip<small>1419 Banks Ave</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2128-e-2nd-st-superior-231/">Kwik Trip<small>2128 E 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/3027-e-2nd-st-superior-259/">Kwik Trip<small>3027 E 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/6007-tower-ave-superior-624/">Kwik Trip<small>6007 Tower Ave</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4827-e-2nd-st-superior-ndst/">Circle K<small>4827 E 2ND ST</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2111-tower-ave-superior-6017/">Holiday<small>2111 TOWER AVE</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/1419-banks-ave-superior-515/">Kwik Trip<small>1419 Banks Ave</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2128-e-2nd-st-superior-231/">Kwik Trip<small>2128 E 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/3027-e-2nd-st-superior-259/">Kwik Trip<small>3027 E 2nd St</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/6007-tower-ave-superior-624/">Kwik Trip<small>6007 Tower Ave</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Superior</h2>
+<h2 class="cityhdr" id="every">Every place in Superior</h2>
 <p class="addr" style="font-size:.9rem">5 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4827-e-2nd-st-superior-ndst/">Circle K<small>4827 E 2ND ST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/110-east-2nd-street-superior-4440/">Dunkin'<small>110 East 2nd Street · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/3110-tower-ave-superior-4236/">Dunkin'<small>3110 Tower Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/2111-tower-ave-superior-6017/">Holiday<small>2111 TOWER AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/1419-banks-ave-superior-515/">Kwik Trip<small>1419 Banks Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2128-e-2nd-st-superior-231/">Kwik Trip<small>2128 E 2nd St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/2807-tower-ave-superior-1270/">Kwik Trip<small>2807 Tower Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/3027-e-2nd-st-superior-259/">Kwik Trip<small>3027 E 2nd St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/6007-tower-ave-superior-624/">Kwik Trip<small>6007 Tower Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/623-hammond-ave-superior-1316/">Kwik Trip<small>623 Hammond Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/918-belknap-st-superior-519/">Kwik Trip<small>918 Belknap St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/1405-broadway-street-superior-5195/">Speedway<small>1405 Broadway Street · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/mn/duluth/">Duluth, MN<small>21 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/proctor/">Proctor, MN<small>2 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/hermantown/">Hermantown, MN<small>7 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/scanlon/">Scanlon, MN<small>2 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/cloquet/">Cloquet, MN<small>3 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/two-harbors/">Two Harbors, MN<small>3 places · 29 mi</small></a></li></ul>

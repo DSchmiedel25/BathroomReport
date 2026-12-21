@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=way-613511025&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wawa">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.870194" data-lng="-76.85095" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.870194,-76.85095">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=way-613511025&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wawa">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/9100-alaking-court-unit-100-capitol-heights-8890/">Starbucks<small>9100 Alaking Court, Unit 100 · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/1700-ritchie-marlboro-road-upper-marlboro-265/">Royal Farms<small>1700 Ritchie Marlboro Road · 0.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/8909-central-ave-capitol-heights-8833/">Dunkin'<small>8909 Central Ave · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10586-campus-way-s-largo-6252/">Starbucks<small>10586 Campus Way S · 2.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/3450-donnell-dr-49-forestville-9802/">Starbucks<small>3450 Donnell Dr, 49 · 2.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/royalfarms/3700-donnell-dr-district-heights-497/">Royal Farms<small>3700 Donnell Dr · 2.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

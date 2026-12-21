@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Every day: 5:00 AM – 10:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=caseys-way-383467111&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=caseys">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.993732" data-lng="-94.272572" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.993732,-94.272572">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=caseys-way-383467111&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=caseys">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/3101-sw-7-hwy-blue-springs-2402/">Starbucks<small>3101 SW 7 Hwy. · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/quiktrip/705-sw-westbound-us-40-hwy-blue-springs-0701/">QuikTrip<small>705 SW Westbound Us 40 Hwy · 1.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/111-se-aa-highway-blue-springs-280/">Casey's<small>111 Se Aa Highway · 1.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/501-northeast-napoleon-drive-blue-springs-3060/">Speedway<small>501 Northeast Napoleon Drive · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/704-n-highway-7-blue-springs-4603/">Starbucks<small>704 N Highway 7 · 2.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1202-mo-hwy-7-blue-springs-5014/">Casey's<small>1202 MO Hwy 7 · 2.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

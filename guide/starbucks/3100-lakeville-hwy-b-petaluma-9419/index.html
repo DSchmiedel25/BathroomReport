@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 4:00 AM – 9:30 PM; Sun 4:30 AM – 9:30 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-9419&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="38.2337" data-lng="-122.59946" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.2337,-122.59946">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-9419&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/speedway/2601-lakeville-hwy-petaluma-7626/">Speedway<small>2601 Lakeville Hwy · 0.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/205-n-mcdowell-petaluma-6876/">Starbucks<small>205 N. McDowell · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/440-east-washington-petaluma-3998/">Starbucks<small>440 East Washington · 2.0 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/435-n-mcdowell-blvd-petaluma-6626/">Dunkin'<small>435 N McDowell Blvd · 2.5 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/701-sonoma-mountain-pkwy-parkway-plaza-c12-petaluma-7577/">Starbucks<small>701 Sonoma Mountain Pkwy, Parkway Plaza, C12 · 3.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4998-petaluma-blvd-n-petaluma-lvdn/">Circle K<small>4998 PETALUMA BLVD N · 4.6 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

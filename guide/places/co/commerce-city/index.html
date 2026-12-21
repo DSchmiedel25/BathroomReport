@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -51,11 +71,11 @@
 <main class="wrap">
 <p class="eyebrow"><a href="https://bathroomreport.app/guide/places/co/">Colorado</a> · Public restrooms</p>
 <h1>Public Restrooms in Commerce City, CO</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><b>8</b> places with a restroom</li><li><b>1</b> open 24 hours</li><li><b>4</b> for customers</li><li><b>7</b> with hours on file; 1 unknown</li></ul><p class="facts-note">Where this comes from: 4 from the chain's store listings, last checked Sep 21, 2026; 3 others (Circle K), check date not recorded; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
+<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>8</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>4</b> for customers<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>7</b> with hours on file; 1 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 from the chain's store listings, last checked Sep 21, 2026; 3 others (Circle K), check date not recorded; 1 from OpenStreetMap, last checked Jul 27, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
 <a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=co-commerce-city">Find the closest one open now →</a>
-<h2 class="cityhdr">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/5601-quebec-st-commerce-city-ecst/">Circle K<small>5601 QUEBEC ST</small></a></li></ul>
+<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/5601-quebec-st-commerce-city-ecst/">Circle K<small>5601 QUEBEC ST</small></a></li></ul>
 
-<h2 class="cityhdr">Every place in Commerce City</h2>
+<h2 class="cityhdr" id="every">Every place in Commerce City</h2>
 <p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
 <ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/4600-e-74th-ave-commerce-city-have/">Circle K<small>4600 E 74TH AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5600-e-64th-ave-commerce-city-have/">Circle K<small>5600 E 64TH AVE · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5601-quebec-st-commerce-city-ecst/">Circle K<small>5601 QUEBEC ST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/14950-east-104th-avenue-commerce-city-5141/">Dunkin'<small>14950 East 104th Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/10339-tower-rd-commerce-city-0558/">Starbucks<small>10339 Tower Rd · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/12311-e-104th-ave-commerce-city-6805/">Starbucks<small>12311 E 104th Ave · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4850-e-60th-avenue-commerce-city-8385/">Starbucks<small>4850 E. 60th Avenue · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/5101-quebec-street-commerce-city-2471/">TravelCenters of America<small>5101 Quebec Street · Not yet rated</small></a></li></ul>
 <h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/co/thornton/">Thornton, CO<small>23 places · 6 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/northglenn/">Northglenn, CO<small>5 places · 7 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/denver/">Denver, CO<small>64 places · 8 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/westminster/">Westminster, CO<small>25 places · 9 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/glendale/">Glendale, CO<small>2 places · 10 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/brighton/">Brighton, CO<small>8 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/edgewater/">Edgewater, CO<small>2 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/co/aurora/">Aurora, CO<small>51 places · 11 mi</small></a></li></ul>

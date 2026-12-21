@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Sat 4:30 AM – 8:00 PM; Sun 5:00 AM – 8:00 PM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details from the chain's store listings, checked Sep 21, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=starbucks-13922&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="20.8377" data-lng="-156.34214" href="https://www.google.com/maps/dir/?api=1&amp;destination=20.8377,-156.34214">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=starbucks-13922&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=starbucks">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/120-hookele-st-310-kahului-2478/">Starbucks<small>120 Ho'okele St., 310 · 7.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/270-dairy-rd-210-kahului-7349/">Starbucks<small>270 Dairy Rd., 210 · 7.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/127-s-puunene-ave-kahului-0739/">Starbucks<small>127 S Puunene Ave · 8.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/247-piikea-avenue-106-kihei-5331/">Starbucks<small>247 Piikea Avenue #106 · 9.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/275-west-kaahuman-avenue-1200-f5-kahului-2714/">Starbucks<small>275 West Kaahuman Avenue #1200 F5 · 9.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/700-waiale-rd-suite-a-wailuku-5523/">Starbucks<small>700 Waiale Rd., Suite A · 10.4 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

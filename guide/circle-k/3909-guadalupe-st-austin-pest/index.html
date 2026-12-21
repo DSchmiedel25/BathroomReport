@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Mon–Fri 5:00 AM – 12:00 AM; Sat 5:00 AM – 1:00 AM; Sun 5:00 AM – 12:00 AM</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=circlek-austin-guadalupest&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="30.304176" data-lng="-97.737149" href="https://www.google.com/maps/dir/?api=1&amp;destination=30.304176,-97.737149">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=circlek-austin-guadalupest&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=circle-k">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/starbucks/3706-guadalupe-street-a-austin-8285/">Starbucks<small>3706 Guadalupe Street, A · 0.1 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/4400-n-lamar-ste-104-austin-6778/">Starbucks<small>4400 N Lamar, Ste 104 · 0.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/504-w-24th-st-suite-b-austin-6692/">Starbucks<small>504 W 24th St, Suite B · 1.2 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/611-w-22nd-st-austin-1272/">Starbucks<small>611 W 22nd St · 1.4 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/2727-exposition-blvd-unit-126-austin-6560/">Starbucks<small>2727 Exposition Blvd., Unit #126 · 1.6 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1201-barbara-jordan-blvd-1200-austin-7462/">Starbucks<small>1201 Barbara Jordan Blvd., 1200 · 1.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

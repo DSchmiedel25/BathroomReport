@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -65,7 +85,7 @@
 
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Dec 16, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 
-<a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1642&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="41.1433" data-lng="-80.72091" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.1433,-80.72091">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=wafflehouse-1642&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=wafflehouse">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/sheetz/2721-salt-springs-road-girard-248/">Sheetz<small>2721 Salt Springs Road · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/2720-salt-springs-road-girard-5547/">Dunkin'<small>2720 Salt Springs Road · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/2786-salt-springs-rd-girard-281/">Pilot Flying J<small>2786 Salt Springs Rd · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/1-petro-place-girard-p-61/">TravelCenters of America<small>1 Petro Place · 0.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/dunkin/1123-n-canfield-niles-rd-austintown-8060/">Dunkin'<small>1123 N Canfield Niles Rd · 2.7 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/sheetz/1101-north-canfield-niles-road-austintown-639/">Sheetz<small>1101 North Canfield Niles Road · 2.7 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">

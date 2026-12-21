@@ -32,6 +32,26 @@
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
 </script><script>
+  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = document.body.dataset.chain || '';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    if(window.clarity) clarity('event','guide_directions');
+  });
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a.cta');
     if(!a) return;
@@ -66,7 +86,7 @@
 <div class="card facts"><p class="eyebrow" style="margin-top:0">What we know</p><ul class="facts-list"><li><b>Hours</b> Open 24 hours</li><li class="unknown"><b>Access</b> Step-free access unverified</li><li class="unknown"><b>Getting in</b> Key requirement unknown</li></ul><p class="facts-note">Store details checked Jul 31, 2026. Unknown means nobody has confirmed it yet, not yes or no.</p></div>
 <div class="card"><p class="eyebrow" style="margin-top:0">Amenities reported here</p>
   <ul class="chips"><li>Diesel</li><li>Truck Parking</li></ul></div>
-<a class="cta" href="https://bathroomreport.app/?loc=maverik-0119&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=maverik">Open in BathroomReport →</a>
+<div class="cta-row"><a class="cta-dir" data-lat="41.686762" data-lng="-93.246762" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.686762,-93.246762">🧭 Directions</a><a class="cta" href="https://bathroomreport.app/?loc=maverik-0119&amp;utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=location_page&amp;utm_content=maverik">Open in BathroomReport →</a></div>
 <p style="color:var(--muted);font-size:.9rem;margin-top:4px">See it on the live map, add a rating, or report the current status.</p>
 <h2 class="cityhdr">Other bathrooms nearby</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/1203-n-walnut-st-colfax-2272/">Casey's<small>1203 N Walnut St · next door · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/309-center-ave-s-mitchellville-5650/">Casey's<small>309 Center Ave S · 5.9 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1002-w-2nd-st-prairie-city-624/">Casey's<small>1002 W 2nd St · 6.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/800-8th-st-nw-mitchellville-172/">Kwik Trip<small>800 8TH ST NW · 6.3 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/starbucks/1220-w-18th-street-newton-4065/">Starbucks<small>1220 W. 18th Street · 8.8 mi · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1200-w-18th-st-s-newton-8835/">Casey's<small>1200 W 18th St S · 8.8 mi · Not yet rated</small></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">
