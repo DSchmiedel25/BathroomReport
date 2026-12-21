@@ -56,12 +56,12 @@ function request(url, { method = "GET", headers = {}, body = null } = {}) {
 const b64url = (buf) =>
   Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-async function googleAccessToken(keyJson) {
+async function googleAccessToken(keyJson, scope = "https://www.googleapis.com/auth/analytics.readonly") {
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
     iss: keyJson.client_email,
-    scope: "https://www.googleapis.com/auth/analytics.readonly",
+    scope,
     aud: "https://oauth2.googleapis.com/token",
     exp: now + 3600,
     iat: now,
@@ -285,6 +285,34 @@ async function pullGA4(token, propertyId) {
     limit: 25,
   });
   out.guidePages = rows(landing).map((r) => ({ page: r.dims[0], sessions: r.mets[0] }));
+
+  /* 6b. What people did after landing on a guide page: visits, pages seen, and how many visits
+   *     went on into the app (guide_cta_click) or to directions (directions_open). Joined on the
+   *     analytics page with Search Console's search -> page rows. Last 28 days, to match. */
+  const guideFilter = { filter: { fieldName: "landingPage", stringFilter: { matchType: "BEGINS_WITH", value: "/guide/" } } };
+  const gNext = await runReport(token, propertyId, {
+    dateRanges: dateRange(28),
+    dimensions: [{ name: "landingPage" }],
+    metrics: [{ name: "sessions" }, { name: "screenPageViews" }],
+    dimensionFilter: guideFilter,
+    orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+    limit: 500,
+  });
+  const gEv = await runReport(token, propertyId, {
+    dateRanges: dateRange(28),
+    dimensions: [{ name: "landingPage" }, { name: "eventName" }],
+    metrics: [{ name: "sessions" }],
+    dimensionFilter: { andGroup: { expressions: [guideFilter, {
+      filter: { fieldName: "eventName", inListFilter: { values: ["guide_cta_click", "directions_open"] } } }] } },
+    limit: 1000,
+  });
+  const next = {};
+  for (const r of rows(gNext)) next[r.dims[0]] = { sessions: r.mets[0], views: r.mets[1], toApp: 0, directions: 0 };
+  for (const r of rows(gEv)) {
+    const e = next[r.dims[0]] || (next[r.dims[0]] = { sessions: 0, views: 0, toApp: 0, directions: 0 });
+    if (r.dims[1] === "guide_cta_click") e.toApp = r.mets[0]; else e.directions = r.mets[0];
+  }
+  out.guideNext = next;
 
   /* 7. Where people are, by state. This is the one that tells you whether the map is only
    *    useful in the Northeast — coverage is densest where the chains you enriched operate, so
@@ -559,6 +587,36 @@ async function main() {
   } else {
     console.warn("GA4 skipped — GA4_PROPERTY_ID / GA4_SA_KEY not set");
     next.errors.push("ga4: credentials not configured");
+  }
+
+  // ---- Search Console ----------------------------------------
+  /* What people typed into Google, the guide page it showed, and the clicks it got — 28 days.
+   * Needs the same service account added as a user on the Search Console property (Settings ->
+   * Users and permissions, Restricted is enough). A failure keeps last night's rows. */
+  next.searchConsole = prev.searchConsole || null;
+  if (rawKey) {
+    try {
+      const token = await googleAccessToken(JSON.parse(rawKey), "https://www.googleapis.com/auth/webmasters.readonly");
+      const site = process.env.GSC_SITE || "sc-domain:bathroomreport.app";
+      const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+      const res = await request(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ startDate: day(30), endDate: day(2), dimensions: ["query", "page", "device"], rowLimit: 1000 }),
+      });
+      if (res.status !== 200) throw new Error(`${res.status}: ${res.body.slice(0, 300)}`);
+      const rowsSc = (JSON.parse(res.body).rows || []).map((r) => ({
+        query: r.keys[0], page: r.keys[1].replace(/^https?:\/\/[^/]+/, ""), device: r.keys[2],
+        clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10,
+      }));
+      next.searchConsole = { site, from: day(30), to: day(2), rows: rowsSc };
+      console.log(`Search Console: ok — ${rowsSc.length} search/page rows`);
+    } catch (e) {
+      console.error("Search Console failed:", e.message);
+      next.errors.push(/\b403\b|PERMISSION_DENIED|forbidden/i.test(e.message)
+        ? "searchConsole: the service account isn't a user on the Search Console property yet — add it under Settings → Users and permissions (Restricted)"
+        : `searchConsole: ${e.message}`);
+    }
   }
 
   // ---- Shop (separate GA4 property) -------------------------

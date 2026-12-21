@@ -1112,6 +1112,11 @@ function render(d, fs) {
         <td class="n">${n(p.sessions)}</td></tr>`).join("")}</tbody></table></div>`);
   }
 
+  /* ---- Google searches -> guide page -> what they did next ----
+   * Search Console says what people typed and which page Google showed; GA4 says what visits
+   * to that page did next. Google never ties a search to a visitor, so the two meet at the page. */
+  out.push(searchesPanel(d));
+
   /* ---- clarity ---- */
   const cd = (d.clarity && d.clarity.daily) || {};
   const days = Object.keys(cd).sort();
@@ -1370,6 +1375,49 @@ const AP_LABELS = {
   restroomType: { title: "Layout", single: "Single room", multiPrivate: "Several private rooms", multiple: "Stalls" },
   genderSplit: { title: "Open to", single: "Anyone", multiple: "Men's & women's" },
 };
+function searchesPanel(d) {
+  const sc = d.searchConsole, nx = (d.ga4 && d.ga4.guideNext) || {};
+  const head = `<div class="band"><h2>Google searches</h2><span>What people searched, the page they found, what they did next · 28 days</span></div>`;
+  const err = (d.errors || []).find(e => e.startsWith("searchConsole:"));
+  if (!sc || !(sc.rows || []).length) {
+    return head + `<div class="panel"><p class="note">${err ? esc(err.replace(/^searchConsole:\s*/, ""))
+      : "Search Console data arrives with the next nightly analytics pull."}</p></div>`;
+  }
+  // Group search rows by page.
+  const pages = {};
+  for (const r of sc.rows) {
+    const p = pages[r.page] || (pages[r.page] = { page: r.page, clicks: 0, impressions: 0, desk: 0, q: {} });
+    p.clicks += r.clicks; p.impressions += r.impressions;
+    if (r.device === "DESKTOP") p.desk += r.impressions;
+    const q = p.q[r.query] || (p.q[r.query] = { query: r.query, clicks: 0, impressions: 0, posW: 0 });
+    q.clicks += r.clicks; q.impressions += r.impressions; q.posW += r.position * r.impressions;
+  }
+  const list = Object.values(pages)
+    .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 30);
+  // Hundreds of desktop-only showings with no clicks is a rank-checking tool, not people
+  // (Tacoma, Dec 2026): flag it rather than let it read as a missed chance.
+  const tool = (p) => p.impressions >= 200 && p.clicks === 0 && p.desk / p.impressions >= 0.95;
+  const label = (path) => path.replace(/^\/guide\//, "").replace(/\/$/, "") || "home";
+  const rowsHtml = list.map(p => {
+    const qs = Object.values(p.q).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 3)
+      .map(q => `<div style="font-size:.8rem;color:var(--muted)">“${esc(q.query)}” · ${q.clicks ? `<b>${n(q.clicks)}</b> click${q.clicks === 1 ? "" : "s"} · ` : ""}${n(q.impressions)} shown · #${(q.posW / q.impressions).toFixed(1)}</div>`).join("");
+    const g = nx[p.page];
+    const more = g ? Math.max(0, g.views - g.sessions) : 0;
+    const nextCell = g && g.sessions
+      ? `<b>${n(g.sessions)}</b> visit${g.sessions === 1 ? "" : "s"}<div style="font-size:.8rem;color:var(--muted)">${n(g.toApp)} into the app · ${n(g.directions)} directions · ${n(more)} more pages</div>`
+      : `<span style="color:var(--muted)">no visits recorded</span>`;
+    return `<tr><td style="word-break:break-word;padding-right:8px"><a href="https://bathroomreport.app${esc(p.page)}" target="_blank" rel="noopener">${esc(label(p.page))}</a>${tool(p) ? `<span class="chip">likely a tool</span>` : ""}${qs}</td>
+      <td class="n"><b>${n(p.clicks)}</b><div style="font-size:.8rem;color:var(--muted)">of ${n(p.impressions)}</div></td>
+      <td style="padding-left:10px">${nextCell}</td></tr>`;
+  }).join("");
+  const tot = list.reduce((a, p) => { const g = nx[p.page]; if (g) { a.v += g.sessions; a.app += g.toApp; a.dir += g.directions; } return a; }, { v: 0, app: 0, dir: 0 });
+  return head + `<div class="panel"><h3>Searches → page → next step</h3>
+    <p class="note">Top pages by Google clicks. Under each: the searches that showed it (clicks · times shown · average position).
+      The last column is what visits to that page did next, from Analytics. ${tot.v ? `Across these pages, <b>${n(tot.app)}</b> of ${n(tot.v)} visits went into the app and <b>${n(tot.dir)}</b> opened directions.` : ""}</p>
+    <table><thead><tr><th>Page · searches</th><th class="n">Clicks</th><th style="padding-left:10px">Then</th></tr></thead>
+    <tbody>${rowsHtml}</tbody></table></div>`;
+}
+
 async function loadAccessPatterns() {
   const el = document.getElementById("accessPatterns");
   let d;
