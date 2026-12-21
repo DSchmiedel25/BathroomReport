@@ -16,11 +16,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | report | write | amenity-report | amenity-write | new-chain-report | new-chain-write | verify-report | verify-write"
+        description: "discover | report | write | amenity-report | amenity-write | new-chain-report | new-chain-write | verify-report | verify-write | add-report | add-write"
         required: true
         default: report
         type: choice
-        options: [discover, report, write, amenity-report, amenity-write, new-chain-report, new-chain-write, verify-report, verify-write]
+        options: [discover, report, write, amenity-report, amenity-write, new-chain-report, new-chain-write, verify-report, verify-write, add-report, add-write]
       pairs:
         description: "space-separated spider:file pairs (add :nodays to keep only same-every-day hours), e.g. speedway_us:speedway-locations.js:nodays"
         required: false
@@ -111,6 +111,31 @@ jobs:
             echo "::endgroup::"
           done
 
+      # add-report / add-write: pairs are spider:ourfile.js:chainKey — add the chain's official stores
+      # that have no pin of ours (tools/atp-add-missing.js). Add-only: existing records and ids are
+      # never touched. The Dunkin'/Starbucks region files are rebuilt so Checks stays green.
+      - name: Add the chain's stores we are missing
+        if: ${{ startsWith(inputs.mode, 'add-') }}
+        run: |
+          set -e
+          mkdir -p atp
+          for pair in ${{ inputs.pairs }}; do
+            IFS=: read -r spider file key <<< "$pair"
+            echo "::group::$spider -> $file ($key)"
+            if [ ! -f "$file" ]; then echo "missing $file"; echo "::endgroup::"; continue; fi
+            if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
+              echo "no output for $spider in this run"; echo "::endgroup::"; continue
+            fi
+            node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json" | grep -v '^wrote'
+            if [ "${{ inputs.mode }}" = "add-write" ]; then
+              ATP_RUN=${{ steps.run.outputs.run_id }} node tools/atp-add-missing.js "atp/$spider.geojson" "atp/$spider.json" "$file" "$key" --write
+            else
+              ATP_RUN=${{ steps.run.outputs.run_id }} node tools/atp-add-missing.js "atp/$spider.geojson" "atp/$spider.json" "$file" "$key"
+            fi
+            echo "::endgroup::"
+          done
+          if [ "${{ inputs.mode }}" = "add-write" ]; then node tools/build-cafe-regions.js; fi
+
       # new-chain-report: pairs are spider:chainKey:varName, e.g. thorntons_us:thorntons:thorntonsLocations.
       # Report only — shows store counts, field completeness, states and samples before a chain is added.
       - name: New chain completeness report
@@ -165,11 +190,12 @@ jobs:
           done
 
       - name: Commit filled hours
-        if: ${{ inputs.mode == 'write' || inputs.mode == 'amenity-write' || inputs.mode == 'new-chain-write' || inputs.mode == 'verify-write' }}
+        if: ${{ inputs.mode == 'write' || inputs.mode == 'amenity-write' || inputs.mode == 'new-chain-write' || inputs.mode == 'verify-write' || inputs.mode == 'add-write' }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ./*-locations.js
+          if [ "${{ inputs.mode }}" = "add-write" ]; then git add regions/ cafe-regions-manifest.js; fi
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js
