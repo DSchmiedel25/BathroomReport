@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <title>Bathrooms Along I-29 in South Dakota — Rest Areas, Travel Stops &amp; 24-Hour Stores | BathroomReport</title>
 <meta name="description" content="18 places to stop along I-29 in South Dakota: 3 rest areas, 8 open 24 hours. Listed south to north, with hours and community ratings.">
 <link rel="canonical" href="https://bathroomreport.app/guide/highways/i-29/sd/">
+<meta name="theme-color" content="#2ea1aa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bathrooms Along I-29 in South Dakota — Rest Areas, Travel Stops &amp; 24-Hour Stores | BathroomReport">
 <meta property="og:description" content="18 places to stop along I-29 in South Dakota: 3 rest areas, 8 open 24 hours. Listed south to north, with hours and community ratings.">
@@ -17,7 +19,12 @@
 <meta property="og:image:alt" content="BathroomReport">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bathroomreport.app/og.png">
-<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css">
+<link rel="icon" href="https://bathroomreport.app/icon-512.png">
+<link rel="apple-touch-icon" href="https://bathroomreport.app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css?v=4">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
 <script>
@@ -31,57 +38,30 @@
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
-</script><script>
-  /* Directions on a store page open the same maps app the app itself would: the one the visitor
-   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
-   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
-  document.addEventListener('click', function(e){
-    var d = e.target.closest && e.target.closest('a.cta-dir');
-    if(!d) return;
-    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
-    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
-    if(!app){
-      var ua = navigator.userAgent || '';
-      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
-    }
-    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
-      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
-      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-    d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
-    if(window.clarity) clarity('event','guide_directions');
-  });
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a.cta');
-    if(!a) return;
-    var chain = document.body.dataset.chain || '';
-    var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
-    if(window.clarity){
-      clarity('set','chain',chain);
-      clarity('set','page_type',pageType);
-      clarity('event','guide_cta_click');
-    }
-  });
 </script>
+<script defer src="https://bathroomreport.app/guide/guide.js?v=4"></script>
 </head>
 <body data-chain="" data-locid="" data-pagetype="highway">
-<header class="topbar"><div class="wrap"><a href="https://bathroomreport.app/guide/">▸ BathroomReport</a></div></header>
+<header class="bar"><div class="wrap">
+<a class="brand" href="https://bathroomreport.app/guide/" aria-label="BathroomReport guide home"><img src="https://bathroomreport.app/logo.png" width="30" height="30" alt=""><b>BATHROOM <i>REPORT</i></b></a>
+<a class="bar-pill" href="https://bathroomreport.app/?utm_source=guide&utm_medium=organic&utm_campaign=guide_header">Open the map</a>
+</div></header>
 <main class="wrap">
-<p class="eyebrow"><a href="https://bathroomreport.app/guide/highways/">Highways</a> · I-29</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://bathroomreport.app/guide/">Guide</a> · <a href="https://bathroomreport.app/guide/highways/">Highways</a> · I-29</nav>
 <h1>Bathrooms Along I-29 in South Dakota</h1>
-<p class="addr">18 places within about a mile of I-29, south to north. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
-<a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=highway_page&amp;utm_content=i-29-sd&amp;view=42.51420,-97.05626,45.91783,-96.48659">Find the closest one open now →</a>
-<ul class="grid"><li><a href="https://bathroomreport.app/guide/caseys/100-south-derby-lane-north-sioux-city-5864/">Casey's<small>100 South Derby Lane, North Sioux City · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/maverik/32562-477th-ave-elk-point-8046/">Maverik<small>32562 477th Ave, Elk Point · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/1000-w-main-st-elk-point-634/">Casey's<small>1000 W Main St, Elk Point · Hours listed</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-1628">Vermillion Rest Stop Area &amp; Information Center<small>Rest area · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/47051-sd-hwy-50-burbank-p-44/">TravelCenters of America<small>47051 SD Hwy 50, Burbank · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/910-w-cedar-st-beresford-8246/">Casey's<small>910 W Cedar St, Beresford · Hours listed</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/2100-bakker-landing-ave-tea-0434/">Casey's<small>2100 Bakker Landing Ave, Tea · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/7703-s-bergamot-ave-sioux-falls-p-78/">Kwik Trip<small>7703 S Bergamot Ave, Sioux Falls · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/4600-w-41st-st-sioux-falls-stst/">Circle K<small>4600 W 41st St, Sioux Falls · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/5212-w-12th-st-sioux-falls-thst/">Circle K<small>5212 W 12th St, Sioux Falls · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/901-n-ebenezer-ave-sioux-falls-p-80/">Kwik Trip<small>901 N Ebenezer Ave, Sioux Falls · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/3840-west-benson-road-sioux-falls-2032/">Casey's<small>3840 West Benson Road, Sioux Falls · Hours listed</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/5201-n-granite-ln-sioux-falls-716/">Pilot Flying J<small>5201 N Granite Ln, Sioux Falls · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/47155-250th-st-baltic-thst/">Circle K<small>47155 250th St, Baltic · Hours listed</small></a></li><li><a href="https://bathroomreport.app/guide/caseys/620-8th-st-s-brookings-4624/">Casey's<small>620 8th St S, Brookings · Hours listed</small></a></li><li><a href="https://bathroomreport.app/guide/travelcenters/45789-us-hwy-12-summit-p-45/">TravelCenters of America<small>45789 US Hwy 12, Summit · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-799">Whetstone Valley Rest Area<small>Rest area · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-798">Glacial Lakes Rest Area<small>Rest area · Open 24 hours</small></a></li></ul>
-<h2 class="cityhdr">I-29 in other states</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/highways/i-29/ia/">Iowa<small>23 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-29/mo/">Missouri<small>13 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-29/nd/">North Dakota<small>13 places</small></a></li></ul>
+<p class="lede">18 places within about a mile of I-29, south to north. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
+<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="hwy-list" hidden>Open now <span class="n"></span></button></div>
+<ul class="rows" id="hwy-list"><li><a class="row" href="https://bathroomreport.app/guide/caseys/100-south-derby-lane-north-sioux-city-5864/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>100 South Derby Lane, North Sioux City</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/maverik/32562-477th-ave-elk-point-8046/"><i class="row-dot" style="--c:#B82B35"></i><span class="row-main"><b>Maverik</b><small>32562 477th Ave, Elk Point</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/caseys/1000-w-main-st-elk-point-634/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>1000 W Main St, Elk Point</small><span class="status" data-h="0500-2300" data-z=""><span class="word"></span><span class="hrs">Every day: 5:00 AM – 11:00 PM</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-1628"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Vermillion Rest Stop Area &amp; Information Center</b><small>Rest area</small><span class="status" data-h="" data-z=""><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/travelcenters/47051-sd-hwy-50-burbank-p-44/"><i class="row-dot" style="--c:#2B65A5"></i><span class="row-main"><b>TravelCenters of America</b><small>47051 SD Hwy 50, Burbank</small><span class="status" data-h="" data-z=""><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/caseys/910-w-cedar-st-beresford-8246/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>910 W Cedar St, Beresford</small><span class="status" data-h="0400-0000" data-z=""><span class="word"></span><span class="hrs">Every day: 4:00 AM – 12:00 AM</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/caseys/2100-bakker-landing-ave-tea-0434/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>2100 Bakker Landing Ave, Tea</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/kwiktrip/7703-s-bergamot-ave-sioux-falls-p-78/"><i class="row-dot" style="--c:#BF3538"></i><span class="row-main"><b>Kwik Trip</b><small>7703 S Bergamot Ave, Sioux Falls</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/circle-k/4600-w-41st-st-sioux-falls-stst/"><i class="row-dot" style="--c:#DB4233"></i><span class="row-main"><b>Circle K</b><small>4600 W 41st St, Sioux Falls</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/circle-k/5212-w-12th-st-sioux-falls-thst/"><i class="row-dot" style="--c:#DB4233"></i><span class="row-main"><b>Circle K</b><small>5212 W 12th St, Sioux Falls</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/kwiktrip/901-n-ebenezer-ave-sioux-falls-p-80/"><i class="row-dot" style="--c:#BF3538"></i><span class="row-main"><b>Kwik Trip</b><small>901 N Ebenezer Ave, Sioux Falls</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/caseys/3840-west-benson-road-sioux-falls-2032/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>3840 West Benson Road, Sioux Falls</small><span class="status" data-h="0500-2300" data-z=""><span class="word"></span><span class="hrs">Every day: 5:00 AM – 11:00 PM</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/pilot-flying-j/5201-n-granite-ln-sioux-falls-716/"><i class="row-dot" style="--c:#BE2B34"></i><span class="row-main"><b>Pilot Flying J</b><small>5201 N Granite Ln, Sioux Falls</small><span class="status is-open" data-h="24" data-z=""><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/circle-k/47155-250th-st-baltic-thst/"><i class="row-dot" style="--c:#DB4233"></i><span class="row-main"><b>Circle K</b><small>47155 250th St, Baltic</small><span class="status" data-h="0500-2300" data-z=""><span class="word"></span><span class="hrs">Every day: 5:00 AM – 11:00 PM</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/caseys/620-8th-st-s-brookings-4624/"><i class="row-dot" style="--c:#EA3624"></i><span class="row-main"><b>Casey's</b><small>620 8th St S, Brookings</small><span class="status" data-h="0500-0000" data-z=""><span class="word"></span><span class="hrs">Every day: 5:00 AM – 12:00 AM</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/travelcenters/45789-us-hwy-12-summit-p-45/"><i class="row-dot" style="--c:#2B65A5"></i><span class="row-main"><b>TravelCenters of America</b><small>45789 US Hwy 12, Summit</small><span class="status" data-h="" data-z=""><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-799"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Whetstone Valley Rest Area</b><small>Rest area</small><span class="status" data-h="24" data-z="" data-a="1"><span class="word"></span><span class="hrs">Open 24 hours</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-798"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Glacial Lakes Rest Area</b><small>Rest area</small><span class="status" data-h="24" data-z="" data-a="1"><span class="word"></span><span class="hrs">Open 24 hours</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li></ul>
+<p class="empty" id="hwy-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+<h2 class="section-label">I-29 in other states</h2><ul class="rows"><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-29/ia/"><span class="row-main"><b>Iowa</b></span><span class="row-side"><small>23 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-29/mo/"><span class="row-main"><b>Missouri</b></span><span class="row-side"><small>13 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-29/nd/"><span class="row-main"><b>North Dakota</b></span><span class="row-side"><small>13 places</small></span></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">
 <img src="https://bathroomreport.app/guide/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
-<div><p class="eyebrow" style="margin-top:0">Best on your phone</p>
+<div><p class="section-label">Best on your phone</p>
 <p>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.</p>
 <p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
 </aside>
 <div class="foot"><a href="https://bathroomreport.app/guide/highways/">All highways</a> &middot; <a href="https://bathroomreport.app/guide/places/sd/">South Dakota by city</a> &middot; <a href="https://bathroomreport.app/guide/">Guide home</a></div>
 </main>
+<a class="cta now-bar" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=highway_page&amp;utm_content=i-29-sd&amp;view=42.51420,-97.05626,45.91783,-96.48659">Find me the closest bathroom</a>
 </body>
 </html>

@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <title>Public Restrooms in New Mexico by City | BathroomReport</title>
 <meta name="description" content="Clean public restrooms in 41 New Mexico cities and towns — 463 places rated and mapped by travelers.">
 <link rel="canonical" href="https://bathroomreport.app/guide/places/nm/">
+<meta name="theme-color" content="#2ea1aa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Public Restrooms in New Mexico by City | BathroomReport">
 <meta property="og:description" content="Clean public restrooms in 41 New Mexico cities and towns — 463 places rated and mapped by travelers.">
@@ -17,7 +19,12 @@
 <meta property="og:image:alt" content="BathroomReport">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bathroomreport.app/og.png">
-<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css">
+<link rel="icon" href="https://bathroomreport.app/icon-512.png">
+<link rel="apple-touch-icon" href="https://bathroomreport.app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css?v=4">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
 <script>
@@ -31,57 +38,29 @@
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
-</script><script>
-  /* Directions on a store page open the same maps app the app itself would: the one the visitor
-   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
-   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
-  document.addEventListener('click', function(e){
-    var d = e.target.closest && e.target.closest('a.cta-dir');
-    if(!d) return;
-    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
-    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
-    if(!app){
-      var ua = navigator.userAgent || '';
-      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
-    }
-    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
-      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
-      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-    d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
-    if(window.clarity) clarity('event','guide_directions');
-  });
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a.cta');
-    if(!a) return;
-    var chain = document.body.dataset.chain || '';
-    var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
-    if(window.clarity){
-      clarity('set','chain',chain);
-      clarity('set','page_type',pageType);
-      clarity('event','guide_cta_click');
-    }
-  });
 </script>
+<script defer src="https://bathroomreport.app/guide/guide.js?v=4"></script>
 </head>
 <body data-chain="" data-locid="" data-pagetype="state">
-<header class="topbar"><div class="wrap"><a href="https://bathroomreport.app/guide/">▸ BathroomReport</a></div></header>
+<header class="bar"><div class="wrap">
+<a class="brand" href="https://bathroomreport.app/guide/" aria-label="BathroomReport guide home"><img src="https://bathroomreport.app/logo.png" width="30" height="30" alt=""><b>BATHROOM <i>REPORT</i></b></a>
+<a class="bar-pill" href="https://bathroomreport.app/?utm_source=guide&utm_medium=organic&utm_campaign=guide_header">Open the map</a>
+</div></header>
 <main class="wrap">
-<p class="eyebrow"><a href="https://bathroomreport.app/guide/">Guide</a> · New Mexico</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://bathroomreport.app/guide/">Guide</a> · New Mexico</nav>
 <h1>Public Restrooms in New Mexico</h1>
-<p class="addr">463 places in 41 cities and towns. Pick a town to see every restroom there, best-rated first.</p>
+<p class="lede">463 places in 41 cities and towns. Pick a town to see every restroom there, best-rated first.</p>
 
-<h2 class="cityhdr">Cities and towns</h2>
-<ul class="grid"><li><a href="https://bathroomreport.app/guide/places/nm/alamogordo/">Alamogordo<small>11 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/albuquerque/">Albuquerque<small>134 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/artesia/">Artesia<small>6 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/aztec/">Aztec<small>5 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/belen/">Belen<small>7 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/bernalillo/">Bernalillo<small>8 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/bloomfield/">Bloomfield<small>6 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/carlsbad/">Carlsbad<small>12 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/clayton/">Clayton<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/clovis/">Clovis<small>18 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/cuba/">Cuba<small>3 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/deming/">Deming<small>7 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/espanola/">Espanola<small>5 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/eunice/">Eunice<small>3 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/farmington/">Farmington<small>23 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/flora-vista/">Flora Vista<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/gallup/">Gallup<small>21 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/grants/">Grants<small>4 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/hatch/">Hatch<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/hobbs/">Hobbs<small>13 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/jal/">Jal<small>3 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/kirtland/">Kirtland<small>3 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/las-cruces/">Las Cruces<small>40 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/las-vegas/">Las Vegas<small>9 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/lordsburg/">Lordsburg<small>5 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/los-alamos/">Los Alamos<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/los-lunas/">Los Lunas<small>9 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/lovington/">Lovington<small>4 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/milan/">Milan<small>4 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/moriarty/">Moriarty<small>3 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/portales/">Portales<small>6 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/rio-rancho/">Rio Rancho<small>13 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/roswell/">Roswell<small>14 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/ruidoso/">Ruidoso<small>6 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/santa-fe/">Santa Fe<small>25 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/santa-rosa/">Santa Rosa<small>5 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/socorro/">Socorro<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/taos/">Taos<small>7 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/truth-or-consequences/">Truth Or Consequences<small>2 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/tucumcari/">Tucumcari<small>7 places</small></a></li><li><a href="https://bathroomreport.app/guide/places/nm/waterflow/">Waterflow<small>2 places</small></a></li></ul>
+<h2 class="section-label">Cities and towns</h2>
+<ul class="rows"><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/alamogordo/"><span class="row-main"><b>Alamogordo</b></span><span class="row-side"><small>11 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/albuquerque/"><span class="row-main"><b>Albuquerque</b></span><span class="row-side"><small>134 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/artesia/"><span class="row-main"><b>Artesia</b></span><span class="row-side"><small>6 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/aztec/"><span class="row-main"><b>Aztec</b></span><span class="row-side"><small>5 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/belen/"><span class="row-main"><b>Belen</b></span><span class="row-side"><small>7 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/bernalillo/"><span class="row-main"><b>Bernalillo</b></span><span class="row-side"><small>8 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/bloomfield/"><span class="row-main"><b>Bloomfield</b></span><span class="row-side"><small>6 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/carlsbad/"><span class="row-main"><b>Carlsbad</b></span><span class="row-side"><small>12 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/clayton/"><span class="row-main"><b>Clayton</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/clovis/"><span class="row-main"><b>Clovis</b></span><span class="row-side"><small>18 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/cuba/"><span class="row-main"><b>Cuba</b></span><span class="row-side"><small>3 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/deming/"><span class="row-main"><b>Deming</b></span><span class="row-side"><small>7 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/espanola/"><span class="row-main"><b>Espanola</b></span><span class="row-side"><small>5 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/eunice/"><span class="row-main"><b>Eunice</b></span><span class="row-side"><small>3 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/farmington/"><span class="row-main"><b>Farmington</b></span><span class="row-side"><small>23 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/flora-vista/"><span class="row-main"><b>Flora Vista</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/gallup/"><span class="row-main"><b>Gallup</b></span><span class="row-side"><small>21 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/grants/"><span class="row-main"><b>Grants</b></span><span class="row-side"><small>4 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/hatch/"><span class="row-main"><b>Hatch</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/hobbs/"><span class="row-main"><b>Hobbs</b></span><span class="row-side"><small>13 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/jal/"><span class="row-main"><b>Jal</b></span><span class="row-side"><small>3 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/kirtland/"><span class="row-main"><b>Kirtland</b></span><span class="row-side"><small>3 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/las-cruces/"><span class="row-main"><b>Las Cruces</b></span><span class="row-side"><small>40 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/las-vegas/"><span class="row-main"><b>Las Vegas</b></span><span class="row-side"><small>9 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/lordsburg/"><span class="row-main"><b>Lordsburg</b></span><span class="row-side"><small>5 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/los-alamos/"><span class="row-main"><b>Los Alamos</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/los-lunas/"><span class="row-main"><b>Los Lunas</b></span><span class="row-side"><small>9 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/lovington/"><span class="row-main"><b>Lovington</b></span><span class="row-side"><small>4 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/milan/"><span class="row-main"><b>Milan</b></span><span class="row-side"><small>4 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/moriarty/"><span class="row-main"><b>Moriarty</b></span><span class="row-side"><small>3 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/portales/"><span class="row-main"><b>Portales</b></span><span class="row-side"><small>6 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/rio-rancho/"><span class="row-main"><b>Rio Rancho</b></span><span class="row-side"><small>13 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/roswell/"><span class="row-main"><b>Roswell</b></span><span class="row-side"><small>14 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/ruidoso/"><span class="row-main"><b>Ruidoso</b></span><span class="row-side"><small>6 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/santa-fe/"><span class="row-main"><b>Santa Fe</b></span><span class="row-side"><small>25 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/santa-rosa/"><span class="row-main"><b>Santa Rosa</b></span><span class="row-side"><small>5 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/socorro/"><span class="row-main"><b>Socorro</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/taos/"><span class="row-main"><b>Taos</b></span><span class="row-side"><small>7 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/truth-or-consequences/"><span class="row-main"><b>Truth Or Consequences</b></span><span class="row-side"><small>2 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/tucumcari/"><span class="row-main"><b>Tucumcari</b></span><span class="row-side"><small>7 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/nm/waterflow/"><span class="row-main"><b>Waterflow</b></span><span class="row-side"><small>2 places</small></span></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">
 <img src="https://bathroomreport.app/guide/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
-<div><p class="eyebrow" style="margin-top:0">Best on your phone</p>
+<div><p class="section-label">Best on your phone</p>
 <p>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.</p>
 <p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
 </aside>
 <div class="foot"><a href="https://bathroomreport.app/guide/">← All states and chains</a></div>
 </main>
+<a class="cta now-bar" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=state_page&amp;utm_content=nm">Find me the closest bathroom</a>
 </body>
 </html>

@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <title>Public bathrooms in Ellsworth, WI: 4 places, hours &amp; access</title>
 <meta name="description" content="4 places with restrooms in Ellsworth, WI, 1 open 24 hours. Circle K, Holiday, Kwik Trip and more. Hours and who can use each one.">
 <link rel="canonical" href="https://bathroomreport.app/guide/places/wi/ellsworth/">
+<meta name="theme-color" content="#2ea1aa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Public bathrooms in Ellsworth, WI: 4 places, hours &amp; access">
 <meta property="og:description" content="4 places with restrooms in Ellsworth, WI, 1 open 24 hours. Circle K, Holiday, Kwik Trip and more. Hours and who can use each one.">
@@ -17,7 +19,12 @@
 <meta property="og:image:alt" content="BathroomReport">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bathroomreport.app/og.png">
-<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css">
+<link rel="icon" href="https://bathroomreport.app/icon-512.png">
+<link rel="apple-touch-icon" href="https://bathroomreport.app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css?v=4">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
 <script>
@@ -31,61 +38,35 @@
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
-</script><script>
-  /* Directions on a store page open the same maps app the app itself would: the one the visitor
-   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
-   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
-  document.addEventListener('click', function(e){
-    var d = e.target.closest && e.target.closest('a.cta-dir');
-    if(!d) return;
-    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
-    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
-    if(!app){
-      var ua = navigator.userAgent || '';
-      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
-    }
-    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
-      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
-      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-    d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
-    if(window.clarity) clarity('event','guide_directions');
-  });
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a.cta');
-    if(!a) return;
-    var chain = document.body.dataset.chain || '';
-    var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
-    if(window.clarity){
-      clarity('set','chain',chain);
-      clarity('set','page_type',pageType);
-      clarity('event','guide_cta_click');
-    }
-  });
 </script>
+<script defer src="https://bathroomreport.app/guide/guide.js?v=4"></script>
 </head>
 <body data-chain="" data-locid="" data-pagetype="city">
-<header class="topbar"><div class="wrap"><a href="https://bathroomreport.app/guide/">▸ BathroomReport</a></div></header>
+<header class="bar"><div class="wrap">
+<a class="brand" href="https://bathroomreport.app/guide/" aria-label="BathroomReport guide home"><img src="https://bathroomreport.app/logo.png" width="30" height="30" alt=""><b>BATHROOM <i>REPORT</i></b></a>
+<a class="bar-pill" href="https://bathroomreport.app/?utm_source=guide&utm_medium=organic&utm_campaign=guide_header">Open the map</a>
+</div></header>
 <main class="wrap">
-<p class="eyebrow"><a href="https://bathroomreport.app/guide/places/wi/">Wisconsin</a> · Public restrooms</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://bathroomreport.app/guide/">Guide</a> · <a href="https://bathroomreport.app/guide/places/wi/">Wisconsin</a></nav>
 <h1>Public Restrooms in Ellsworth, WI</h1>
-<div class="card facts"><p class="eyebrow" style="margin-top:0">At a glance</p><ul class="facts-list glance"><li><a href="#every"><b>4</b> places with a restroom<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#open-24"><b>1</b> open 24 hours<span class="glance-go" aria-hidden="true">↓</span></a></li><li><a href="#every"><b>2</b> with hours on file; 2 unknown<span class="glance-go" aria-hidden="true">↓</span></a></li></ul><p class="facts-note">Where this comes from: 4 others (Circle K, Holiday, Kwik Trip and more), last checked Dec 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p></div>
-<a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=wi-ellsworth&amp;view=44.72236,-92.49806,44.75667,-92.45700">Find the closest one open now →</a>
-<h2 class="cityhdr" id="open-24">Open 24 hours</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/kwiktrip/558-w-lucas-ln-ellsworth-1903/">Kwik Trip<small>558 W Lucas Ln</small></a></li></ul>
+<p class="lede">4 places with a restroom, from 4 chains and public sites. Hours and who can get in.</p>
+<ul class="tiles"><li><a href="#every"><b>4</b> places with a restroom</a></li><li><a href="#open-24"><b>1</b> open 24 hours</a></li><li><a href="#every"><b>2</b> with hours on file; 2 unknown</a></li></ul>
+<h2 class="section-label" id="open-24">Open 24 hours</h2><ul class="rows"><li><a class="row" href="https://bathroomreport.app/guide/kwiktrip/558-w-lucas-ln-ellsworth-1903/"><i class="row-dot" style="--c:#BF3538"></i><span class="row-main"><b>Kwik Trip</b><small>558 W Lucas Ln</small><span class="status is-open" data-h="24" data-z="America/Chicago"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li></ul>
 
-<h2 class="cityhdr" id="every">Every place in Ellsworth</h2>
-<p class="addr" style="font-size:.9rem">4 chains and public sites. Best-rated first.</p>
-<ul class="grid"><li><a href="https://bathroomreport.app/guide/circle-k/456-w-main-st-ellsworth-inst/">Circle K<small>456 W MAIN ST · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/holiday/456-w-main-st-ellsworth-6481/">Holiday<small>456 W Main St · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/kwiktrip/558-w-lucas-ln-ellsworth-1903/">Kwik Trip<small>558 W Lucas Ln · Not yet rated</small></a></li><li><a href="https://bathroomreport.app/guide/speedway/176-west-main-street-ellsworth-6988/">Speedway<small>176 West Main Street · Not yet rated</small></a></li></ul>
-<h2 class="cityhdr">Nearby towns</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/places/wi/river-falls/">River Falls, WI<small>6 places · 11 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/red-wing/">Red Wing, MN<small>6 places · 13 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/wi/prescott/">Prescott, WI<small>2 places · 15 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/wi/baldwin/">Baldwin, WI<small>2 places · 16 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/wi/roberts/">Roberts, WI<small>3 places · 17 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/hastings/">Hastings, MN<small>7 places · 18 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/wi/hudson/">Hudson, WI<small>8 places · 20 mi</small></a></li><li><a href="https://bathroomreport.app/guide/places/mn/lakeland/">Lakeland, MN<small>2 places · 20 mi</small></a></li></ul>
+<h2 class="section-label" id="every">Every place in Ellsworth</h2>
+<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="every-list" hidden>Open now <span class="n"></span></button></div>
+<ul class="rows" id="every-list"><li><a class="row" href="https://bathroomreport.app/guide/circle-k/456-w-main-st-ellsworth-inst/"><i class="row-dot" style="--c:#DB4233"></i><span class="row-main"><b>Circle K</b><small>456 W Main St</small><span class="status" data-h="" data-z="America/Chicago"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/holiday/456-w-main-st-ellsworth-6481/"><i class="row-dot" style="--c:#DB4433"></i><span class="row-main"><b>Holiday</b><small>456 W Main St</small><span class="status" data-h="0500-2300,0500-2300,0500-2300,0500-2300,0500-2300,0500-2300,0600-2300" data-z="America/Chicago"><span class="word"></span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/kwiktrip/558-w-lucas-ln-ellsworth-1903/"><i class="row-dot" style="--c:#BF3538"></i><span class="row-main"><b>Kwik Trip</b><small>558 W Lucas Ln</small><span class="status is-open" data-h="24" data-z="America/Chicago"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/speedway/176-west-main-street-ellsworth-6988/"><i class="row-dot" style="--c:#D83234"></i><span class="row-main"><b>Speedway</b><small>176 West Main Street</small><span class="status" data-h="" data-z="America/Chicago"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li></ul>
+<p class="empty" id="every-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+<p class="sources">Where this comes from: 4 others (Circle K, Holiday, Kwik Trip and more), last checked Dec 21, 2026. Ratings and how-to-get-in answers come from people who stopped.</p>
+<h2 class="section-label">Nearby towns</h2><ul class="rows"><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/wi/river-falls/"><span class="row-main"><b>River Falls, WI</b><small>6 places</small></span><span class="row-side"><small>11 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/mn/red-wing/"><span class="row-main"><b>Red Wing, MN</b><small>6 places</small></span><span class="row-side"><small>13 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/wi/prescott/"><span class="row-main"><b>Prescott, WI</b><small>2 places</small></span><span class="row-side"><small>15 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/wi/baldwin/"><span class="row-main"><b>Baldwin, WI</b><small>2 places</small></span><span class="row-side"><small>16 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/wi/roberts/"><span class="row-main"><b>Roberts, WI</b><small>3 places</small></span><span class="row-side"><small>17 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/mn/hastings/"><span class="row-main"><b>Hastings, MN</b><small>7 places</small></span><span class="row-side"><small>18 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/wi/hudson/"><span class="row-main"><b>Hudson, WI</b><small>8 places</small></span><span class="row-side"><small>20 mi</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/places/mn/lakeland/"><span class="row-main"><b>Lakeland, MN</b><small>2 places</small></span><span class="row-side"><small>20 mi</small></span></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">
 <img src="https://bathroomreport.app/guide/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
-<div><p class="eyebrow" style="margin-top:0">Best on your phone</p>
+<div><p class="section-label">Best on your phone</p>
 <p>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.</p>
 <p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
 </aside>
 <div class="foot"><a href="https://bathroomreport.app/guide/places/wi/">More cities in Wisconsin</a> &middot; <a href="https://bathroomreport.app/guide/">All chains</a></div>
 </main>
+<a class="cta now-bar" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=city_page&amp;utm_content=wi-ellsworth&amp;view=44.72236,-92.49806,44.75667,-92.45700">Find me the closest bathroom</a>
 </body>
 </html>

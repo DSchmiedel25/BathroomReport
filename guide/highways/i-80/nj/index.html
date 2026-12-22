@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <title>Bathrooms Along I-80 in New Jersey — Rest Areas, Travel Stops &amp; 24-Hour Stores | BathroomReport</title>
 <meta name="description" content="14 places to stop along I-80 in New Jersey: 4 rest areas, 8 open 24 hours. Listed west to east, with hours and community ratings.">
 <link rel="canonical" href="https://bathroomreport.app/guide/highways/i-80/nj/">
+<meta name="theme-color" content="#2ea1aa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bathrooms Along I-80 in New Jersey — Rest Areas, Travel Stops &amp; 24-Hour Stores | BathroomReport">
 <meta property="og:description" content="14 places to stop along I-80 in New Jersey: 4 rest areas, 8 open 24 hours. Listed west to east, with hours and community ratings.">
@@ -17,7 +19,12 @@
 <meta property="og:image:alt" content="BathroomReport">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bathroomreport.app/og.png">
-<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css">
+<link rel="icon" href="https://bathroomreport.app/icon-512.png">
+<link rel="apple-touch-icon" href="https://bathroomreport.app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://bathroomreport.app/guide/styles.css?v=4">
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
 <script>
@@ -31,57 +38,30 @@
     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
   })(window, document, "clarity", "script", "xrq6arvfpv");
-</script><script>
-  /* Directions on a store page open the same maps app the app itself would: the one the visitor
-   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
-   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
-  document.addEventListener('click', function(e){
-    var d = e.target.closest && e.target.closest('a.cta-dir');
-    if(!d) return;
-    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
-    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
-    if(!app){
-      var ua = navigator.userAgent || '';
-      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
-    }
-    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
-      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
-      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-    d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
-    if(window.clarity) clarity('event','guide_directions');
-  });
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a.cta');
-    if(!a) return;
-    var chain = document.body.dataset.chain || '';
-    var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
-    if(window.clarity){
-      clarity('set','chain',chain);
-      clarity('set','page_type',pageType);
-      clarity('event','guide_cta_click');
-    }
-  });
 </script>
+<script defer src="https://bathroomreport.app/guide/guide.js?v=4"></script>
 </head>
 <body data-chain="" data-locid="" data-pagetype="highway">
-<header class="topbar"><div class="wrap"><a href="https://bathroomreport.app/guide/">▸ BathroomReport</a></div></header>
+<header class="bar"><div class="wrap">
+<a class="brand" href="https://bathroomreport.app/guide/" aria-label="BathroomReport guide home"><img src="https://bathroomreport.app/logo.png" width="30" height="30" alt=""><b>BATHROOM <i>REPORT</i></b></a>
+<a class="bar-pill" href="https://bathroomreport.app/?utm_source=guide&utm_medium=organic&utm_campaign=guide_header">Open the map</a>
+</div></header>
 <main class="wrap">
-<p class="eyebrow"><a href="https://bathroomreport.app/guide/highways/">Highways</a> · I-80</p>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://bathroomreport.app/guide/">Guide</a> · <a href="https://bathroomreport.app/guide/highways/">Highways</a> · I-80</nav>
 <h1>Bathrooms Along I-80 in New Jersey</h1>
-<p class="addr">14 places within about a mile of I-80, west to east. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
-<a class="cta" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=highway_page&amp;utm_content=i-80-nj&amp;view=40.83994,-75.10690,40.94266,-74.26410">Find the closest one open now →</a>
-<ul class="grid"><li><a href="https://bathroomreport.app/guide/travelcenters/2-simpson-road-columbia-3334/">TravelCenters of America<small>2 Simpson Road, Columbia · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-1341">Rest area<small>Rest area · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-2288">Rest Area<small>Rest area · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-2287">Rest Area<small>Rest area · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/guide/quickchek/84-us-206-flanders-8336/">QuickChek<small>84 US 206, Flanders · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/pilot-flying-j/1470-us-46-ledgewood-wood/">Pilot Flying J<small>1470 US 46, Ledgewood · Hours unknown</small></a></li><li><a href="https://bathroomreport.app/guide/quickchek/9-howard-boulevard-mount-arlington-6183/">QuickChek<small>9 Howard Boulevard, Mount Arlington · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/?loc=restarea-1222">Rest Area<small>Rest area · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/circle-k/401-state-rt-15-n-wharton-t15n/">Circle K<small>401 State Rt 15 N, Wharton · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/370-route-46-east-mountain-lakes-9505/">Wawa<small>370 Route 46 East, Mountain Lakes · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/quickchek/170-parsippany-road-parsippany-7776/">QuickChek<small>170 Parsippany Road, Parsippany · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/350-new-road-parsippany-8858/">Wawa<small>350 New Road, Parsippany · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/16-rte-46-pine-brook-3428/">Wawa<small>16 Rte 46, pine brook · Open 24 hours</small></a></li><li><a href="https://bathroomreport.app/guide/wawa/28-little-falls-road-fairfield-4579/">Wawa<small>28 Little Falls Road, Fairfield · Open 24 hours</small></a></li></ul>
-<h2 class="cityhdr">I-80 in other states</h2><ul class="grid"><li><a href="https://bathroomreport.app/guide/highways/i-80/ca/">California<small>17 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/il/">Illinois<small>40 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/in/">Indiana<small>26 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/ia/">Iowa<small>57 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/ne/">Nebraska<small>51 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/nv/">Nevada<small>39 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/oh/">Ohio<small>47 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/pa/">Pennsylvania<small>46 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/ut/">Utah<small>18 places</small></a></li><li><a href="https://bathroomreport.app/guide/highways/i-80/wy/">Wyoming<small>35 places</small></a></li></ul>
+<p class="lede">14 places within about a mile of I-80, west to east. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
+<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="hwy-list" hidden>Open now <span class="n"></span></button></div>
+<ul class="rows" id="hwy-list"><li><a class="row" href="https://bathroomreport.app/guide/travelcenters/2-simpson-road-columbia-3334/"><i class="row-dot" style="--c:#2B65A5"></i><span class="row-main"><b>TravelCenters of America</b><small>2 Simpson Road, Columbia</small><span class="status" data-h="" data-z="America/New_York"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-1341"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Rest area</b><small>Rest area</small><span class="status" data-h="24" data-z="America/New_York" data-a="1"><span class="word"></span><span class="hrs">Open 24 hours</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-2288"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Rest Area</b><small>Rest area</small><span class="status" data-h="" data-z="America/New_York"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-2287"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Rest Area</b><small>Rest area</small><span class="status" data-h="" data-z="America/New_York"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/quickchek/84-us-206-flanders-8336/"><i class="row-dot" style="--c:#003da5"></i><span class="row-main"><b>QuickChek</b><small>84 US 206, Flanders</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/pilot-flying-j/1470-us-46-ledgewood-wood/"><i class="row-dot" style="--c:#BE2B34"></i><span class="row-main"><b>Pilot Flying J</b><small>1470 US 46, Ledgewood</small><span class="status" data-h="" data-z="America/New_York"><span class="word"></span><span class="hrs">Hours unknown</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/quickchek/9-howard-boulevard-mount-arlington-6183/"><i class="row-dot" style="--c:#003da5"></i><span class="row-main"><b>QuickChek</b><small>9 Howard Boulevard, Mount Arlington</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/?loc=restarea-1222"><i class="row-dot" style="--c:#1976d2"></i><span class="row-main"><b>Rest Area</b><small>Rest area</small><span class="status" data-h="24" data-z="America/New_York" data-a="1"><span class="word"></span><span class="hrs">Open 24 hours</span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/circle-k/401-state-rt-15-n-wharton-t15n/"><i class="row-dot" style="--c:#DB4233"></i><span class="row-main"><b>Circle K</b><small>401 State Rt 15 N, Wharton</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/wawa/370-route-46-east-mountain-lakes-9505/"><i class="row-dot" style="--c:#BD2C34"></i><span class="row-main"><b>Wawa</b><small>370 Route 46 East, Mountain Lakes</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/quickchek/170-parsippany-road-parsippany-7776/"><i class="row-dot" style="--c:#003da5"></i><span class="row-main"><b>QuickChek</b><small>170 Parsippany Road, Parsippany</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/wawa/350-new-road-parsippany-8858/"><i class="row-dot" style="--c:#BD2C34"></i><span class="row-main"><b>Wawa</b><small>350 New Road, Parsippany</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/wawa/16-rte-46-pine-brook-3428/"><i class="row-dot" style="--c:#BD2C34"></i><span class="row-main"><b>Wawa</b><small>16 Rte 46, pine brook</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li><li><a class="row" href="https://bathroomreport.app/guide/wawa/28-little-falls-road-fairfield-4579/"><i class="row-dot" style="--c:#BD2C34"></i><span class="row-main"><b>Wawa</b><small>28 Little Falls Road, Fairfield</small><span class="status is-open" data-h="24" data-z="America/New_York"><span class="word">Open 24 hours</span><span class="hrs"></span></span></span><span class="row-side"><span class="pill none">Unrated</span></span></a></li></ul>
+<p class="empty" id="hwy-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+<h2 class="section-label">I-80 in other states</h2><ul class="rows"><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/ca/"><span class="row-main"><b>California</b></span><span class="row-side"><small>17 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/il/"><span class="row-main"><b>Illinois</b></span><span class="row-side"><small>40 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/in/"><span class="row-main"><b>Indiana</b></span><span class="row-side"><small>26 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/ia/"><span class="row-main"><b>Iowa</b></span><span class="row-side"><small>57 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/ne/"><span class="row-main"><b>Nebraska</b></span><span class="row-side"><small>51 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/nv/"><span class="row-main"><b>Nevada</b></span><span class="row-side"><small>39 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/oh/"><span class="row-main"><b>Ohio</b></span><span class="row-side"><small>47 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/pa/"><span class="row-main"><b>Pennsylvania</b></span><span class="row-side"><small>46 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/ut/"><span class="row-main"><b>Utah</b></span><span class="row-side"><small>18 places</small></span></a></li><li><a class="row row-plain" href="https://bathroomreport.app/guide/highways/i-80/wy/"><span class="row-main"><b>Wyoming</b></span><span class="row-side"><small>35 places</small></span></a></li></ul>
 <aside class="phone-aside" aria-label="Get it on your phone">
 <img src="https://bathroomreport.app/guide/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
-<div><p class="eyebrow" style="margin-top:0">Best on your phone</p>
+<div><p class="section-label">Best on your phone</p>
 <p>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.</p>
 <p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
 </aside>
 <div class="foot"><a href="https://bathroomreport.app/guide/highways/">All highways</a> &middot; <a href="https://bathroomreport.app/guide/places/nj/">New Jersey by city</a> &middot; <a href="https://bathroomreport.app/guide/">Guide home</a></div>
 </main>
+<a class="cta now-bar" href="https://bathroomreport.app/?utm_source=guide&amp;utm_medium=organic&amp;utm_campaign=highway_page&amp;utm_content=i-80-nj&amp;view=40.83994,-75.10690,40.94266,-74.26410">Find me the closest bathroom</a>
 </body>
 </html>
