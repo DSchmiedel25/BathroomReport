@@ -1,498 +1,580 @@
 {
-  "generated": "2026-12-22T16:46:21.740Z",
+  "generated": "2026-12-22T23:12:00.089Z",
   "ga4": {
     "daily": {
       "2026-09-23": {
         "activeUsers": 5,
         "newUsers": 5,
         "sessions": 6,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 17
       },
       "2026-09-25": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 19
       },
       "2026-09-26": {
         "activeUsers": 3,
         "newUsers": 0,
         "sessions": 4,
-        "pageViews": 5
+        "pageViews": 5,
+        "engagementSec": 203
       },
       "2026-09-27": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 54
       },
       "2026-09-28": {
         "activeUsers": 12,
         "newUsers": 10,
         "sessions": 12,
-        "pageViews": 30
+        "pageViews": 30,
+        "engagementSec": 310
       },
       "2026-09-29": {
         "activeUsers": 2,
         "newUsers": 2,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 91
       },
       "2026-09-30": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-10-01": {
         "activeUsers": 2,
         "newUsers": 0,
         "sessions": 5,
-        "pageViews": 11
+        "pageViews": 11,
+        "engagementSec": 163
       },
       "2026-10-02": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 2,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 26
       },
       "2026-10-03": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 4
       },
       "2026-10-04": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-10-05": {
         "activeUsers": 2,
         "newUsers": 0,
         "sessions": 2,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 66
       },
       "2026-10-06": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 55
       },
       "2026-10-07": {
         "activeUsers": 10,
         "newUsers": 10,
         "sessions": 10,
-        "pageViews": 10
+        "pageViews": 10,
+        "engagementSec": 0
       },
       "2026-10-08": {
         "activeUsers": 2,
         "newUsers": 2,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 0
       },
       "2026-10-09": {
         "activeUsers": 2,
         "newUsers": 2,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 27
       },
       "2026-10-10": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 31
       },
       "2026-10-11": {
         "activeUsers": 3,
         "newUsers": 3,
         "sessions": 3,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 67
       },
       "2026-10-12": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-10-13": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 24
       },
       "2026-10-14": {
         "activeUsers": 3,
         "newUsers": 2,
         "sessions": 3,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 52
       },
       "2026-10-15": {
         "activeUsers": 5,
         "newUsers": 4,
         "sessions": 5,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 126
       },
       "2026-10-16": {
         "activeUsers": 2,
         "newUsers": 0,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 111
       },
       "2026-10-17": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 6
       },
       "2026-10-18": {
         "activeUsers": 4,
         "newUsers": 3,
         "sessions": 6,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 52
       },
       "2026-10-19": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 31
       },
       "2026-10-20": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 2,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 23
       },
       "2026-10-21": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-10-22": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 2,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 39
       },
       "2026-10-23": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 6
       },
       "2026-10-24": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 9
       },
       "2026-10-25": {
         "activeUsers": 3,
         "newUsers": 3,
         "sessions": 4,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 11
       },
       "2026-10-26": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 5,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 125
       },
       "2026-10-28": {
         "activeUsers": 3,
         "newUsers": 2,
         "sessions": 5,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 22
       },
       "2026-10-30": {
         "activeUsers": 4,
         "newUsers": 2,
         "sessions": 5,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 19
       },
       "2026-10-31": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 185
       },
       "2026-11-01": {
         "activeUsers": 2,
         "newUsers": 0,
         "sessions": 2,
-        "pageViews": 5
+        "pageViews": 5,
+        "engagementSec": 36
       },
       "2026-11-02": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 63
       },
       "2026-11-03": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 28
       },
       "2026-11-04": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 4,
-        "pageViews": 5
+        "pageViews": 5,
+        "engagementSec": 85
       },
       "2026-11-05": {
         "activeUsers": 2,
         "newUsers": 0,
         "sessions": 4,
-        "pageViews": 5
+        "pageViews": 5,
+        "engagementSec": 21
       },
       "2026-11-06": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-11-07": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 11
       },
       "2026-11-08": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 2,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 8
       },
       "2026-11-09": {
         "activeUsers": 4,
         "newUsers": 2,
         "sessions": 5,
-        "pageViews": 8
+        "pageViews": 8,
+        "engagementSec": 232
       },
       "2026-11-10": {
         "activeUsers": 7,
         "newUsers": 6,
         "sessions": 7,
-        "pageViews": 11
+        "pageViews": 11,
+        "engagementSec": 646
       },
       "2026-11-11": {
         "activeUsers": 3,
         "newUsers": 2,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 337
       },
       "2026-11-12": {
         "activeUsers": 3,
         "newUsers": 0,
         "sessions": 3,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 102
       },
       "2026-11-13": {
         "activeUsers": 17,
         "newUsers": 15,
         "sessions": 18,
-        "pageViews": 20
+        "pageViews": 20,
+        "engagementSec": 302
       },
       "2026-11-14": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 44
       },
       "2026-11-16": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 3
       },
       "2026-11-18": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-11-19": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 6
       },
       "2026-11-21": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-11-22": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 17
       },
       "2026-11-23": {
         "activeUsers": 7,
         "newUsers": 4,
         "sessions": 9,
-        "pageViews": 10
+        "pageViews": 10,
+        "engagementSec": 67
       },
       "2026-11-24": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 42
       },
       "2026-11-25": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 4,
-        "pageViews": 7
+        "pageViews": 7,
+        "engagementSec": 8
       },
       "2026-11-26": {
         "activeUsers": 0,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-11-27": {
         "activeUsers": 2,
         "newUsers": 2,
         "sessions": 2,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 114
       },
       "2026-11-28": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 4,
-        "pageViews": 6
+        "pageViews": 6,
+        "engagementSec": 58
       },
       "2026-11-29": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-11-30": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 3,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 59
       },
       "2026-12-01": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-12-03": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 4
       },
       "2026-12-05": {
         "activeUsers": 3,
         "newUsers": 2,
         "sessions": 4,
-        "pageViews": 4
+        "pageViews": 4,
+        "engagementSec": 0
       },
       "2026-12-06": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-12-08": {
         "activeUsers": 1,
         "newUsers": 1,
         "sessions": 1,
-        "pageViews": 1
+        "pageViews": 1,
+        "engagementSec": 0
       },
       "2026-12-09": {
         "activeUsers": 2,
         "newUsers": 1,
         "sessions": 2,
-        "pageViews": 3
+        "pageViews": 3,
+        "engagementSec": 114
       },
       "2026-12-10": {
         "activeUsers": 1,
         "newUsers": 0,
         "sessions": 1,
-        "pageViews": 2
+        "pageViews": 2,
+        "engagementSec": 34
       },
       "2026-12-11": {
         "activeUsers": 8,
         "newUsers": 5,
         "sessions": 9,
-        "pageViews": 14
+        "pageViews": 14,
+        "engagementSec": 101
       },
       "2026-12-12": {
         "activeUsers": 4,
         "newUsers": 0,
         "sessions": 14,
-        "pageViews": 36
+        "pageViews": 36,
+        "engagementSec": 1980
       },
       "2026-12-13": {
         "activeUsers": 3,
         "newUsers": 1,
         "sessions": 4,
-        "pageViews": 7
+        "pageViews": 7,
+        "engagementSec": 333
       },
       "2026-12-14": {
         "activeUsers": 6,
         "newUsers": 3,
         "sessions": 10,
-        "pageViews": 22
+        "pageViews": 22,
+        "engagementSec": 884
       },
       "2026-12-15": {
         "activeUsers": 6,
         "newUsers": 6,
         "sessions": 6,
-        "pageViews": 39
+        "pageViews": 39,
+        "engagementSec": 1392
       },
       "2026-12-16": {
         "activeUsers": 4,
         "newUsers": 4,
         "sessions": 4,
-        "pageViews": 7
+        "pageViews": 7,
+        "engagementSec": 159
       },
       "2026-12-17": {
         "activeUsers": 17,
         "newUsers": 14,
         "sessions": 25,
-        "pageViews": 49
+        "pageViews": 49,
+        "engagementSec": 690
       },
       "2026-12-18": {
         "activeUsers": 16,
         "newUsers": 15,
         "sessions": 19,
-        "pageViews": 32
+        "pageViews": 32,
+        "engagementSec": 279
       },
       "2026-12-19": {
         "activeUsers": 8,
         "newUsers": 7,
         "sessions": 9,
-        "pageViews": 12
+        "pageViews": 12,
+        "engagementSec": 84
       },
       "2026-12-20": {
         "activeUsers": 30,
         "newUsers": 29,
         "sessions": 34,
-        "pageViews": 58
+        "pageViews": 58,
+        "engagementSec": 969
       },
       "2026-12-21": {
         "activeUsers": 78,
         "newUsers": 77,
         "sessions": 85,
-        "pageViews": 114
+        "pageViews": 114,
+        "engagementSec": 857
       },
       "2026-12-22": {
-        "activeUsers": 3,
-        "newUsers": 3,
-        "sessions": 4,
-        "pageViews": 6
+        "activeUsers": 27,
+        "newUsers": 26,
+        "sessions": 33,
+        "pageViews": 50,
+        "engagementSec": 428
       }
     },
     "signupsByDate": {
@@ -502,14 +584,14 @@
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 193,
-        "users": 143
+        "sessions": 196,
+        "users": 145
       },
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 108,
-        "users": 96
+        "sessions": 132,
+        "users": 117
       },
       {
         "source": "address_override",
@@ -542,22 +624,22 @@
         "users": 5
       },
       {
+        "source": "guide",
+        "medium": "(not set)",
+        "sessions": 4,
+        "users": 0
+      },
+      {
         "source": "shirt",
         "medium": "print",
         "sessions": 4,
         "users": 1
       },
       {
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 3,
-        "users": 3
-      },
-      {
         "source": "guide",
-        "medium": "(not set)",
+        "medium": "organic",
         "sessions": 3,
-        "users": 0
+        "users": 2
       },
       {
         "source": "lm.facebook.com",
@@ -574,12 +656,6 @@
       {
         "source": "desktop",
         "medium": "qr",
-        "sessions": 2,
-        "users": 2
-      },
-      {
-        "source": "guide",
-        "medium": "organic",
         "sessions": 2,
         "users": 2
       },
@@ -815,12 +891,6 @@
       },
       {
         "date": "2026-12-21",
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 3
-      },
-      {
-        "date": "2026-12-21",
         "source": "shirt",
         "medium": "print",
         "sessions": 2
@@ -828,7 +898,7 @@
       {
         "date": "2026-12-21",
         "source": "guide",
-        "medium": "",
+        "medium": "(not set)",
         "sessions": 1
       },
       {
@@ -841,6 +911,12 @@
         "date": "2026-12-22",
         "source": "google",
         "medium": "organic",
+        "sessions": 27
+      },
+      {
+        "date": "2026-12-22",
+        "source": "(direct)",
+        "medium": "(none)",
         "sessions": 3
       },
       {
@@ -848,38 +924,44 @@
         "source": "",
         "medium": "",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-22",
+        "source": "guide",
+        "medium": "",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-22",
+        "source": "guide",
+        "medium": "organic",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 154,
-        "directions": 1
+        "sessions": 193,
+        "directions": 5
       },
       {
         "campaign": "(organic)",
         "content": "(not set)",
-        "sessions": 63,
-        "directions": 3
-      },
-      {
-        "campaign": "(organic)",
-        "content": "",
-        "sessions": 45,
-        "directions": 3
-      },
-      {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 39,
-        "directions": 4
+        "sessions": 105,
+        "directions": 5
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
         "sessions": 39,
         "directions": 0
+      },
+      {
+        "campaign": "(organic)",
+        "content": "",
+        "sessions": 27,
+        "directions": 3
       },
       {
         "campaign": "(referral)",
@@ -896,6 +978,18 @@
       {
         "campaign": "location_page",
         "content": "(not set)",
+        "sessions": 4,
+        "directions": 0
+      },
+      {
+        "campaign": "shirt",
+        "content": "(not set)",
+        "sessions": 4,
+        "directions": 0
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
         "sessions": 3,
         "directions": 0
       },
@@ -906,20 +1000,14 @@
         "directions": 0
       },
       {
-        "campaign": "shirt",
+        "campaign": "city_page",
         "content": "",
-        "sessions": 2,
-        "directions": 0
-      },
-      {
-        "campaign": "shirt",
-        "content": "(not set)",
-        "sessions": 2,
+        "sessions": 1,
         "directions": 0
       },
       {
         "campaign": "city_page",
-        "content": "",
+        "content": "co-fountain",
         "sessions": 1,
         "directions": 0
       },
@@ -934,21 +1022,15 @@
         "content": "pa-havertown",
         "sessions": 1,
         "directions": 0
-      },
-      {
-        "campaign": "location_page",
-        "content": "",
-        "sessions": 1,
-        "directions": 0
       }
     ],
     "events": {
-      "bathroom_now": 214,
+      "bathroom_now": 216,
       "rating_submit": 53,
-      "guide_cta_click": 35,
+      "guide_cta_click": 37,
       "deeplink_open": 25,
+      "directions_open": 14,
       "install_prompt": 13,
-      "directions_open": 12,
       "login": 6,
       "list_range": 5,
       "share": 4,
@@ -958,6 +1040,58 @@
       "shop_click": 1,
       "sign_up": 1,
       "where_inside": 1
+    },
+    "tapsByDate": {
+      "2026-09-26": 14,
+      "2026-09-28": 11,
+      "2026-09-29": 4,
+      "2026-10-01": 12,
+      "2026-10-02": 2,
+      "2026-10-05": 6,
+      "2026-10-06": 4,
+      "2026-10-10": 6,
+      "2026-10-11": 2,
+      "2026-10-13": 5,
+      "2026-10-14": 4,
+      "2026-10-15": 8,
+      "2026-10-16": 3,
+      "2026-10-18": 1,
+      "2026-10-19": 5,
+      "2026-10-20": 4,
+      "2026-10-26": 8,
+      "2026-10-28": 5,
+      "2026-10-30": 4,
+      "2026-10-31": 1,
+      "2026-11-01": 2,
+      "2026-11-02": 2,
+      "2026-11-03": 6,
+      "2026-11-04": 4,
+      "2026-11-05": 5,
+      "2026-11-08": 2,
+      "2026-11-09": 11,
+      "2026-11-10": 6,
+      "2026-11-11": 2,
+      "2026-11-12": 8,
+      "2026-11-13": 7,
+      "2026-11-16": 2,
+      "2026-11-22": 2,
+      "2026-11-23": 10,
+      "2026-11-24": 4,
+      "2026-11-25": 2,
+      "2026-11-30": 4,
+      "2026-12-09": 8,
+      "2026-12-11": 3,
+      "2026-12-12": 8,
+      "2026-12-13": 6,
+      "2026-12-14": 13,
+      "2026-12-15": 6,
+      "2026-12-16": 27,
+      "2026-12-17": 21,
+      "2026-12-18": 5,
+      "2026-12-19": 2,
+      "2026-12-20": 15,
+      "2026-12-21": 31,
+      "2026-12-22": 10
     },
     "ratingsByDate": {
       "2026-09-26": 3,
@@ -986,8 +1120,8 @@
     },
     "bathroomNow": {
       "(not set)": 127,
-      "tap": 9,
-      "found": 5,
+      "tap": 10,
+      "found": 6,
       "permission_denied": 4,
       "desktop_search": 2
     },
@@ -995,18 +1129,26 @@
     "guidePages": [
       {
         "page": "/guide/places/nh/epping",
-        "sessions": 6
+        "sessions": 5
+      },
+      {
+        "page": "/guide/highways/i-80/ca",
+        "sessions": 4
       },
       {
         "page": "/guide/starbucks/penn-1-concourse-level-space-c122-new-york-0995",
         "sessions": 4
       },
       {
-        "page": "/guide/highways/i-80/ca",
+        "page": "/guide/places/nh/salem",
         "sessions": 3
       },
       {
-        "page": "/guide/places/nh/salem",
+        "page": "/guide/places/ny/schenectady",
+        "sessions": 3
+      },
+      {
+        "page": "/guide/places/tx/abilene",
         "sessions": 3
       },
       {
@@ -1058,7 +1200,7 @@
         "sessions": 2
       },
       {
-        "page": "/guide/places/ny/schenectady",
+        "page": "/guide/places/tn/pigeon-forge",
         "sessions": 2
       },
       {
@@ -1084,21 +1226,19 @@
       {
         "page": "/guide/bos-flour",
         "sessions": 1
-      },
-      {
-        "page": "/guide/caseys/3860-bell-rd-newburgh-3321",
-        "sessions": 1
-      },
-      {
-        "page": "/guide/caseys/9935-hornbeam-rd-henryetta-3275",
-        "sessions": 1
       }
     ],
     "guideNext": {
       "/guide/places/nh/epping": {
-        "sessions": 6,
-        "views": 10,
-        "toApp": 1,
+        "sessions": 5,
+        "views": 7,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/highways/i-80/ca": {
+        "sessions": 4,
+        "views": 4,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/starbucks/penn-1-concourse-level-space-c122-new-york-0995": {
@@ -1107,17 +1247,23 @@
         "toApp": 0,
         "directions": 2
       },
-      "/guide/highways/i-80/ca": {
-        "sessions": 3,
-        "views": 3,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/places/nh/salem": {
         "sessions": 3,
         "views": 13,
         "toApp": 1,
         "directions": 1
+      },
+      "/guide/places/ny/schenectady": {
+        "sessions": 3,
+        "views": 14,
+        "toApp": 2,
+        "directions": 0
+      },
+      "/guide/places/tx/abilene": {
+        "sessions": 3,
+        "views": 4,
+        "toApp": 0,
+        "directions": 0
       },
       "/guide/starbucks/2453-harbor-blvd-marina-village-shopping-center-ventura-2609": {
         "sessions": 3,
@@ -1191,10 +1337,10 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/ny/schenectady": {
+      "/guide/places/tn/pigeon-forge": {
         "sessions": 2,
-        "views": 8,
-        "toApp": 1,
+        "views": 2,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/wv/charleston": {
@@ -1255,6 +1401,12 @@
         "sessions": 1,
         "views": 3,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/circle-k/4596-s-broadway-englewood-dway": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/circle-k/901-n-state-st-warroad-test": {
@@ -1323,6 +1475,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/dunkin/8267-princeton-glendale-rd-west-chester-1293": {
+        "sessions": 1,
+        "views": 5,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/getgo/3080-medina-road-medina-5191": {
         "sessions": 1,
         "views": 1,
@@ -1368,6 +1526,12 @@
       "/guide/highways/i-90/il": {
         "sessions": 1,
         "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/kwikfill/2270-walden-ave-cheektowaga-100": {
+        "sessions": 1,
+        "views": 3,
         "toApp": 0,
         "directions": 0
       },
@@ -1443,6 +1607,12 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/places/ca/paso-robles": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/co/fountain": {
         "sessions": 1,
         "views": 3,
@@ -1455,6 +1625,18 @@
         "toApp": 0,
         "directions": 1
       },
+      "/guide/places/ct/norwalk": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/de/wilmington": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/fl/celebration": {
         "sessions": 1,
         "views": 5,
@@ -1462,6 +1644,12 @@
         "directions": 1
       },
       "/guide/places/fl/tequesta": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ga/peachtree-city": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1491,7 +1679,19 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/in/tipton": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ks/belle-plaine": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ky/hopkinsville": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1504,6 +1704,12 @@
         "directions": 0
       },
       "/guide/places/la/mandeville": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ma/dracut": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1522,6 +1728,12 @@
         "directions": 0
       },
       "/guide/places/md/salisbury": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/md/white-marsh": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1569,6 +1781,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ny/penn-yan": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ny/richmond-hill": {
         "sessions": 1,
         "views": 1,
@@ -1611,13 +1829,19 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/tx/abilene": {
+      "/guide/places/ri/providence": {
+        "sessions": 1,
+        "views": 3,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/tx/burnet": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/tx/burnet": {
+      "/guide/places/tx/college-station": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1629,10 +1853,16 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/va/alexandria": {
+        "sessions": 1,
+        "views": 3,
+        "toApp": 0,
+        "directions": 1
+      },
       "/guide/places/wa/tacoma": {
         "sessions": 1,
-        "views": 1,
-        "toApp": 0,
+        "views": 4,
+        "toApp": 1,
         "directions": 0
       },
       "/guide/places/wa/tukwila": {
@@ -1647,6 +1877,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/wi/oak-creek": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/sheetz/14606-mcmullen-highway-southwest-cresaptown-z-46": {
         "sessions": 1,
         "views": 1,
@@ -1654,6 +1890,12 @@
         "directions": 0
       },
       "/guide/sheetz/54-valley-ranger-road-harrisonburg-879": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/speedway/371-main-street-crownpoint-9562": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1672,6 +1914,12 @@
         "directions": 0
       },
       "/guide/starbucks/1187-w-henderson-ave-suite-a-porterville-8587": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/12400-capitol-drive-suite-100-brookfield-0170": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1725,6 +1973,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/8299-otay-mesa-rd-d-san-diego-7992": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/thorntons/3203-w-galbraith-road-cincinnati-558": {
         "sessions": 1,
         "views": 1,
@@ -1772,32 +2026,50 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/wawa/9100-three-chopt-road-henrico-6143": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
       }
     },
     "states": [
       {
         "state": "New York",
         "country": "United States",
-        "users": 48,
-        "sessions": 140
+        "users": 49,
+        "sessions": 143
       },
       {
         "state": "California",
         "country": "United States",
-        "users": 32,
-        "sessions": 33
+        "users": 36,
+        "sessions": 37
       },
       {
         "state": "Illinois",
         "country": "United States",
-        "users": 17,
-        "sessions": 17
+        "users": 18,
+        "sessions": 18
       },
       {
         "state": "Virginia",
         "country": "United States",
-        "users": 15,
-        "sessions": 15
+        "users": 16,
+        "sessions": 16
+      },
+      {
+        "state": "Georgia",
+        "country": "United States",
+        "users": 14,
+        "sessions": 17
+      },
+      {
+        "state": "Iowa",
+        "country": "United States",
+        "users": 14,
+        "sessions": 14
       },
       {
         "state": "Oregon",
@@ -1806,22 +2078,22 @@
         "sessions": 14
       },
       {
-        "state": "Iowa",
-        "country": "United States",
-        "users": 13,
-        "sessions": 13
-      },
-      {
-        "state": "Georgia",
-        "country": "United States",
-        "users": 9,
-        "sessions": 12
-      },
-      {
         "state": "Florida",
         "country": "United States",
-        "users": 8,
+        "users": 9,
         "sessions": 9
+      },
+      {
+        "state": "Texas",
+        "country": "United States",
+        "users": 9,
+        "sessions": 9
+      },
+      {
+        "state": "Massachusetts",
+        "country": "United States",
+        "users": 8,
+        "sessions": 36
       },
       {
         "state": "Michigan",
@@ -1830,10 +2102,16 @@
         "sessions": 9
       },
       {
-        "state": "Texas",
+        "state": "Ohio",
         "country": "United States",
         "users": 8,
         "sessions": 8
+      },
+      {
+        "state": "Washington",
+        "country": "United States",
+        "users": 8,
+        "sessions": 9
       },
       {
         "state": "Alabama",
@@ -1842,22 +2120,10 @@
         "sessions": 8
       },
       {
-        "state": "Massachusetts",
+        "state": "Pennsylvania",
         "country": "United States",
         "users": 7,
-        "sessions": 35
-      },
-      {
-        "state": "Ohio",
-        "country": "United States",
-        "users": 7,
-        "sessions": 7
-      },
-      {
-        "state": "Washington",
-        "country": "United States",
-        "users": 7,
-        "sessions": 9
+        "sessions": 8
       },
       {
         "state": "New Jersey",
@@ -1872,16 +2138,16 @@
         "sessions": 6
       },
       {
-        "state": "Pennsylvania",
-        "country": "United States",
-        "users": 6,
-        "sessions": 7
-      },
-      {
         "state": "Kentucky",
         "country": "United States",
+        "users": 5,
+        "sessions": 5
+      },
+      {
+        "state": "Colorado",
+        "country": "United States",
         "users": 4,
-        "sessions": 4
+        "sessions": 5
       },
       {
         "state": "New Hampshire",
@@ -1890,10 +2156,10 @@
         "sessions": 4
       },
       {
-        "state": "Colorado",
+        "state": "West Virginia",
         "country": "United States",
-        "users": 3,
-        "sessions": 3
+        "users": 4,
+        "sessions": 4
       },
       {
         "state": "Maharashtra",
@@ -1902,10 +2168,10 @@
         "sessions": 3
       },
       {
-        "state": "West Virginia",
+        "state": "Tennessee",
         "country": "United States",
         "users": 3,
-        "sessions": 3
+        "sessions": 4
       },
       {
         "state": "Arizona",
@@ -1944,7 +2210,19 @@
         "sessions": 2
       },
       {
+        "state": "Mississippi",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
         "state": "Missouri",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
+        "state": "Rhode Island",
         "country": "United States",
         "users": 2,
         "sessions": 2
@@ -1956,10 +2234,16 @@
         "sessions": 3
       },
       {
-        "state": "Tennessee",
+        "state": "Utah",
         "country": "United States",
         "users": 2,
         "sessions": 2
+      },
+      {
+        "state": "Wisconsin",
+        "country": "United States",
+        "users": 2,
+        "sessions": 3
       },
       {
         "state": "Amhara",
@@ -1986,16 +2270,16 @@
         "sessions": 1
       },
       {
-        "state": "Louisiana",
+        "state": "Indiana",
         "country": "United States",
         "users": 1,
         "sessions": 1
       },
       {
-        "state": "Mississippi",
+        "state": "Louisiana",
         "country": "United States",
         "users": 1,
-        "sessions": 2
+        "sessions": 1
       },
       {
         "state": "Moscow",
@@ -2040,12 +2324,6 @@
         "sessions": 1
       },
       {
-        "state": "Rhode Island",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "Shanghai",
         "country": "China",
         "users": 1,
@@ -2086,12 +2364,6 @@
         "country": "Brazil",
         "users": 1,
         "sessions": 1
-      },
-      {
-        "state": "Utah",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
       }
     ],
     "cities": [
@@ -2101,14 +2373,24 @@
         "users": 12
       },
       {
+        "city": "Los Angeles",
+        "state": "California",
+        "users": 12
+      },
+      {
         "city": "Glenview",
         "state": "Illinois",
         "users": 11
       },
       {
-        "city": "Los Angeles",
+        "city": "San Jose",
         "state": "California",
         "users": 11
+      },
+      {
+        "city": "Colonie",
+        "state": "New York",
+        "users": 10
       },
       {
         "city": "Council Bluffs",
@@ -2121,17 +2403,7 @@
         "users": 10
       },
       {
-        "city": "San Jose",
-        "state": "California",
-        "users": 10
-      },
-      {
         "city": "Albany",
-        "state": "New York",
-        "users": 9
-      },
-      {
-        "city": "Colonie",
         "state": "New York",
         "users": 9
       },
@@ -2161,6 +2433,11 @@
         "users": 4
       },
       {
+        "city": "Philadelphia",
+        "state": "Pennsylvania",
+        "users": 4
+      },
+      {
         "city": "Saratoga Springs",
         "state": "New York",
         "users": 4
@@ -2171,13 +2448,23 @@
         "users": 4
       },
       {
-        "city": "Orlando",
-        "state": "Florida",
+        "city": "Atlanta",
+        "state": "Georgia",
         "users": 3
       },
       {
-        "city": "Philadelphia",
-        "state": "Pennsylvania",
+        "city": "Cincinnati",
+        "state": "Ohio",
+        "users": 3
+      },
+      {
+        "city": "Dallas",
+        "state": "Texas",
+        "users": 3
+      },
+      {
+        "city": "Orlando",
+        "state": "Florida",
         "users": 3
       },
       {
@@ -2191,18 +2478,8 @@
         "users": 2
       },
       {
-        "city": "Cincinnati",
-        "state": "Ohio",
-        "users": 2
-      },
-      {
         "city": "Coxsackie",
         "state": "New York",
-        "users": 2
-      },
-      {
-        "city": "Dallas",
-        "state": "Texas",
         "users": 2
       },
       {
@@ -2218,6 +2495,16 @@
       {
         "city": "Fort Worth",
         "state": "Texas",
+        "users": 2
+      },
+      {
+        "city": "Kent",
+        "state": "Washington",
+        "users": 2
+      },
+      {
+        "city": "Nashville",
+        "state": "Tennessee",
         "users": 2
       },
       {
@@ -2246,28 +2533,13 @@
         "users": 2
       },
       {
+        "city": "Providence",
+        "state": "Rhode Island",
+        "users": 2
+      },
+      {
         "city": "Ravena",
         "state": "New York",
-        "users": 2
-      },
-      {
-        "city": "Santa Clara",
-        "state": "California",
-        "users": 2
-      },
-      {
-        "city": "Syracuse",
-        "state": "New York",
-        "users": 2
-      },
-      {
-        "city": "Tampa",
-        "state": "Florida",
-        "users": 2
-      },
-      {
-        "city": "Tangier",
-        "state": "Tangier-Tetouan-Al Hoceima",
         "users": 2
       }
     ],
@@ -17166,7 +17438,373 @@
         "impressions": 2,
         "position": 7.5
       }
-    ]
+    ],
+    "daily": {
+      "2026-09-21": {
+        "clicks": 0,
+        "impressions": 151
+      },
+      "2026-09-22": {
+        "clicks": 0,
+        "impressions": 9
+      },
+      "2026-09-23": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-09-24": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-09-25": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-09-26": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-09-27": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-09-28": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-09-29": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-09-30": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-01": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-02": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-03": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-04": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-05": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-06": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-07": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-08": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-09": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-10": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-11": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-12": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-13": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-14": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-15": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-16": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-17": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-18": {
+        "clicks": 2,
+        "impressions": 2
+      },
+      "2026-10-19": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-20": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-21": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-22": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-23": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-10-24": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-25": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-26": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-27": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-10-28": {
+        "clicks": 0,
+        "impressions": 4
+      },
+      "2026-10-29": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-10-30": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-10-31": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-11-01": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-02": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-03": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-11-04": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-05": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-06": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-07": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-11-08": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-09": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-10": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-11": {
+        "clicks": 1,
+        "impressions": 1
+      },
+      "2026-11-12": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-13": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-14": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-15": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-16": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-17": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-18": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-19": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-20": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-21": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-22": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-23": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-24": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-25": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-11-26": {
+        "clicks": 0,
+        "impressions": 3
+      },
+      "2026-11-27": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-28": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-11-29": {
+        "clicks": 0,
+        "impressions": 3
+      },
+      "2026-11-30": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-12-01": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-12-02": {
+        "clicks": 0,
+        "impressions": 3
+      },
+      "2026-12-03": {
+        "clicks": 0,
+        "impressions": 3
+      },
+      "2026-12-04": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-12-05": {
+        "clicks": 0,
+        "impressions": 3
+      },
+      "2026-12-06": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-12-07": {
+        "clicks": 0,
+        "impressions": 2
+      },
+      "2026-12-08": {
+        "clicks": 0,
+        "impressions": 1
+      },
+      "2026-12-09": {
+        "clicks": 1,
+        "impressions": 3
+      },
+      "2026-12-10": {
+        "clicks": 0,
+        "impressions": 4
+      },
+      "2026-12-11": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-12-12": {
+        "clicks": 0,
+        "impressions": 0
+      },
+      "2026-12-13": {
+        "clicks": 0,
+        "impressions": 5
+      },
+      "2026-12-14": {
+        "clicks": 0,
+        "impressions": 25
+      },
+      "2026-12-15": {
+        "clicks": 2,
+        "impressions": 390
+      },
+      "2026-12-16": {
+        "clicks": 2,
+        "impressions": 812
+      },
+      "2026-12-17": {
+        "clicks": 6,
+        "impressions": 1519
+      },
+      "2026-12-18": {
+        "clicks": 17,
+        "impressions": 2314
+      },
+      "2026-12-19": {
+        "clicks": 10,
+        "impressions": 3774
+      },
+      "2026-12-20": {
+        "clicks": 25,
+        "impressions": 6552
+      }
+    }
   },
   "shop": {
     "daily": {
