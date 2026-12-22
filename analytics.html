@@ -119,6 +119,8 @@ tr:last-child td{border-bottom:0}
 .chips button:hover{border-color:var(--teal);color:var(--ink)}
 .chips button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .chips button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.chips.picker{margin:0 0 11px}
+.chips.picker button{min-height:40px;min-width:52px;font-size:.86rem;padding:6px 14px}
 
 .out{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin-top:4px}
 .out code{flex:1;min-width:220px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -755,6 +757,98 @@ function initBuilder() {
   refresh();
 }
 
+/* ---------- time on the app and clicks, over a picked number of days ----------
+ * One picker drives three tiles. Average time is the app's foreground time (GA4
+ * userEngagementDuration) divided by visits — summed over the window first, never an average of
+ * daily averages, so a quiet day can't swing it. Google clicks run 2–3 days behind, so they get
+ * their own end date. A comparison only shows when the earlier period is fully inside the data;
+ * otherwise missing days would read as zeros and every window would look like growth. */
+const TC_DAYS = [1, 3, 7, 28, 90];
+let tcState = null;
+function fmtDur(sec) {
+  if (!isFinite(sec)) return "\u2014";
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return m ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
+}
+function shortDate(k) {
+  return new Date(keyToMs(k)).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+function timeClicksSection(d, anchor) {
+  const ga = d.ga4 || {};
+  const sc = (d.searchConsole && d.searchConsole.daily) || {};
+  tcState = { daily: ga.daily || {}, taps: ga.tapsByDate || null, sc, anchor, days: 7 };
+  return `<div class="band"><h2>Time and clicks</h2><span>Pick how many days</span></div>
+    <div class="chips picker" id="tcPicker" role="group" aria-label="Number of days">
+      ${TC_DAYS.map(n => `<button type="button" data-days="${n}" aria-pressed="${n === 7}">${n === 1 ? "1 day" : n + " days"}</button>`).join("")}
+    </div>
+    <div class="tiles" id="tcTiles" aria-live="polite">${tcTiles()}</div>`;
+}
+function tcTiles() {
+  const { daily, taps, sc, anchor, days } = tcState;
+  const gaFirst = Object.keys(daily).sort()[0];
+  const canCompare = (first, end) => first && windowKeys(end, days, days)[0] >= first;
+  const cmp = (cur, prev, ok) => ok ? delta(cur, prev) : { cls: "", txt: "no earlier period to compare" };
+
+  // Average time per visit. Days from before engagement time was collected are skipped on both
+  // sides, so they don't count as visits that lasted zero seconds.
+  const avg = (offset) => {
+    let sec = 0, ses = 0, counted = 0;
+    for (const k of windowKeys(anchor, days, offset)) {
+      const r = daily[k];
+      if (!r || r.engagementSec == null) continue;
+      sec += Number(r.engagementSec) || 0; ses += Number(r.sessions) || 0; counted++;
+    }
+    return { v: ses ? sec / ses : NaN, counted, ses };
+  };
+  const a = avg(0), ap = avg(days);
+  const aOk = a.counted === days && ap.counted === days;
+  let aSub, aCls = "";
+  if (!a.counted) aSub = "starts filling in after tonight\u2019s pull";
+  else {
+    const dl = aOk ? delta(a.v, ap.v) : null;
+    if (dl) aCls = dl.cls;
+    aSub = dl ? dl.txt : `${n(a.ses)} visits${a.counted < days ? ` \u00b7 ${a.counted} of ${days} days` : ""}`;
+  }
+
+  // Taps in the app.
+  let tapsTile;
+  if (!taps) tapsTile = `<p class="v">\u2014</p><p class="sub">starts filling in after tonight\u2019s pull</p>`;
+  else {
+    const t = sumWindow(taps, anchor, days), tp = sumWindow(taps, anchor, days, days);
+    const ses = sumWindow(mapOf(daily, "sessions"), anchor, days);
+    const dl = cmp(t, tp, canCompare(gaFirst, anchor));
+    tapsTile = `<p class="v">${n(t)}</p><p class="d ${dl.cls}">${dl.txt}</p>
+      <p class="sub">${ses ? (t / ses).toFixed(1) : "0"} per visit \u00b7 through ${esc(shortDate(anchor))}</p>`;
+  }
+
+  // Clicks from Google, on their own end date.
+  const scKeys = Object.keys(sc).sort();
+  let scTile;
+  if (!scKeys.length) scTile = `<p class="v">\u2014</p><p class="sub">starts filling in after tonight\u2019s pull</p>`;
+  else {
+    const end = scKeys[scKeys.length - 1];
+    const cm = {}, im = {};
+    scKeys.forEach(k => { cm[k] = sc[k].clicks; im[k] = sc[k].impressions; });
+    const c = sumWindow(cm, end, days), cp = sumWindow(cm, end, days, days), i = sumWindow(im, end, days);
+    const dl = cmp(c, cp, canCompare(scKeys[0], end));
+    scTile = `<p class="v">${n(c)}</p><p class="d ${dl.cls}">${dl.txt}</p>
+      <p class="sub">${n(i)} times shown \u00b7 ${i ? (c / i * 100).toFixed(1) : "0"}% clicked \u00b7 through ${esc(shortDate(end))}</p>`;
+  }
+
+  const label = days === 1 ? "1 day" : `${days} days`;
+  return `<div class="tile"><p class="k">Avg time per visit \u00b7 ${label}</p>
+      <p class="v">${fmtDur(a.v)}</p><p class="d ${aCls}">${aSub}</p></div>
+    <div class="tile t"><p class="k">Taps in the app \u00b7 ${label}</p>${tapsTile}</div>
+    <div class="tile t"><p class="k">Clicks from Google \u00b7 ${label}</p>${scTile}</div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#tcPicker button");
+  if (!b || !tcState) return;
+  tcState.days = Number(b.dataset.days);
+  document.querySelectorAll("#tcPicker button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  document.getElementById("tcTiles").innerHTML = tcTiles();
+});
+
 /* ---------- render ---------------------------------------------------- */
 function render(d, fs) {
   const ga = d.ga4 || {};
@@ -839,6 +933,8 @@ function render(d, fs) {
       <p class="v">${fsOk ? n(fs.totals.ratings) : "\u2014"}</p>
       <p class="sub">ratings \u00b7 ${fsOk ? n(fs.totals.tips) : "\u2014"} tips \u00b7 ${n(suAll)} accounts</p></div>
   </div>`);
+
+  out.push(timeClicksSection(d, anchor));
 
   /* Two charts, not one. Traffic peaks around 40/day and community writes are single digits;
      sharing a y-axis pins the community lines flat against the baseline where no change in

@@ -119,6 +119,7 @@ async function pullGA4(token, propertyId) {
     metrics: [
       { name: "activeUsers" }, { name: "newUsers" },
       { name: "sessions" }, { name: "screenPageViews" },
+      { name: "userEngagementDuration" },
     ],
     orderBys: [{ dimension: { dimensionName: "date" } }],
     limit: 400,
@@ -128,6 +129,7 @@ async function pullGA4(token, propertyId) {
     out.daily[isoDate(r.dims[0])] = {
       activeUsers: r.mets[0], newUsers: r.mets[1],
       sessions: r.mets[2], pageViews: r.mets[3],
+      engagementSec: r.mets[4],   // seconds the app was in the foreground; ÷ sessions = time per visit
     };
   }
 
@@ -220,6 +222,23 @@ async function pullGA4(token, propertyId) {
     "directions_open"]);
   out.events = {};
   for (const r of rows(events)) if (KEEP.has(r.dims[0])) out.events[r.dims[0]] = r.mets[0];
+
+  /* 5a. Taps in the app per day — the events app.js and the guide pages fire when someone
+   *     presses something. Arrivals (deeplink_open, page_404) and prompts the app shows on its
+   *     own (install_prompt) are left out, so this counts people doing things, not visits. */
+  const TAPS = ["bathroom_now", "directions_open", "share", "rating_submit", "visit_check",
+    "list_range", "cant_wait", "where_inside", "shop_click", "guide_cta_click", "login",
+    "sign_up", "rate_signin", "my_reports", "anon_rating"];
+  const taps = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "date" }],
+    metrics: [{ name: "eventCount" }],
+    dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: TAPS } } },
+    orderBys: [{ dimension: { dimensionName: "date" } }],
+    limit: 400,
+  });
+  out.tapsByDate = {};
+  for (const r of rows(taps)) out.tapsByDate[isoDate(r.dims[0])] = r.mets[0];
 
   /* 5b. Ratings per day — the conversion the whole project runs on, and the only number here
    *     that says the app is working rather than just being visited. */
@@ -609,7 +628,17 @@ async function main() {
         query: r.keys[0], page: r.keys[1].replace(/^https?:\/\/[^/]+/, ""), device: r.keys[2],
         clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10,
       }));
-      next.searchConsole = { site, from: day(30), to: day(2), rows: rowsSc };
+      // Clicks and impressions per day, 90 days, for the page's day picker.
+      const resD = await request(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ startDate: day(92), endDate: day(2), dimensions: ["date"], rowLimit: 200 }),
+      });
+      const dailySc = {};
+      if (resD.status === 200) for (const r of JSON.parse(resD.body).rows || []) dailySc[r.keys[0]] = { clicks: r.clicks, impressions: r.impressions };
+      else next.errors.push(`searchConsole daily: ${resD.status}`);
+      next.searchConsole = { site, from: day(30), to: day(2), rows: rowsSc,
+        daily: Object.keys(dailySc).length ? dailySc : (prev.searchConsole && prev.searchConsole.daily) || {} };
       console.log(`Search Console: ok — ${rowsSc.length} search/page rows`);
     } catch (e) {
       console.error("Search Console failed:", e.message);
