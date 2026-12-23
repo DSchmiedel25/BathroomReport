@@ -26,6 +26,11 @@ on:
         required: false
         default: ""
         type: string
+      atp_run:
+        description: "optional: an older All the Places run id (e.g. 2026-12-05-13-32-33) when the latest run's file for a chain is broken"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -49,8 +54,10 @@ jobs:
       - name: Find the latest ATP run
         id: run
         run: |
-          curl -fsSL https://data.alltheplaces.xyz/runs/latest.json -o latest.json
-          RUN_ID=$(node -e "console.log(require('./latest.json').run_id)")
+          if [ -n "${{ inputs.atp_run }}" ]; then RUN_ID="${{ inputs.atp_run }}"; else
+            curl -fsSL https://data.alltheplaces.xyz/runs/latest.json -o latest.json
+            RUN_ID=$(node -e "console.log(require('./latest.json').run_id)")
+          fi
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
           echo "ATP run: $RUN_ID"
 
@@ -125,6 +132,10 @@ jobs:
             if [ ! -f "$file" ]; then echo "missing $file"; echo "::endgroup::"; continue; fi
             if ! curl -fsSL "https://alltheplaces-data.openaddresses.io/runs/${{ steps.run.outputs.run_id }}/output/$spider.geojson" -o "atp/$spider.geojson"; then
               echo "no output for $spider in this run"; echo "::endgroup::"; continue
+            fi
+            # A run's file can be cut off (header, no stores). Skip that chain instead of failing the rest.
+            if ! node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "atp/$spider.geojson" 2>/dev/null; then
+              echo "broken output for $spider in this run, skipped (try atp_run with an older run)"; echo "::endgroup::"; continue
             fi
             node tools/atp-to-hours.js "atp/$spider.geojson" "atp/$spider.json" | grep -v '^wrote'
             if [ "${{ inputs.mode }}" = "add-write" ]; then
