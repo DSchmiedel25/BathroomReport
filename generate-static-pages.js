@@ -447,6 +447,12 @@ background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid col
 .row{flex:1;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;
 padding:12px 14px;min-height:64px;color:var(--ink);text-decoration:none}
 .row:hover{border-color:var(--accent)}
+.rows li:has(.row-dir){gap:8px}
+.row-dir{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:56px;min-height:64px;
+border-radius:14px;background:var(--dir);color:var(--dir-ink);text-decoration:none;font-size:1.25rem;line-height:1}
+.row-dir small{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.row-dir:hover{filter:brightness(1.1)}
+.row-dir:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row-dot{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c,#6b7280);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#6b7280) 22%,transparent)}
 .row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .row-main b{font-weight:800;font-size:.98rem;line-height:1.25}
@@ -642,10 +648,15 @@ function ratingPill(l) {
 }
 const colorVars = (l) => `--c:${esc(l.color || "#6b7280")};--ct:${esc(l.textColor || "#ffffff")}`;
 /* One list row, the app's list-view shape: chain dot, name, address, live status, rating. */
-function rowHtml(l, { href, title, sub, side, status = true } = {}) {
+function rowHtml(l, { href, title, sub, side, status = true, dir = false } = {}) {
+  /* dir: a Directions button beside the row, so a list on a city or highway page is one tap from
+   * Google to navigating. A sibling of the row link, never inside it (no nested links). */
+  const geo = dir && Number.isFinite(l.lat) && Number.isFinite(l.lng);
   return `<li><a class="row" href="${esc(href || locUrl(l))}"><i class="row-dot" style="--c:${esc(l.color || "#6b7280")}"></i>` +
     `<span class="row-main"><b>${esc(title || l.chain)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${status ? statusHtml(l, { short: true }) : ""}</span>` +
-    `<span class="row-side">${ratingPill(l)}${side ? `<small>${esc(side)}</small>` : ""}</span></a></li>`;
+    `<span class="row-side">${ratingPill(l)}${side ? `<small>${esc(side)}</small>` : ""}</span></a>` +
+    (geo ? `<a class="row-dir cta-dir" data-lat="${l.lat}" data-lng="${l.lng}" data-chain="${esc(l.chain)}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`)}" aria-label="${esc(`Directions to ${title || l.chain}${sub ? ", " + sub : ""}`)}"><span aria-hidden="true">🧭</span><small>Go</small></a>` : "") +
+    `</li>`;
 }
 
 /* Runs on every guide page (guide/guide.js). Fills each .status with the verdict for the place's
@@ -669,8 +680,9 @@ const GUIDE_JS = `  /* Directions on a store page open the same maps app the app
       : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
       : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
     d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    var chain = d.dataset.chain || document.body.dataset.chain || '';
+    var where = d.classList.contains('row-dir') ? 'list' : 'page';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:document.body.dataset.pagetype || 'location',nav_app:app,source:'guide',placement:where});
     if(window.clarity) clarity('event','guide_directions');
   });
   document.addEventListener('click', function(e){
@@ -844,7 +856,7 @@ function nearbyHtml(loc) {
   if (!near.length) return "";
   const items = near.map(({ o, d }) => rowHtml(o, {
     sub: o.street ? streetDisplay(o.street) : (o.city || ""),
-    side: d < 0.1 ? "next door" : d.toFixed(1) + " mi",
+    side: d < 0.1 ? "next door" : d.toFixed(1) + " mi", dir: true,
   })).join("");
   return `<h2 class="section-label">Other bathrooms nearby</h2><ul class="rows">${items}</ul>`;
 }
@@ -988,7 +1000,6 @@ ${rated ? `<div><span class="v">${loc.ratingCount}</span><span class="k">${loc.r
   ${strip}
   <p class="place-addr">${esc(addr || "Address on file")}</p>
   ${statusHtml(loc)}
-  ${knownFactsHtml(loc)}
   ${loc.outOfOrder ? `<p class="warnbox">⚠ Recently reported out of order</p>` : ""}
   ${loc.noRestroomReported ? `<p class="warnbox">Visitors report there may be no public restroom here. Check the live map before you go.</p>` : ""}
   <div class="actions">
@@ -998,6 +1009,7 @@ ${rated ? `<div><span class="v">${loc.ratingCount}</span><span class="k">${loc.r
       <button class="btn btn-ghost" id="share-btn" type="button">Share</button>
     </div>
   </div>
+  ${knownFactsHtml(loc)}
   ${factsNote(loc)}
 </article>
 ${!rated ? `<div class="rate-nudge"><p><b>Been here?</b>Nobody has rated this bathroom yet.${cs ? ` ${esc(loc.chain)} bathrooms average ${cs.avg.toFixed(1)} out of 5 across ${cs.count} reports at ${cs.places} locations.` : ""} Be the first, on the map.</p><a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Rate it →</a></div>` : ""}
@@ -1163,13 +1175,13 @@ function cityPage(st, city) {
   const sourcesNote = `<p class="sources">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
   const nameOf = (l) => (l.name && isPublicSite(l) ? l.name : l.chain);
   const subOf = (l) => (l.street ? streetDisplay(l.street) : where);
-  const short = (list) => list.slice(0, 6).map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l) })).join("");
+  const short = (list) => list.slice(0, 6).map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
   const lateNight = all24.length ? `<h2 class="section-label" id="open-24">Open 24 hours</h2><ul class="rows">${short(all24)}</ul>` : "";
   const publicList = pub.length ? `<h2 class="section-label" id="public">Public restrooms</h2><ul class="rows">${short(pub)}</ul>` : "";
   const near = nearbyTowns(st, city, 8);
   const nearHtml = near.length ? `<h2 class="section-label">Nearby towns</h2><ul class="rows">${near.map(({ st: s2, c, d }) =>
     `<li><a class="row row-plain" href="${esc(placesCityUrl(s2, c.name))}"><span class="row-main"><b>${esc(c.name)}, ${esc(s2)}</b><small>${c.locs.length} places</small></span><span class="row-side"><small>${Math.round(d)} mi</small></span></a></li>`).join("")}</ul>` : "";
-  const items = locs.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l) })).join("");
+  const items = locs.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
   const nowBar = `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}${viewParam(locs)}`;
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a></nav>
 <h1>Public Restrooms in ${esc(where)}</h1>
@@ -1333,7 +1345,7 @@ function highwayPage(h) {
     const label = kind === "rest" ? (l.name || "Rest area") : `${l.chain}`;
     const sub = kind === "rest" ? "Rest area" : `${l.street ? streetDisplay(l.street) + ", " : ""}${cityDisplay(l.city || "")}`;
     const href = kind === "rest" ? `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}` : locUrl(l);
-    return rowHtml(l, { href, title: label, sub });
+    return rowHtml(l, { href, title: label, sub, dir: true });
   }).join("");
   const others = [...HWY.values()].filter((x) => x.num === h.num && x.st !== h.st).sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]));
   const otherLinks = others.length ? `<h2 class="section-label">${esc(road)} in other states</h2><ul class="rows">${others.map((x) =>
