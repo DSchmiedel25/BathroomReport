@@ -14,8 +14,9 @@
       : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
       : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
     d.href = url;
-    var chain = document.body.dataset.chain || '';
-    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:'location',nav_app:app,source:'guide'});
+    var chain = d.dataset.chain || document.body.dataset.chain || '';
+    var where = d.classList.contains('row-dir') ? 'list' : 'page';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:document.body.dataset.pagetype || 'location',nav_app:app,source:'guide',placement:where});
     if(window.clarity) clarity('event','guide_directions');
   });
   document.addEventListener('click', function(e){
