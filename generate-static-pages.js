@@ -971,14 +971,17 @@ function locationPage(loc) {
    * "bathroom". "Speedway, 351 Southern Blvd, Albany NY: bathroom, hours & access". */
   const place = [loc.street, [loc.city, loc.state].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const title = `${loc.chain}${place ? ", " + place : ""}: bathroom, hours & access`;
-  /* The description leads with the answers: hours, who can use it, then the rating. Unknowns say
-   * so; nothing is guessed. */
+  /* The description leads with the answers: hours, who can use it, a real rating, then what the
+   * page gives you. Search Console (Dec 2026): 30K impressions a day at ~0.2% clicks, and the old
+   * text ended "Restroom access not confirmed. No ratings yet." — two non-answers. Unknown hours
+   * still say so (never guessed); unknown access and a missing rating are left out, not shown as
+   * yes or no, and their room goes to what the page does offer. */
   const hoursBit = loc.hours === "24/7" ? "Open 24 hours" : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
-  const accessBit = loc.accessListed === "customer" ? "Restroom for customers" : loc.accessListed === "public" ? "Public restroom" : "Restroom access not confirmed";
+  const accessBit = loc.accessListed === "customer" ? "Restroom for customers. " : loc.accessListed === "public" ? "Public restroom. " : "";
   const rateBit = loc.rating != null && loc.ratingCount > 0
-    ? `Rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}.`
-    : (() => { const cs = chainScoreFor(loc); return cs ? `${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5 from ${cs.count} reports.` : "No ratings yet."; })();
-  const desc = `${loc.chain}${addr ? " at " + addr : ""}. ${hoursBit}. ${accessBit}. ${rateBit}`;
+    ? `Bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. `
+    : (() => { const cs = chainScoreFor(loc); return cs ? `${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5. ` : ""; })();
+  const desc = `${loc.chain}${addr ? " at " + addr : ""}. ${hoursBit}. ${accessBit}${rateBit}One-tap directions, open-now status and the nearest backup bathrooms.`;
   const rated = loc.rating != null && loc.ratingCount > 0;
   const cs = !rated ? chainScoreFor(loc) : null;
   const open24 = is24(loc) && !loc.hoursAssumed;
@@ -1139,9 +1142,10 @@ function cityPage(st, city) {
   const pub = locs.filter(isPublicSite);
   const cust = locs.filter((l) => l.accessListed === "customer").length;
   const title = `Public bathrooms in ${where}: ${locs.length} places, hours & access`;
-  const desc = `${locs.length} places with restrooms in ${where}` +
+  /* Leads with the job people search for (find one now), then the counts. */
+  const desc = `Find the closest bathroom in ${where}: ${locs.length} place${locs.length === 1 ? "" : "s"}` +
     (all24.length ? `, ${all24.length} open 24 hours` : "") + (pub.length ? `, ${pub.length} public restroom${pub.length === 1 ? "" : "s"}` : "") +
-    `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}. Hours and who can use each one.`;
+    `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}, with hours and one-tap directions.`;
   /* Each "At a glance" number is a jump link to the list it counts (Clarity showed people
    * tapping these tiles and getting nothing). The 24-hour and public lists show only 6, so
    * their tiles jump there; the rest go to the full list. */

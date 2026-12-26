@@ -713,7 +713,7 @@ window.sheetzLocations = [
 {"n":"Sheetz","lat":"39.639042","lng":"-77.714470","addr":"301 East Washington Street, Hagerstown, MD 21740","id":"sheetz-301-east-washington-street-hagerstown-md-21740","hrs":"24","osm":{"gas":1},"meta":{"notOnChainList":"2026-12-21"}},
 {"n":"Sheetz","lat":"35.924884","lng":"-78.845572","addr":"3021 South Miami Boulevard, 27703","id":"sheetz-3021-south-miami-boulevard-27703","hrs":"24","phone":"919-485-8000","osm":{"gas":1}},
 {"n":"Sheetz","lat":"41.602976","lng":"-80.304689","addr":"315 Water Street, Conneaut Lake, PA 16316","id":"sheetz-315-water-street-conneaut-lake-pa-16316","hrs":"24","phone":"814-382-0402","osm":{"gas":1}},
-{"n":"Sheetz","lat":"39.650103","lng":"-83.543557","addr":"321 State Street, Jeffrrsonville, OH 43128","id":"sheetz-321-state-street-jeffrrsonville-oh-43128","hrs":"24","osm":{"gas":1}},
+{"n":"Sheetz","lat":"39.650103","lng":"-83.543557","addr":"321 State Street, Jeffersonville, OH 43128","id":"sheetz-321-state-street-jeffrrsonville-oh-43128","hrs":"24","osm":{"gas":1}},
 {"n":"Sheetz","lat":"42.238793","lng":"-83.365441","addr":"33080 Wick Road, Romulus, MI 48174","id":"sheetz-33080-wick-road-romulus-mi-48174","hrs":"24","phone":"734-331-3042","osm":{"gas":1}},
 {"n":"Sheetz","lat":"37.300083","lng":"-79.893608","addr":"3353 Orange Avenue Northeast, Roanoke, VA 24012","id":"sheetz-3353-orange-avenue-northeast-roanoke-va-24012","hrs":"24","osm":{"wifi":1,"gas":1}},
 {"n":"Sheetz","lat":"41.031301","lng":"-81.863001","addr":"360 Center Street, 44273","id":"sheetz-360-center-street-44273","hrs":"24","phone":"330-975-4321"},

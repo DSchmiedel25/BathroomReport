@@ -1116,7 +1116,7 @@ window.circleKLocations = [
 {"n":"CTY HWY J, CHIPPEWA FALLS","lat":"44.922345","lng":"-91.322066","addr":"17158 CTY HWY J, CHIPPEWA FALLS, WI","id":"circlek-chippewafalls-ctyhwyj","hrs":""},
 {"n":"N BRIDGE ST, CHIPPEWA FALLS","lat":"44.938504","lng":"-91.394845","addr":"501 N BRIDGE ST, CHIPPEWA FALLS, WI","id":"circlek-chippewafalls-nbridgest","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"S CHOWCHILLA BLVD, CHOWCHILLA","lat":"37.125052","lng":"-120.256718","addr":"100 S CHOWCHILLA BLVD, CHOWCHILLA, CA","id":"circlek-chowchilla-schowchillablvd","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
-{"n":"TYLER RD, CHRISTIANBURG","lat":"37.100182","lng":"-80.511612","addr":"2500 TYLER RD, CHRISTIANBURG, VA","id":"circlek-christianburg-tylerrd","hrs":"24"},
+{"n":"TYLER RD, Christiansburg","lat":"37.100182","lng":"-80.511612","addr":"2500 TYLER RD, Christiansburg, VA","id":"circlek-christianburg-tylerrd","hrs":"24"},
 {"n":"E COLONIAL DR, CHRISTMAS","lat":"28.536678","lng":"-81.000508","addr":"24740 E COLONIAL DR, CHRISTMAS, FL","id":"circlek-christmas-ecolonialdr","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"N VICTOR ST, CHRISTOPHER","lat":"37.976120","lng":"-89.053437","addr":"500 N VICTOR ST, CHRISTOPHER, IL","id":"circlek-christopher-nvictorst","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"BONITA RD, CHULA VISTA","lat":"32.646136","lng":"-117.072658","addr":"98 BONITA RD, CHULA VISTA, CA","id":"circlek-chulavista-bonitard","hrs":"24","osm":{"restroomConfirmed":1}},
