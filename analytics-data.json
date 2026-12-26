@@ -1,14 +1,7 @@
 {
-  "generated": "2026-12-26T02:09:31.513Z",
+  "generated": "2026-12-26T15:41:57.995Z",
   "ga4": {
     "daily": {
-      "2026-09-26": {
-        "activeUsers": 3,
-        "newUsers": 0,
-        "sessions": 4,
-        "pageViews": 5,
-        "engagementSec": 203
-      },
       "2026-09-27": {
         "activeUsers": 1,
         "newUsers": 0,
@@ -577,11 +570,18 @@
         "engagementSec": 1397
       },
       "2026-12-25": {
-        "activeUsers": 38,
-        "newUsers": 37,
-        "sessions": 42,
-        "pageViews": 54,
-        "engagementSec": 676
+        "activeUsers": 56,
+        "newUsers": 56,
+        "sessions": 64,
+        "pageViews": 84,
+        "engagementSec": 1123
+      },
+      "2026-12-26": {
+        "activeUsers": 7,
+        "newUsers": 7,
+        "sessions": 7,
+        "pageViews": 20,
+        "engagementSec": 350
       }
     },
     "signupsByDate": {
@@ -591,25 +591,25 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 311,
-        "users": 272
+        "sessions": 333,
+        "users": 291
       },
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 218,
-        "users": 165
+        "sessions": 222,
+        "users": 170
       },
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 52,
+        "sessions": 50,
         "users": 1
       },
       {
         "source": "qr",
         "medium": "physical_card",
-        "sessions": 38,
+        "sessions": 37,
         "users": 10
       },
       {
@@ -667,16 +667,16 @@
         "users": 3
       },
       {
+        "source": "",
+        "medium": "",
+        "sessions": 2,
+        "users": 1
+      },
+      {
         "source": "desktop",
         "medium": "qr",
         "sessions": 2,
         "users": 2
-      },
-      {
-        "source": "",
-        "medium": "",
-        "sessions": 1,
-        "users": 1
       },
       {
         "source": "aimanhunt.online",
@@ -695,15 +695,15 @@
         "medium": "referral",
         "sessions": 1,
         "users": 1
+      },
+      {
+        "source": "yahoo",
+        "medium": "organic",
+        "sessions": 1,
+        "users": 1
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-12-10",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 1
-      },
       {
         "date": "2026-12-11",
         "source": "(direct)",
@@ -978,13 +978,13 @@
         "date": "2026-12-25",
         "source": "google",
         "medium": "organic",
-        "sessions": 33
+        "sessions": 51
       },
       {
         "date": "2026-12-25",
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 8
+        "sessions": 10
       },
       {
         "date": "2026-12-25",
@@ -996,7 +996,25 @@
         "date": "2026-12-25",
         "source": "",
         "medium": "",
+        "sessions": 2
+      },
+      {
+        "date": "2026-12-25",
+        "source": "yahoo",
+        "medium": "organic",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-26",
+        "source": "google",
+        "medium": "organic",
+        "sessions": 4
+      },
+      {
+        "date": "2026-12-26",
+        "source": "(direct)",
+        "medium": "(none)",
+        "sessions": 3
       }
     ],
     "campaigns": [
@@ -1009,20 +1027,20 @@
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 210,
+        "sessions": 209,
         "directions": 6
-      },
-      {
-        "campaign": "card_v2",
-        "content": "(not set)",
-        "sessions": 38,
-        "directions": 0
       },
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 33,
-        "directions": 1
+        "sessions": 56,
+        "directions": 4
+      },
+      {
+        "campaign": "card_v2",
+        "content": "(not set)",
+        "sessions": 37,
+        "directions": 0
       },
       {
         "campaign": "(referral)",
@@ -1033,7 +1051,7 @@
       {
         "campaign": "(direct)",
         "content": "",
-        "sessions": 8,
+        "sessions": 13,
         "directions": 0
       },
       {
@@ -1068,6 +1086,12 @@
       },
       {
         "campaign": "city_page",
+        "content": "",
+        "sessions": 1,
+        "directions": 0
+      },
+      {
+        "campaign": "city_page",
         "content": "co-fountain",
         "sessions": 1,
         "directions": 0
@@ -1092,12 +1116,12 @@
       }
     ],
     "events": {
-      "bathroom_now": 238,
-      "rating_submit": 53,
-      "guide_cta_click": 49,
+      "bathroom_now": 229,
+      "guide_cta_click": 52,
+      "rating_submit": 50,
+      "directions_open": 30,
       "deeplink_open": 27,
-      "directions_open": 27,
-      "install_prompt": 18,
+      "install_prompt": 21,
       "list_range": 9,
       "login": 6,
       "share": 4,
@@ -1109,7 +1133,6 @@
       "where_inside": 1
     },
     "tapsByDate": {
-      "2026-09-26": 14,
       "2026-09-28": 11,
       "2026-09-29": 4,
       "2026-10-01": 12,
@@ -1161,10 +1184,10 @@
       "2026-12-22": 16,
       "2026-12-23": 19,
       "2026-12-24": 13,
-      "2026-12-25": 13
+      "2026-12-25": 19,
+      "2026-12-26": 2
     },
     "ratingsByDate": {
-      "2026-09-26": 3,
       "2026-10-05": 2,
       "2026-10-06": 2,
       "2026-10-10": 2,
@@ -1190,8 +1213,8 @@
     },
     "bathroomNow": {
       "(not set)": 127,
-      "tap": 20,
-      "found": 15,
+      "tap": 21,
+      "found": 16,
       "permission_denied": 5,
       "desktop_search": 4
     },
@@ -1218,11 +1241,19 @@
         "sessions": 3
       },
       {
+        "page": "/guide/highways/i-90/il",
+        "sessions": 3
+      },
+      {
         "page": "/guide/places/ca/carlsbad",
         "sessions": 3
       },
       {
         "page": "/guide/places/ca/palo-alto",
+        "sessions": 3
+      },
+      {
+        "page": "/guide/places/mi/westland",
         "sessions": 3
       },
       {
@@ -1262,6 +1293,10 @@
         "sessions": 2
       },
       {
+        "page": "/guide/circle-k/759-western-ave-manchester-nave",
+        "sessions": 2
+      },
+      {
         "page": "/guide/dunkin/2750-e-germann-rd-chandler-7039",
         "sessions": 2
       },
@@ -1278,23 +1313,11 @@
         "sessions": 2
       },
       {
-        "page": "/guide/highways/i-90/il",
-        "sessions": 2
-      },
-      {
         "page": "/guide/places/ca/lathrop",
         "sessions": 2
       },
       {
         "page": "/guide/places/ca/orange",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/places/ca/rancho-cucamonga",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/places/ca/visalia",
         "sessions": 2
       }
     ],
@@ -1329,6 +1352,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/highways/i-90/il": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ca/carlsbad": {
         "sessions": 3,
         "views": 3,
@@ -1339,6 +1368,12 @@
         "sessions": 3,
         "views": 6,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/mi/westland": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/nh/salem": {
@@ -1395,6 +1430,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/circle-k/759-western-ave-manchester-nave": {
+        "sessions": 2,
+        "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/dunkin/2750-e-germann-rd-chandler-7039": {
         "sessions": 2,
         "views": 2,
@@ -1414,12 +1455,6 @@
         "directions": 0
       },
       "/guide/highways/i-78/nj": {
-        "sessions": 2,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/highways/i-90/il": {
         "sessions": 2,
         "views": 2,
         "toApp": 0,
@@ -1486,12 +1521,6 @@
         "directions": 0
       },
       "/guide/places/md/white-marsh": {
-        "sessions": 2,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/places/mi/westland": {
         "sessions": 2,
         "views": 2,
         "toApp": 0,
@@ -1605,6 +1634,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/2520-kuebler-blvd-se-ste-100-salem-9876": {
+        "sessions": 2,
+        "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/5400-donald-ross-rd-110-palm-beach-gardens-5492": {
         "sessions": 2,
         "views": 2,
@@ -1689,12 +1724,6 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/circle-k/759-western-ave-manchester-nave": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/circle-k/9-plummer-hill-rd-belmont-llrd": {
         "sessions": 1,
         "views": 1,
@@ -1768,6 +1797,12 @@
         "directions": 0
       },
       "/guide/dunkin/4020-schofield-ave-weston-2546": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/dunkin/448-e-87th-st-chicago-0197": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1917,6 +1952,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/msp-dogwood": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/nyc-gregorys/327-park-ave-s-new-york-jg_g": {
         "sessions": 1,
         "views": 1,
@@ -2031,6 +2072,18 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/places/ca/fullerton": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ca/irvine": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ca/los-altos": {
         "sessions": 1,
         "views": 2,
@@ -2073,6 +2126,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ca/vacaville": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ca/ventura": {
         "sessions": 1,
         "views": 1,
@@ -2090,6 +2149,12 @@
         "views": 2,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/places/co/colorado-springs": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 0,
+        "directions": 1
       },
       "/guide/places/co/fountain": {
         "sessions": 1,
@@ -2118,6 +2183,12 @@
       "/guide/places/ct/norwalk": {
         "sessions": 1,
         "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ct/ridgefield": {
+        "sessions": 1,
+        "views": 2,
         "toApp": 0,
         "directions": 0
       },
@@ -2151,6 +2222,18 @@
         "toApp": 1,
         "directions": 1
       },
+      "/guide/places/fl/lakeland": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/fl/saint-augustine": {
+        "sessions": 1,
+        "views": 14,
+        "toApp": 1,
+        "directions": 0
+      },
       "/guide/places/fl/tequesta": {
         "sessions": 1,
         "views": 1,
@@ -2167,6 +2250,12 @@
         "sessions": 1,
         "views": 1,
         "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/fl/winter-garden": {
+        "sessions": 1,
+        "views": 4,
+        "toApp": 1,
         "directions": 0
       },
       "/guide/places/ga/alpharetta": {
@@ -2247,6 +2336,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/la/new-orleans": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ma/dracut": {
         "sessions": 1,
         "views": 1,
@@ -2288,6 +2383,12 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/places/mi/plymouth": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 1
       },
       "/guide/places/mi/royal-oak": {
         "sessions": 1,
@@ -2511,6 +2612,12 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/places/sc/aiken": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/sc/spartanburg": {
         "sessions": 1,
         "views": 1,
@@ -2526,6 +2633,12 @@
       "/guide/places/tn/alcoa": {
         "sessions": 1,
         "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/tx/alvarado": {
+        "sessions": 1,
+        "views": 2,
         "toApp": 0,
         "directions": 0
       },
@@ -2571,6 +2684,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/tx/midland": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/tx/tomball": {
         "sessions": 1,
         "views": 1,
@@ -2583,6 +2702,18 @@
         "toApp": 0,
         "directions": 1
       },
+      "/guide/places/wa/renton": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 0,
+        "directions": 1
+      },
+      "/guide/places/wa/seattle": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/wa/tacoma": {
         "sessions": 1,
         "views": 4,
@@ -2590,6 +2721,12 @@
         "directions": 0
       },
       "/guide/places/wa/tukwila": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/wi/madison": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2604,6 +2741,12 @@
       "/guide/places/wi/oak-creek": {
         "sessions": 1,
         "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/wi/sheboygan": {
+        "sessions": 1,
+        "views": 2,
         "toApp": 0,
         "directions": 0
       },
@@ -2733,6 +2876,12 @@
         "toApp": 0,
         "directions": 1
       },
+      "/guide/starbucks/1810-wisconsin-ave-nw-washington-8805": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/18208-preston-road-suite-d12-dallas-2347": {
         "sessions": 1,
         "views": 1,
@@ -2806,6 +2955,12 @@
         "directions": 0
       },
       "/guide/starbucks/2933-sw-cedar-hills-blvd-beaverton-0529": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/2980-travis-blvd-fairfield-6300": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -3038,20 +3193,26 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 66,
-        "sessions": 71
+        "users": 70,
+        "sessions": 77
       },
       {
         "state": "New York",
         "country": "United States",
         "users": 64,
-        "sessions": 161
+        "sessions": 158
       },
       {
         "state": "Illinois",
         "country": "United States",
-        "users": 25,
-        "sessions": 26
+        "users": 27,
+        "sessions": 28
+      },
+      {
+        "state": "Texas",
+        "country": "United States",
+        "users": 26,
+        "sessions": 27
       },
       {
         "state": "Virginia",
@@ -3060,16 +3221,16 @@
         "sessions": 26
       },
       {
-        "state": "Texas",
-        "country": "United States",
-        "users": 23,
-        "sessions": 24
-      },
-      {
         "state": "Georgia",
         "country": "United States",
-        "users": 21,
-        "sessions": 27
+        "users": 22,
+        "sessions": 28
+      },
+      {
+        "state": "Florida",
+        "country": "United States",
+        "users": 18,
+        "sessions": 18
       },
       {
         "state": "Pennsylvania",
@@ -3078,10 +3239,10 @@
         "sessions": 20
       },
       {
-        "state": "Florida",
+        "state": "Michigan",
         "country": "United States",
         "users": 17,
-        "sessions": 17
+        "sessions": 19
       },
       {
         "state": "Iowa",
@@ -3093,12 +3254,6 @@
         "state": "Oregon",
         "country": "United States",
         "users": 16,
-        "sessions": 17
-      },
-      {
-        "state": "Michigan",
-        "country": "United States",
-        "users": 15,
         "sessions": 17
       },
       {
@@ -3114,6 +3269,12 @@
         "sessions": 12
       },
       {
+        "state": "Washington",
+        "country": "United States",
+        "users": 12,
+        "sessions": 13
+      },
+      {
         "state": "Minnesota",
         "country": "United States",
         "users": 11,
@@ -3121,12 +3282,6 @@
       },
       {
         "state": "New Jersey",
-        "country": "United States",
-        "users": 10,
-        "sessions": 11
-      },
-      {
-        "state": "Washington",
         "country": "United States",
         "users": 10,
         "sessions": 11
@@ -3152,14 +3307,26 @@
       {
         "state": "Kentucky",
         "country": "United States",
-        "users": 7,
-        "sessions": 7
+        "users": 8,
+        "sessions": 8
+      },
+      {
+        "state": "South Carolina",
+        "country": "United States",
+        "users": 8,
+        "sessions": 8
       },
       {
         "state": "Tennessee",
         "country": "United States",
         "users": 7,
         "sessions": 8
+      },
+      {
+        "state": "Colorado",
+        "country": "United States",
+        "users": 6,
+        "sessions": 7
       },
       {
         "state": "New Hampshire",
@@ -3174,12 +3341,6 @@
         "sessions": 8
       },
       {
-        "state": "Colorado",
-        "country": "United States",
-        "users": 5,
-        "sessions": 6
-      },
-      {
         "state": "Connecticut",
         "country": "United States",
         "users": 5,
@@ -3187,6 +3348,12 @@
       },
       {
         "state": "West Virginia",
+        "country": "United States",
+        "users": 5,
+        "sessions": 6
+      },
+      {
+        "state": "Wisconsin",
         "country": "United States",
         "users": 5,
         "sessions": 6
@@ -3219,22 +3386,10 @@
         "state": "Maine",
         "country": "United States",
         "users": 3,
-        "sessions": 3
-      },
-      {
-        "state": "Nevada",
-        "country": "United States",
-        "users": 3,
-        "sessions": 3
+        "sessions": 4
       },
       {
         "state": "Oklahoma",
-        "country": "United States",
-        "users": 3,
-        "sessions": 3
-      },
-      {
-        "state": "South Carolina",
         "country": "United States",
         "users": 3,
         "sessions": 3
@@ -3250,12 +3405,6 @@
         "country": "United States",
         "users": 3,
         "sessions": 3
-      },
-      {
-        "state": "Wisconsin",
-        "country": "United States",
-        "users": 3,
-        "sessions": 4
       },
       {
         "state": "Andhra Pradesh",
@@ -3282,7 +3431,19 @@
         "sessions": 2
       },
       {
+        "state": "Louisiana",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
         "state": "Mississippi",
+        "country": "United States",
+        "users": 2,
+        "sessions": 2
+      },
+      {
+        "state": "Nevada",
         "country": "United States",
         "users": 2,
         "sessions": 2
@@ -3330,12 +3491,6 @@
         "sessions": 1
       },
       {
-        "state": "Louisiana",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
         "state": "Mexico City",
         "country": "Mexico",
         "users": 1,
@@ -3370,12 +3525,12 @@
       {
         "city": "Los Angeles",
         "state": "California",
-        "users": 22
+        "users": 25
       },
       {
         "city": "New York",
         "state": "New York",
-        "users": 18
+        "users": 17
       },
       {
         "city": "San Jose",
@@ -3433,6 +3588,16 @@
         "users": 5
       },
       {
+        "city": "Houston",
+        "state": "Texas",
+        "users": 5
+      },
+      {
+        "city": "North Charleston",
+        "state": "South Carolina",
+        "users": 5
+      },
+      {
         "city": "Birmingham",
         "state": "Alabama",
         "users": 4
@@ -3443,13 +3608,23 @@
         "users": 4
       },
       {
-        "city": "Houston",
-        "state": "Texas",
+        "city": "Denver",
+        "state": "Colorado",
+        "users": 4
+      },
+      {
+        "city": "Detroit",
+        "state": "Michigan",
         "users": 4
       },
       {
         "city": "Saratoga Springs",
         "state": "New York",
+        "users": 4
+      },
+      {
+        "city": "Tampa",
+        "state": "Florida",
         "users": 4
       },
       {
@@ -3475,16 +3650,6 @@
       {
         "city": "Dallas",
         "state": "Texas",
-        "users": 3
-      },
-      {
-        "city": "Denver",
-        "state": "Colorado",
-        "users": 3
-      },
-      {
-        "city": "Detroit",
-        "state": "Michigan",
         "users": 3
       },
       {
@@ -3530,16 +3695,6 @@
       {
         "city": "Raleigh",
         "state": "North Carolina",
-        "users": 3
-      },
-      {
-        "city": "Tampa",
-        "state": "Florida",
-        "users": 3
-      },
-      {
-        "city": "The Dalles",
-        "state": "Oregon",
         "users": 3
       }
     ],
