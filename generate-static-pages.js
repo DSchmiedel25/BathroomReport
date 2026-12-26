@@ -518,6 +518,9 @@ background:#0f2a2e;color:#fff;border:2px solid #f5b93b;border-radius:16px;paddin
 .a2hs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 body.has-a2hs .now-bar{display:none}
 @media (prefers-reduced-motion:no-preference){.a2hs{animation:a2hsIn .25s ease-out}@keyframes a2hsIn{from{transform:translateY(20px);opacity:0}}}
+.live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.a2hs .a2hs-go.share{padding:0 16px}
 `;
 
 /* ============================================================
@@ -618,7 +621,7 @@ ${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bat
 </html>`;
 }
 // Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
-const GUIDE_ASSET_VERSION = "5";
+const GUIDE_ASSET_VERSION = "6";
 
 /* ============================================================
  * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
@@ -707,7 +710,7 @@ const GUIDE_JS = `  /* Directions on a store page open the same maps app the app
     if(!a) return;
     var chain = document.body.dataset.chain || '';
     var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
+    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType,cta:a.dataset.cta||(a.classList.contains('now-bar')?'now_bar':'')});
     if(window.clarity){
       clarity('set','chain',chain);
       clarity('set','page_type',pageType);
@@ -802,10 +805,12 @@ document.querySelectorAll('[data-filter-open]').forEach(function(btn){
 });
 var sh=document.getElementById('share-btn');
 if(sh)sh.addEventListener('click',function(){
-  var data={title:document.title,url:location.href.split('?')[0].split('#')[0]};
+  var url=location.href.split('?')[0].split('#')[0];
+  var data={title:sh.dataset.shareTitle||document.title,text:sh.dataset.shareText||'',url:url};
+  var label=sh.innerHTML;
   if(navigator.share){navigator.share(data).catch(function(){});}
-  else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.textContent='Share';},2000);});}
-  if(window.gtag)gtag('event','share',{source:'guide',page_type:'location'});
+  else if(navigator.clipboard){navigator.clipboard.writeText((data.text?data.text+' ':'')+url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.innerHTML=label;},2000);});}
+  if(window.gtag)gtag('event','share',{source:'guide',page_type:document.body.dataset.pagetype||'location'});
 });
 })();
 /* Visits and the home-screen bar. Shares the app's localStorage keys (same site), so a visitor
@@ -842,12 +847,58 @@ if(sh)sh.addEventListener('click',function(){
     return standalone || get('br_install_done') === '1' || Number(get('br_install_dismissals') || 0) >= 3
       || Date.now() < Number(get('br_install_snooze_until') || 0);
   }
-  var pendingAt = 0, shown = false;
-  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a.cta-dir')) pendingAt = Date.now(); }, true);
+  var pendingAt = 0, shown = false, picked = null;
+  /* Remember what they went to: on a store page, the page itself; from a list row, that row's
+   * store page. That's what "send it" shares. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    pendingAt = Date.now();
+    var row = d.parentNode && d.parentNode.querySelector && d.parentNode.querySelector('a.row');
+    var sb = document.getElementById('share-btn');
+    var nm = row && row.querySelector('b'), sub = row && row.querySelector('small');
+    picked = row ? { url: row.href, title: 'Bathroom: ' + (nm ? nm.textContent : '') + (sub ? ', ' + sub.textContent : '') }
+      : { url: location.href.split('?')[0].split('#')[0], title: (sb && document.body.dataset.pagetype === 'location' && sb.dataset.shareTitle) || document.title };
+  }, true);
+  /* One prompt per visit after Directions: "send it" or "home screen", never both. They take
+   * turns by visit; whichever is snoozed or done steps aside for the other. */
+  var canShare = !!(navigator.share || navigator.clipboard);
+  function shareBlocked(){ return !canShare || Date.now() < Number(get('br_share_prompt_snooze_until') || 0); }
+  function showShare(){
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Send this to someone');
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">\ud83d\udce4</span>'
+      + '<span class="a2hs-msg"><b>Found it?</b><br><span>Send it to whoever\u2019s with you.</span></span>'
+      + '<button type="button" class="a2hs-go share">Send</button>'
+      + '<button type="button" class="a2hs-x" aria-label="Not now">\u2715</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    var pt = document.body.dataset.pagetype || '';
+    ev('share_prompt', { action: 'shown', page_type: pt });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    bar.querySelector('.a2hs-go').addEventListener('click', function(){
+      var p = picked || { url: location.href.split('?')[0], title: document.title };
+      var data = { title: p.title, text: p.title + ' \u2014 directions, hours and the nearest backups:', url: p.url };
+      close();
+      if(navigator.share){
+        navigator.share(data).then(function(){ ev('share_prompt', { action: 'shared', page_type: pt }); }, function(){ ev('share_prompt', { action: 'cancelled', page_type: pt }); });
+      } else {
+        navigator.clipboard.writeText(data.text + ' ' + data.url).then(function(){ ev('share_prompt', { action: 'copied', page_type: pt }); });
+      }
+      ev('share', { source: 'guide_prompt', page_type: pt });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close(); set('br_share_prompt_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('share_prompt', { action: 'dismissed', page_type: pt });
+    });
+  }
   function show(){
-    if(shown || blocked()) return;
+    if(shown) return;
     if(!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return; // phones and tablets only
+    var inst = !blocked(), shr = !shareBlocked();
+    if(!inst && !shr) return;
     shown = true;
+    var turn = Number(get('br_visits') || 1) % 2 === 0 ? 'share' : 'install';
+    if(shr && (!inst || turn === 'share')){ showShare(); return; }
     var ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
     var bar = document.createElement('div');
@@ -1078,6 +1129,12 @@ function locationPage(loc) {
   const rated = loc.rating != null && loc.ratingCount > 0;
   const cs = !rated ? chainScoreFor(loc) : null;
   const open24 = is24(loc) && !loc.hoursAssumed;
+  /* "Live map + 3 nearby": the other places within 2 miles, the reason to open the map instead of
+   * stopping at this page. Share carries the answer in the text itself, so a link sent to a group
+   * chat says what it is before anyone taps it. */
+  const backups = nearbyFor(loc).filter((x) => x.d <= 2).length;
+  const shareTitle = `Bathroom: ${loc.chain}${loc.street ? ", " + loc.street : ""}${loc.city ? ", " + cityDisplay(loc.city) : ""}`;
+  const shareText = `${shareTitle}. ${is24(loc) && !loc.hoursAssumed ? "Open 24 hours" : hoursKnownText(loc) ? "Hours: " + hoursKnownText(loc) : "Hours not confirmed"}. Directions and the nearest backups:`;
   /* The app's answer strip: Open | Bathroom | Reports (or the chain's average when unrated). The
    * Open cell ships blank and guide.js fills it for the visitor's moment, except 24 hours. */
   const strip = `<div class="strip" role="group" aria-label="At a glance">
@@ -1101,10 +1158,11 @@ ${rated ? `<div><span class="v">${loc.ratingCount}</span><span class="k">${loc.r
   <div class="actions">
     ${hasGeo ? `<a class="btn btn-dir cta-dir" data-lat="${loc.lat}" data-lng="${loc.lng}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`)}"><span aria-hidden="true">🧭</span> Directions</a>` : ""}
     <div class="btn-sub">
-      <a class="btn btn-ghost cta" href="${esc(CONFIG.appDeepLink(loc))}">Open on the map</a>
-      <button class="btn btn-ghost" id="share-btn" type="button">Share</button>
+      <a class="btn btn-ghost cta" data-cta="store_live" href="${esc(CONFIG.appDeepLink(loc))}">${backups ? `Live map + ${backups} nearby` : "See it on the live map"}</a>
+      <button class="btn btn-ghost" id="share-btn" type="button" data-share-title="${esc(shareTitle)}" data-share-text="${esc(shareText)}">Share</button>
     </div>
   </div>
+  <p class="live-note">On the live map: out-of-order alerts, ratings, and the closest open one in one tap.</p>
   ${knownFactsHtml(loc)}
   ${factsNote(loc)}
 </article>
@@ -1451,6 +1509,7 @@ function highwayPage(h) {
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(hwyHubUrl())}">Highways</a> · ${esc(road)}</nav>
 <h1>Bathrooms Along ${esc(road)} in ${esc(where)}</h1>
 <p class="lede">${items.length} places within about a mile of ${esc(road)}, ${eastWest ? "west to east" : "south to north"}. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
+<button class="btn btn-ghost share-trip" id="share-btn" type="button" data-share-title="${esc(`Bathroom stops along ${road} in ${where}`)}" data-share-text="${esc(`${items.length} bathroom stops along ${road} in ${where}, in order, with hours:`)}"><span aria-hidden="true">📤</span> Send these stops to your group</button>
 <div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="hwy-list" hidden>Open now <span class="n"></span></button></div>
 <ul class="rows" id="hwy-list">${li}</ul>
 <p class="empty" id="hwy-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>

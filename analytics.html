@@ -799,10 +799,15 @@ function comingBackPanel(ga) {
       .filter(([k]) => by[k]).map(([k, t]) => `<tr><td>${t}</td><td class="n">${n(by[k])}</td></tr>`).join("") +
       Object.entries(where).map(([k, v]) => `<tr><td class="note">shown in ${esc(W[k] || k)}</td><td class="n">${n(v)}</td></tr>`).join("");
   }
+  const sp = ga.sharePrompt;
+  const spRows = sp ? [["shown", "Shown"], ["shared", "Sent"], ["copied", "Link copied"], ["cancelled", "Opened share, didn\u2019t send"], ["dismissed", "Closed with \u2715"]]
+    .filter(([k]) => sp[k]).map(([k, t]) => `<tr><td>${t}</td><td class="n">${n(sp[k])}</td></tr>`).join("") : "";
   return `<div class="panel"><h3>Coming back \u00b7 28 days</h3>
     ${gapRows ? `<table><tbody>${gapRows}</tbody></table>` : `<p class="note">How long people were away shows once the \u201cgap\u201d setting is on in Google Analytics.</p>`}
     <h3>Home-screen bar \u00b7 28 days</h3>
-    ${funRows ? `<table><tbody>${funRows}</tbody></table>` : `<p class="note">Nothing yet, or the \u201caction\u201d and \u201creason\u201d settings aren\u2019t on in Google Analytics.</p>`}</div>`;
+    ${funRows ? `<table><tbody>${funRows}</tbody></table>` : `<p class="note">Nothing yet, or the \u201caction\u201d and \u201creason\u201d settings aren\u2019t on in Google Analytics.</p>`}
+    <h3>\u201cFound it? Send it\u201d \u00b7 28 days</h3>
+    ${spRows ? `<table><tbody>${spRows}</tbody></table>` : `<p class="note">Nothing yet.</p>`}</div>`;
 }
 function tcTiles() {
   const { daily, taps, sc, anchor, days } = tcState;

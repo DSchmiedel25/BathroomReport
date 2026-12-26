@@ -330,6 +330,16 @@ async function pullGA4(token, propertyId) {
       limit: 50,
     });
     out.installFunnel = rows(ip).map(r => ({ action: r.dims[0], reason: r.dims[1], count: r.mets[0] }));
+    // The guide's "Found it? Send it" prompt, which takes turns with the home-screen bar.
+    const sp = await runReport(token, propertyId, {
+      dateRanges: dateRange(28),
+      dimensions: [{ name: "customEvent:action" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "share_prompt" } } },
+      limit: 20,
+    });
+    out.sharePrompt = {};
+    for (const r of rows(sp)) out.sharePrompt[r.dims[0]] = r.mets[0];
   } catch (e) {
     console.warn("  ! home-screen funnel unavailable — register `action` and `reason` under Admin → Custom definitions");
     out.installFunnel = null;
