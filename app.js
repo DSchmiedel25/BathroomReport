@@ -4156,7 +4156,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.6';
+const BUILD = 'v2.86.7';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -12435,6 +12435,12 @@ missingInput.addEventListener('keydown', (e) => {
  * ✕ snoozes it for INSTALL_SNOOZE_DAYS; after INSTALL_MAX_DISMISSALS it never shows again.
  * Never more than once per visit. Each step is tracked (install_prompt) so the funnel shows
  * whether the moment converts. */
+/* How long since the last visit, in buckets that survive as a GA4 dimension (gap). */
+function returnGap(last, now){
+  if(!last) return 'unknown';
+  const d = (now - last) / 864e5;
+  return d < 1 ? 'same day' : d < 2 ? '1 day' : d < 8 ? '2-7 days' : d < 31 ? '8-30 days' : '31+ days';
+}
 var maybeShowInstall = function(){};
 (function(){
   const isStandalone = window.navigator.standalone === true ||
@@ -12455,12 +12461,21 @@ var maybeShowInstall = function(){};
     || Date.now() < Number(get('br_install_snooze_until') || 0);
 
   // Count visits once per browser session, for the "came back on their own" trigger.
+  /* The same count runs on the guide pages (generate-static-pages.js, guideScript), sharing these
+   * keys, so someone who lands from Google and later opens the app is one person, not two. A
+   * return also sends return_visit with how long they were away: Google Analytics loses Safari
+   * visitors' IDs after 7 days, so its "new users" overstates how many never come back. All of
+   * this stays on the phone; nothing identifies the person. */
   let visits = Number(get('br_visits') || 0);
   try{
     if(!sessionStorage.getItem('br_visit_counted')){
       sessionStorage.setItem('br_visit_counted', '1');
       visits += 1;
       set('br_visits', String(visits));
+      const now = Date.now(), last = Number(get('br_last_seen') || 0);
+      if(!get('br_first_seen')) set('br_first_seen', String(now));
+      set('br_last_seen', String(now));
+      if(visits >= 2) track('return_visit', { gap: returnGap(last, now), visit_n: visits >= 10 ? '10+' : String(visits), where: 'app', installed: isStandalone ? 'yes' : 'no' });
     }
   }catch(e){}
 

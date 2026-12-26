@@ -776,12 +776,33 @@ function shortDate(k) {
 function timeClicksSection(d, anchor) {
   const ga = d.ga4 || {};
   const sc = (d.searchConsole && d.searchConsole.daily) || {};
-  tcState = { daily: ga.daily || {}, taps: ga.tapsByDate || null, sc, anchor, days: 7 };
+  tcState = { daily: ga.daily || {}, taps: ga.tapsByDate || null, returns: ga.returnsByDate || null, sc, anchor, days: 7 };
   return `<div class="band"><h2>Time and clicks</h2><span>Pick how many days</span></div>
     <div class="chips picker" id="tcPicker" role="group" aria-label="Number of days">
       ${TC_DAYS.map(n => `<button type="button" data-days="${n}" aria-pressed="${n === 7}">${n === 1 ? "1 day" : n + " days"}</button>`).join("")}
     </div>
-    <div class="tiles" id="tcTiles" aria-live="polite">${tcTiles()}</div>`;
+    <div class="tiles" id="tcTiles" aria-live="polite">${tcTiles()}</div>
+    ${comingBackPanel(ga)}`;
+}
+/* Coming back, 28 days: how long returners were away, and the home-screen bar's funnel. */
+function comingBackPanel(ga) {
+  const gaps = ga.returnGaps, fun = ga.installFunnel;
+  if (!gaps && !fun) return "";
+  const ORDER = ["same day", "1 day", "2-7 days", "8-30 days", "31+ days", "unknown"];
+  const gapRows = gaps ? ORDER.filter(k => gaps[k]).map(k => `<tr><td>${esc(k === "unknown" ? "came back (gap not known yet)" : "away " + k)}</td><td class="n">${n(gaps[k])}</td></tr>`).join("") : "";
+  let funRows = "";
+  if (fun) {
+    const by = {}; const where = {};
+    fun.forEach(r => { by[r.action] = (by[r.action] || 0) + r.count; if (r.action === "shown") where[r.reason] = (where[r.reason] || 0) + r.count; });
+    const W = { after_directions: "app, after Directions", return_visit: "app, on a return visit", guide_after_directions: "guide page, after Directions" };
+    funRows = [["shown", "Shown"], ["accepted", "Installed (Install button)"], ["installed", "Installed"], ["dismissed", "Closed with \u2715"], ["native_dismissed", "Said no in the browser dialog"]]
+      .filter(([k]) => by[k]).map(([k, t]) => `<tr><td>${t}</td><td class="n">${n(by[k])}</td></tr>`).join("") +
+      Object.entries(where).map(([k, v]) => `<tr><td class="note">shown in ${esc(W[k] || k)}</td><td class="n">${n(v)}</td></tr>`).join("");
+  }
+  return `<div class="panel"><h3>Coming back \u00b7 28 days</h3>
+    ${gapRows ? `<table><tbody>${gapRows}</tbody></table>` : `<p class="note">How long people were away shows once the \u201cgap\u201d setting is on in Google Analytics.</p>`}
+    <h3>Home-screen bar \u00b7 28 days</h3>
+    ${funRows ? `<table><tbody>${funRows}</tbody></table>` : `<p class="note">Nothing yet, or the \u201caction\u201d and \u201creason\u201d settings aren\u2019t on in Google Analytics.</p>`}</div>`;
 }
 function tcTiles() {
   const { daily, taps, sc, anchor, days } = tcState;
@@ -835,11 +856,20 @@ function tcTiles() {
       <p class="sub">${n(i)} times shown \u00b7 ${i ? (c / i * 100).toFixed(1) : "0"}% clicked \u00b7 through ${esc(shortDate(end))}</p>`;
   }
 
+  // Came back: return visits counted on the phone, as a share of all visits in the window.
+  let backTile;
+  if (!tcState.returns) backTile = `<p class="v">\u2014</p><p class="sub">starts filling in after tonight\u2019s pull</p>`;
+  else {
+    const rv = sumWindow(tcState.returns, anchor, days), ses = sumWindow(mapOf(daily, "sessions"), anchor, days);
+    backTile = `<p class="v">${n(rv)}</p><p class="sub">${ses ? Math.round(rv / ses * 100) : 0}% of ${n(ses)} visits were someone coming back</p>`;
+  }
+
   const label = days === 1 ? "1 day" : `${days} days`;
   return `<div class="tile"><p class="k">Avg time per visit \u00b7 ${label}</p>
       <p class="v">${fmtDur(a.v)}</p><p class="d ${aCls}">${aSub}</p></div>
     <div class="tile t"><p class="k">Taps in the app \u00b7 ${label}</p>${tapsTile}</div>
-    <div class="tile t"><p class="k">Clicks from Google \u00b7 ${label}</p>${scTile}</div>`;
+    <div class="tile t"><p class="k">Clicks from Google \u00b7 ${label}</p>${scTile}</div>
+    <div class="tile t"><p class="k">Came back \u00b7 ${label}</p>${backTile}</div>`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("#tcPicker button");

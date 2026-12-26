@@ -292,6 +292,49 @@ async function pullGA4(token, propertyId) {
     out.noneFound = null;
   }
 
+  /* 5e. Coming back. app.js and the guide pages send return_visit on a visitor's 2nd+ visit,
+   *     counted on their phone (GA loses Safari IDs after 7 days, so its new/returning split
+   *     undercounts returns). Per day needs no custom dimension; the gap breakdown needs `gap`. */
+  const rv = await runReport(token, propertyId, {
+    dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+    dimensions: [{ name: "date" }],
+    metrics: [{ name: "eventCount" }],
+    dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "return_visit" } } },
+    limit: 400,
+  });
+  out.returnsByDate = {};
+  for (const r of rows(rv)) out.returnsByDate[isoDate(r.dims[0])] = r.mets[0];
+  try {
+    const rg = await runReport(token, propertyId, {
+      dateRanges: dateRange(28),
+      dimensions: [{ name: "customEvent:gap" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "return_visit" } } },
+      limit: 20,
+    });
+    out.returnGaps = {};
+    for (const r of rows(rg)) out.returnGaps[r.dims[0]] = r.mets[0];
+  } catch (e) {
+    console.warn("  ! return gap breakdown unavailable — register `gap` under Admin → Custom definitions");
+    out.returnGaps = null;
+  }
+
+  /* 5f. The home-screen funnel (install_prompt): shown → installed / dismissed, 28 days, split by
+   *     where it was offered. Needs the `action` and `reason` custom dimensions. */
+  try {
+    const ip = await runReport(token, propertyId, {
+      dateRanges: dateRange(28),
+      dimensions: [{ name: "customEvent:action" }, { name: "customEvent:reason" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "install_prompt" } } },
+      limit: 50,
+    });
+    out.installFunnel = rows(ip).map(r => ({ action: r.dims[0], reason: r.dims[1], count: r.mets[0] }));
+  } catch (e) {
+    console.warn("  ! home-screen funnel unavailable — register `action` and `reason` under Admin → Custom definitions");
+    out.installFunnel = null;
+  }
+
   // 6. Guide landing pages — which SEO pages Google actually sends people to.
   const landing = await runReport(token, propertyId, {
     dateRanges: dateRange(GA4_LOOKBACK_DAYS),

@@ -503,6 +503,21 @@ border-radius:var(--radius);padding:18px 22px;margin-top:32px;box-shadow:var(--s
 .foot a{color:var(--muted)}.foot a:hover{color:var(--accent-text)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Home-screen bar: after someone comes back from Directions (guide.js). Same snooze and limits as
+ * the app's install banner, sharing its saved keys. */
+.a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;display:flex;align-items:center;gap:12px;
+background:#0f2a2e;color:#fff;border:2px solid #f5b93b;border-radius:16px;padding:10px 6px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.95rem;line-height:1.35}
+.a2hs[hidden]{display:none}
+.a2hs .a2hs-ico{font-size:1.7rem;flex:none}
+.a2hs .a2hs-msg{flex:1}
+.a2hs b{color:#f5b93b}
+.a2hs .a2hs-msg b+br+span b{color:#fff}
+.a2hs button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.a2hs .a2hs-go{background:#f5b93b;color:#1a1a1a;padding:0 14px}
+.a2hs .a2hs-x{background:none;color:#bbb;font-size:1.3rem}
+.a2hs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.has-a2hs .now-bar{display:none}
+@media (prefers-reduced-motion:no-preference){.a2hs{animation:a2hsIn .25s ease-out}@keyframes a2hsIn{from{transform:translateY(20px);opacity:0}}}
 `;
 
 /* ============================================================
@@ -580,6 +595,8 @@ function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType
 <meta name="twitter:image" content="${esc(ogImage ? ogImage.url : CONFIG.baseUrl + "/og.png")}">
 <link rel="icon" href="${esc(CONFIG.appUrl)}/icon-512.png">
 <link rel="apple-touch-icon" href="${esc(CONFIG.appUrl)}/apple-touch-icon.png">
+<link rel="manifest" href="${esc(CONFIG.appUrl)}/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BathroomReport">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
@@ -601,7 +618,7 @@ ${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bat
 </html>`;
 }
 // Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
-const GUIDE_ASSET_VERSION = "4";
+const GUIDE_ASSET_VERSION = "5";
 
 /* ============================================================
  * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
@@ -790,6 +807,82 @@ if(sh)sh.addEventListener('click',function(){
   else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.textContent='Share';},2000);});}
   if(window.gtag)gtag('event','share',{source:'guide',page_type:'location'});
 });
+})();
+/* Visits and the home-screen bar. Shares the app's localStorage keys (same site), so a visitor
+ * from Google who later opens the app is one person, and the bar never shows more often than
+ * the app's own: ✕ snoozes it 14 days, three ✕ and it stops for good, once per visit at most,
+ * and only after a Directions tap has just worked. */
+(function(){
+  function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function ev(n, p){ if(window.gtag) gtag('event', n, p); }
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  /* Opened from a home-screen icon saved on a guide page (iPhone keeps the page's own address):
+   * go to the map, which is what the icon is for. A guide page reached by a link is left alone. */
+  if(standalone && !document.referrer && history.length <= 1){ location.replace('/?utm_source=homescreen&utm_medium=guide_icon'); return; }
+  try {
+    if(!sessionStorage.getItem('br_visit_counted')){
+      sessionStorage.setItem('br_visit_counted', '1');
+      var visits = Number(get('br_visits') || 0) + 1; set('br_visits', String(visits));
+      var now = Date.now(), last = Number(get('br_last_seen') || 0);
+      if(!get('br_first_seen')) set('br_first_seen', String(now));
+      set('br_last_seen', String(now));
+      if(visits >= 2){
+        var d = last ? (now - last) / 864e5 : -1;
+        var gap = d < 0 ? 'unknown' : d < 1 ? 'same day' : d < 2 ? '1 day' : d < 8 ? '2-7 days' : d < 31 ? '8-30 days' : '31+ days';
+        ev('return_visit', { gap: gap, visit_n: visits >= 10 ? '10+' : String(visits), where: 'guide', installed: standalone ? 'yes' : 'no' });
+      }
+    }
+  } catch(e) {}
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function(){ set('br_install_done', '1'); ev('install_prompt', { action: 'installed', reason: 'guide_after_directions' }); });
+  function blocked(){
+    return standalone || get('br_install_done') === '1' || Number(get('br_install_dismissals') || 0) >= 3
+      || Date.now() < Number(get('br_install_snooze_until') || 0);
+  }
+  var pendingAt = 0, shown = false;
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('a.cta-dir')) pendingAt = Date.now(); }, true);
+  function show(){
+    if(shown || blocked()) return;
+    if(!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return; // phones and tablets only
+    shown = true;
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Add to home screen');
+    var msg = deferred ? 'Keep the map on your home screen.'
+      : ios ? 'Tap <b>Share</b> \u2b06\ufe0f, then <b>Add to Home Screen</b>.'
+      : 'In the browser menu \u22ee, choose <b>Add to Home screen</b> or <b>Install app</b>.';
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">\ud83d\udebb</span>'
+      + '<span class="a2hs-msg"><b>Next time, one tap.</b><br><span>' + msg + '</span></span>'
+      + (deferred ? '<button type="button" class="a2hs-go">Install</button>' : '')
+      + '<button type="button" class="a2hs-x" aria-label="Not now">\u2715</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    ev('install_prompt', { action: 'shown', reason: 'guide_after_directions', page_type: document.body.dataset.pagetype || '' });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    var go = bar.querySelector('.a2hs-go');
+    if(go) go.addEventListener('click', function(){
+      var p = deferred; deferred = null; close();
+      p.prompt(); p.userChoice.then(function(c){
+        var ok = c && c.outcome === 'accepted'; if(ok) set('br_install_done', '1');
+        ev('install_prompt', { action: ok ? 'accepted' : 'native_dismissed', reason: 'guide_after_directions' });
+      });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close();
+      var n = Number(get('br_install_dismissals') || 0) + 1;
+      set('br_install_dismissals', String(n)); set('br_install_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('install_prompt', { action: 'dismissed', reason: 'guide_after_directions', times: n });
+    });
+  }
+  function back(){
+    if(document.visibilityState !== 'visible' || !pendingAt) return;
+    if(Date.now() - pendingAt < 3 * 3600e3){ pendingAt = 0; setTimeout(show, 1200); }
+  }
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) back(); });
 })();
 `;
 
