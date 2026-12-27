@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T16:10:42.912Z",
+  "generated": "2026-12-27T19:50:06.009Z",
   "ga4": {
     "daily": {
       "2026-09-28": {
@@ -577,11 +577,11 @@
         "engagementSec": 2268
       },
       "2026-12-27": {
-        "activeUsers": 5,
-        "newUsers": 5,
-        "sessions": 5,
-        "pageViews": 9,
-        "engagementSec": 81
+        "activeUsers": 15,
+        "newUsers": 15,
+        "sessions": 16,
+        "pageViews": 31,
+        "engagementSec": 532
       }
     },
     "signupsByDate": {
@@ -592,8 +592,8 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 403,
-        "users": 354
+        "sessions": 413,
+        "users": 364
       },
       {
         "source": "(direct)",
@@ -614,16 +614,16 @@
         "users": 10
       },
       {
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 12,
+        "users": 10
+      },
+      {
         "source": "facebook.com",
         "medium": "referral",
         "sessions": 12,
         "users": 12
-      },
-      {
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 11,
-        "users": 9
       },
       {
         "source": "guide",
@@ -662,6 +662,12 @@
         "users": 3
       },
       {
+        "source": "guide",
+        "medium": "",
+        "sessions": 3,
+        "users": 0
+      },
+      {
         "source": "lm.facebook.com",
         "medium": "referral",
         "sessions": 3,
@@ -678,12 +684,6 @@
         "medium": "organic",
         "sessions": 2,
         "users": 1
-      },
-      {
-        "source": "guide",
-        "medium": "",
-        "sessions": 2,
-        "users": 0
       },
       {
         "source": "yahoo",
@@ -1051,7 +1051,13 @@
         "date": "2026-12-27",
         "source": "google",
         "medium": "organic",
-        "sessions": 4
+        "sessions": 14
+      },
+      {
+        "date": "2026-12-27",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 2
       },
       {
         "date": "2026-12-27",
@@ -1061,8 +1067,8 @@
       },
       {
         "date": "2026-12-27",
-        "source": "(not set)",
-        "medium": "(not set)",
+        "source": "guide",
+        "medium": "",
         "sessions": 1
       }
     ],
@@ -1082,8 +1088,8 @@
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 77,
-        "directions": 6
+        "sessions": 87,
+        "directions": 8
       },
       {
         "campaign": "card_v2",
@@ -1140,6 +1146,12 @@
         "directions": 0
       },
       {
+        "campaign": "location_page",
+        "content": "",
+        "sessions": 2,
+        "directions": 0
+      },
+      {
         "campaign": "city_page",
         "content": "",
         "sessions": 1,
@@ -1174,22 +1186,16 @@
         "content": "(not set)",
         "sessions": 1,
         "directions": 0
-      },
-      {
-        "campaign": "location_page",
-        "content": "",
-        "sessions": 1,
-        "directions": 0
       }
     ],
     "events": {
-      "bathroom_now": 237,
-      "guide_cta_click": 59,
+      "bathroom_now": 244,
+      "guide_cta_click": 63,
       "rating_submit": 50,
-      "directions_open": 36,
-      "deeplink_open": 28,
-      "install_prompt": 26,
-      "list_range": 9,
+      "directions_open": 39,
+      "deeplink_open": 29,
+      "install_prompt": 29,
+      "list_range": 10,
       "login": 6,
       "share": 4,
       "cant_wait": 2,
@@ -1253,7 +1259,7 @@
       "2026-12-24": 13,
       "2026-12-25": 19,
       "2026-12-26": 22,
-      "2026-12-27": 3
+      "2026-12-27": 18
     },
     "ratingsByDate": {
       "2026-10-05": 2,
@@ -1281,15 +1287,22 @@
     },
     "bathroomNow": {
       "(not set)": 121,
-      "tap": 25,
-      "found": 20,
-      "permission_denied": 5,
-      "desktop_search": 4
+      "tap": 28,
+      "found": 23,
+      "desktop_search": 5,
+      "permission_denied": 5
     },
     "noneFound": [],
     "returnsByDate": {},
-    "returnGaps": null,
-    "installFunnel": null,
+    "returnGaps": {},
+    "installFunnel": [
+      {
+        "action": "(not set)",
+        "reason": "(not set)",
+        "count": 29
+      }
+    ],
+    "sharePrompt": {},
     "guidePages": [
       {
         "page": "/guide/places/nh/epping",
@@ -1317,6 +1330,10 @@
       },
       {
         "page": "/guide/highways/i-90/il",
+        "sessions": 3
+      },
+      {
+        "page": "/guide/nyc-starbucks",
         "sessions": 3
       },
       {
@@ -1384,10 +1401,6 @@
         "sessions": 2
       },
       {
-        "page": "/guide/nyc-starbucks",
-        "sessions": 2
-      },
-      {
         "page": "/guide/places/ca/lathrop",
         "sessions": 2
       }
@@ -1433,6 +1446,12 @@
         "sessions": 3,
         "views": 3,
         "toApp": 0,
+        "directions": 0
+      },
+      "/guide/nyc-starbucks": {
+        "sessions": 3,
+        "views": 5,
+        "toApp": 1,
         "directions": 0
       },
       "/guide/places/ca/carlsbad": {
@@ -1528,12 +1547,6 @@
       "/guide/highways/i-78/nj": {
         "sessions": 2,
         "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/nyc-starbucks": {
-        "sessions": 2,
-        "views": 3,
         "toApp": 0,
         "directions": 0
       },
@@ -2197,6 +2210,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/az/florence": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/az/glendale": {
         "sessions": 1,
         "views": 2,
@@ -2303,6 +2322,12 @@
         "sessions": 1,
         "views": 2,
         "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ca/temecula": {
+        "sessions": 1,
+        "views": 4,
+        "toApp": 1,
         "directions": 0
       },
       "/guide/places/ca/vacaville": {
@@ -2605,6 +2630,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/md/bethesda": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 0,
+        "directions": 1
+      },
       "/guide/places/md/catonsville": {
         "sessions": 1,
         "views": 1,
@@ -2724,6 +2755,12 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/places/nh/dover": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 1
       },
       "/guide/places/nh/littleton": {
         "sessions": 1,
@@ -2941,10 +2978,22 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/pa/downingtown": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/pa/havertown": {
         "sessions": 1,
         "views": 2,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/ri/cranston": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/ri/providence": {
@@ -3025,6 +3074,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/tx/corsicana": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/tx/fort-worth": {
         "sessions": 1,
         "views": 4,
@@ -3084,6 +3139,12 @@
         "views": 2,
         "toApp": 0,
         "directions": 1
+      },
+      "/guide/places/wa/everett": {
+        "sessions": 1,
+        "views": 4,
+        "toApp": 1,
+        "directions": 0
       },
       "/guide/places/wa/renton": {
         "sessions": 1,
@@ -3553,6 +3614,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/9946-n-4800-west-cedar-hills-0388": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 1,
+        "directions": 0
+      },
       "/guide/stewarts/8170-ny-12-barneveld-ny12": {
         "sessions": 1,
         "views": 1,
@@ -3630,8 +3697,8 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 73,
-        "sessions": 80
+        "users": 74,
+        "sessions": 82
       },
       {
         "state": "New York",
@@ -3642,8 +3709,8 @@
       {
         "state": "Texas",
         "country": "United States",
-        "users": 31,
-        "sessions": 32
+        "users": 32,
+        "sessions": 33
       },
       {
         "state": "Illinois",
@@ -3676,16 +3743,22 @@
         "sessions": 26
       },
       {
+        "state": "Pennsylvania",
+        "country": "United States",
+        "users": 20,
+        "sessions": 23
+      },
+      {
         "state": "Oregon",
         "country": "United States",
         "users": 19,
         "sessions": 21
       },
       {
-        "state": "Pennsylvania",
+        "state": "Ohio",
         "country": "United States",
-        "users": 19,
-        "sessions": 22
+        "users": 17,
+        "sessions": 17
       },
       {
         "state": "Iowa",
@@ -3694,16 +3767,10 @@
         "sessions": 17
       },
       {
-        "state": "Ohio",
-        "country": "United States",
-        "users": 16,
-        "sessions": 16
-      },
-      {
         "state": "Massachusetts",
         "country": "United States",
-        "users": 15,
-        "sessions": 44
+        "users": 16,
+        "sessions": 45
       },
       {
         "state": "North Carolina",
@@ -3718,16 +3785,22 @@
         "sessions": 14
       },
       {
+        "state": "Washington",
+        "country": "United States",
+        "users": 13,
+        "sessions": 14
+      },
+      {
         "state": "New Jersey",
         "country": "United States",
         "users": 12,
         "sessions": 14
       },
       {
-        "state": "Washington",
+        "state": "Kentucky",
         "country": "United States",
-        "users": 12,
-        "sessions": 13
+        "users": 10,
+        "sessions": 10
       },
       {
         "state": "Tennessee",
@@ -3746,12 +3819,6 @@
         "country": "United States",
         "users": 9,
         "sessions": 10
-      },
-      {
-        "state": "Kentucky",
-        "country": "United States",
-        "users": 9,
-        "sessions": 9
       },
       {
         "state": "Missouri",
@@ -3784,6 +3851,12 @@
         "sessions": 7
       },
       {
+        "state": "Connecticut",
+        "country": "United States",
+        "users": 6,
+        "sessions": 6
+      },
+      {
         "state": "Maryland",
         "country": "United States",
         "users": 6,
@@ -3800,12 +3873,6 @@
         "country": "United States",
         "users": 6,
         "sessions": 7
-      },
-      {
-        "state": "Connecticut",
-        "country": "United States",
-        "users": 5,
-        "sessions": 5
       },
       {
         "state": "Kansas",
@@ -3842,6 +3909,12 @@
         "country": "United States",
         "users": 3,
         "sessions": 3
+      },
+      {
+        "state": "New Mexico",
+        "country": "United States",
+        "users": 3,
+        "sessions": 4
       },
       {
         "state": "State of Mato Grosso",
@@ -3892,16 +3965,16 @@
         "sessions": 2
       },
       {
-        "state": "Nebraska",
+        "state": "Montana",
         "country": "United States",
         "users": 2,
         "sessions": 2
       },
       {
-        "state": "New Mexico",
+        "state": "Nebraska",
         "country": "United States",
         "users": 2,
-        "sessions": 3
+        "sessions": 2
       },
       {
         "state": "Rhode Island",
@@ -3944,12 +4017,6 @@
         "country": "Germany",
         "users": 1,
         "sessions": 1
-      },
-      {
-        "state": "Jalisco",
-        "country": "Mexico",
-        "users": 1,
-        "sessions": 1
       }
     ],
     "cities": [
@@ -3984,6 +4051,11 @@
         "users": 11
       },
       {
+        "city": "Boston",
+        "state": "Massachusetts",
+        "users": 10
+      },
+      {
         "city": "Colonie",
         "state": "New York",
         "users": 10
@@ -3991,11 +4063,6 @@
       {
         "city": "Albany",
         "state": "New York",
-        "users": 9
-      },
-      {
-        "city": "Boston",
-        "state": "Massachusetts",
         "users": 9
       },
       {
@@ -4049,6 +4116,11 @@
         "users": 4
       },
       {
+        "city": "Dallas",
+        "state": "Texas",
+        "users": 4
+      },
+      {
         "city": "Denver",
         "state": "Colorado",
         "users": 4
@@ -4079,6 +4151,11 @@
         "users": 4
       },
       {
+        "city": "Seattle",
+        "state": "Washington",
+        "users": 4
+      },
+      {
         "city": "Tampa",
         "state": "Florida",
         "users": 4
@@ -4104,11 +4181,6 @@
         "users": 3
       },
       {
-        "city": "Dallas",
-        "state": "Texas",
-        "users": 3
-      },
-      {
         "city": "Ellijay",
         "state": "Georgia",
         "users": 3
@@ -4122,16 +4194,11 @@
         "city": "Harrison",
         "state": "New Jersey",
         "users": 3
-      },
-      {
-        "city": "Newark",
-        "state": "New Jersey",
-        "users": 3
       }
     ],
     "deeplinkResolved": {
       "(not set)": 18,
-      "true": 10
+      "true": 11
     }
   },
   "clarity": {
