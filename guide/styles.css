@@ -150,3 +150,21 @@ border-radius:var(--radius);padding:18px 22px;margin-top:32px;box-shadow:var(--s
 .foot a{color:var(--muted)}.foot a:hover{color:var(--accent-text)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Home-screen bar: after someone comes back from Directions (guide.js). Same snooze and limits as
+ * the app's install banner, sharing its saved keys. */
+.a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;display:flex;align-items:center;gap:12px;
+background:#0f2a2e;color:#fff;border:2px solid #f5b93b;border-radius:16px;padding:10px 6px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.95rem;line-height:1.35}
+.a2hs[hidden]{display:none}
+.a2hs .a2hs-ico{font-size:1.7rem;flex:none}
+.a2hs .a2hs-msg{flex:1}
+.a2hs b{color:#f5b93b}
+.a2hs .a2hs-msg b+br+span b{color:#fff}
+.a2hs button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.a2hs .a2hs-go{background:#f5b93b;color:#1a1a1a;padding:0 14px}
+.a2hs .a2hs-x{background:none;color:#bbb;font-size:1.3rem}
+.a2hs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.has-a2hs .now-bar{display:none}
+@media (prefers-reduced-motion:no-preference){.a2hs{animation:a2hsIn .25s ease-out}@keyframes a2hsIn{from{transform:translateY(20px);opacity:0}}}
+.live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.a2hs .a2hs-go.share{padding:0 16px}

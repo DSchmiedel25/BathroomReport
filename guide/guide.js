@@ -24,7 +24,7 @@
     if(!a) return;
     var chain = document.body.dataset.chain || '';
     var pageType = document.body.dataset.pagetype || '';
-    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType});
+    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType,cta:a.dataset.cta||(a.classList.contains('now-bar')?'now_bar':'')});
     if(window.clarity){
       clarity('set','chain',chain);
       clarity('set','page_type',pageType);
@@ -119,9 +119,133 @@ document.querySelectorAll('[data-filter-open]').forEach(function(btn){
 });
 var sh=document.getElementById('share-btn');
 if(sh)sh.addEventListener('click',function(){
-  var data={title:document.title,url:location.href.split('?')[0].split('#')[0]};
+  var url=location.href.split('?')[0].split('#')[0];
+  var data={title:sh.dataset.shareTitle||document.title,text:sh.dataset.shareText||'',url:url};
+  var label=sh.innerHTML;
   if(navigator.share){navigator.share(data).catch(function(){});}
-  else if(navigator.clipboard){navigator.clipboard.writeText(data.url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.textContent='Share';},2000);});}
-  if(window.gtag)gtag('event','share',{source:'guide',page_type:'location'});
+  else if(navigator.clipboard){navigator.clipboard.writeText((data.text?data.text+' ':'')+url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.innerHTML=label;},2000);});}
+  if(window.gtag)gtag('event','share',{source:'guide',page_type:document.body.dataset.pagetype||'location'});
 });
+})();
+/* Visits and the home-screen bar. Shares the app's localStorage keys (same site), so a visitor
+ * from Google who later opens the app is one person, and the bar never shows more often than
+ * the app's own: ✕ snoozes it 14 days, three ✕ and it stops for good, once per visit at most,
+ * and only after a Directions tap has just worked. */
+(function(){
+  function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function ev(n, p){ if(window.gtag) gtag('event', n, p); }
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  /* Opened from a home-screen icon saved on a guide page (iPhone keeps the page's own address):
+   * go to the map, which is what the icon is for. A guide page reached by a link is left alone. */
+  if(standalone && !document.referrer && history.length <= 1){ location.replace('/?utm_source=homescreen&utm_medium=guide_icon'); return; }
+  try {
+    if(!sessionStorage.getItem('br_visit_counted')){
+      sessionStorage.setItem('br_visit_counted', '1');
+      var visits = Number(get('br_visits') || 0) + 1; set('br_visits', String(visits));
+      var now = Date.now(), last = Number(get('br_last_seen') || 0);
+      if(!get('br_first_seen')) set('br_first_seen', String(now));
+      set('br_last_seen', String(now));
+      if(visits >= 2){
+        var d = last ? (now - last) / 864e5 : -1;
+        var gap = d < 0 ? 'unknown' : d < 1 ? 'same day' : d < 2 ? '1 day' : d < 8 ? '2-7 days' : d < 31 ? '8-30 days' : '31+ days';
+        ev('return_visit', { gap: gap, visit_n: visits >= 10 ? '10+' : String(visits), where: 'guide', installed: standalone ? 'yes' : 'no' });
+      }
+    }
+  } catch(e) {}
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function(){ set('br_install_done', '1'); ev('install_prompt', { action: 'installed', reason: 'guide_after_directions' }); });
+  function blocked(){
+    return standalone || get('br_install_done') === '1' || Number(get('br_install_dismissals') || 0) >= 3
+      || Date.now() < Number(get('br_install_snooze_until') || 0);
+  }
+  var pendingAt = 0, shown = false, picked = null;
+  /* Remember what they went to: on a store page, the page itself; from a list row, that row's
+   * store page. That's what "send it" shares. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    pendingAt = Date.now();
+    var row = d.parentNode && d.parentNode.querySelector && d.parentNode.querySelector('a.row');
+    var sb = document.getElementById('share-btn');
+    var nm = row && row.querySelector('b'), sub = row && row.querySelector('small');
+    picked = row ? { url: row.href, title: 'Bathroom: ' + (nm ? nm.textContent : '') + (sub ? ', ' + sub.textContent : '') }
+      : { url: location.href.split('?')[0].split('#')[0], title: (sb && document.body.dataset.pagetype === 'location' && sb.dataset.shareTitle) || document.title };
+  }, true);
+  /* One prompt per visit after Directions: "send it" or "home screen", never both. They take
+   * turns by visit; whichever is snoozed or done steps aside for the other. */
+  var canShare = !!(navigator.share || navigator.clipboard);
+  function shareBlocked(){ return !canShare || Date.now() < Number(get('br_share_prompt_snooze_until') || 0); }
+  function showShare(){
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Send this to someone');
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">📤</span>'
+      + '<span class="a2hs-msg"><b>Found it?</b><br><span>Send it to whoever’s with you.</span></span>'
+      + '<button type="button" class="a2hs-go share">Send</button>'
+      + '<button type="button" class="a2hs-x" aria-label="Not now">✕</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    var pt = document.body.dataset.pagetype || '';
+    ev('share_prompt', { action: 'shown', page_type: pt });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    bar.querySelector('.a2hs-go').addEventListener('click', function(){
+      var p = picked || { url: location.href.split('?')[0], title: document.title };
+      var data = { title: p.title, text: p.title + ' — directions, hours and the nearest backups:', url: p.url };
+      close();
+      if(navigator.share){
+        navigator.share(data).then(function(){ ev('share_prompt', { action: 'shared', page_type: pt }); }, function(){ ev('share_prompt', { action: 'cancelled', page_type: pt }); });
+      } else {
+        navigator.clipboard.writeText(data.text + ' ' + data.url).then(function(){ ev('share_prompt', { action: 'copied', page_type: pt }); });
+      }
+      ev('share', { source: 'guide_prompt', page_type: pt });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close(); set('br_share_prompt_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('share_prompt', { action: 'dismissed', page_type: pt });
+    });
+  }
+  function show(){
+    if(shown) return;
+    if(!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return; // phones and tablets only
+    var inst = !blocked(), shr = !shareBlocked();
+    if(!inst && !shr) return;
+    shown = true;
+    var turn = Number(get('br_visits') || 1) % 2 === 0 ? 'share' : 'install';
+    if(shr && (!inst || turn === 'share')){ showShare(); return; }
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Add to home screen');
+    var msg = deferred ? 'Keep the map on your home screen.'
+      : ios ? 'Tap <b>Share</b> ⬆️, then <b>Add to Home Screen</b>.'
+      : 'In the browser menu ⋮, choose <b>Add to Home screen</b> or <b>Install app</b>.';
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">🚻</span>'
+      + '<span class="a2hs-msg"><b>Next time, one tap.</b><br><span>' + msg + '</span></span>'
+      + (deferred ? '<button type="button" class="a2hs-go">Install</button>' : '')
+      + '<button type="button" class="a2hs-x" aria-label="Not now">✕</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    ev('install_prompt', { action: 'shown', reason: 'guide_after_directions', page_type: document.body.dataset.pagetype || '' });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    var go = bar.querySelector('.a2hs-go');
+    if(go) go.addEventListener('click', function(){
+      var p = deferred; deferred = null; close();
+      p.prompt(); p.userChoice.then(function(c){
+        var ok = c && c.outcome === 'accepted'; if(ok) set('br_install_done', '1');
+        ev('install_prompt', { action: ok ? 'accepted' : 'native_dismissed', reason: 'guide_after_directions' });
+      });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close();
+      var n = Number(get('br_install_dismissals') || 0) + 1;
+      set('br_install_dismissals', String(n)); set('br_install_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('install_prompt', { action: 'dismissed', reason: 'guide_after_directions', times: n });
+    });
+  }
+  function back(){
+    if(document.visibilityState !== 'visible' || !pendingAt) return;
+    if(Date.now() - pendingAt < 3 * 3600e3){ pendingAt = 0; setTimeout(show, 1200); }
+  }
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) back(); });
 })();
