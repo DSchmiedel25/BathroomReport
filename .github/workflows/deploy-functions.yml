@@ -1,0 +1,60 @@
+name: Deploy functions
+
+# Publishes Cloud Functions from THIS commit, by hand only (Actions → Deploy functions → Run).
+#
+# Deploys only the functions named in "only", so a function that exists live but not in the
+# repo is never deleted, and a deploy can't ship more than was meant. Default: the two that
+# publish supporter names (usernameForUid, Dec 28: never a Google account's Gmail name).
+#
+# Uses the same FIREBASE_SERVICE_ACCOUNT secret as the nightly bake.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Function names, comma-separated (or 'all')"
+        required: true
+        default: "kofiWebhook,claimSupporter"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Which functions
+        id: only
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ "$ONLY" = "all" ]; then echo "target=functions" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$ONLY" | grep -Eq '^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$' || { echo "Bad function list: $ONLY"; exit 1; }
+          echo "target=$(echo "$ONLY" | sed 's/[^,]*/functions:&/g')" >> "$GITHUB_OUTPUT"
+      - name: Syntax check
+        run: node --check functions/index.js
+      - name: Restore service account key (from secret)
+        run: |
+          printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > "$RUNNER_TEMP/sa.json"
+          node -e "require(process.argv[1])" "$RUNNER_TEMP/sa.json" || { echo "Invalid FIREBASE_SERVICE_ACCOUNT secret"; exit 1; }
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          (cd functions && npm ci --no-audit --no-fund)
+      - name: Deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          TARGET: ${{ steps.only.outputs.target }}
+        run: npx firebase deploy --only "$TARGET" --project stewarts-map --non-interactive
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
