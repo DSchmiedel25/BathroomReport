@@ -902,11 +902,24 @@ async function usernameForUid(uid) {
     const n = u.exists && u.data().username;
     if (typeof n === 'string' && n.trim()) return n.trim();
   } catch (e) { /* fall through */ }
+  // The taken-names register: the only public name a Google account has.
+  try {
+    const own = await db.doc(`usernameOwners/${uid}`).get();
+    const lower = own.exists && own.data().name;
+    if (typeof lower === 'string' && lower) {
+      const pub = await db.doc(`usernames/${lower}`).get();
+      const n = pub.exists && pub.data().name;
+      return typeof n === 'string' && n.toLowerCase() === lower ? n : lower;
+    }
+  } catch (e) { /* fall through */ }
+  /* Auth fallbacks are for username accounts only. A Google account's displayName and email are
+   * the person's real name and Gmail address, which must never be published. */
   try {
     const {getAuth} = require('firebase-admin/auth');
     const rec = await getAuth().getUser(uid);
+    if (!rec.email || !/@stewarts-map\.local$/.test(rec.email)) return null;
     if (rec.displayName) return rec.displayName;
-    if (rec.email) return rec.email.split('@')[0];
+    return rec.email.split('@')[0];
   } catch (e) { /* none */ }
   return null;
 }

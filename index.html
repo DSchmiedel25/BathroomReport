@@ -466,6 +466,12 @@
 <p class="ws-board-note" id="wsBoardNote"></p>
 </div>
 </div>
+<!-- One tap with a Google account (Dec 28). New Google users pick a username next, from the
+     taken-names register; their Google name and email are never shown. No Google logo: the
+     brand stays text-only, as everywhere else in the app. -->
+<button type="button" class="btn auth-google" id="authGoogleBtn">Continue with Google</button>
+<p class="auth-google-note" id="authGoogleNote" hidden></p>
+<div class="auth-or" aria-hidden="true"><span>or with a username</span></div>
 <!-- Sign up and log in are two different jobs. They used to share one form with three
      equal-weight buttons and an email field that had to explain when it did and did not
      apply; the switch below picks one job and shows only what that job needs. -->
@@ -498,6 +504,18 @@
 <div class="save-note" id="authNote" style="height:auto;margin-top:8px;"></div>
 </div>
 <div id="loggedInView" style="display:none;">
+<!-- A Google account has no username yet: it picks one here before anything shows its name.
+     Until then its ratings carry no name at all (the rules allow that; they refuse any name that
+     isn't the account's own). -->
+<div class="pick-name" id="pickNameCard" hidden>
+<p class="pn-h">Pick a username</p>
+<p class="pn-sub">It&rsquo;s what people see on your ratings and the leaderboard. Your Google name and email stay private.</p>
+<form id="pickNameForm" novalidate>
+<input type="text" id="pickNameInput" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="letters, numbers, underscore" aria-label="Username" />
+<button type="submit" class="btn btn-amber" id="pickNameBtn">Save username</button>
+</form>
+<div class="save-note" id="pickNameNote" aria-live="polite"></div>
+</div>
 
 <!-- Account and Passport are one panel now. The flip card is the identity: the data page faces
      out, settings live on the back. The avatar/name block and the three-number stats strip that
@@ -794,7 +812,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.87.3">v2.87.3 · 2026-12-28</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.88.0">v2.88.0 · 2026-12-28</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

@@ -2384,6 +2384,10 @@ function isAnonUser(){
 function displayNameFor(user){
   const u = user || window.__currentUser;
   if(!u) return '';
+  /* A Google account's displayName and email are the person's real name and Gmail address.
+   * Neither is ever shown or written: its public name is the username it picked from the
+   * register, and until it picks one it has no name at all (ratings carry none). */
+  if(isGoogleUser(u)) return googleNameFor(u.uid);
   const dn = typeof u.displayName === 'string' ? u.displayName.trim() : '';
   if(dn) return dn.slice(0, 40);
   return u.email ? String(u.email).split('@')[0].slice(0, 40) : '';
@@ -2468,6 +2472,141 @@ function claimOwnUsernameOnce(who){
 }
 // Covers people who stay signed in and never see the log-in form again.
 window.addEventListener('authStateReady', () => setTimeout(() => claimOwnUsernameOnce(), 4000));
+
+/* ---------- Continue with Google ----------
+ * A Google account keeps its uid on every device, so its ratings and passport follow it. Its
+ * public name comes only from the taken-names register: usernameOwners/{uid} says which name,
+ * usernames/{name} gives the casing it was picked with. The rules already accept that, and
+ * refuse any other name on its ratings, so the real Google name can't leak through a write. */
+function isGoogleUser(u){
+  u = u || window.__currentUser;
+  if(!u || u.isAnonymous) return false;
+  if(u.email && /@stewarts-map\.local$/.test(u.email)) return false;   // a username account
+  return (u.providerData || []).some(p => p && p.providerId === 'google.com');
+}
+const _googleNames = {};
+function googleNameFor(uid){
+  if(_googleNames[uid] !== undefined) return _googleNames[uid];
+  try{
+    const c = JSON.parse(localStorage.getItem('br_gname') || 'null');
+    if(c && c.uid === uid && typeof c.name === 'string') return (_googleNames[uid] = c.name);
+  }catch(e){}
+  return '';
+}
+function rememberGoogleName(uid, name){
+  _googleNames[uid] = name || '';
+  try{ localStorage.setItem('br_gname', JSON.stringify({ uid, name: name || '' })); }catch(e){}
+}
+/* One read (two once picked), when a Google account signs in or opens the app. A failed read
+ * keeps whatever this device knew; it never invents a name. */
+async function loadGoogleName(u){
+  u = u || window.__currentUser;
+  if(!isGoogleUser(u)) return '';
+  try{
+    const {db, doc, getDoc} = await fb();
+    const own = await getDoc(doc(db, 'usernameOwners', u.uid));
+    if(!own.exists()){ rememberGoogleName(u.uid, ''); return ''; }
+    const lower = String(own.data().name || '');
+    let name = lower;
+    try{
+      const pub = await getDoc(doc(db, 'usernames', lower));
+      const n = pub.exists() && pub.data().name;
+      if(typeof n === 'string' && n.toLowerCase() === lower) name = n;
+    }catch(e){}
+    rememberGoogleName(u.uid, name);
+    return name;
+  }catch(e){ return googleNameFor(u.uid); }
+}
+window.addEventListener('authStateReady', async () => {
+  const u = window.__currentUser;
+  if(!isGoogleUser(u)) return;
+  await loadGoogleName(u);
+  updateAccountUI();
+});
+
+function googleErrorText(e){
+  const code = (e && e.code) || '';
+  if(code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return '';
+  if(code === 'auth/popup-blocked') return 'Your browser blocked the Google window. Allow pop-ups for bathroomreport.app, or use a username below.';
+  if(code === 'auth/network-request-failed') return 'No connection — try again.';
+  if(code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/web-storage-unsupported')
+    return "Google sign-in doesn't work in this browser. Open bathroomreport.app in Safari or Chrome, or use a username below.";
+  if(code === 'auth/operation-not-allowed') return "Google sign-in isn't available right now. Use a username below.";
+  console.error('googleSignIn failed', code, e);
+  return "Couldn't sign in with Google — try again, or use a username below.";
+}
+
+/* Must be reached straight from the tap: Safari only opens the Google window inside the
+ * gesture, so Firebase is loaded before the panel shows (openAccountPanel) and used directly. */
+async function googleSignIn(){
+  const api = window.__fb || await fb();
+  const {auth, GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, updateProfile} = api;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const oldAnonId = getClientId();
+  const wasAnon = !!(auth.currentUser && auth.currentUser.isAnonymous);
+  let cred, linked = false;
+  try{
+    if(wasAnon){
+      /* Someone who rated without an account: upgrade that same user, so those ratings stay
+       * theirs. If the Google account already exists, sign in to it instead; the anonymous
+       * ratings stay counted, just not credited, the same as a username log-in. */
+      try{ cred = await linkWithPopup(auth.currentUser, provider); linked = true; }
+      catch(e){
+        if(e && e.code === 'auth/credential-already-in-use'){
+          const c = GoogleAuthProvider.credentialFromError(e);
+          if(!c) throw e;
+          cred = await signInWithCredential(auth, c);
+        } else throw e;
+      }
+    } else {
+      cred = await signInWithPopup(auth, provider);
+    }
+  }catch(e){
+    return { ok: false, reason: googleErrorText(e) };
+  }
+  const user = cred.user;
+  const name = await loadGoogleName(user);
+  if(!name){
+    /* No username yet: wipe the Google name and photo from the profile so nothing (here or in
+     * the Cloud Functions that fall back to displayName) can show them. Non-fatal. */
+    try{ if(user.displayName || user.photoURL) await updateProfile(user, { displayName: null, photoURL: null }); }catch(e){}
+  }
+  window.__currentUser = user;
+  if(linked) window.dispatchEvent(new Event('authStateReady'));   // linking doesn't fire onAuthStateChanged
+  await migrateAnonymousDataToAccount(oldAnonId, user.uid, name);
+  let created = linked;
+  try{ if(!created && api.getAdditionalUserInfo) created = !!(api.getAdditionalUserInfo(cred) || {}).isNewUser; }catch(e){}
+  track(created ? 'sign_up' : 'login', { method: 'google' });
+  if(linked) track('anon_rating', { action: 'account_created' });
+  return { ok: true, needsName: !name };
+}
+
+/* The username step for a Google account. Same shape as a username sign-up's name. */
+async function pickGoogleName(raw){
+  const u = window.__currentUser;
+  if(!isGoogleUser(u)) return { ok: false, reason: 'Sign in with Google first.' };
+  const clean = String(raw || '').trim();
+  if(clean.length < 3) return { ok: false, reason: 'Username needs to be at least 3 characters.' };
+  if(clean.length > 20) return { ok: false, reason: 'Username can be at most 20 characters.' };
+  if(!/^[a-zA-Z0-9_]+$/.test(clean)) return { ok: false, reason: 'Letters, numbers, and underscores only.' };
+  if(await usernameTaken(clean)) return { ok: false, reason: 'That username is already taken.' };
+  const ok = await claimUsername(clean, u);
+  if(!ok){
+    // Taken in the moment since, or this account already has one (one name per account).
+    const have = await loadGoogleName(u);
+    if(have) return { ok: true, name: have };
+    return { ok: false, reason: "Couldn't save that one — it may have just been taken. Try another." };
+  }
+  rememberGoogleName(u.uid, clean);
+  try{
+    const {updateProfile} = await fb();
+    await updateProfile(u, { displayName: clean, photoURL: null });
+  }catch(e){ console.warn('could not set display name (non-fatal)', e && e.code); }
+  adoptAnonRatings();     // put the new name on ratings made before it existed
+  leaderboardDirty();
+  return { ok: true, name: clean };
+}
 async function signUpAccount(username, password, email){
   const clean = username.trim();
   if(clean.length < 3) return { ok: false, reason: 'Username needs to be at least 3 characters.' };
@@ -4217,7 +4356,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.87.3';
+const BUILD = 'v2.88.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -10795,12 +10934,19 @@ function updateAccountUI(){
   if(loggedIn){
     // Show the name as chosen. This used to uppercase it, which turned "Dave" into "DAVE" —
     // a third rendering of the same name. Never shows the raw address or uid.
-    if(accountBtn) accountBtn.textContent = '👤 ' + displayNameFor();
+    if(accountBtn) accountBtn.textContent = '👤 ' + (displayNameFor() || 'Account');   // a Google account before it picks a username
   } else if(accountBtn){
     accountBtn.textContent = '👤 Log In';
   }
   const syncNote = document.getElementById('passportSyncNote');
   if(syncNote) syncNote.style.display = loggedIn ? 'none' : 'block';
+  // A Google account has no password or recovery email here; Google handles both.
+  const google = loggedIn && isGoogleUser();
+  ['acctEmailRow', 'acctEmailNote', 'acctPasswordRow', 'acctPasswordNote'].forEach(id => {
+    const n = document.getElementById(id); if(n) n.hidden = google;
+  });
+  const pick = document.getElementById('pickNameCard');
+  if(pick) pick.hidden = !(google && !displayNameFor());
 }
 
 /* One panel. Account and Passport were two modes of the same element, switched between; they are
@@ -10814,6 +10960,13 @@ function openAccountPanel(mode){
   const panel = document.getElementById('accountPanel');
   panel.classList.add('show');
   updateAccountUI();
+  /* The installed iPhone app can't always open Google's window. Say so up front rather than
+   * leaving a button that does nothing. */
+  const gNote = document.getElementById('authGoogleNote');
+  if(gNote && window.navigator.standalone === true && gNote.hidden){
+    gNote.textContent = "On the home-screen app, Google may not open. If it doesn't, use a username below.";
+    gNote.hidden = false;
+  }
 
   const title = document.getElementById('accountHeaderTitle');
   if(title) title.textContent = isLoggedIn() ? 'Bathroom Passport' : 'Account';
@@ -11688,6 +11841,48 @@ document.getElementById('authSignUpBtn').addEventListener('run', async () => {
   btn.disabled = false;
 });
 
+document.getElementById('authGoogleBtn')?.addEventListener('click', async () => {
+  const btn = document.getElementById('authGoogleBtn');
+  const note = document.getElementById('authGoogleNote');
+  btn.disabled = true;
+  note.hidden = true;
+  const result = await googleSignIn();
+  btn.disabled = false;
+  if(!result.ok){
+    if(result.reason){ note.textContent = result.reason; note.hidden = false; }
+    return;
+  }
+  _leaderboardLoaded = false;
+  updateAccountUI();
+  loadAllRatings();
+  if(result.needsName){
+    // Stay open on the username step; the account works meanwhile, just without a name.
+    openAccountPanel('account');
+    setTimeout(() => document.getElementById('pickNameInput')?.focus(), 300);
+  } else {
+    setTimeout(() => document.getElementById('accountPanel')?.classList.remove('show'), 600);
+  }
+});
+
+document.getElementById('pickNameForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('pickNameBtn');
+  const note = document.getElementById('pickNameNote');
+  btn.disabled = true;
+  note.style.color = '#999';
+  note.textContent = 'Saving…';
+  const result = await pickGoogleName(document.getElementById('pickNameInput').value);
+  btn.disabled = false;
+  if(!result.ok){
+    note.style.color = '#e57373';
+    note.textContent = result.reason;
+    return;
+  }
+  note.textContent = '';
+  updateAccountUI();
+  renderAccountSheet();
+});
+
 document.getElementById('authLogInBtn').addEventListener('run', async () => {
   const username = document.getElementById('authUsername').value;
   const password = document.getElementById('authPassword').value;
@@ -11732,6 +11927,7 @@ document.getElementById('authLogInBtn').addEventListener('run', async () => {
  * Three real states, and "not set" is the one that matters, because that account cannot be
  * recovered at all. */
 async function renderAccountRecovery(){
+  if(isGoogleUser()) return;       // rows hidden; nothing to recover
   const valEl = document.getElementById('acctEmailValue');
   const chipEl = document.getElementById('acctEmailChip');
   if(!valEl || !chipEl) return;

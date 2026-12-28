@@ -8,7 +8,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
   import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
     signOut, onAuthStateChanged, updateProfile,
-    signInAnonymously, linkWithCredential, EmailAuthProvider
+    signInAnonymously, linkWithCredential, EmailAuthProvider,
+    GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, getAdditionalUserInfo
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     initializeAppCheck, ReCaptchaV3Provider
@@ -104,6 +105,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
     db, doc, getDoc, setDoc, increment, arrayUnion, collection, addDoc, query, where, getDocs, getCountFromServer, deleteDoc, deleteField,
     // The taken-usernames register (claimUsername in app.js) writes its two documents together.
     writeBatch, serverTimestamp,
+    // Continue with Google (googleSignIn in app.js). linkWithPopup keeps an anonymous rater's uid.
+    GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, getAdditionalUserInfo,
     auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile,
     // Rate without an account (app.js): a throwaway anonymous user for one rating, upgraded in
     // place by linkWithCredential if they then sign up, so the rating stays theirs.

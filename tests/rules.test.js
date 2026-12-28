@@ -990,6 +990,13 @@ describe('names on ratings — only your own', () => {
     await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), { ...noName('loc2'), username: 'anyone' }));
   });
 
+  test('a Google account can never rate under its Gmail name', async () => {
+    // someone@gmail.com: "someone" is not a login name here, so it is refused listed or not.
+    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc1')), { ...validVote(GOOGLE, 'loc1'), username: 'someone' }));
+    await listed(GOOGLE, 'roadtripper');
+    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), { ...validVote(GOOGLE, 'loc2'), username: 'someone' }));
+  });
+
   test('an older vote under another name still updates when the name is not changed', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), 'votes', voteId(THEM, 'loc1')), { ...validVote(THEM, 'loc1'), username: 'old_name' });
