@@ -984,10 +984,10 @@ describe('names on ratings — only your own', () => {
   });
 
   test('an account with no name may rate without one', async () => {
-    const { username, ...noName } = validVote(GOOGLE, 'loc1');
-    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc1')), noName));
-    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc3')), { ...noName, username: '' }));
-    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), { ...noName, username: 'anyone' }));
+    const noName = (loc) => { const { username, ...v } = validVote(GOOGLE, loc); return v; };   // each vote's locId must match its id
+    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc1')), noName('loc1')));
+    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc3')), { ...noName('loc3'), username: '' }));
+    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), { ...noName('loc2'), username: 'anyone' }));
   });
 
   test('an older vote under another name still updates when the name is not changed', async () => {
