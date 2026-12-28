@@ -4137,10 +4137,11 @@ function metroPopupHtml(loc, agg, myVote){
     ${communityBlockHtml(loc)}
     ${tipsSectionHtml(loc, true)}
     ${amenityEditorHtml(loc.id, myVote)}
-    ${osmFeatureBlockHtml(loc)}` : `${communityBlockHtml(loc)}
+    ${osmFeatureBlockHtml(loc)}` : `${anonRateHtml(loc, agg, myVote)}
+    ${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -4156,7 +4157,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.86.7';
+const BUILD = 'v2.87.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4492,10 +4493,11 @@ function popupHtml(loc, agg, myVote){
     ${tipsSectionHtml(loc, true)}
     ${amenityEditorHtml(loc.id, myVote)}
     ${osmFeatureBlockHtml(loc)}
-` : `${communityBlockHtml(loc)}
+` : `${anonRateHtml(loc, agg, myVote)}
+    ${communityBlockHtml(loc)}
     ${osmFeatureBlockHtml(loc)}
     ${tipsSectionHtml(loc, false)}
-    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, rate this bathroom, add tips, or hide spots you don't want to see.</div>`}
+    <div class="popup-signin-hint">${ico('lock')} Sign in to report wrong hours or other problems, add tips, or hide spots you don't want to see.</div>`}
   </div>`;
 }
 
@@ -4559,6 +4561,7 @@ function addMarker(loc){
       try{ fn(loc); }catch(e){ console.error(`${fn.name} failed for ${loc.id}:`, e); }
     };
     safeAttach(attachStarHandlers);
+    safeAttach(attachAnonRateHandlers);
     safeAttach(attachTipHandlers);
     safeAttach(attachDirectionsHandler);
     safeAttach(attachShareHandler);
@@ -7666,6 +7669,145 @@ async function quickRateBathroom(loc, val){
   if(markers[loc.id] && !markers[loc.id].isPopupOpen()) try{ markers[loc.id].setIcon(makeIcon(loc.id)); }catch(e){}
   return true;
 }
+/* ---- Rate without an account, right in the place card -------------------------------------
+ *
+ * Signed-out visitors saw no stars at all — only "Sign in to … rate this bathroom" — so the
+ * only ratings came from the few people with accounts (about fifty a month). The anonymous path
+ * already existed end to end (anonymous Firebase user, the votes rules' anonVoteKeysOk, and
+ * adoptAnonRatings when that user later signs up); its only door was the follow-up card that
+ * was removed on Dec 17. This puts the same five stars in the card itself.
+ *
+ * Same honesty as every other rating: verifyNearby, with the recent-stop window, so a rating
+ * still means "I was there". Nothing pops up; the card simply has stars, and says "You're
+ * here" when the last position fix puts them at the place. */
+function anonRatedCount(){
+  try{ return Object.keys(JSON.parse(localStorage.getItem('br_anon_rated') || '{}') || {}).length; }catch(e){ return 0; }
+}
+function youAreHere(loc){
+  const p = lastKnownPos;
+  if(p && Date.now() - p.ts < 10 * 60 * 1000
+     && milesBetween(p.lat, p.lng, loc.lat, loc.lng) <= verifyRadiusMiles(p.accuracy)) return 'here';
+  try{ if(recentStopFor(loc.id, STOP_RATE_WINDOW_MS)) return 'stop'; }catch(e){}
+  return '';
+}
+function anonRateHtml(loc, agg, myVote){
+  if(deviceIsBlocked) return '';
+  const id = escapeHtml(String(loc.id));
+  const count = (agg && agg.bathroomCount) || 0;
+  const mine = (myVote && myVote.bathroom) || 0;
+  if(_anonRatingOff) return '';
+  const here = youAreHere(loc);
+  const head = mine ? 'Your rating'
+    : here === 'here' ? 'You\u2019re here \u2014 how was it?'
+    : here === 'stop' ? 'You stopped here \u2014 how was it?'
+    : count === 0 ? 'Be the first to rate it'
+    : 'Rate this bathroom';
+  let stars = '';
+  for(let i = 1; i <= 5; i++)
+    stars += `<button type="button" data-anonstar="${i}" class="${i <= mine ? 'on' : ''}" aria-label="${i} star${i > 1 ? 's' : ''}">\u2605</button>`;
+  const n = anonRatedCount();
+  return `<div class="anon-rate${here ? ' is-here' : ''}${count === 0 ? ' is-first' : ''}" id="anonrate-${id}" data-locid="${id}">
+      ${plate(head)}
+      <div class="anon-stars" role="group" aria-label="Rate the bathroom, 1 to 5 stars">${stars}</div>
+      <div class="anon-msg" aria-live="polite">${mine ? `You rated it ${mine}/5. Tap to change.` : 'No account needed. We check you\u2019re here so ratings stay honest.'}</div>
+      <button type="button" class="btn btn-secondary anon-keep"${n && isAnonUser() ? '' : ' hidden'}>${keepLabel(n)}</button>
+    </div>`;
+}
+function keepLabel(n){
+  return n > 1 ? `Keep your ${n} ratings \u2014 free account` : 'Keep your rating \u2014 free account';
+}
+// The "nth person" line uses the real count after this rating, never an estimate.
+function ordinal(n){
+  const s = ['th','st','nd','rd'], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function attachAnonRateHandlers(loc){
+  const box = document.getElementById('anonrate-' + loc.id);
+  if(!box || box.dataset.bound) return;
+  box.dataset.bound = '1';
+  box.querySelector('.anon-keep')?.addEventListener('click', () => {
+    track('anon_rating', { action: 'keep_tap', ratings: anonRatedCount() });
+    openAccountPanel('account');
+    try{ setAuthMode('signup'); }catch(e){}
+  });
+  // An anonymous rater reopening a place: show the rating they left, not empty stars.
+  if(isAnonUser() && !myVoteCache[loc.id]){
+    loadMyVote(loc.id).then(v => {
+      if(!v || !(v.bathroom > 0)) return;
+      myVoteCache[loc.id] = v;
+      box.querySelectorAll('.anon-stars button').forEach((b, i) => b.classList.toggle('on', i < v.bathroom));
+      const m = box.querySelector('.anon-msg'); if(m) m.textContent = `You rated it ${v.bathroom}/5. Tap to change.`;
+    }).catch(() => {});
+  }
+  box.querySelector('.anon-stars')?.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-anonstar]');
+    if(b) anonRate(loc, Number(b.dataset.anonstar), 'card');
+  });
+}
+function rateWhenCardReady(loc, val){
+  const started = Date.now();
+  (function wait(){
+    const anon = document.getElementById('anonrate-' + loc.id);
+    const signed = document.querySelector(`.popup-inner[data-locid="${loc.id}"] .stars[data-type="bathroom"] span[data-val="${val}"]`);
+    if(anon && anon.dataset.bound){ track('anon_rating', { action: 'from_guide', value: val }); anonRate(loc, val, 'guide'); return; }
+    if(signed && isLoggedIn()){ signed.click(); return; }
+    if(Date.now() - started < 8000) setTimeout(wait, 250);
+  })();
+}
+async function anonRate(loc, val, source){
+  const box = document.getElementById('anonrate-' + loc.id);
+  if(!box) return false;
+  const msg = box.querySelector('.anon-msg');
+  const stars = [...box.querySelectorAll('.anon-stars button')];
+  const reset = () => stars.forEach(s => s.disabled = false);
+  stars.forEach((s, i) => { s.classList.toggle('on', i < val); s.disabled = true; });
+  msg.classList.remove('err'); msg.textContent = nearbyWaitNote();
+  try{
+    await ensureRaterUser();
+  }catch(err){
+    const code = err && err.code || '';
+    console.warn('anonymous sign-in unavailable', code);
+    if(code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation'){
+      _anonRatingOff = true;
+      try{ sessionStorage.setItem('br_anon_off', '1'); }catch(e2){}
+      track('anon_rating', { action: 'unavailable' });
+      msg.classList.add('err'); msg.textContent = 'Rating without an account isn\u2019t available right now \u2014 sign in to rate.';
+      return false;
+    }
+    msg.classList.add('err'); msg.textContent = 'Could not save \u2014 check your connection and try again.';
+    reset(); return false;
+  }
+  if(!myVoteCache[loc.id]) try{ myVoteCache[loc.id] = await loadMyVote(loc.id); }catch(e){}
+  const v = await verifyNearby(loc, { recentStopMs: STOP_RATE_WINDOW_MS });
+  if(!v.ok){
+    msg.classList.add('err');
+    msg.textContent = verifyFailMessage(v) + ' Ratings only count from people who stopped here.';
+    stars.forEach(s => s.classList.remove('on'));
+    reset();
+    track('anon_rating', { action: v.reason === 'no-location' ? 'no_location' : 'too_far', source });
+    return false;
+  }
+  const before = ((ratingsCache[loc.id] || {}).bathroomCount) || 0;
+  const hadMine = ((myVoteCache[loc.id] || {}).bathroom) > 0;
+  const ok = await quickRateBathroom(loc, val);
+  if(!ok){
+    msg.classList.add('err'); msg.textContent = 'Could not save \u2014 try again.';
+    reset(); return false;
+  }
+  if(isAnonUser()) rememberAnonRating(loc.id);
+  if(navigator.vibrate) navigator.vibrate(10);
+  const nth = before + (hadMine ? 0 : 1);
+  msg.textContent = hadMine ? `Changed to ${val}/5. Thanks.`
+    : nth === 1 ? `Saved \u2014 you\u2019re the first to rate it. Thanks, that helps the next person.`
+    : `Saved \u2014 you\u2019re the ${ordinal(nth)} person to rate it. Thanks.`;
+  reset();
+  const keep = box.querySelector('.anon-keep');
+  if(keep && isAnonUser()){ keep.textContent = keepLabel(anonRatedCount()); keep.hidden = false; }
+  track('anon_rating', { action: 'saved', value: val, source, first: nth === 1, here: youAreHere(loc) || 'no' });
+  if(val >= 4) try{ offerRatingShare(loc, val); }catch(err){}
+  return true;
+}
+
 document.querySelector('#visitCheck .vc-stars')?.addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-vcstar]');
   const loc = _visitCheckLoc;
@@ -8569,6 +8711,10 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
     const target = locationsById[targetId];
     const found = Boolean(target && markers[targetId]);
     if(found) zoomToMarker(markers[targetId]);
+    /* ?rate=N from a guide page's star row: they tapped N stars there, so carry it through the
+     * same nearby check as a tap here — once the card is open and its handlers are attached. */
+    const rateVal = Number(params.get('rate'));
+    if(found && rateVal >= 1 && rateVal <= 5 && Number.isInteger(rateVal)) rateWhenCardReady(target, rateVal);
     /* Never leave someone who tapped "Open in BathroomReport" looking at a map with no card and
      * no word why. A cafe region that didn't download gets one retry; anything else is said. */
     else if(!retry && isLazyCafeId(targetId) && pendingCafeCount() > 0) showHideToast('Still loading that place\u2026', () => ensureAllCafeRegions(15000).then(() => open(true)), 'Try again');
@@ -8593,7 +8739,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   // captured them by this point. replaceState leaves no extra history entry.
   const keep = new URLSearchParams();
   params.forEach((v, k) => {
-    if(k !== 'loc' && k !== 'view' && !k.startsWith('utm_')) keep.append(k, v);
+    if(k !== 'loc' && k !== 'view' && k !== 'rate' && !k.startsWith('utm_')) keep.append(k, v);
   });
   const qs = keep.toString();
   history.replaceState({}, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -10612,7 +10758,43 @@ function openAccountPanel(mode){
     // Same reasoning as the flip above: the panel should not reopen halfway through a job the
     // person abandoned. setAuthMode is declared below but hoists, so this is safe here.
     setAuthMode('signup');
+    renderAcctPreview();
   }
+}
+
+/* Signed out: show what an account gets before asking for one. The ratings they left without
+ * one (and that signing up keeps, via linking + adoptAnonRatings), and this month's real top
+ * raters with how many ratings it takes to join them. Nothing here is estimated: if the
+ * leaderboard can't be read, the block stays hidden. */
+async function renderAcctPreview(){
+  const keep = document.getElementById('wsKeep');
+  const n = isAnonUser() ? anonRatedCount() : 0;
+  if(keep){
+    keep.hidden = !n;
+    keep.textContent = n ? `You’ve rated ${n === 1 ? '1 bathroom' : n + ' bathrooms'} without an account. Sign up and ${n === 1 ? 'it moves' : 'they move'} to your Passport and onto the leaderboard.` : '';
+  }
+  const box = document.getElementById('wsBoard');
+  if(!box) return;
+  if(!_lbData && !_lbLoading){
+    _lbLoading = true;
+    try{
+      const {db, doc, getDoc} = await fb();
+      const snap = await getDoc(doc(db, 'leaderboard', 'top'));
+      _lbData = snap.exists() ? (snap.data() || {}) : {};
+    }catch(e){ _lbData = null; }
+    _lbLoading = false;
+  }
+  const list = lbList('month');
+  if(!list){ box.hidden = true; return; }
+  const word = c => c === 1 ? '1 rating' : `${c} ratings`;
+  document.getElementById('wsBoardList').innerHTML = list.slice(0, 3).map((e, i) =>
+    `<div class="lb-row"><span class="lb-medal lb-medal-${i + 1}">${i + 1}</span><span class="lb-name">${escapeHtml(e.n || '')}</span><span class="lb-count">${word(e.c)}</span></div>`).join('');
+  const tenth = list.length >= 10 ? list[9].c : 0;
+  document.getElementById('wsBoardNote').textContent = !list.length
+    ? 'Nobody has rated this month yet — your first rating tops the board.'
+    : tenth ? `${word(tenth + 1)} this month puts you in the top 10.` : 'One rating this month puts you on the board.';
+  box.hidden = false;
+  track('acct_preview', { action: 'shown', anon_ratings: n, board: list.length });
 }
 
 /* ssMoveControls is gone. It reparented the map and preference controls out of the drawer on

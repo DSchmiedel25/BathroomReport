@@ -521,6 +521,14 @@ body.has-a2hs .now-bar{display:none}
 .live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
 .share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .a2hs .a2hs-go.share{padding:0 16px}
+/* Star row on store pages: each star opens the map with ?rate=N, where the nearby check runs. */
+.rate-row{margin-top:14px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.rate-row .rate-q{margin:0 0 4px;font-size:.93rem}.rate-row .rate-q b{display:block;font-size:1.05rem}
+.rate-stars{display:flex;justify-content:center;gap:2px}
+.rate-stars a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#c9ced6;text-decoration:none;border-radius:10px}
+.rate-stars:hover a{color:#f5b93b}.rate-stars a:hover~a{color:#c9ced6}
+.rate-stars a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rate-row .rate-note{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
 `;
 
 /* ============================================================
@@ -621,7 +629,7 @@ ${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bat
 </html>`;
 }
 // Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
-const GUIDE_ASSET_VERSION = "6";
+const GUIDE_ASSET_VERSION = "7";
 
 /* ============================================================
  * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
@@ -1166,7 +1174,11 @@ ${rated ? `<div><span class="v">${loc.ratingCount}</span><span class="k">${loc.r
   ${knownFactsHtml(loc)}
   ${factsNote(loc)}
 </article>
-${!rated ? `<div class="rate-nudge"><p><b>Been here?</b>Nobody has rated this bathroom yet.${cs ? ` ${esc(loc.chain)} bathrooms average ${cs.avg.toFixed(1)} out of 5 across ${cs.count} reports at ${cs.places} locations.` : ""} Be the first, on the map.</p><a class="cta" href="${esc(CONFIG.appDeepLink(loc))}">Rate it →</a></div>` : ""}
+<div class="rate-row">
+  <p class="rate-q"><b>${rated ? "Been here? Rate it" : "Be the first to rate it"}</b>${!rated && cs ? `${esc(loc.chain)} bathrooms average ${cs.avg.toFixed(1)} out of 5 across ${cs.count} reports.` : ""}</p>
+  <div class="rate-stars" role="group" aria-label="Rate this bathroom">${[1, 2, 3, 4, 5].map((n) => `<a class="cta" data-cta="rate" href="${esc(CONFIG.appDeepLink(loc) + "&rate=" + n)}" aria-label="${n} star${n > 1 ? "s" : ""}"><span aria-hidden="true">★</span></a>`).join("")}</div>
+  <p class="rate-note">No account needed. It opens the map and checks you&rsquo;re there, so ratings stay honest.</p>
+</div>
 ${loc.amenities.length ? `<h2 class="section-label">Reported here</h2><ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
 ${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${rated ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change.<br>
