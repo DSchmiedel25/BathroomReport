@@ -874,8 +874,9 @@ describe('usernames — a name is held by one account, and an account holds one 
 
   test('...but not one that is taken', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'usernames', 'dave'), { name: 'Dave', at: new Date() });
-      await setDoc(doc(ctx.firestore(), 'usernameOwners', ME), { name: 'dave', at: new Date() });
+      const fs = ctx.firestore();      // once per context: a second call re-applies settings and throws
+      await setDoc(doc(fs, 'usernames', 'dave'), { name: 'Dave', at: new Date() });
+      await setDoc(doc(fs, 'usernameOwners', ME), { name: 'dave', at: new Date() });
     });
     await assertFails(claim(asGoogle(), GOOGLE, 'dave'));
   });
@@ -931,8 +932,9 @@ describe('usernames — a name is held by one account, and an account holds one 
 
   test('a claimed name cannot be taken over or released by the client', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { name: 'held', at: new Date() });
-      await setDoc(doc(ctx.firestore(), 'usernameOwners', THEM), { name: 'held', at: new Date() });
+      const fs = ctx.firestore();
+      await setDoc(doc(fs, 'usernames', 'held'), { name: 'held', at: new Date() });
+      await setDoc(doc(fs, 'usernameOwners', THEM), { name: 'held', at: new Date() });
     });
     await assertFails(claim(asGoogle(), GOOGLE, 'held'));
     await assertFails(deleteDoc(doc(asThem(), 'usernames', 'held')));
