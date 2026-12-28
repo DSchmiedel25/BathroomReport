@@ -757,6 +757,15 @@ This is tracked on this device only. Log in to sync it across devices.
           <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <div class="acct-note" id="acctPasswordNote"></div>
+        <!-- Link Google to a username account (Dec 28): one more way to log in to the same
+             account. The public name stays the username; the Google name is never used. -->
+        <button class="ss-row" id="acctGoogleRow" hidden>
+          <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="ss-main"><span class="ss-lab">Sign in with Google too</span>
+            <span class="ss-desc" id="acctGoogleDesc">Log in to this account with Google. Your username stays the same.</span></span>
+          <span class="acct-chip ok" id="acctGoogleChip" style="display:none">✓ Linked</span>
+        </button>
+        <div class="acct-note" id="acctGoogleNote"></div>
         <button class="ss-row" id="ssSignOut" hidden>
           <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 12h10m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="ss-main"><span class="ss-lab ss-danger">Sign out</span></span>
@@ -812,7 +821,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.88.0">v2.88.0 · 2026-12-28</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.89.0">v2.89.0 · 2026-12-28</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

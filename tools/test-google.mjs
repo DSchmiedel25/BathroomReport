@@ -52,6 +52,8 @@ const FAKE_FB = (opts) => `
   window.__writes = []; window.__profile = [];
   window.__owned = ${opts.owned ? JSON.stringify(opts.owned) : 'null'};
   const gUser = { uid: 'g1', isAnonymous: false, email: 'someone@gmail.com', displayName: 'Real Person', photoURL: 'https://x/p.jpg', providerData: [{ providerId: 'google.com' }] };
+  const daveUser = { uid: 'u-dave', isAnonymous: false, email: 'dave@stewarts-map.local', displayName: 'Dave', photoURL: null,
+    providerData: [{ providerId: 'password' }${opts.linked ? ", { providerId: 'google.com' }" : ''}] };
   class GoogleAuthProvider { setCustomParameters(){} static credentialFromError(){ return {}; } }
   window.__fb = {
     db: {}, doc: (db, ...p) => ({ path: p.join('/') }),
@@ -77,15 +79,21 @@ const FAKE_FB = (opts) => `
     GoogleAuthProvider,
     signInWithPopup: async () => {
       ${opts.popupError ? `throw Object.assign(new Error('x'), { code: '${opts.popupError}' });` : ''}
-      window.__fb.auth.currentUser = gUser; window.__currentUser = gUser;
+      const who = ${opts.linked ? 'daveUser' : 'gUser'};
+      window.__fb.auth.currentUser = who; window.__currentUser = who;
       setTimeout(() => window.dispatchEvent(new Event('authStateReady')), 0);
-      return { user: gUser };
+      return { user: who };
     },
-    linkWithPopup: async () => { throw new Error('unused'); }, signInWithCredential: async () => { throw new Error('unused'); },
+    linkWithPopup: async (u) => {
+      ${opts.linkError ? `throw Object.assign(new Error('x'), { code: '${opts.linkError}' });` : ''}
+      u.providerData.push({ providerId: 'google.com' }); u.displayName = 'Real Person'; u.photoURL = 'https://x/p.jpg';
+      return { user: u };
+    }, signInWithCredential: async () => { throw new Error('unused'); },
     getAdditionalUserInfo: () => ({ isNewUser: ${opts.owned ? 'false' : 'true'} }),
     functions: {}, httpsCallable: () => async () => ({ data: {} })
   };
-  window.__currentUser = null;
+  window.__currentUser = ${opts.startDave ? 'daveUser' : 'null'};
+  window.__fb.auth.currentUser = window.__currentUser;
   window.dispatchEvent(new Event('authStateReady'));`;
 
 async function openApp(opts = {}){
@@ -109,7 +117,7 @@ async function openApp(opts = {}){
   await page.waitForFunction(() => typeof openAccountPanel === 'function' && window.__fb, null, { timeout: 20000 });
   await page.waitForTimeout(800);
   await page.evaluate(() => openAccountPanel('account'));
-  await page.waitForSelector('#authGoogleBtn', { state: 'visible', timeout: 10000 });
+  if(!opts.startDave) await page.waitForSelector('#authGoogleBtn', { state: 'visible', timeout: 10000 });
   return { ctx, page, errors };
 }
 const leak = (t) => /Real Person|someone/i.test(t);
@@ -146,6 +154,55 @@ console.log('returning Google account');
   await page.click('#authGoogleBtn');
   await page.waitForFunction(() => /Road_Tripper/.test(document.getElementById('accountToggle').textContent), null, { timeout: 8000 }).then(() => ok('signed in under its username'), () => bad('name not loaded'));
   (await page.evaluate(() => document.getElementById('pickNameCard').hidden) ? ok : bad)('no username step');
+  if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+console.log('rate a recent stop from the passport');
+{
+  const { ctx, page, errors } = await openApp({ owned: 'Road_Tripper' });
+  await page.click('#authGoogleBtn');
+  await page.waitForFunction(() => /Road_Tripper/.test(document.getElementById('accountToggle').textContent), null, { timeout: 8000 });
+  const id = await page.evaluate(() => Object.keys(markers)[0]);
+  await page.evaluate(() => openAccountPanel('account'));
+  await page.evaluate((id) => openStop(id), id);
+  await page.waitForTimeout(800);
+  const st = await page.evaluate(() => ({ panel: document.getElementById('accountPanel').classList.contains('show'), card: !!document.querySelector('.leaflet-popup') }));
+  (!st.panel && st.card ? ok : bad)(`Rate closes the passport and opens the card (panel open: ${st.panel}, card: ${st.card})`);
+  if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+console.log('link Google to a username account');
+{
+  const { ctx, page, errors } = await openApp({ startDave: true });
+  await page.waitForSelector('#acctGoogleRow', { state: 'attached' });
+  const vis = await page.evaluate(() => !document.getElementById('acctGoogleRow').hidden);
+  (vis ? ok : bad)('Settings offers "Sign in with Google too" to a username account');
+  await page.evaluate(() => document.getElementById('acctGoogleRow').click());
+  await page.waitForFunction(() => /Google added/.test(document.getElementById('acctGoogleNote').textContent), null, { timeout: 8000 })
+    .then(() => ok('linked'), () => bad('link did not finish'));
+  const st = await page.evaluate(() => ({ dn: window.__currentUser.displayName, photo: window.__currentUser.photoURL,
+    chip: document.getElementById('acctGoogleChip').style.display !== 'none', btn: document.getElementById('accountToggle').textContent }));
+  (st.dn === 'Dave' && !st.photo ? ok : bad)(`username kept after linking (displayName "${st.dn}")`);
+  (st.chip && /Dave/.test(st.btn) ? ok : bad)(`shows Linked; top button "${st.btn.trim()}"`);
+  if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await openApp({ startDave: true, linkError: 'auth/credential-already-in-use' });
+  await page.waitForSelector('#acctGoogleRow', { state: 'attached' });
+  await page.evaluate(() => document.getElementById('acctGoogleRow').click());
+  await page.waitForTimeout(600);
+  const t = await page.textContent('#acctGoogleNote');
+  (/already has its own/.test(t) ? ok : bad)(`a Google account with its own account is refused: "${t.trim()}"`);
+  await ctx.close();
+}
+{
+  const { ctx, page, errors } = await openApp({ linked: true });
+  await page.click('#authGoogleBtn');
+  await page.waitForFunction(() => /Dave/.test(document.getElementById('accountToggle').textContent), null, { timeout: 8000 })
+    .then(() => ok('Continue with Google logs in to the linked username account as Dave'), () => bad('linked sign-in lost the name'));
+  const st = await page.evaluate(() => ({ prof: window.__profile, pick: document.getElementById('pickNameCard').hidden }));
+  (!st.prof.length && st.pick ? ok : bad)(`profile untouched, no username step (${JSON.stringify(st.prof)})`);
   if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
   await ctx.close();
 }

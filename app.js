@@ -2566,8 +2566,10 @@ async function googleSignIn(){
     return { ok: false, reason: googleErrorText(e) };
   }
   const user = cred.user;
-  const name = await loadGoogleName(user);
-  if(!name){
+  const googleOnly = isGoogleUser(user);
+  // A username account that linked Google keeps its username; nothing below touches its profile.
+  const name = googleOnly ? await loadGoogleName(user) : displayNameFor(user);
+  if(googleOnly && !name){
     /* No username yet: wipe the Google name and photo from the profile so nothing (here or in
      * the Cloud Functions that fall back to displayName) can show them. Non-fatal. */
     try{ if(user.displayName || user.photoURL) await updateProfile(user, { displayName: null, photoURL: null }); }catch(e){}
@@ -2579,7 +2581,40 @@ async function googleSignIn(){
   try{ if(!created && api.getAdditionalUserInfo) created = !!(api.getAdditionalUserInfo(cred) || {}).isNewUser; }catch(e){}
   track(created ? 'sign_up' : 'login', { method: 'google' });
   if(linked) track('anon_rating', { action: 'account_created' });
-  return { ok: true, needsName: !name };
+  if(!googleOnly) claimOwnUsernameOnce(user);
+  return { ok: true, needsName: googleOnly && !name };
+}
+
+function hasGoogleLinked(u){
+  u = u || window.__currentUser;
+  return !!(u && (u.providerData || []).some(p => p && p.providerId === 'google.com'));
+}
+/* Settings: add Google as a second way into a username account. The account, uid, ratings and
+ * name are unchanged; only the login methods grow. */
+async function linkGoogleToAccount(){
+  const api = window.__fb || await fb();
+  const {auth, GoogleAuthProvider, linkWithPopup, updateProfile} = api;
+  const user = auth.currentUser;
+  if(!user || user.isAnonymous || isGoogleUser(user)) return { ok: false, reason: 'Log in with your username first.' };
+  const keepName = displayNameFor(user);   // before linking, in case Google tries to fill it in
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try{
+    const cred = await linkWithPopup(user, provider);
+    try{
+      if((cred.user.displayName || '') !== keepName || cred.user.photoURL)
+        await updateProfile(cred.user, { displayName: keepName || null, photoURL: null });
+    }catch(e){}
+    window.__currentUser = cred.user;
+    track('google_linked', {});
+    return { ok: true };
+  }catch(e){
+    const code = (e && e.code) || '';
+    if(code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use')
+      return { ok: false, reason: 'That Google account already has its own Bathroom Report account, so it can’t be added here. Pick a different Google account.' };
+    if(code === 'auth/provider-already-linked') return { ok: true };
+    return { ok: false, reason: googleErrorText(e) };
+  }
 }
 
 /* The username step for a Google account. Same shape as a username sign-up's name. */
@@ -4356,7 +4391,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.88.0';
+const BUILD = 'v2.89.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8487,7 +8522,9 @@ function openStop(id){
   const loc = locationsById[id];
   if(!loc) return;
   const panel = document.getElementById('accountPanel');
-  if(panel && panel.offsetParent !== null) document.getElementById('accountClose')?.click();
+  /* Was `panel.offsetParent !== null`, which is always null for this position:fixed panel, so the
+   * panel never closed: Rate in Recent stops opened the card hidden behind it (Dec 28). */
+  if(panel && panel.classList.contains('show')) document.getElementById('accountClose')?.click();
   if(markers[id]) zoomToMarker(markers[id]);
   else { try{ map.setView([loc.lat, loc.lng], 16); }catch(e){} }
 }
@@ -10947,6 +10984,16 @@ function updateAccountUI(){
   });
   const pick = document.getElementById('pickNameCard');
   if(pick) pick.hidden = !(google && !displayNameFor());
+  // Link Google: offered to username accounts; shows "Linked" once added.
+  const gRow = document.getElementById('acctGoogleRow');
+  if(gRow){
+    gRow.hidden = !loggedIn || google;
+    const linked = loggedIn && !google && hasGoogleLinked();
+    gRow.disabled = linked;
+    const chip = document.getElementById('acctGoogleChip'); if(chip) chip.style.display = linked ? '' : 'none';
+    const d = document.getElementById('acctGoogleDesc');
+    if(d) d.textContent = linked ? 'You can log in with Google or your username.' : 'Log in to this account with Google. Your username stays the same.';
+  }
 }
 
 /* One panel. Account and Passport were two modes of the same element, switched between; they are
@@ -11862,6 +11909,19 @@ document.getElementById('authGoogleBtn')?.addEventListener('click', async () => 
   } else {
     setTimeout(() => document.getElementById('accountPanel')?.classList.remove('show'), 600);
   }
+});
+
+document.getElementById('acctGoogleRow')?.addEventListener('click', async () => {
+  const row = document.getElementById('acctGoogleRow');
+  const note = document.getElementById('acctGoogleNote');
+  if(row.disabled) return;
+  row.disabled = true;
+  note.style.color = '#999'; note.textContent = '';
+  const r = await linkGoogleToAccount();
+  row.disabled = false;
+  if(r.ok){ note.style.color = '#4caf50'; note.textContent = 'Google added. Next time, Continue with Google logs you in here.'; }
+  else if(r.reason){ note.style.color = '#e57373'; note.textContent = r.reason; }
+  updateAccountUI();
 });
 
 document.getElementById('pickNameForm')?.addEventListener('submit', async (e) => {
