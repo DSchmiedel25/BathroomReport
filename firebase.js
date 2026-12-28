@@ -2,7 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
   import {
     getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
     doc, getDoc, setDoc, increment, arrayUnion,
-    collection, addDoc, query, where, getDocs, getCountFromServer, deleteDoc, deleteField
+    collection, addDoc, query, where, getDocs, getCountFromServer, deleteDoc, deleteField,
+    writeBatch, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -101,6 +102,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
      * across every store. The credit ledger lives under one path per user, so it is no longer
      * needed and is removed rather than left as a loaded gun for the next person. */
     db, doc, getDoc, setDoc, increment, arrayUnion, collection, addDoc, query, where, getDocs, getCountFromServer, deleteDoc, deleteField,
+    // The taken-usernames register (claimUsername in app.js) writes its two documents together.
+    writeBatch, serverTimestamp,
     auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile,
     // Rate without an account (app.js): a throwaway anonymous user for one rating, upgraded in
     // place by linkWithCredential if they then sign up, so the rating stays theirs.

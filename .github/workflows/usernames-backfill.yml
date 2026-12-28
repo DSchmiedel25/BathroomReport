@@ -1,0 +1,38 @@
+name: Backfill taken usernames
+
+# Puts every existing username account into usernames/ + usernameOwners/ (tools/backfill-usernames.js).
+# Run by hand, after the rules that define those collections are live. "report" changes nothing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "report (changes nothing) or write"
+        required: true
+        default: report
+        type: choice
+        options: [report, write]
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Restore service account key (from secret)
+        run: |
+          printf '%s' '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > serviceAccountKey.json
+          node -e "require('./serviceAccountKey.json')" || { echo "Invalid FIREBASE_SERVICE_ACCOUNT secret"; exit 1; }
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Backfill
+        run: node tools/backfill-usernames.js ${{ inputs.mode == 'write' && '--write' || '' }}
+      - name: Remove key
+        if: always()
+        run: rm -f serviceAccountKey.json

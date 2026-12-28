@@ -2414,6 +2414,51 @@ async function saveRecoveryEmail(email){
   }
 }
 
+/* The taken-usernames register (firestore.rules: usernames/ + usernameOwners/). Username
+ * logins are unique in Firebase Auth already; the register is what will stop a sign-in with
+ * another kind of login (Google) from picking a name someone has. Both calls are best-effort:
+ * a failure here never fails a sign-up or a log-in, because for username accounts Auth is still
+ * the real guarantee. */
+async function usernameTaken(name){
+  try{
+    const {db, doc, getDoc} = await fb();
+    const snap = await getDoc(doc(db, 'usernames', String(name).toLowerCase()));
+    return snap.exists();
+  }catch(e){ return false; }      // can't tell (offline, or the rules aren't live yet): let Auth decide
+}
+async function claimUsername(name, who){
+  const lower = String(name || '').trim().toLowerCase();
+  const user = who || window.__currentUser;
+  if(!user || user.isAnonymous || !/^[a-z0-9_]{3,20}$/.test(lower)) return false;
+  try{
+    const {db, doc, writeBatch, serverTimestamp} = await fb();
+    const b = writeBatch(db);
+    b.set(doc(db, 'usernames', lower), { uid: user.uid, name: String(name).trim(), at: serverTimestamp() });
+    b.set(doc(db, 'usernameOwners', user.uid), { name: lower, at: serverTimestamp() });
+    await b.commit();
+    try{ localStorage.setItem('br_name_claimed', user.uid); }catch(e){}
+    return true;
+  }catch(e){
+    console.warn('username register: not claimed', e && e.code);   // usually: already listed
+    return false;
+  }
+}
+/* An account made before the register existed (and missed by the backfill) lists itself the
+ * next time it logs in or opens the app. Once it's listed, once per account per device. */
+function claimOwnUsernameOnce(who){
+  const u = who || window.__currentUser;
+  if(!u || u.isAnonymous || !u.email || !/@stewarts-map\.local$/.test(u.email)) return;
+  try{ if(localStorage.getItem('br_name_claimed') === u.uid) return; }catch(e){}
+  (async () => {
+    try{
+      const {db, doc, getDoc} = await fb();
+      if((await getDoc(doc(db, 'usernameOwners', u.uid))).exists()){ localStorage.setItem('br_name_claimed', u.uid); return; }
+    }catch(e){ return; }     // rules not live yet, or offline: try another day
+    claimUsername(displayNameFor(u), u);
+  })();
+}
+// Covers people who stay signed in and never see the log-in form again.
+window.addEventListener('authStateReady', () => setTimeout(() => claimOwnUsernameOnce(), 4000));
 async function signUpAccount(username, password, email){
   const clean = username.trim();
   if(clean.length < 3) return { ok: false, reason: 'Username needs to be at least 3 characters.' };
@@ -2427,6 +2472,7 @@ async function signUpAccount(username, password, email){
   // Optional since Dec 28 (shorter sign-up); a typo is still caught before it's saved.
   const hasEmail = String(email || '').trim() !== '';
   if(hasEmail && !looksLikeEmail(String(email).trim())) return { ok: false, reason: "That email doesn't look right. Fix it, or leave it blank and add one later." };
+  if(await usernameTaken(clean)) return { ok: false, reason: 'That username is already taken.' };
   try{
     const {auth, createUserWithEmailAndPassword, updateProfile, db, doc, setDoc,
            linkWithCredential, EmailAuthProvider} = await fb();
@@ -2464,6 +2510,7 @@ async function signUpAccount(username, password, email){
       track('anon_rating', { action: 'account_created' });
     }
     await migrateAnonymousDataToAccount(oldAnonId, cred.user.uid, clean);
+    claimUsername(clean, cred.user);      // best-effort, see usernameTaken/claimUsername
 
     /* Recovery email last, and non-fatal. The account exists and is usable by this point; a
      * send failure means an unconfirmed address, not a failed signup. Telling somebody their
@@ -2489,6 +2536,7 @@ async function logInAccount(username, password){
     const oldAnonId = getClientId();
     const cred = await signInWithEmailAndPassword(auth, usernameToEmail(clean), password);
     await migrateAnonymousDataToAccount(oldAnonId, cred.user.uid, clean);
+    claimOwnUsernameOnce(cred.user);
     // Returning logins vs. new signups is the difference between an audience and a churn rate.
     track('login', { method: 'username' });
     return { ok: true };
@@ -4159,7 +4207,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.87.1';
+const BUILD = 'v2.87.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';

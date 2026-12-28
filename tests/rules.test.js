@@ -853,3 +853,83 @@ describe('public/overrides — summary of admin fixes', () => {
     await assertFails(getDoc(doc(asAnon(), 'public', 'secret')));
   });
 });
+
+describe('usernames — a name is held by one account, and an account holds one name', () => {
+  const { writeBatch, serverTimestamp } = require('firebase/firestore');
+  const GOOGLE = 'uid_google';
+  const asGoogle = () => testEnv.authenticatedContext(GOOGLE, { email: 'someone@gmail.com', firebase: { sign_in_provider: 'google.com' } }).firestore();
+  const asUserAccount = (uid, name) => testEnv.authenticatedContext(uid, { email: `${name}@stewarts-map.local`, firebase: { sign_in_provider: 'password' } }).firestore();
+  const asAnonUser = () => testEnv.authenticatedContext('uid_anon', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+  // Exactly what claimUsername() in app.js writes.
+  const claim = (db, uid, name, display) => {
+    const b = writeBatch(db);
+    b.set(doc(db, 'usernames', name), { uid, name: display || name, at: serverTimestamp() });
+    b.set(doc(db, 'usernameOwners', uid), { name, at: serverTimestamp() });
+    return b.commit();
+  };
+
+  test('a Google account can claim a free name', async () => {
+    await assertSucceeds(claim(asGoogle(), GOOGLE, 'roadtripper', 'RoadTripper'));
+  });
+
+  test('...but not one that is taken', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'usernames', 'dave'), { uid: ME, name: 'Dave', at: new Date() });
+    });
+    await assertFails(claim(asGoogle(), GOOGLE, 'dave'));
+  });
+
+  test('an account cannot hold two names', async () => {
+    await assertSucceeds(claim(asGoogle(), GOOGLE, 'first_name'));
+    await assertFails(claim(asGoogle(), GOOGLE, 'second_name'));
+  });
+
+  test('a username account can claim its own login name', async () => {
+    await assertSucceeds(claim(asUserAccount(ME, 'dave'), ME, 'dave', 'Dave'));
+  });
+
+  test('...and only that one', async () => {
+    await assertFails(claim(asUserAccount(ME, 'dave'), ME, 'not_dave'));
+  });
+
+  test('a name cannot be claimed without its owner entry, or for someone else', async () => {
+    const db = asGoogle();
+    await assertFails(setDoc(doc(db, 'usernames', 'lonely'), { uid: GOOGLE, name: 'lonely', at: serverTimestamp() }));
+    const b = writeBatch(db);
+    b.set(doc(db, 'usernames', 'impostor'), { uid: THEM, name: 'impostor', at: serverTimestamp() });
+    b.set(doc(db, 'usernameOwners', GOOGLE), { name: 'impostor', at: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+
+  test('names must be 3-20 lowercase letters, digits or underscores, and match their casing', async () => {
+    await assertFails(claim(asGoogle(), GOOGLE, 'ab'));
+    await assertFails(claim(asGoogle(), GOOGLE, 'Has_Caps'));
+    await assertFails(claim(asGoogle(), GOOGLE, 'ok_name', 'Different'));
+    await assertFails(claim(asGoogle(), GOOGLE, 'a'.repeat(21)));
+  });
+
+  test('anonymous and signed-out users cannot claim names', async () => {
+    await assertFails(claim(asAnonUser(), 'uid_anon', 'anon_name'));
+    await assertFails(claim(asAnon(), 'nobody', 'nobody_name'));
+  });
+
+  test('a claimed name cannot be taken over or released by the client', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { uid: THEM, name: 'held', at: new Date() });
+      await setDoc(doc(ctx.firestore(), 'usernameOwners', THEM), { name: 'held', at: new Date() });
+    });
+    await assertFails(setDoc(doc(asGoogle(), 'usernames', 'held'), { uid: GOOGLE, name: 'held', at: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(asThem(), 'usernames', 'held')));
+    await assertFails(deleteDoc(doc(asThem(), 'usernameOwners', THEM)));
+    await assertSucceeds(deleteDoc(doc(asAdmin(), 'usernames', 'held')));
+  });
+
+  test('anyone can look up one name, nobody can list them', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { uid: THEM, name: 'held', at: new Date() });
+    });
+    await assertSucceeds(getDoc(doc(asAnon(), 'usernames', 'held')));
+    await assertFails(getDocs(collection(asAnon(), 'usernames')));
+    await assertFails(getDoc(doc(asGoogle(), 'usernameOwners', THEM)));
+  });
+});

@@ -65,10 +65,12 @@ const FAKE_FB = (count) => `
   const user = { uid: 'anon-test', isAnonymous: true };
   window.__fb = {
     db: {}, doc: (db, ...p) => ({ path: p.join('/') }),
-    getDoc: async (ref) => ({ exists: () => ref.path.startsWith('aggregates'), data: () => ref.path.startsWith('aggregates') ? { bathroomSum: ${count} * 4, bathroomCount: ${count} } : {} }),
+    getDoc: async (ref) => ({ exists: () => ref.path.startsWith('aggregates') || ref.path === 'usernames/taken_name', data: () => ref.path.startsWith('aggregates') ? { bathroomSum: ${count} * 4, bathroomCount: ${count} } : {} }),
     setDoc: async (ref, data) => { window.__writes.push({ path: ref.path, data }); },
     getDocs: async () => ({ docs: [], forEach(){} , empty: true, size: 0 }),
     collection: () => ({}), query: () => ({}), where: () => ({}), addDoc: async () => ({}), deleteDoc: async () => {},
+    writeBatch: () => { const ops = []; return { set: (ref, data) => ops.push({ path: ref.path, data }), commit: async () => { window.__writes.push(...ops); } }; },
+    serverTimestamp: () => 'SERVER_TIME',
     deleteField: () => null, increment: n => n, arrayUnion: (...a) => a, getCountFromServer: async () => ({ data: () => ({ count: 0 }) }),
     auth: {}, signInAnonymously: async () => { window.__currentUser = user; return { user }; },
     createUserWithEmailAndPassword: async (a, email) => { window.__signup = email; const u = { uid: 'new-user', isAnonymous: false, email, displayName: null }; window.__currentUser = u; return { user: u }; }, signInWithEmailAndPassword: async () => { throw new Error('no'); },
@@ -174,6 +176,8 @@ console.log('sign-up form');
   const note = await page.textContent('#authNote');
   const url = page.url();
   (/Account created/.test(note) && !/test_user/.test(url) ? ok : bad)(`no email, Enter: "${note.trim()}" (no page load: ${!url.includes('?')})`);
+  const reg = await page.evaluate(() => window.__writes.filter(w => /^username/.test(w.path)).map(w => w.path + '=' + JSON.stringify(w.data)));
+  (reg.length === 2 && reg[0].startsWith('usernames/test_user=') && reg[1].startsWith('usernameOwners/new-user=') ? ok : bad)(`name listed: ${reg.join(' ; ')}`);
   await page.waitForTimeout(1800);
   await page.evaluate(() => { window.__currentUser = null; openAccountPanel('account'); setAuthMode('signup'); });
   await page.fill('#authEmail', 'not-an-email');
@@ -181,6 +185,12 @@ console.log('sign-up form');
   await page.waitForTimeout(500);
   const bad1 = await page.textContent('#authNote');
   (/doesn.t look right/.test(bad1) ? ok : bad)(`typo'd email caught: "${bad1.trim()}"`);
+  await page.fill('#authEmail', '');
+  await page.fill('#authUsername', 'Taken_Name');
+  await page.click('#authSignUpBtn');
+  await page.waitForTimeout(500);
+  const t = await page.textContent('#authNote');
+  (/already taken/.test(t) ? ok : bad)(`a listed name is refused before the account is made: "${t.trim()}"`);
   await page.click('#authModeLogIn');
   const ac2 = await page.evaluate(() => document.getElementById('authPassword').autocomplete);
   (ac2 === 'current-password' ? ok : bad)(`log-in mode autocomplete: ${ac2}`);

@@ -1047,6 +1047,55 @@ service cloud.firestore {
     }
 
     // ============================================================
+    //  Taken usernames
+    // ============================================================
+    /* A username is unique today only because it IS the login (<name>@stewarts-map.local in
+     * Firebase Auth). A sign-in whose login is something else — Google — would have nothing
+     * stopping it from picking a name someone already has, and the leaderboard and ratings
+     * credit by name. So: one register of names, one entry per account, first come first served.
+     *
+     *   usernames/{lowercase name}  {uid, name, at}   who holds it, with its casing
+     *   usernameOwners/{uid}        {name, at}        which name that account holds
+     *
+     * The two are written together in one batch, and each create checks the other with
+     * getAfter, so a name can't be claimed without its owner entry and an account can't hold two
+     * names (its owner entry can only be created once). Neither can be updated by the client: a
+     * create rule only ever applies to a document that doesn't exist yet, so a taken name stays
+     * taken. Existing names are written in by tools/backfill-usernames.js.
+     *
+     * A username account may claim only its own login name; that keeps the register and Auth in
+     * step. Anyone may look up ONE name (to say "taken" at sign-up) — names are already public on
+     * ratings — but nobody can list the register. */
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.lower() == name
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/usernameOwners/$(request.auth.uid)).data.name == name
+        && (!('email' in request.auth.token)
+            || !request.auth.token.email.matches('.*@stewarts-map[.]local$')
+            || request.auth.token.email == name + '@stewarts-map.local');
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /usernameOwners/{uid} {
+      allow get: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow list: if false;
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.name)).data.uid == uid;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ============================================================
     //  Default deny — anything not listed above is inaccessible
     // ============================================================
     match /{document=**} {
