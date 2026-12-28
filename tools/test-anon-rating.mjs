@@ -194,6 +194,17 @@ console.log('sign-up form');
   await page.click('#authModeLogIn');
   const ac2 = await page.evaluate(() => document.getElementById('authPassword').autocomplete);
   (ac2 === 'current-password' ? ok : bad)(`log-in mode autocomplete: ${ac2}`);
+  await page.fill('#authUsername', 'someone');
+  await page.fill('#authPassword', 'whatever1');
+  await page.press('#authPassword', 'Enter');
+  await page.waitForFunction(() => /Wrong|Logging|Could not|Logged/.test(document.getElementById('authNote').textContent), null, { timeout: 8000 }).catch(() => {});
+  const ln = await page.textContent('#authNote');
+  (ln.trim() && !/Account created/.test(ln) ? ok : bad)(`Enter in log-in mode logs in, not signs up: "${ln.trim()}"`);
+  const before = page.url();
+  await page.evaluate(() => document.getElementById('onboardingInfoBtn').click());
+  await page.waitForTimeout(400);
+  const nt = await page.textContent('#authNote');
+  (nt === ln && page.url() === before ? ok : bad)('"How it works" does not submit the form');
   if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
   await ctx.close();
 }

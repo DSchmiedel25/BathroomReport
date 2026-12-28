@@ -2433,7 +2433,7 @@ async function claimUsername(name, who){
   try{
     const {db, doc, writeBatch, serverTimestamp} = await fb();
     const b = writeBatch(db);
-    b.set(doc(db, 'usernames', lower), { uid: user.uid, name: String(name).trim(), at: serverTimestamp() });
+    b.set(doc(db, 'usernames', lower), { name: String(name).trim(), at: serverTimestamp() });   // no uid: see firestore.rules
     b.set(doc(db, 'usernameOwners', user.uid), { name: lower, at: serverTimestamp() });
     await b.commit();
     try{ localStorage.setItem('br_name_claimed', user.uid); }catch(e){}
@@ -2454,7 +2454,11 @@ function claimOwnUsernameOnce(who){
       const {db, doc, getDoc} = await fb();
       if((await getDoc(doc(db, 'usernameOwners', u.uid))).exists()){ localStorage.setItem('br_name_claimed', u.uid); return; }
     }catch(e){ return; }     // rules not live yet, or offline: try another day
-    claimUsername(displayNameFor(u), u);
+    // The login name is what the rules accept; the display name only supplies its casing.
+    const login = u.email.split('@')[0];
+    const dn = displayNameFor(u);
+    if(!/^[a-z0-9_]{3,20}$/.test(login)){ try{ localStorage.setItem('br_name_claimed', u.uid); }catch(e){} return; }   // an old name outside today's rules: nothing to list
+    claimUsername(dn.toLowerCase() === login ? dn : login, u);
   })();
 }
 // Covers people who stay signed in and never see the log-in form again.
@@ -11573,7 +11577,7 @@ function setAuthMode(mode){
   if(tabSignUp) tabSignUp.setAttribute('aria-pressed', String(signUp));
   if(tabLogIn)  tabLogIn.setAttribute('aria-pressed', String(!signUp));
 
-  show('authEmailBlock', signUp);   // signUpAccount() requires an email; logging in does not
+  show('authEmailBlock', signUp);   // sign-up asks for an (optional) recovery email; logging in does not
   show('authSignUpBtn',  signUp);
   show('authLogInBtn',  !signUp);
   show('authForgotBtn', !signUp);   // reset is only reachable from the log-in side

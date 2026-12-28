@@ -863,7 +863,7 @@ describe('usernames — a name is held by one account, and an account holds one 
   // Exactly what claimUsername() in app.js writes.
   const claim = (db, uid, name, display) => {
     const b = writeBatch(db);
-    b.set(doc(db, 'usernames', name), { uid, name: display || name, at: serverTimestamp() });
+    b.set(doc(db, 'usernames', name), { name: display || name, at: serverTimestamp() });
     b.set(doc(db, 'usernameOwners', uid), { name, at: serverTimestamp() });
     return b.commit();
   };
@@ -874,7 +874,8 @@ describe('usernames — a name is held by one account, and an account holds one 
 
   test('...but not one that is taken', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'usernames', 'dave'), { uid: ME, name: 'Dave', at: new Date() });
+      await setDoc(doc(ctx.firestore(), 'usernames', 'dave'), { name: 'Dave', at: new Date() });
+      await setDoc(doc(ctx.firestore(), 'usernameOwners', ME), { name: 'dave', at: new Date() });
     });
     await assertFails(claim(asGoogle(), GOOGLE, 'dave'));
   });
@@ -892,12 +893,27 @@ describe('usernames — a name is held by one account, and an account holds one 
     await assertFails(claim(asUserAccount(ME, 'dave'), ME, 'not_dave'));
   });
 
-  test('a name cannot be claimed without its owner entry, or for someone else', async () => {
+  test('a name cannot be claimed without its owner entry, or with someone else\'s', async () => {
     const db = asGoogle();
-    await assertFails(setDoc(doc(db, 'usernames', 'lonely'), { uid: GOOGLE, name: 'lonely', at: serverTimestamp() }));
+    await assertFails(setDoc(doc(db, 'usernames', 'lonely'), { name: 'lonely', at: serverTimestamp() }));
+    const b = writeBatch(db);       // the name for me, the owner entry for them
+    b.set(doc(db, 'usernames', 'impostor'), { name: 'impostor', at: serverTimestamp() });
+    b.set(doc(db, 'usernameOwners', THEM), { name: 'impostor', at: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+
+  test('an owner entry cannot point at a name that was already taken', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'usernames', 'dave'), { name: 'Dave', at: new Date() });
+    });
+    await assertFails(setDoc(doc(asGoogle(), 'usernameOwners', GOOGLE), { name: 'dave', at: serverTimestamp() }));
+  });
+
+  test('the public entry carries no account id', async () => {
+    const db = asGoogle();
     const b = writeBatch(db);
-    b.set(doc(db, 'usernames', 'impostor'), { uid: THEM, name: 'impostor', at: serverTimestamp() });
-    b.set(doc(db, 'usernameOwners', GOOGLE), { name: 'impostor', at: serverTimestamp() });
+    b.set(doc(db, 'usernames', 'with_uid'), { uid: GOOGLE, name: 'with_uid', at: serverTimestamp() });
+    b.set(doc(db, 'usernameOwners', GOOGLE), { name: 'with_uid', at: serverTimestamp() });
     await assertFails(b.commit());
   });
 
@@ -915,10 +931,10 @@ describe('usernames — a name is held by one account, and an account holds one 
 
   test('a claimed name cannot be taken over or released by the client', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { uid: THEM, name: 'held', at: new Date() });
+      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { name: 'held', at: new Date() });
       await setDoc(doc(ctx.firestore(), 'usernameOwners', THEM), { name: 'held', at: new Date() });
     });
-    await assertFails(setDoc(doc(asGoogle(), 'usernames', 'held'), { uid: GOOGLE, name: 'held', at: serverTimestamp() }));
+    await assertFails(claim(asGoogle(), GOOGLE, 'held'));
     await assertFails(deleteDoc(doc(asThem(), 'usernames', 'held')));
     await assertFails(deleteDoc(doc(asThem(), 'usernameOwners', THEM)));
     await assertSucceeds(deleteDoc(doc(asAdmin(), 'usernames', 'held')));
@@ -926,7 +942,7 @@ describe('usernames — a name is held by one account, and an account holds one 
 
   test('anyone can look up one name, nobody can list them', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { uid: THEM, name: 'held', at: new Date() });
+      await setDoc(doc(ctx.firestore(), 'usernames', 'held'), { name: 'held', at: new Date() });
     });
     await assertSucceeds(getDoc(doc(asAnon(), 'usernames', 'held')));
     await assertFails(getDocs(collection(asAnon(), 'usernames')));

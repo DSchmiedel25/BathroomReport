@@ -1054,13 +1054,17 @@ service cloud.firestore {
      * stopping it from picking a name someone already has, and the leaderboard and ratings
      * credit by name. So: one register of names, one entry per account, first come first served.
      *
-     *   usernames/{lowercase name}  {uid, name, at}   who holds it, with its casing
-     *   usernameOwners/{uid}        {name, at}        which name that account holds
+     *   usernames/{lowercase name}  {name, at}   public: the name is taken (with its casing)
+     *   usernameOwners/{uid}        {name, at}   private: which name this account holds
      *
-     * The two are written together in one batch, and each create checks the other with
-     * getAfter, so a name can't be claimed without its owner entry and an account can't hold two
-     * names (its owner entry can only be created once). Neither can be updated by the client: a
-     * create rule only ever applies to a document that doesn't exist yet, so a taken name stays
+     * The public half carries no account id on purpose. Account ids appear on other public
+     * records (out-of-order reports, achievements); pairing them with names here would let
+     * anyone tie a named person to where they reported things.
+     *
+     * The two are written together in one batch, and each create checks the other, so a name
+     * can't be claimed without its owner entry, an owner entry can't point at a name that was
+     * already taken, and an account can't hold two names (its owner entry is created once).
+     * Neither can be updated by the client: a create rule only ever applies to a document that doesn't exist yet, so a taken name stays
      * taken. Existing names are written in by tools/backfill-usernames.js.
      *
      * A username account may claim only its own login name; that keeps the register and Auth in
@@ -1071,8 +1075,7 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn()
         && name.matches('^[a-z0-9_]{3,20}$')
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
-        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'at'])
         && request.resource.data.name is string
         && request.resource.data.name.lower() == name
         && request.resource.data.at == request.time
@@ -1083,14 +1086,20 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isAdmin();
     }
+    /* The private half. `!exists(...)` reads the name as it was BEFORE this batch, and
+     * `existsAfter` as it is after: together they mean the name is being created in this very
+     * write, so an owner entry can only ever be made alongside a brand-new name, never pointed at
+     * a name someone else already holds. */
     match /usernameOwners/{uid} {
       allow get: if signedIn() && (uid == request.auth.uid || isAdmin());
       allow list: if false;
       allow create: if signedIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['name', 'at'])
         && request.resource.data.name is string
+        && request.resource.data.name.matches('^[a-z0-9_]{3,20}$')
         && request.resource.data.at == request.time
-        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.name)).data.uid == uid;
+        && !exists(/databases/$(database)/documents/usernames/$(request.resource.data.name))
+        && existsAfter(/databases/$(database)/documents/usernames/$(request.resource.data.name));
       allow update: if false;
       allow delete: if isAdmin();
     }
