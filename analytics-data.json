@@ -1,14 +1,7 @@
 {
-  "generated": "2026-12-27T19:50:06.009Z",
+  "generated": "2026-12-28T20:01:20.379Z",
   "ga4": {
     "daily": {
-      "2026-09-28": {
-        "activeUsers": 12,
-        "newUsers": 10,
-        "sessions": 12,
-        "pageViews": 30,
-        "engagementSec": 310
-      },
       "2026-09-29": {
         "activeUsers": 2,
         "newUsers": 2,
@@ -577,11 +570,18 @@
         "engagementSec": 2268
       },
       "2026-12-27": {
-        "activeUsers": 15,
-        "newUsers": 15,
-        "sessions": 16,
-        "pageViews": 31,
-        "engagementSec": 532
+        "activeUsers": 65,
+        "newUsers": 64,
+        "sessions": 73,
+        "pageViews": 114,
+        "engagementSec": 1447
+      },
+      "2026-12-28": {
+        "activeUsers": 18,
+        "newUsers": 17,
+        "sessions": 19,
+        "pageViews": 29,
+        "engagementSec": 409
       }
     },
     "signupsByDate": {
@@ -592,19 +592,19 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 413,
-        "users": 364
+        "sessions": 476,
+        "users": 421
       },
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 224,
-        "users": 173
+        "sessions": 233,
+        "users": 180
       },
       {
         "source": "address_override",
         "medium": "(not set)",
-        "sessions": 50,
+        "sessions": 49,
         "users": 1
       },
       {
@@ -616,20 +616,14 @@
       {
         "source": "(not set)",
         "medium": "(not set)",
-        "sessions": 12,
-        "users": 10
-      },
-      {
-        "source": "facebook.com",
-        "medium": "referral",
-        "sessions": 12,
-        "users": 12
+        "sessions": 13,
+        "users": 11
       },
       {
         "source": "guide",
         "medium": "(not set)",
-        "sessions": 6,
-        "users": 0
+        "sessions": 8,
+        "users": 1
       },
       {
         "source": "reddit.com",
@@ -662,13 +656,7 @@
         "users": 3
       },
       {
-        "source": "guide",
-        "medium": "",
-        "sessions": 3,
-        "users": 0
-      },
-      {
-        "source": "lm.facebook.com",
+        "source": "facebook.com",
         "medium": "referral",
         "sessions": 3,
         "users": 3
@@ -686,6 +674,18 @@
         "users": 1
       },
       {
+        "source": "gemini.google.com",
+        "medium": "ai-assistant",
+        "sessions": 2,
+        "users": 2
+      },
+      {
+        "source": "lm.facebook.com",
+        "medium": "referral",
+        "sessions": 2,
+        "users": 2
+      },
+      {
         "source": "yahoo",
         "medium": "organic",
         "sessions": 2,
@@ -695,7 +695,7 @@
         "source": "",
         "medium": "",
         "sessions": 1,
-        "users": 0
+        "users": 1
       },
       {
         "source": "aimanhunt.online",
@@ -704,10 +704,16 @@
         "users": 1
       },
       {
-        "source": "gemini.google.com",
-        "medium": "ai-assistant",
+        "source": "duckduckgo",
+        "medium": "organic",
         "sessions": 1,
         "users": 1
+      },
+      {
+        "source": "guide",
+        "medium": "",
+        "sessions": 1,
+        "users": 0
       },
       {
         "source": "m.facebook.com",
@@ -717,18 +723,6 @@
       }
     ],
     "sourcesDaily": [
-      {
-        "date": "2026-12-12",
-        "source": "address_override",
-        "medium": "(not set)",
-        "sessions": 8
-      },
-      {
-        "date": "2026-12-12",
-        "source": "(direct)",
-        "medium": "(none)",
-        "sessions": 6
-      },
       {
         "date": "2026-12-13",
         "source": "(direct)",
@@ -1007,12 +1001,6 @@
       },
       {
         "date": "2026-12-26",
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 5
-      },
-      {
-        "date": "2026-12-26",
         "source": "bing",
         "medium": "organic",
         "sessions": 2
@@ -1020,7 +1008,7 @@
       {
         "date": "2026-12-26",
         "source": "guide",
-        "medium": "",
+        "medium": "(not set)",
         "sessions": 2
       },
       {
@@ -1031,8 +1019,8 @@
       },
       {
         "date": "2026-12-26",
-        "source": "",
-        "medium": "",
+        "source": "(not set)",
+        "medium": "(not set)",
         "sessions": 1
       },
       {
@@ -1051,18 +1039,24 @@
         "date": "2026-12-27",
         "source": "google",
         "medium": "organic",
-        "sessions": 14
-      },
-      {
-        "date": "2026-12-27",
-        "source": "(not set)",
-        "medium": "(not set)",
-        "sessions": 2
+        "sessions": 60
       },
       {
         "date": "2026-12-27",
         "source": "(direct)",
         "medium": "(none)",
+        "sessions": 11
+      },
+      {
+        "date": "2026-12-27",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 6
+      },
+      {
+        "date": "2026-12-27",
+        "source": "duckduckgo",
+        "medium": "organic",
         "sessions": 1
       },
       {
@@ -1070,25 +1064,49 @@
         "source": "guide",
         "medium": "",
         "sessions": 1
+      },
+      {
+        "date": "2026-12-28",
+        "source": "google",
+        "medium": "organic",
+        "sessions": 17
+      },
+      {
+        "date": "2026-12-28",
+        "source": "",
+        "medium": "",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-28",
+        "source": "(not set)",
+        "medium": "(not set)",
+        "sessions": 1
+      },
+      {
+        "date": "2026-12-28",
+        "source": "gemini.google.com",
+        "medium": "ai-assistant",
+        "sessions": 1
       }
     ],
     "campaigns": [
       {
         "campaign": "(organic)",
         "content": "(not set)",
-        "sessions": 329,
-        "directions": 23
+        "sessions": 403,
+        "directions": 27
       },
       {
         "campaign": "(direct)",
         "content": "(not set)",
-        "sessions": 218,
+        "sessions": 222,
         "directions": 6
       },
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 87,
+        "sessions": 78,
         "directions": 8
       },
       {
@@ -1100,7 +1118,13 @@
       {
         "campaign": "(referral)",
         "content": "(not set)",
-        "sessions": 26,
+        "sessions": 16,
+        "directions": 0
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 11,
         "directions": 0
       },
       {
@@ -1110,21 +1134,15 @@
         "directions": 0
       },
       {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 6,
-        "directions": 0
-      },
-      {
         "campaign": "location_page",
         "content": "(not set)",
-        "sessions": 5,
+        "sessions": 6,
         "directions": 0
       },
       {
         "campaign": "city_page",
         "content": "(not set)",
-        "sessions": 4,
+        "sessions": 5,
         "directions": 0
       },
       {
@@ -1136,19 +1154,19 @@
       {
         "campaign": "get_on_phone",
         "content": "(not set)",
-        "sessions": 2,
+        "sessions": 3,
         "directions": 0
       },
       {
         "campaign": "guide_header",
-        "content": "",
+        "content": "(not set)",
         "sessions": 2,
         "directions": 0
       },
       {
-        "campaign": "location_page",
+        "campaign": "(ai-assistant)",
         "content": "",
-        "sessions": 2,
+        "sessions": 1,
         "directions": 0
       },
       {
@@ -1176,37 +1194,37 @@
         "directions": 0
       },
       {
-        "campaign": "get_on_phone",
-        "content": "",
+        "campaign": "highway_page",
+        "content": "(not set)",
         "sessions": 1,
         "directions": 0
       },
       {
-        "campaign": "highway_page",
-        "content": "(not set)",
+        "campaign": "location_page",
+        "content": "",
         "sessions": 1,
         "directions": 0
       }
     ],
     "events": {
-      "bathroom_now": 244,
-      "guide_cta_click": 63,
+      "bathroom_now": 249,
+      "guide_cta_click": 69,
       "rating_submit": 50,
-      "directions_open": 39,
-      "deeplink_open": 29,
-      "install_prompt": 29,
+      "directions_open": 43,
+      "deeplink_open": 31,
+      "install_prompt": 30,
       "list_range": 10,
-      "login": 6,
+      "login": 4,
       "share": 4,
       "cant_wait": 2,
       "rate_signin": 2,
       "sign_up": 2,
       "visit_check": 2,
+      "my_reports": 1,
       "shop_click": 1,
       "where_inside": 1
     },
     "tapsByDate": {
-      "2026-09-28": 11,
       "2026-09-29": 4,
       "2026-10-01": 12,
       "2026-10-02": 2,
@@ -1259,7 +1277,8 @@
       "2026-12-24": 13,
       "2026-12-25": 19,
       "2026-12-26": 22,
-      "2026-12-27": 18
+      "2026-12-27": 34,
+      "2026-12-28": 9
     },
     "ratingsByDate": {
       "2026-10-05": 2,
@@ -1287,19 +1306,31 @@
     },
     "bathroomNow": {
       "(not set)": 121,
-      "tap": 28,
-      "found": 23,
-      "desktop_search": 5,
-      "permission_denied": 5
+      "tap": 35,
+      "found": 29,
+      "permission_denied": 6,
+      "desktop_search": 5
     },
     "noneFound": [],
-    "returnsByDate": {},
-    "returnGaps": {},
+    "returnsByDate": {
+      "2026-12-27": 7,
+      "2026-12-28": 5
+    },
+    "returnGaps": {
+      "same day": 8,
+      "(not set)": 3,
+      "unknown": 1
+    },
     "installFunnel": [
       {
         "action": "(not set)",
         "reason": "(not set)",
         "count": 29
+      },
+      {
+        "action": "shown",
+        "reason": "guide_after_directions",
+        "count": 1
       }
     ],
     "sharePrompt": {},
@@ -1314,6 +1345,14 @@
       },
       {
         "page": "/guide/highways/i-80/ca",
+        "sessions": 4
+      },
+      {
+        "page": "/guide/nyc-starbucks",
+        "sessions": 4
+      },
+      {
+        "page": "/guide/places/ca/carlsbad",
         "sessions": 4
       },
       {
@@ -1333,19 +1372,19 @@
         "sessions": 3
       },
       {
-        "page": "/guide/nyc-starbucks",
-        "sessions": 3
-      },
-      {
-        "page": "/guide/places/ca/carlsbad",
-        "sessions": 3
-      },
-      {
         "page": "/guide/places/ca/palo-alto",
         "sessions": 3
       },
       {
+        "page": "/guide/places/mi/charlevoix",
+        "sessions": 3
+      },
+      {
         "page": "/guide/places/nh/salem",
+        "sessions": 3
+      },
+      {
+        "page": "/guide/places/ny/albany",
         "sessions": 3
       },
       {
@@ -1357,7 +1396,15 @@
         "sessions": 3
       },
       {
+        "page": "/guide/places/tn/murfreesboro",
+        "sessions": 3
+      },
+      {
         "page": "/guide/places/tx/abilene",
+        "sessions": 3
+      },
+      {
+        "page": "/guide/places/tx/southlake",
         "sessions": 3
       },
       {
@@ -1373,6 +1420,10 @@
         "sessions": 3
       },
       {
+        "page": "/guide/wawa/9100-three-chopt-road-henrico-6143",
+        "sessions": 3
+      },
+      {
         "page": "/guide/circle-k/13880-n-frank-lloyd-wright-blvd-scottsdale-blvd",
         "sessions": 2
       },
@@ -1382,26 +1433,6 @@
       },
       {
         "page": "/guide/circle-k/759-western-ave-manchester-nave",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/dunkin/2750-e-germann-rd-chandler-7039",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/highways/i-19/az",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/highways/i-520/ga",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/highways/i-78/nj",
-        "sessions": 2
-      },
-      {
-        "page": "/guide/places/ca/lathrop",
         "sessions": 2
       }
     ],
@@ -1422,6 +1453,18 @@
         "sessions": 4,
         "views": 4,
         "toApp": 0,
+        "directions": 0
+      },
+      "/guide/nyc-starbucks": {
+        "sessions": 4,
+        "views": 6,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/ca/carlsbad": {
+        "sessions": 4,
+        "views": 8,
+        "toApp": 1,
         "directions": 0
       },
       "/guide/places/mi/westland": {
@@ -1448,22 +1491,16 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/nyc-starbucks": {
-        "sessions": 3,
-        "views": 5,
-        "toApp": 1,
-        "directions": 0
-      },
-      "/guide/places/ca/carlsbad": {
-        "sessions": 3,
-        "views": 3,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/places/ca/palo-alto": {
         "sessions": 3,
         "views": 6,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/mi/charlevoix": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/nh/salem": {
@@ -1471,6 +1508,12 @@
         "views": 13,
         "toApp": 1,
         "directions": 1
+      },
+      "/guide/places/ny/albany": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
+        "directions": 0
       },
       "/guide/places/ny/forest-hills": {
         "sessions": 3,
@@ -1484,9 +1527,21 @@
         "toApp": 2,
         "directions": 0
       },
+      "/guide/places/tn/murfreesboro": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/tx/abilene": {
         "sessions": 3,
         "views": 4,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/tx/southlake": {
+        "sessions": 3,
+        "views": 3,
         "toApp": 0,
         "directions": 0
       },
@@ -1503,6 +1558,12 @@
         "directions": 0
       },
       "/guide/starbucks/8306-elk-grove-florin-rd-sacramento-1500": {
+        "sessions": 3,
+        "views": 3,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/wawa/9100-three-chopt-road-henrico-6143": {
         "sessions": 3,
         "views": 3,
         "toApp": 0,
@@ -1550,6 +1611,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/highways/i-95/nh": {
+        "sessions": 2,
+        "views": 5,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ca/lathrop": {
         "sessions": 2,
         "views": 2,
@@ -1580,6 +1647,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ct/hamden": {
+        "sessions": 2,
+        "views": 7,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/fl/orlando": {
         "sessions": 2,
         "views": 2,
@@ -1593,6 +1666,12 @@
         "directions": 0
       },
       "/guide/places/ga/austell": {
+        "sessions": 2,
+        "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ga/blairsville": {
         "sessions": 2,
         "views": 2,
         "toApp": 0,
@@ -1664,7 +1743,7 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/ny/albany": {
+      "/guide/places/nj/summit": {
         "sessions": 2,
         "views": 2,
         "toApp": 0,
@@ -1706,12 +1785,6 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/tn/murfreesboro": {
-        "sessions": 2,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/places/tn/pigeon-forge": {
         "sessions": 2,
         "views": 2,
@@ -1724,9 +1797,39 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/tx/mckinney": {
+        "sessions": 2,
+        "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/va/richmond": {
+        "sessions": 2,
+        "views": 4,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/vt/brattleboro": {
+        "sessions": 2,
+        "views": 3,
+        "toApp": 0,
+        "directions": 1
+      },
+      "/guide/places/wa/everett": {
+        "sessions": 2,
+        "views": 5,
+        "toApp": 1,
+        "directions": 0
+      },
       "/guide/places/wi/sauk-city": {
         "sessions": 2,
         "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/wv/barboursville": {
+        "sessions": 2,
+        "views": 3,
         "toApp": 0,
         "directions": 0
       },
@@ -1790,6 +1893,18 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/5730-east-41st-south-suite-100-tulsa-5372": {
+        "sessions": 2,
+        "views": 3,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/6013-florin-rd-100-sacramento-7691": {
+        "sessions": 2,
+        "views": 8,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/6911-east-chase-parkway-montgomery-4978": {
         "sessions": 2,
         "views": 2,
@@ -1802,7 +1917,7 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/wawa/9100-three-chopt-road-henrico-6143": {
+      "/guide/wafflehouse/8612-ohio-dr-plano-2604": {
         "sessions": 2,
         "views": 2,
         "toApp": 0,
@@ -1814,6 +1929,12 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/buc-ees": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/caseys/200-6th-ave-slater-6866": {
         "sessions": 1,
         "views": 1,
@@ -1821,6 +1942,12 @@
         "directions": 0
       },
       "/guide/caseys/2048-n-main-street-newcastle-tore": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/caseys/2417-n-powell-parkway-anna-tore": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1893,6 +2020,12 @@
         "directions": 0
       },
       "/guide/circle-k/9697-san-pedro-ave-san-antonio-ve-2": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/cumberland-farms/567-wauregan-road-killingly-ct-06239-6232": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -1994,6 +2127,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/dunkin/86-westcott-rd-danielson-8055": {
+        "sessions": 1,
+        "views": 4,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/fastrac/1668-oneida-street-utica-1915": {
         "sessions": 1,
         "views": 2,
@@ -2005,6 +2144,12 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/highways": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 1,
+        "directions": 1
       },
       "/guide/highways/i-10/fl": {
         "sessions": 1,
@@ -2024,6 +2169,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/highways/i-20/tx": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/highways/i-270/md": {
         "sessions": 1,
         "views": 1,
@@ -2037,6 +2188,12 @@
         "directions": 0
       },
       "/guide/highways/i-35/tx": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/highways/i-40/ca": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2096,7 +2253,7 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/highways/i-95/nh": {
+      "/guide/highways/i-94/il": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2132,7 +2289,31 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/mapco/201-us-hwy-98-destin-9392": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/mapco/248-main-street-destin-5429": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/mapco/53-us-hwy-98-destin-9394": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/msp-dogwood": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/nyc-gregorys/20-e-40th-st-new-york-jxbq": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2252,6 +2433,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ca/cupertino": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ca/fairfield": {
         "sessions": 1,
         "views": 2,
@@ -2301,6 +2488,18 @@
         "directions": 0
       },
       "/guide/places/ca/paso-robles": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ca/rancho-santa-margarita": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/ca/redwood-city": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2444,6 +2643,18 @@
         "toApp": 1,
         "directions": 1
       },
+      "/guide/places/fl/crawfordville": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/fl/lake-wales": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/fl/lakeland": {
         "sessions": 1,
         "views": 1,
@@ -2465,6 +2676,12 @@
       "/guide/places/fl/saint-augustine": {
         "sessions": 1,
         "views": 14,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/fl/tallahassee": {
+        "sessions": 1,
+        "views": 4,
         "toApp": 1,
         "directions": 0
       },
@@ -2560,7 +2777,7 @@
       },
       "/guide/places/in/evansville": {
         "sessions": 1,
-        "views": 3,
+        "views": 4,
         "toApp": 1,
         "directions": 0
       },
@@ -2624,6 +2841,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ma/norton": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 1
+      },
       "/guide/places/ma/springfield": {
         "sessions": 1,
         "views": 2,
@@ -2666,6 +2889,12 @@
         "toApp": 0,
         "directions": 1
       },
+      "/guide/places/mi/roseville": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/mi/royal-oak": {
         "sessions": 1,
         "views": 1,
@@ -2676,6 +2905,12 @@
         "sessions": 1,
         "views": 3,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/mi/shelby-township": {
+        "sessions": 1,
+        "views": 2,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/mi/southfield": {
@@ -2720,6 +2955,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/ms/ocean-springs": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/nc/gastonia": {
         "sessions": 1,
         "views": 4,
@@ -2741,6 +2982,12 @@
       "/guide/places/nc/rocky-mount": {
         "sessions": 1,
         "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/nc/swansboro": {
+        "sessions": 1,
+        "views": 1,
         "toApp": 0,
         "directions": 0
       },
@@ -2810,15 +3057,15 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/nj/summit": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/places/nj/union": {
         "sessions": 1,
         "views": 3,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/nm/roswell": {
+        "sessions": 1,
+        "views": 1,
         "toApp": 0,
         "directions": 0
       },
@@ -2882,6 +3129,12 @@
         "toApp": 1,
         "directions": 0
       },
+      "/guide/places/ny/new-hartford": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/ny/new-paltz": {
         "sessions": 1,
         "views": 1,
@@ -2918,6 +3171,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/oh/powell": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/oh/springdale": {
         "sessions": 1,
         "views": 1,
@@ -2931,6 +3190,12 @@
         "directions": 0
       },
       "/guide/places/oh/urbana": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ok/bristow": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -2953,6 +3218,12 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/places/or/oregon-city": {
+        "sessions": 1,
+        "views": 3,
+        "toApp": 0,
+        "directions": 1
       },
       "/guide/places/or/woodburn": {
         "sessions": 1,
@@ -2988,6 +3259,12 @@
         "sessions": 1,
         "views": 2,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/pa/philadelphia": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/ri/cranston": {
@@ -3080,6 +3357,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/tx/el-paso": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/tx/fort-worth": {
         "sessions": 1,
         "views": 4,
@@ -3092,9 +3375,21 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/tx/mckinney": {
+      "/guide/places/tx/grand-prairie": {
         "sessions": 1,
         "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/tx/longview": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/tx/marble-falls": {
+        "sessions": 1,
+        "views": 2,
         "toApp": 0,
         "directions": 0
       },
@@ -3126,24 +3421,6 @@
         "sessions": 1,
         "views": 1,
         "toApp": 0,
-        "directions": 0
-      },
-      "/guide/places/va/richmond": {
-        "sessions": 1,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/places/vt/brattleboro": {
-        "sessions": 1,
-        "views": 2,
-        "toApp": 0,
-        "directions": 1
-      },
-      "/guide/places/wa/everett": {
-        "sessions": 1,
-        "views": 4,
-        "toApp": 1,
         "directions": 0
       },
       "/guide/places/wa/renton": {
@@ -3206,12 +3483,6 @@
         "toApp": 0,
         "directions": 0
       },
-      "/guide/places/wv/barboursville": {
-        "sessions": 1,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
       "/guide/quiktrip/1700-n-randall-rd-elgin-0292": {
         "sessions": 1,
         "views": 1,
@@ -3269,6 +3540,18 @@
       "/guide/starbucks/10031-valley-view-st-cypress-east-shopping-center-1k-cypress-9506": {
         "sessions": 1,
         "views": 2,
+        "toApp": 1,
+        "directions": 0
+      },
+      "/guide/starbucks/101-w-american-canyon-rd-american-canyon-marketplace-520-american-canyon-5534": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/1059-s-high-st-columbus-8906": {
+        "sessions": 1,
+        "views": 4,
         "toApp": 1,
         "directions": 0
       },
@@ -3356,6 +3639,12 @@
         "toApp": 0,
         "directions": 1
       },
+      "/guide/starbucks/17901-chatsworth-st-granada-hills-9982": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/1810-wisconsin-ave-nw-washington-8805": {
         "sessions": 1,
         "views": 1,
@@ -3375,6 +3664,12 @@
         "directions": 0
       },
       "/guide/starbucks/1921-n-rose-ave-oxnard-4794": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/199-1st-ave-n-st-petersburg-8941": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -3415,6 +3710,12 @@
         "views": 1,
         "toApp": 0,
         "directions": 0
+      },
+      "/guide/starbucks/2621-moses-grandy-trl-chesapeake-2980": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 1
       },
       "/guide/starbucks/2701-oswell-st-bakersfield-8043": {
         "sessions": 1,
@@ -3494,7 +3795,19 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/4107-outer-loop-louisville-8569": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/4125-concord-pike-wilmington-2183": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/starbucks/4570-il-route-173-zion-9772": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -3572,6 +3885,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/677-route-109-west-babylon-0083": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/starbucks/68200-hwy-59-mandeville-8096": {
         "sessions": 1,
         "views": 2,
@@ -3644,6 +3963,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/wafflehouse/151-blanche-circle-irmo-2556": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/wafflehouse/2510-sunset-point-rd-clearwater-2261": {
         "sessions": 1,
         "views": 1,
@@ -3674,15 +3999,21 @@
         "toApp": 1,
         "directions": 0
       },
-      "/guide/wafflehouse/8612-ohio-dr-plano-2604": {
+      "/guide/wawa/105-west-king-street-malvern-1465": {
+        "sessions": 1,
+        "views": 4,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/wawa/12048-sr-54-odessa-6161": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
         "directions": 0
       },
-      "/guide/wawa/105-west-king-street-malvern-1465": {
+      "/guide/wawa/600-south-governor-printz-boulevard-essington-254": {
         "sessions": 1,
-        "views": 4,
+        "views": 1,
         "toApp": 0,
         "directions": 0
       },
@@ -3697,95 +4028,95 @@
       {
         "state": "California",
         "country": "United States",
-        "users": 74,
-        "sessions": 82
+        "users": 81,
+        "sessions": 89
       },
       {
         "state": "New York",
         "country": "United States",
-        "users": 72,
-        "sessions": 167
+        "users": 68,
+        "sessions": 161
       },
       {
         "state": "Texas",
         "country": "United States",
-        "users": 32,
-        "sessions": 33
-      },
-      {
-        "state": "Illinois",
-        "country": "United States",
-        "users": 29,
-        "sessions": 30
+        "users": 39,
+        "sessions": 41
       },
       {
         "state": "Virginia",
         "country": "United States",
-        "users": 28,
-        "sessions": 29
-      },
-      {
-        "state": "Georgia",
-        "country": "United States",
-        "users": 25,
-        "sessions": 31
+        "users": 31,
+        "sessions": 32
       },
       {
         "state": "Florida",
         "country": "United States",
-        "users": 22,
-        "sessions": 22
+        "users": 30,
+        "sessions": 30
+      },
+      {
+        "state": "Illinois",
+        "country": "United States",
+        "users": 30,
+        "sessions": 31
+      },
+      {
+        "state": "Georgia",
+        "country": "United States",
+        "users": 28,
+        "sessions": 34
       },
       {
         "state": "Michigan",
         "country": "United States",
-        "users": 22,
-        "sessions": 26
+        "users": 25,
+        "sessions": 29
       },
       {
         "state": "Pennsylvania",
         "country": "United States",
-        "users": 20,
-        "sessions": 23
-      },
-      {
-        "state": "Oregon",
-        "country": "United States",
-        "users": 19,
-        "sessions": 21
+        "users": 24,
+        "sessions": 26
       },
       {
         "state": "Ohio",
         "country": "United States",
-        "users": 17,
-        "sessions": 17
+        "users": 20,
+        "sessions": 20
+      },
+      {
+        "state": "Oregon",
+        "country": "United States",
+        "users": 20,
+        "sessions": 22
       },
       {
         "state": "Iowa",
         "country": "United States",
-        "users": 16,
-        "sessions": 17
+        "users": 17,
+        "sessions": 18
       },
       {
         "state": "Massachusetts",
         "country": "United States",
-        "users": 16,
-        "sessions": 45
+        "users": 17,
+        "sessions": 48
       },
       {
         "state": "North Carolina",
+        "country": "United States",
+        "users": 16,
+        "sessions": 17
+      },
+      {
+        "state": "Washington",
         "country": "United States",
         "users": 14,
         "sessions": 15
       },
       {
         "state": "Minnesota",
-        "country": "United States",
-        "users": 13,
-        "sessions": 14
-      },
-      {
-        "state": "Washington",
         "country": "United States",
         "users": 13,
         "sessions": 14
@@ -3799,26 +4130,32 @@
       {
         "state": "Kentucky",
         "country": "United States",
-        "users": 10,
-        "sessions": 10
+        "users": 11,
+        "sessions": 11
       },
       {
         "state": "Tennessee",
         "country": "United States",
+        "users": 11,
+        "sessions": 12
+      },
+      {
+        "state": "Indiana",
+        "country": "United States",
         "users": 10,
         "sessions": 11
+      },
+      {
+        "state": "South Carolina",
+        "country": "United States",
+        "users": 10,
+        "sessions": 10
       },
       {
         "state": "Alabama",
         "country": "United States",
         "users": 9,
         "sessions": 11
-      },
-      {
-        "state": "Indiana",
-        "country": "United States",
-        "users": 9,
-        "sessions": 10
       },
       {
         "state": "Missouri",
@@ -3833,10 +4170,22 @@
         "sessions": 11
       },
       {
-        "state": "South Carolina",
+        "state": "Colorado",
         "country": "United States",
-        "users": 8,
-        "sessions": 9
+        "users": 7,
+        "sessions": 8
+      },
+      {
+        "state": "Connecticut",
+        "country": "United States",
+        "users": 7,
+        "sessions": 8
+      },
+      {
+        "state": "Maryland",
+        "country": "United States",
+        "users": 7,
+        "sessions": 7
       },
       {
         "state": "New Hampshire",
@@ -3845,19 +4194,7 @@
         "sessions": 7
       },
       {
-        "state": "Colorado",
-        "country": "United States",
-        "users": 6,
-        "sessions": 7
-      },
-      {
-        "state": "Connecticut",
-        "country": "United States",
-        "users": 6,
-        "sessions": 6
-      },
-      {
-        "state": "Maryland",
+        "state": "Oklahoma",
         "country": "United States",
         "users": 6,
         "sessions": 6
@@ -3872,23 +4209,41 @@
         "state": "Wisconsin",
         "country": "United States",
         "users": 6,
-        "sessions": 7
+        "sessions": 8
       },
       {
         "state": "Kansas",
         "country": "United States",
-        "users": 4,
-        "sessions": 6
+        "users": 5,
+        "sessions": 7
       },
       {
-        "state": "Oklahoma",
+        "state": "Mississippi",
         "country": "United States",
-        "users": 4,
-        "sessions": 4
+        "users": 5,
+        "sessions": 5
       },
       {
         "state": "Maharashtra",
         "country": "India",
+        "users": 4,
+        "sessions": 4
+      },
+      {
+        "state": "New Mexico",
+        "country": "United States",
+        "users": 4,
+        "sessions": 5
+      },
+      {
+        "state": "Arkansas",
+        "country": "United States",
+        "users": 3,
+        "sessions": 3
+      },
+      {
+        "state": "District of Columbia",
+        "country": "United States",
         "users": 3,
         "sessions": 3
       },
@@ -3899,26 +4254,20 @@
         "sessions": 4
       },
       {
-        "state": "Mississippi",
-        "country": "United States",
-        "users": 3,
-        "sessions": 3
-      },
-      {
         "state": "Nevada",
         "country": "United States",
         "users": 3,
         "sessions": 3
       },
       {
-        "state": "New Mexico",
-        "country": "United States",
-        "users": 3,
-        "sessions": 4
-      },
-      {
         "state": "State of Mato Grosso",
         "country": "Brazil",
+        "users": 3,
+        "sessions": 3
+      },
+      {
+        "state": "Telangana",
+        "country": "India",
         "users": 3,
         "sessions": 3
       },
@@ -3935,20 +4284,8 @@
         "sessions": 2
       },
       {
-        "state": "Arkansas",
-        "country": "United States",
-        "users": 2,
-        "sessions": 2
-      },
-      {
         "state": "County Dublin",
         "country": "Ireland",
-        "users": 2,
-        "sessions": 2
-      },
-      {
-        "state": "District of Columbia",
-        "country": "United States",
         "users": 2,
         "sessions": 2
       },
@@ -3995,25 +4332,7 @@
         "sessions": 1
       },
       {
-        "state": "Gujarat",
-        "country": "India",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "Hauts-de-France",
-        "country": "France",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "Hawaii",
-        "country": "United States",
-        "users": 1,
-        "sessions": 1
-      },
-      {
-        "state": "Hessen",
+        "state": "Baden-Wurttemberg",
         "country": "Germany",
         "users": 1,
         "sessions": 1
@@ -4023,22 +4342,27 @@
       {
         "city": "Los Angeles",
         "state": "California",
-        "users": 26
+        "users": 27
       },
       {
         "city": "New York",
         "state": "New York",
-        "users": 22
+        "users": 23
       },
       {
         "city": "San Jose",
         "state": "California",
-        "users": 13
+        "users": 14
       },
       {
         "city": "Ashburn",
         "state": "Virginia",
         "users": 12
+      },
+      {
+        "city": "Boston",
+        "state": "Massachusetts",
+        "users": 11
       },
       {
         "city": "Council Bluffs",
@@ -4051,28 +4375,28 @@
         "users": 11
       },
       {
-        "city": "Boston",
-        "state": "Massachusetts",
-        "users": 10
-      },
-      {
         "city": "Colonie",
         "state": "New York",
         "users": 10
       },
       {
-        "city": "Albany",
-        "state": "New York",
+        "city": "Philadelphia",
+        "state": "Pennsylvania",
         "users": 9
       },
       {
-        "city": "Philadelphia",
-        "state": "Pennsylvania",
+        "city": "Albany",
+        "state": "New York",
         "users": 8
       },
       {
         "city": "Chicago",
         "state": "Illinois",
+        "users": 8
+      },
+      {
+        "city": "Houston",
+        "state": "Texas",
         "users": 7
       },
       {
@@ -4081,18 +4405,23 @@
         "users": 6
       },
       {
-        "city": "Houston",
-        "state": "Texas",
-        "users": 6
-      },
-      {
         "city": "Schenectady",
         "state": "New York",
         "users": 6
       },
       {
+        "city": "Baltimore",
+        "state": "Maryland",
+        "users": 5
+      },
+      {
         "city": "Cincinnati",
         "state": "Ohio",
+        "users": 5
+      },
+      {
+        "city": "Denver",
+        "state": "Colorado",
         "users": 5
       },
       {
@@ -4106,8 +4435,18 @@
         "users": 5
       },
       {
-        "city": "Baltimore",
-        "state": "Maryland",
+        "city": "Seattle",
+        "state": "Washington",
+        "users": 5
+      },
+      {
+        "city": "Tampa",
+        "state": "Florida",
+        "users": 5
+      },
+      {
+        "city": "Atlanta",
+        "state": "Georgia",
         "users": 4
       },
       {
@@ -4116,13 +4455,13 @@
         "users": 4
       },
       {
-        "city": "Dallas",
-        "state": "Texas",
+        "city": "Calhoun",
+        "state": "Georgia",
         "users": 4
       },
       {
-        "city": "Denver",
-        "state": "Colorado",
+        "city": "Dallas",
+        "state": "Texas",
         "users": 4
       },
       {
@@ -4146,48 +4485,23 @@
         "users": 4
       },
       {
+        "city": "Pittsburgh",
+        "state": "Pennsylvania",
+        "users": 4
+      },
+      {
+        "city": "Raleigh",
+        "state": "North Carolina",
+        "users": 4
+      },
+      {
         "city": "Saratoga Springs",
         "state": "New York",
         "users": 4
       },
       {
-        "city": "Seattle",
-        "state": "Washington",
-        "users": 4
-      },
-      {
-        "city": "Tampa",
-        "state": "Florida",
-        "users": 4
-      },
-      {
-        "city": "Troy",
-        "state": "New York",
-        "users": 4
-      },
-      {
-        "city": "Atlanta",
-        "state": "Georgia",
-        "users": 3
-      },
-      {
-        "city": "Buffalo",
-        "state": "New York",
-        "users": 3
-      },
-      {
-        "city": "Calhoun",
-        "state": "Georgia",
-        "users": 3
-      },
-      {
         "city": "Ellijay",
         "state": "Georgia",
-        "users": 3
-      },
-      {
-        "city": "Fort Worth",
-        "state": "Texas",
         "users": 3
       },
       {
@@ -4198,7 +4512,7 @@
     ],
     "deeplinkResolved": {
       "(not set)": 18,
-      "true": 11
+      "true": 13
     }
   },
   "clarity": {
@@ -11347,22 +11661,75 @@
         "ReferrerUrl.sessionsCount": 64,
         "PopularPages.url": "https://bathroomreport.app/",
         "PopularPages.visitsCount": 22
+      },
+      "2026-12-27": {
+        "DeadClickCount.sessionsCount": 80,
+        "DeadClickCount.sessionsWithMetricPercentage": 11.25,
+        "DeadClickCount.sessionsWithoutMetricPercentage": 88.75,
+        "DeadClickCount.pagesViews": 9,
+        "DeadClickCount.subTotal": 12,
+        "ExcessiveScroll.sessionsCount": 80,
+        "ExcessiveScroll.sessionsWithMetricPercentage": 0,
+        "ExcessiveScroll.sessionsWithoutMetricPercentage": 100,
+        "ExcessiveScroll.pagesViews": 0,
+        "ExcessiveScroll.subTotal": 0,
+        "RageClickCount.sessionsCount": 80,
+        "RageClickCount.sessionsWithMetricPercentage": 0,
+        "RageClickCount.sessionsWithoutMetricPercentage": 100,
+        "RageClickCount.pagesViews": 0,
+        "RageClickCount.subTotal": 0,
+        "QuickbackClick.sessionsCount": 80,
+        "QuickbackClick.sessionsWithMetricPercentage": 8.75,
+        "QuickbackClick.sessionsWithoutMetricPercentage": 91.25,
+        "QuickbackClick.pagesViews": 11,
+        "QuickbackClick.subTotal": 11,
+        "ScriptErrorCount.sessionsCount": 80,
+        "ScriptErrorCount.sessionsWithMetricPercentage": 0,
+        "ScriptErrorCount.sessionsWithoutMetricPercentage": 100,
+        "ScriptErrorCount.pagesViews": 0,
+        "ScriptErrorCount.subTotal": 0,
+        "ErrorClickCount.sessionsCount": 80,
+        "ErrorClickCount.sessionsWithMetricPercentage": 0,
+        "ErrorClickCount.sessionsWithoutMetricPercentage": 100,
+        "ErrorClickCount.pagesViews": 0,
+        "ErrorClickCount.subTotal": 0,
+        "ScrollDepth.averageScrollDepth": 64.13,
+        "Traffic.totalSessionCount": 80,
+        "Traffic.totalBotSessionCount": 8,
+        "Traffic.distinctUserCount": 75,
+        "Traffic.pagesPerSessionPercentage": 1.525,
+        "EngagementTime.totalTime": 109,
+        "EngagementTime.activeTime": 24,
+        "Browser.name": "MobileSafari",
+        "Browser.sessionsCount": 37,
+        "Device.name": "Mobile",
+        "Device.sessionsCount": 66,
+        "OS.name": "IOS",
+        "OS.sessionsCount": 49,
+        "Country.name": "United States",
+        "Country.sessionsCount": 76,
+        "PageTitle.name": "Bathroom Report — Public Bathroom Finder: Clean Restrooms Open Near You",
+        "PageTitle.sessionsCount": 12,
+        "ReferrerUrl.name": "www.google.com",
+        "ReferrerUrl.sessionsCount": 60,
+        "PopularPages.url": "https://bathroomreport.app/",
+        "PopularPages.visitsCount": 12
       }
     }
   },
   "errors": [],
   "searchConsole": {
     "site": "sc-domain:bathroomreport.app",
-    "from": "2026-11-27",
-    "to": "2026-12-25",
+    "from": "2026-11-28",
+    "to": "2026-12-26",
     "rows": [
       {
         "query": "caseys russellville mo",
         "page": "/guide/caseys/13105-route-c-russellville-tore/",
         "device": "MOBILE",
         "clicks": 2,
-        "impressions": 21,
-        "position": 5.8
+        "impressions": 27,
+        "position": 5.6
       },
       {
         "query": "255 east main street",
@@ -11393,8 +11760,8 @@
         "page": "/guide/circle-k/402-mn-hwy-86-n-lakefield-y86n/",
         "device": "MOBILE",
         "clicks": 1,
-        "impressions": 27,
-        "position": 9.1
+        "impressions": 29,
+        "position": 9.3
       },
       {
         "query": "circle k manchester maine",
@@ -11437,6 +11804,14 @@
         "position": 27.5
       },
       {
+        "query": "free bathroom",
+        "page": "/guide/places/ct/",
+        "device": "DESKTOP",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 1
+      },
+      {
         "query": "free restrooms near me",
         "page": "/guide/places/ia/le-mars/",
         "device": "MOBILE",
@@ -11445,8 +11820,24 @@
         "position": 4
       },
       {
+        "query": "galeton kwik fill",
+        "page": "/guide/kwikfill/3-west-street-galeton-412/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 2,
+        "position": 10.5
+      },
+      {
         "query": "gas station near me open now",
         "page": "/guide/circle-k/420-66th-ave-n-brooklyn-center-aven/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 2
+      },
+      {
+        "query": "gas station with public restroom near me",
+        "page": "/guide/places/mi/saginaw/",
         "device": "MOBILE",
         "clicks": 1,
         "impressions": 1,
@@ -11467,6 +11858,14 @@
         "clicks": 1,
         "impressions": 1,
         "position": 4
+      },
+      {
+        "query": "open restroom near me",
+        "page": "/guide/places/ca/indio/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 3
       },
       {
         "query": "public bathroom",
@@ -11510,11 +11909,19 @@
       },
       {
         "query": "public restroom near me",
+        "page": "/guide/places/mi/caro/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 5
+      },
+      {
+        "query": "public restroom near me",
         "page": "/guide/places/nc/durham/",
         "device": "MOBILE",
         "clicks": 1,
-        "impressions": 2,
-        "position": 6
+        "impressions": 5,
+        "position": 6.4
       },
       {
         "query": "public restroom near me",
@@ -11542,6 +11949,14 @@
       },
       {
         "query": "public restroom near me",
+        "page": "/guide/places/oh/springdale/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 5
+      },
+      {
+        "query": "public restroom near me",
         "page": "/guide/places/tn/paris/",
         "device": "MOBILE",
         "clicks": 1,
@@ -11551,6 +11966,14 @@
       {
         "query": "public restroom near me",
         "page": "/guide/places/tx/burnet/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 5
+      },
+      {
+        "query": "public restroom near me",
+        "page": "/guide/places/tx/rockport/",
         "device": "MOBILE",
         "clicks": 1,
         "impressions": 1,
@@ -11581,6 +12004,14 @@
         "position": 3
       },
       {
+        "query": "public restroom open near me",
+        "page": "/guide/places/ca/burlingame/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 3
+      },
+      {
         "query": "public restrooms",
         "page": "/guide/places/oh/cincinnati/",
         "device": "MOBILE",
@@ -11589,12 +12020,28 @@
         "position": 8.5
       },
       {
+        "query": "public restrooms downtown st augustine",
+        "page": "/guide/places/fl/saint-augustine/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 3,
+        "position": 6
+      },
+      {
         "query": "public restrooms near me",
         "page": "/guide/places/ca/fontana/",
         "device": "MOBILE",
         "clicks": 1,
         "impressions": 1,
         "position": 4
+      },
+      {
+        "query": "public restrooms near me",
+        "page": "/guide/places/sc/hilton-head-island/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 1,
+        "position": 5
       },
       {
         "query": "public restrooms near me open now",
@@ -11653,20 +12100,36 @@
         "position": 7
       },
       {
+        "query": "restroom near me",
+        "page": "/guide/places/nv/las-vegas/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 2,
+        "position": 9
+      },
+      {
         "query": "speedway crownpoint nm",
         "page": "/guide/speedway/371-main-street-crownpoint-9562/",
         "device": "MOBILE",
         "clicks": 1,
-        "impressions": 12,
-        "position": 13
+        "impressions": 14,
+        "position": 12.9
       },
       {
         "query": "starbucks near me",
         "page": "/guide/starbucks/201-n-washington-ave-weatherford-0684/",
         "device": "MOBILE",
         "clicks": 1,
-        "impressions": 4,
-        "position": 8.3
+        "impressions": 5,
+        "position": 8.4
+      },
+      {
+        "query": "starbucks on washington street",
+        "page": "/guide/starbucks/8721-washington-st-ne-albuquerque-1584/",
+        "device": "DESKTOP",
+        "clicks": 1,
+        "impressions": 3,
+        "position": 5
       },
       {
         "query": "starbucks otay mesa rd",
@@ -11697,8 +12160,16 @@
         "page": "/guide/wafflehouse/117-guardian-dr-pleasant-view-2612/",
         "device": "DESKTOP",
         "clicks": 1,
-        "impressions": 5,
+        "impressions": 6,
         "position": 10
+      },
+      {
+        "query": "waffle house pleasant view tn",
+        "page": "/guide/wafflehouse/117-guardian-dr-pleasant-view-2612/",
+        "device": "MOBILE",
+        "clicks": 1,
+        "impressions": 88,
+        "position": 10.2
       },
       {
         "query": "wawa three chopt",
@@ -11825,8 +12296,8 @@
         "page": "/guide/quiktrip/1010-e-douglas-ave-wichita-0661/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 10
+        "impressions": 2,
+        "position": 9.5
       },
       {
         "query": "10100 midlothian turnpike",
@@ -11855,6 +12326,14 @@
       {
         "query": "1014 flatbush ave",
         "page": "/guide/dunkin/1014-flatbush-ave-brooklyn-1571/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
+        "query": "1015 s cooper rd chandler az",
+        "page": "/guide/circle-k/1015-s-cooper-rd-chandler-errd/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
@@ -11925,6 +12404,14 @@
         "position": 10
       },
       {
+        "query": "1025 stafford market pl",
+        "page": "/guide/starbucks/1025-stafford-market-pl-stafford-4332/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 6
+      },
+      {
         "query": "10251 old georgetown rd",
         "page": "/guide/starbucks/10251-old-georgetown-road-wildwood-shopping-center-8-bethesda-6312/",
         "device": "MOBILE",
@@ -11945,8 +12432,8 @@
         "page": "/guide/speedway/10270-springfield-pike-cincinnati-4572/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 2,
+        "position": 10.5
       },
       {
         "query": "103 park ave pooler ga",
@@ -11987,6 +12474,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "1041 peachtree industrial blvd",
+        "page": "/guide/starbucks/1041-peachtree-industrial-blvd-suwanee-8113/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 8
       },
       {
         "query": "1046 wilbraham rd",
@@ -12045,6 +12540,14 @@
         "position": 15
       },
       {
+        "query": "10702 grand central pkwy east elmhurst ny",
+        "page": "/guide/dunkin/10702-grand-central-pky-east-east-elmhurst-1051/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "10702 grand central pkwy, east elmhurst, ny",
         "page": "/guide/dunkin/10702-grand-central-pky-east-east-elmhurst-1051/",
         "device": "DESKTOP",
@@ -12065,8 +12568,8 @@
         "page": "/guide/nyc-starbucks/1077-3rd-avenue-2851/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 4,
+        "position": 10.3
       },
       {
         "query": "1079 high ridge road stamford ct",
@@ -12125,6 +12628,14 @@
         "position": 13
       },
       {
+        "query": "110 river street hackensack nj starbucks",
+        "page": "/guide/starbucks/110-river-street-hackensack-8461/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
         "query": "1101 central ave",
         "page": "/guide/circle-k/1101-central-ave-summerville-ve-2/",
         "device": "DESKTOP",
@@ -12144,6 +12655,14 @@
         "query": "1109 van voorhis rd morgantown wv",
         "page": "/guide/starbucks/1109-van-voorhis-rd-former-united-bank-morgantown-9557/",
         "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 13
+      },
+      {
+        "query": "11100 antioch rd overland park ks 66210",
+        "page": "/guide/quiktrip/11100-antioch-rd-overland-park-0645/",
+        "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
         "position": 13
@@ -12169,8 +12688,8 @@
         "page": "/guide/speedway/1112-post-road-warwick-4755/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 2,
+        "position": 10
       },
       {
         "query": "11151 preston rd frisco tx",
@@ -12221,6 +12740,14 @@
         "position": 28
       },
       {
+        "query": "1131 bay street staten island",
+        "page": "/guide/dunkin/1131-bay-st-staten-island-5881/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "11381 normandy blvd",
         "page": "/guide/wawa/11381-normandy-blvd-jacksonville-p-18/",
         "device": "MOBILE",
@@ -12243,6 +12770,14 @@
         "clicks": 0,
         "impressions": 3,
         "position": 12.3
+      },
+      {
+        "query": "1140 main st",
+        "page": "/guide/speedway/1140-main-st-worcester-4490/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 3
       },
       {
         "query": "11401 santa monica blvd",
@@ -12277,6 +12812,22 @@
         "position": 8
       },
       {
+        "query": "116 oakleaf village parkway",
+        "page": "/guide/circle-k/116-oakleaf-village-pkwy-jacksonville-pkwy/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
+        "query": "116 oakleaf village parkway",
+        "page": "/guide/circle-k/116-oakleaf-village-pkwy-jacksonville-pkwy/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1160 jonesboro rd mcdonough ga",
         "page": "/guide/starbucks/1160-jonesboro-rd-mcdonough-4481/",
         "device": "MOBILE",
@@ -12297,8 +12848,8 @@
         "page": "/guide/starbucks/11623-sw-freeway-houston-0224/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 7
+        "impressions": 2,
+        "position": 8.5
       },
       {
         "query": "117 newbury st peabody ma",
@@ -12325,6 +12876,14 @@
         "position": 10
       },
       {
+        "query": "11700 westheimer rd houston tx 77077",
+        "page": "/guide/starbucks/11700-westheimer-rd-ste-a-houston-5164/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 23
+      },
+      {
         "query": "11714 jefferson ave",
         "page": "/guide/wafflehouse/11714-jefferson-ave-newport-news-2449/",
         "device": "MOBILE",
@@ -12339,6 +12898,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 10
+      },
+      {
+        "query": "11720 medlock bridge road",
+        "page": "/guide/starbucks/11720-medlock-bridge-rd-suite-168-duluth-4388/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 72
       },
       {
         "query": "11735 west broad street",
@@ -12397,6 +12964,14 @@
         "position": 10
       },
       {
+        "query": "1180 virginia ave atlanta ga 30344",
+        "page": "/guide/racetrac/1180-virginia-avenue-atlanta-0344/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1194 chester pike sharon hill",
         "page": "/guide/starbucks/1194-chester-pike-sharon-hill-2200/",
         "device": "MOBILE",
@@ -12411,6 +12986,14 @@
         "clicks": 0,
         "impressions": 2,
         "position": 8
+      },
+      {
+        "query": "12 south main street",
+        "page": "/guide/starbucks/12-south-main-street-porterville-8099/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7
       },
       {
         "query": "12 washington street wellesley ma",
@@ -12437,6 +13020,22 @@
         "position": 36
       },
       {
+        "query": "120 w calaveras blvd milpitas ca 95035",
+        "page": "/guide/starbucks/120-west-calaveras-milpitas-6312/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 37
+      },
+      {
+        "query": "1200 agora dr bel air",
+        "page": "/guide/starbucks/1200-agora-dr-bel-air-1539/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1200 s harbor blvd",
         "page": "/guide/starbucks/1200-s-harbor-blvd-anaheim-7875/",
         "device": "DESKTOP",
@@ -12459,6 +13058,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "1201 maryland ave sw",
+        "page": "/guide/starbucks/1201-maryland-ave-sw-the-portals-washington-8178/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 18
       },
       {
         "query": "1213 martin luther king jr blvd",
@@ -12485,6 +13092,22 @@
         "position": 11
       },
       {
+        "query": "122 albany street",
+        "page": "/guide/kwikfill/122-albany-st-cazenovia-363/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 5
+      },
+      {
+        "query": "122 e clark ave",
+        "page": "/guide/starbucks/122-e-clark-ave-las-vegas-9539/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "1220 east ridge road",
         "page": "/guide/dunkin/1220-e-ridge-rd-rochester-3409/",
         "device": "DESKTOP",
@@ -12505,8 +13128,8 @@
         "page": "/guide/dunkin/1222-hanover-st-hanover-5423/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 4,
-        "position": 10.3
+        "impressions": 8,
+        "position": 9.6
       },
       {
         "query": "1223 olentangy river rd",
@@ -12533,6 +13156,14 @@
         "position": 10
       },
       {
+        "query": "1228 broadway",
+        "page": "/guide/starbucks/1228-broadway-placerville-8456/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
         "query": "123 lawrence st lawrence ma",
         "page": "/guide/dunkin/123-lawrence-st-lawrence-1443/",
         "device": "DESKTOP",
@@ -12547,6 +13178,14 @@
         "clicks": 0,
         "impressions": 3,
         "position": 8.3
+      },
+      {
+        "query": "1234 mass ave arlington ma",
+        "page": "/guide/dunkin/1234-massachusetts-ave-arlington-4242/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 10
       },
       {
         "query": "1240 w foothill blvd azusa ca 91702",
@@ -12651,6 +13290,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 8
+      },
+      {
+        "query": "1283 main st worcester ma",
+        "page": "/guide/dunkin/1283-main-st-worcester-2817/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
       },
       {
         "query": "12835 jefferson ave",
@@ -12781,6 +13428,14 @@
         "position": 7.5
       },
       {
+        "query": "132 bronx river road dunkin",
+        "page": "/guide/dunkin/132-bronx-river-rd-yonkers-2974/",
+        "device": "TABLET",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
         "query": "1327 middle country rd",
         "page": "/guide/dunkin/1327-middle-country-rd-centereach-0701/",
         "device": "MOBILE",
@@ -12797,11 +13452,19 @@
         "position": 8.1
       },
       {
+        "query": "133 bloomfield ave bloomfield nj",
+        "page": "/guide/dunkin/133-bloomfield-ave-bloomfield-4012/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 14
+      },
+      {
         "query": "1338 boston post road milford ct",
         "page": "/guide/dunkin/1338-boston-post-rd-milford-0284/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 12
       },
       {
@@ -12945,8 +13608,8 @@
         "page": "/guide/dunkin/14-pleasant-valley-pky-providence-0435/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 7.5
+        "impressions": 3,
+        "position": 7.7
       },
       {
         "query": "1400 arcade st",
@@ -13049,8 +13712,8 @@
         "page": "/guide/wawa/14093-wards-rd-lynchburg-132/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 4
+        "impressions": 4,
+        "position": 4.5
       },
       {
         "query": "1414 w loop 1604 n",
@@ -13059,6 +13722,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "1415 southwest parkway",
+        "page": "/guide/starbucks/1415-southwest-parkway-wichita-falls-9261/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 10.5
       },
       {
         "query": "1420 beaumont ave",
@@ -13073,16 +13744,16 @@
         "page": "/guide/starbucks/1420-union-ave-memphis-6098/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 10
+        "impressions": 4,
+        "position": 10.3
       },
       {
         "query": "1422 kings highway",
         "page": "/guide/dunkin/1422-kings-hwy-brooklyn-4397/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 9
+        "impressions": 3,
+        "position": 10.3
       },
       {
         "query": "143 passaic ave kearny nj 07032",
@@ -13105,8 +13776,8 @@
         "page": "/guide/circle-k/14360-memorial-dr-houston-aldr/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 10.7
+        "impressions": 4,
+        "position": 10
       },
       {
         "query": "14369 w bell rd",
@@ -13138,6 +13809,14 @@
         "device": "DESKTOP",
         "clicks": 0,
         "impressions": 2,
+        "position": 11
+      },
+      {
+        "query": "14510 state road 70 e",
+        "page": "/guide/wawa/14510-sr-70-e-bradenton-3947/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
         "position": 11
       },
       {
@@ -13173,12 +13852,28 @@
         "position": 11
       },
       {
+        "query": "1460 nw gilman blvd issaquah wa 98027",
+        "page": "/guide/starbucks/1460-nw-gilman-blvd-ste-k1-issaquah-1877/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1470 holcomb bridge rd",
         "page": "/guide/wafflehouse/1470-holcomb-br-rd-roswell-1038/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 5,
         "position": 11.2
+      },
+      {
+        "query": "1482 buffalo rd",
+        "page": "/guide/dunkin/1482-buffalo-rd-westgate-4162/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
       },
       {
         "query": "1495 blairs ferry rd ne",
@@ -13269,12 +13964,28 @@
         "position": 10
       },
       {
+        "query": "1517 holland rd suffolk va 23434",
+        "page": "/guide/sheetz/1517-holland-rd-suffolk-955/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 11
+      },
+      {
+        "query": "1517 holland road suffolk va",
+        "page": "/guide/sheetz/1517-holland-rd-suffolk-955/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 10.5
+      },
+      {
         "query": "1519 whitehall mall",
         "page": "/guide/wawa/1519-whitehall-mall-whitehall-0263/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 6
+        "impressions": 2,
+        "position": 6.5
       },
       {
         "query": "152 alexander st princeton nj 08540",
@@ -13321,8 +14032,8 @@
         "page": "/guide/dunkin/153-massachusetts-ave-boston-6139/",
         "device": "DESKTOP",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 3,
+        "position": 12
       },
       {
         "query": "1531 starbucks",
@@ -13335,10 +14046,26 @@
       {
         "query": "1532 ellis blvd nw",
         "page": "/guide/caseys/1532-ellis-blvd-nw-cedar-rapids-2405/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 4,
+        "position": 7.5
+      },
+      {
+        "query": "1532 ellis blvd nw",
+        "page": "/guide/caseys/1532-ellis-blvd-nw-cedar-rapids-2405/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "1532 ellis blvd nw",
+        "page": "/guide/caseys/701-ellis-blvd-nw-cedar-rapids-559/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 36
       },
       {
         "query": "1532 n ogden ave naperville il",
@@ -13369,8 +14096,8 @@
         "page": "/guide/starbucks/1540-e-main-st-barstow-9846/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 11
+        "impressions": 5,
+        "position": 10.8
       },
       {
         "query": "1544 e southern ave",
@@ -13417,8 +14144,8 @@
         "page": "/guide/dunkin/1587-long-pond-rd-rochester-1800/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 9
+        "impressions": 2,
+        "position": 9.5
       },
       {
         "query": "1591 central park ave",
@@ -13433,8 +14160,8 @@
         "page": "/guide/dunkin/1591-central-park-ave-yonkers-1991/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 9.5
+        "impressions": 3,
+        "position": 9.3
       },
       {
         "query": "1591 central park ave yonkers",
@@ -13505,7 +14232,7 @@
         "page": "/guide/quiktrip/1607-e-lincoln-st-wichita-0669/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 12
       },
       {
@@ -13515,6 +14242,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 9
+      },
+      {
+        "query": "1614 w university ave gainesville fl 32603",
+        "page": "/guide/wawa/1614-w-university-ave-gainesville-3434/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 14
       },
       {
         "query": "1615 s kingshighway",
@@ -13529,8 +14264,8 @@
         "page": "/guide/dunkin/1616-e-lake-mead-blvd-north-las-vegas-3279/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 10
+        "impressions": 2,
+        "position": 9.5
       },
       {
         "query": "1620 airport blvd wilmington nc",
@@ -13545,8 +14280,8 @@
         "page": "/guide/starbucks/1620-e-main-street-barstow-8222/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 12
+        "impressions": 2,
+        "position": 11
       },
       {
         "query": "1631 tremont st",
@@ -13567,6 +14302,14 @@
       {
         "query": "1636 central ave albany ny",
         "page": "/guide/dunkin/1636-central-ave-colonie-6401/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
+        "query": "1636 central ave albany ny",
+        "page": "/guide/places/ny/colonie/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
@@ -13641,8 +14384,24 @@
         "page": "/guide/wafflehouse/1674-w-washington-rd-east-point-se-7/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 7,
+        "impressions": 8,
         "position": 9.1
+      },
+      {
+        "query": "1683 berryville pike winchester va",
+        "page": "/guide/sheetz/1683-berryville-pike-winchester-207/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 21
+      },
+      {
+        "query": "16959 e colonial dr",
+        "page": "/guide/wawa/16959-east-colonial-drive-orlando-0930/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 13
       },
       {
         "query": "170 state street albany ny",
@@ -13669,12 +14428,28 @@
         "position": 7
       },
       {
+        "query": "1700 sunrise highway copiague ny",
+        "page": "/guide/starbucks/1700-sunrise-hwy-copiague-9384/",
+        "device": "TABLET",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "1701 n university ave",
         "page": "/guide/travelcenters/1701-north-university-ave-lafayette-9675/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "1701 n university ave lafayette la 70507",
+        "page": "/guide/travelcenters/1701-north-university-ave-lafayette-9675/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 7.5
       },
       {
         "query": "1703 niagara falls blvd",
@@ -13717,6 +14492,14 @@
         "position": 9
       },
       {
+        "query": "1730 macdade blvd folsom pa",
+        "page": "/guide/wawa/1730-macdade-boulevard-folsom-8182/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
         "query": "1730 pennsylvania avenue nw starbucks",
         "page": "/guide/starbucks/1730-pennsylvania-avenue-washington-7608/",
         "device": "DESKTOP",
@@ -13731,6 +14514,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 6
+      },
+      {
+        "query": "1737 clark ave albany ga",
+        "page": "/guide/loves/1737-clark-ave-albany-1704/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
       },
       {
         "query": "1739 university ave",
@@ -13753,8 +14544,8 @@
         "page": "/guide/circle-k/17503-w-colonial-dr-oakland-aldr/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 10
+        "impressions": 2,
+        "position": 10.5
       },
       {
         "query": "1752 crosby ave bronx ny",
@@ -13845,12 +14636,20 @@
         "position": 9
       },
       {
+        "query": "180 bridge st weymouth ma",
+        "page": "/guide/dunkin/162-180-bridge-st-weymouth-4046/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7
+      },
+      {
         "query": "1800 bruce b downs blvd",
         "page": "/guide/starbucks/1800-bruce-b-downs-blvd-wesley-chapel-6407/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 4,
+        "position": 10.8
       },
       {
         "query": "1800 russell street",
@@ -13869,11 +14668,19 @@
         "position": 12
       },
       {
+        "query": "18025 ventura blvd encino ca 91316",
+        "page": "/guide/starbucks/18025-ventura-blvd-encino-4527/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1805 jackson pike",
         "page": "/guide/speedway/1805-jackson-pike-columbus-101/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 10
       },
       {
@@ -13883,6 +14690,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "181 boston rd billerica ma",
+        "page": "/guide/dunkin/181-boston-rd-north-billerica-4648/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
       },
       {
         "query": "181 s vermont ave los angeles ca 90004",
@@ -13921,8 +14736,8 @@
         "page": "/guide/starbucks/1815-2nd-st-coralville-8221/",
         "device": "DESKTOP",
         "clicks": 0,
-        "impressions": 2,
-        "position": 11.5
+        "impressions": 3,
+        "position": 11.3
       },
       {
         "query": "1815 n foster rd san antonio tx 78244",
@@ -13985,7 +14800,7 @@
         "page": "/guide/wafflehouse/1851-government-st-mobile-1912/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 10,
+        "impressions": 12,
         "position": 7.9
       },
       {
@@ -13995,6 +14810,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 9
+      },
+      {
+        "query": "1881 george dieter",
+        "page": "/guide/starbucks/1881-george-dieter-dr-ste-b-el-paso-5280/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
       },
       {
         "query": "1895 south willow street manchester nh",
@@ -14013,12 +14836,20 @@
         "position": 4
       },
       {
+        "query": "1900 colonial crossings dr",
+        "page": "/guide/sheetz/1900-colonial-crossings-drive-prince-george-667/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "1900 el camino real redwood city",
         "page": "/guide/starbucks/1900-el-camino-real-redwood-city-4921/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 9
+        "impressions": 3,
+        "position": 9.7
       },
       {
         "query": "1901 ballenger avenue alexandria va",
@@ -14053,6 +14884,14 @@
         "position": 11
       },
       {
+        "query": "1920 scenic hwy snellville ga",
+        "page": "/guide/starbucks/1920-scenic-hwy-n-snellville-9523/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "1926 columbus ave",
         "page": "/guide/dunkin/1926-columbus-ave-roxbury-2180/",
         "device": "MOBILE",
@@ -14073,7 +14912,7 @@
         "page": "/guide/wawa/193-belmont-ave-bala-cynwyd-2309/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "position": 10
       },
       {
@@ -14149,6 +14988,14 @@
         "position": 7.5
       },
       {
+        "query": "1951 e edgar rd linden nj 07036",
+        "page": "/guide/wawa/1951-e-edgar-rd-linden-162/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 22
+      },
+      {
         "query": "1963 park ave orange park fl 32073",
         "page": "/guide/starbucks/1963-park-ave-ste-100-orange-park-7445/",
         "device": "MOBILE",
@@ -14185,8 +15032,8 @@
         "page": "/guide/sheetz/20-west-waterloo-road-akron-311/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 9
+        "impressions": 5,
+        "position": 8.8
       },
       {
         "query": "200 n michigan ave starbucks",
@@ -14201,7 +15048,7 @@
         "page": "/guide/starbucks/200-n-michigan-ave-chicago-8994/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 14,
+        "impressions": 18,
         "position": 8.1
       },
       {
@@ -14321,7 +15168,7 @@
         "page": "/guide/starbucks/203-s-main-st-naperville-3421/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 5,
+        "impressions": 6,
         "position": 5.8
       },
       {
@@ -14345,8 +15192,8 @@
         "page": "/guide/dunkin/2035-n-pulaski-rd-chicago-2828/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 4,
-        "position": 9
+        "impressions": 5,
+        "position": 9.2
       },
       {
         "query": "20403 co rd 68 robertsdale al 36567",
@@ -14369,8 +15216,8 @@
         "page": "/guide/dunkin/205-dexter-st-pawtucket-3708/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 9.7
+        "impressions": 4,
+        "position": 9.5
       },
       {
         "query": "20520a stevens creek blvd cupertino ca 95014",
@@ -14425,8 +15272,8 @@
         "page": "/guide/circle-k/2090-craig-rd-maryland-heights-igrd/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 10
+        "impressions": 2,
+        "position": 9.5
       },
       {
         "query": "2090 eatonton rd madison ga",
@@ -14441,8 +15288,8 @@
         "page": "/guide/dunkin/2092-rockaway-pky-brooklyn-8107/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 9.7
+        "impressions": 4,
+        "position": 9.3
       },
       {
         "query": "210 starbucks",
@@ -14473,7 +15320,7 @@
         "page": "/guide/wafflehouse/2101-cherry-lane-hwy-78-exit-67-bethlehem-1691/",
         "device": "DESKTOP",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 8
       },
       {
@@ -14565,6 +15412,14 @@
         "position": 9
       },
       {
+        "query": "2150 leavenworth trail calera ok",
+        "page": "/guide/loves/2150-leavenworth-trail-calera-0130/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 36
+      },
+      {
         "query": "2151 brooks drive",
         "page": "/guide/places/md/district-heights/",
         "device": "DESKTOP",
@@ -14605,12 +15460,20 @@
         "position": 9
       },
       {
+        "query": "220 market street new albany",
+        "page": "/guide/starbucks/220-market-st-library-square-new-albany-6514/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
         "query": "2200 white plains road",
         "page": "/guide/dunkin/2200-white-plains-rd-bronx-2732/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 2,
+        "position": 10.5
       },
       {
         "query": "22000 willamette dr west linn",
@@ -14680,6 +15543,14 @@
         "query": "2222 forest ave",
         "page": "/guide/dunkin/2222-forest-ave-staten-island-8807/",
         "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
+        "query": "22251 euclid ave",
+        "page": "/guide/speedway/22251-euclid-ave-euclid-8634/",
+        "device": "DESKTOP",
         "clicks": 0,
         "impressions": 1,
         "position": 11
@@ -14821,6 +15692,14 @@
         "position": 11
       },
       {
+        "query": "235 delaware ave",
+        "page": "/guide/starbucks/235-delaware-ave-buffalo-9211/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 44
+      },
+      {
         "query": "235 washington st dunkin",
         "page": "/guide/dunkin/235-washington-st-boston-8252/",
         "device": "DESKTOP",
@@ -14833,7 +15712,7 @@
         "page": "/guide/starbucks/237-pennsylvania-ave-se-washington-2369/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 9
       },
       {
@@ -14841,8 +15720,8 @@
         "page": "/guide/starbucks/237-pennsylvania-ave-se-washington-2369/",
         "device": "DESKTOP",
         "clicks": 0,
-        "impressions": 1,
-        "position": 6
+        "impressions": 2,
+        "position": 8.5
       },
       {
         "query": "237 pennsylvania ave se",
@@ -14859,6 +15738,22 @@
         "clicks": 0,
         "impressions": 4,
         "position": 29.8
+      },
+      {
+        "query": "24 hour",
+        "page": "/guide/places/ny/brooklyn/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 7
+      },
+      {
+        "query": "24 hour bathroom",
+        "page": "/guide/places/ca/sacramento/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
       },
       {
         "query": "24 hour bathroom",
@@ -14902,11 +15797,27 @@
       },
       {
         "query": "24 hour bathroom near me",
+        "page": "/guide/places/wa/kennewick/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 6
+      },
+      {
+        "query": "24 hour bathroom near me",
         "page": "/guide/places/wa/tumwater/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 1,
         "position": 1
+      },
+      {
+        "query": "24 hour bathrooms near me",
+        "page": "/guide/places/ca/san-jose/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7
       },
       {
         "query": "24 hour bathrooms near me",
@@ -14998,6 +15909,14 @@
       },
       {
         "query": "24 hour public restroom near me",
+        "page": "/guide/places/md/baltimore/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
+        "query": "24 hour public restroom near me",
         "page": "/guide/places/md/rockville/",
         "device": "MOBILE",
         "clicks": 0,
@@ -15027,6 +15946,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 7
+      },
+      {
+        "query": "24 hour public restroom near me",
+        "page": "/guide/places/nj/garfield/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 2
       },
       {
         "query": "24 hour public restroom near me",
@@ -15091,6 +16018,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 2
+      },
+      {
+        "query": "24 hour restroom near me",
+        "page": "/guide/places/ca/lancaster/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 3
       },
       {
         "query": "24 hour restroom near me",
@@ -15321,7 +16256,7 @@
         "page": "/guide/starbucks/241-n-central-ave-glendale-9953/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 11
       },
       {
@@ -15549,12 +16484,28 @@
         "position": 7
       },
       {
+        "query": "256 mamaroneck ave",
+        "page": "/guide/starbucks/256-mamaroneck-ave-white-plains-7500/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 5
+      },
+      {
         "query": "256 mamaroneck ave white plains",
         "page": "/guide/starbucks/256-mamaroneck-ave-white-plains-7500/",
         "device": "MOBILE",
         "clicks": 0,
         "impressions": 4,
         "position": 5.5
+      },
+      {
+        "query": "2570 colonel glenn highway",
+        "page": "/guide/speedway/2570-colonel-glenn-hwy-fairborn-5921/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
       },
       {
         "query": "259 centre street newton ma",
@@ -15617,7 +16568,7 @@
         "page": "/guide/wafflehouse/2621-brice-road-reynoldsburg-495/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 4,
         "position": 9
       },
       {
@@ -15643,6 +16594,14 @@
         "clicks": 0,
         "impressions": 3,
         "position": 17
+      },
+      {
+        "query": "26585 golden valley road",
+        "page": "/guide/starbucks/26585-golden-valley-road-santa-clarita-6339/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
       },
       {
         "query": "2660 eagan woods drive",
@@ -15713,8 +16672,8 @@
         "page": "/guide/speedway/2700-union-road-cheektowaga-5216/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 8.7
+        "impressions": 7,
+        "position": 8.6
       },
       {
         "query": "2700 union rd cheektowaga ny 14227",
@@ -15737,7 +16696,7 @@
         "page": "/guide/speedway/2700-university-parkway-winston-salem-5710/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "position": 7
       },
       {
@@ -15877,9 +16836,25 @@
         "position": 11
       },
       {
+        "query": "280 mcknight rd s",
+        "page": "/guide/holiday/280-mcknight-road-south-maplewood-5532/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "2812 chapel hill rd",
         "page": "/guide/wafflehouse/2812-chapel-hill-rd-douglasville-1114/",
         "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
+        "query": "2812 chapel hill rd",
+        "page": "/guide/wafflehouse/2812-chapel-hill-rd-douglasville-1114/",
+        "device": "TABLET",
         "clicks": 0,
         "impressions": 1,
         "position": 11
@@ -15891,6 +16866,14 @@
         "clicks": 0,
         "impressions": 4,
         "position": 10.8
+      },
+      {
+        "query": "2822 peach orchard rd",
+        "page": "/guide/circle-k/2822-peach-orchard-rd-augusta-rd-3/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7
       },
       {
         "query": "2850 n 7th st",
@@ -15921,7 +16904,7 @@
         "page": "/guide/speedway/2901-n-broad-st-philadelphia-130/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 4,
+        "impressions": 5,
         "position": 10
       },
       {
@@ -15953,8 +16936,8 @@
         "page": "/guide/wafflehouse/2914-memorial-dr-atlanta-1900/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 10
+        "impressions": 4,
+        "position": 10.5
       },
       {
         "query": "293 elm street",
@@ -15997,6 +16980,14 @@
         "position": 9
       },
       {
+        "query": "2952 beverly glen circle",
+        "page": "/guide/starbucks/2952-beverly-glen-circle-los-angeles-6579/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 7
+      },
+      {
         "query": "29559",
         "page": "/guide/starbucks/181-westfield-st-hartsville-8596/",
         "device": "MOBILE",
@@ -16009,8 +17000,8 @@
         "page": "/guide/starbucks/2991-cochran-st-simi-valley-4649/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 10
+        "impressions": 3,
+        "position": 11.3
       },
       {
         "query": "3 bennett street jersey city nj",
@@ -16043,6 +17034,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "300 spectrum ave gaithersburg md 20879",
+        "page": "/guide/starbucks/300-spectrum-ave-gaithersburg-1580/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
       },
       {
         "query": "3000 atlantic ave atlantic city nj",
@@ -16093,6 +17092,14 @@
         "position": 10
       },
       {
+        "query": "30211 golden lantern laguna niguel",
+        "page": "/guide/starbucks/30211-golden-lantern-laguna-niguel-4445/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 11.5
+      },
+      {
         "query": "3025 babcock blvd pittsburgh pa 15237",
         "page": "/guide/sheetz/3025-babcock-boulevard-pittsburgh-476/",
         "device": "MOBILE",
@@ -16129,8 +17136,8 @@
         "page": "/guide/dunkin/3065-main-st-springfield-7186/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 4,
-        "position": 11
+        "impressions": 5,
+        "position": 10.6
       },
       {
         "query": "307 boston post rd",
@@ -16147,6 +17154,14 @@
         "clicks": 0,
         "impressions": 2,
         "position": 11
+      },
+      {
+        "query": "308 west broadway gardner ma",
+        "page": "/guide/starbucks/308-west-broadway-1-gardner-1752/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 13
       },
       {
         "query": "3084 mineral bend rd",
@@ -16173,6 +17188,22 @@
         "position": 11
       },
       {
+        "query": "3099 richmond hwy stafford va 22554",
+        "page": "/guide/wawa/3099-richmond-hwy-stafford-3968/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
+        "query": "3099 richmond hwy stafford va 22554",
+        "page": "/guide/wawa/72-austin-park-drive-stafford-0525/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 63
+      },
+      {
         "query": "31 paul rd rochester ny",
         "page": "/guide/byrne-dairy/31-paul-rd-rochester-l-rd/",
         "device": "MOBILE",
@@ -16193,8 +17224,8 @@
         "page": "/guide/wafflehouse/310-russell-pkwy-warner-robins-1174/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 5,
-        "position": 10.2
+        "impressions": 7,
+        "position": 9.4
       },
       {
         "query": "3100 s orange ave",
@@ -16217,8 +17248,8 @@
         "page": "/guide/dunkin/313-franklin-ave-bloomfield-0153/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 8,
-        "position": 10
+        "impressions": 10,
+        "position": 10.2
       },
       {
         "query": "313 w irving blvd",
@@ -16241,7 +17272,7 @@
         "page": "/guide/starbucks/315-westchase-dr-grand-prairie-7419/",
         "device": "DESKTOP",
         "clicks": 0,
-        "impressions": 6,
+        "impressions": 7,
         "position": 8
       },
       {
@@ -16321,8 +17352,8 @@
         "page": "/guide/dunkin/3201-w-cermak-rd-chicago-9784/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 8.7
+        "impressions": 4,
+        "position": 8.5
       },
       {
         "query": "3206 w trinity blvd grand prairie tx 75050",
@@ -16409,8 +17440,16 @@
         "page": "/guide/quiktrip/3249-buford-hwy-ne-atlanta-0548/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 7.5
+        "impressions": 3,
+        "position": 8
+      },
+      {
+        "query": "325 w 49th st",
+        "page": "/guide/nyc-starbucks/325-west-49th-street-new-york-9289/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 18
       },
       {
         "query": "3255 university ave",
@@ -16473,8 +17512,8 @@
         "page": "/guide/caseys/331-east-edwardsville-road-wood-river-6665/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 11
+        "impressions": 4,
+        "position": 10.8
       },
       {
         "query": "331 east edwardsville road",
@@ -16493,11 +17532,27 @@
         "position": 11
       },
       {
+        "query": "333 strander blvd tukwila wa 98188",
+        "page": "/guide/starbucks/333-strander-blvd-tukwila-9074/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 17
+      },
+      {
+        "query": "3365 veterans memorial highway",
+        "page": "/guide/starbucks/3365-veterans-memorial-hwy-ronkonkoma-4500/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
         "query": "337 washington st attleboro ma",
         "page": "/guide/dunkin/337-washington-st-rte-1-attleboro-4421/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "position": 11
       },
       {
@@ -16565,12 +17620,20 @@
         "position": 10
       },
       {
+        "query": "341 providence street warwick ri",
+        "page": "/guide/dunkin/341-providence-st-warwick-8829/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "3434 1st ave ne",
         "page": "/guide/caseys/3434-1st-ave-ne-cedar-rapids-0688/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 9
+        "impressions": 3,
+        "position": 9.3
       },
       {
         "query": "344 washington st woburn",
@@ -16601,7 +17664,7 @@
         "page": "/guide/sheetz/3457-william-penn-highway-pittsburgh-468/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 11
       },
       {
@@ -16673,7 +17736,7 @@
         "page": "/guide/caseys/3505-north-ankeny-boulevard-ankeny-4800/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "position": 11
       },
       {
@@ -16681,8 +17744,8 @@
         "page": "/guide/starbucks/3507-camp-creek-pkwy-ste-20-east-point-7312/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 7.7
+        "impressions": 4,
+        "position": 7.8
       },
       {
         "query": "3511 truxel road",
@@ -16713,7 +17776,7 @@
         "page": "/guide/dunkin/3535-n-western-ave-chicago-7283/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 9
       },
       {
@@ -16729,8 +17792,8 @@
         "page": "/guide/dunkin/3546-ambassador-caffery-parkway-lafayette-6517/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 10.5
+        "impressions": 3,
+        "position": 10.7
       },
       {
         "query": "356 west 145th street",
@@ -16841,8 +17904,8 @@
         "page": "/guide/dunkin/3606-linden-st-bethlehem-2904/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 7
+        "impressions": 5,
+        "position": 6.2
       },
       {
         "query": "3618 forbes avenue pittsburgh pa",
@@ -16953,23 +18016,23 @@
         "page": "/guide/starbucks/38-prism-irvine-9876/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 9.5
+        "impressions": 3,
+        "position": 9.3
       },
       {
         "query": "3804 kirkwood highway",
         "page": "/guide/dunkin/3804-kirkwood-hwy-wilmington-3322/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 11,
-        "position": 8.5
+        "impressions": 12,
+        "position": 8.4
       },
       {
         "query": "3804 kirkwood hwy wilmington de 19808",
         "page": "/guide/dunkin/3804-kirkwood-hwy-wilmington-3322/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
+        "impressions": 4,
         "position": 8
       },
       {
@@ -16979,6 +18042,14 @@
         "clicks": 0,
         "impressions": 3,
         "position": 33.7
+      },
+      {
+        "query": "3812 e craig rd north las vegas nv 89031",
+        "page": "/guide/pilot-flying-j/3812-e-craig-rd-north-las-vegas-341/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 26.7
       },
       {
         "query": "3818 e commerce st",
@@ -17041,8 +18112,8 @@
         "page": "/guide/dunkin/385-putnam-pike-smithfield-4142/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 6,
-        "position": 10
+        "impressions": 7,
+        "position": 9.9
       },
       {
         "query": "386 w lake mead pkwy",
@@ -17053,12 +18124,20 @@
         "position": 9
       },
       {
+        "query": "390 maryland ave e",
+        "page": "/guide/speedway/390-maryland-avenue-east-saint-paul-2995/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 8
+      },
+      {
         "query": "3925 gulf freeway",
         "page": "/guide/starbucks/3925-gulf-freeway-houston-0684/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 4,
-        "position": 9.3
+        "impressions": 5,
+        "position": 9.2
       },
       {
         "query": "3936 10th ave",
@@ -17101,6 +18180,14 @@
         "position": 8
       },
       {
+        "query": "40 holyoke st holyoke ma",
+        "page": "/guide/starbucks/40-holyoke-st-holyoke-3161/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 5
+      },
+      {
         "query": "40-35 21st st",
         "page": "/guide/dunkin/40-35-21st-st-long-island-city-9075/",
         "device": "DESKTOP",
@@ -17131,6 +18218,14 @@
         "clicks": 0,
         "impressions": 2,
         "position": 11
+      },
+      {
+        "query": "4001 new rodgers rd",
+        "page": "/guide/dunkin/4001-new-rodgers-rd-levittown-0390/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
       },
       {
         "query": "4001 smiths grove-scottsville road",
@@ -17169,8 +18264,8 @@
         "page": "/guide/dunkin/4030-broadway-new-york-1620/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 8
+        "impressions": 2,
+        "position": 7.5
       },
       {
         "query": "4030 chapel hill rd",
@@ -17201,7 +18296,7 @@
         "page": "/guide/starbucks/4033-preston-rd-plano-6455/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
+        "impressions": 4,
         "position": 11
       },
       {
@@ -17225,7 +18320,7 @@
         "page": "/guide/dunkin/406-s-michigan-ave-chicago-3845/",
         "device": "TABLET",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 11
       },
       {
@@ -17445,6 +18540,14 @@
         "position": 10
       },
       {
+        "query": "4221 s emerson ave",
+        "page": "/guide/circle-k/4221-s-emerson-ave-beech-grove-nave/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "4225 w burnham st",
         "page": "/guide/speedway/4225-w-burnham-st-west-milwaukee-4725/",
         "device": "MOBILE",
@@ -17453,11 +18556,19 @@
         "position": 11
       },
       {
+        "query": "424 main st malden ma",
+        "page": "/guide/dunkin/424-main-st-malden-8193/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 8
+      },
+      {
         "query": "4245 n milwaukee ave",
         "page": "/guide/dunkin/4245-n-milwaukee-ave-chicago-3828/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 4,
         "position": 8
       },
       {
@@ -17473,8 +18584,8 @@
         "page": "/guide/quiktrip/4275-w-indian-school-rd-phoenix-0478/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 2,
+        "position": 11.5
       },
       {
         "query": "430 salem st medford ma 02155",
@@ -17521,8 +18632,8 @@
         "page": "/guide/caseys/4331-park-ave-des-moines-574/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 9
+        "impressions": 3,
+        "position": 10
       },
       {
         "query": "4340 cane run rd",
@@ -17573,6 +18684,14 @@
         "position": 8.5
       },
       {
+        "query": "441 flyway pt",
+        "page": "/guide/maverik/441-flyway-point-colorado-springs-0275/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "4421 montana",
         "page": "/guide/circle-k/4421-montana-ave-el-paso-ve-6/",
         "device": "DESKTOP",
@@ -17621,12 +18740,28 @@
         "position": 11
       },
       {
+        "query": "450 ashley blvd",
+        "page": "/guide/dunkin/450-ashley-blvd-new-bedford-0501/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 18
+      },
+      {
         "query": "4500 13th st saint cloud fl 34769",
         "page": "/guide/speedway/4500-13th-street-saint-cloud-4182/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 11,
-        "position": 8.7
+        "impressions": 13,
+        "position": 8.2
+      },
+      {
+        "query": "4500 shelbyville rd",
+        "page": "/guide/thorntons/4500-shelbyville-rd-louisville-s-97/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
       },
       {
         "query": "4500 shelbyville rd",
@@ -17665,8 +18800,8 @@
         "page": "/guide/thorntons/4520-dixie-highway-louisville-s-50/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 9
+        "impressions": 3,
+        "position": 8.3
       },
       {
         "query": "4525 mayfield rd",
@@ -17675,6 +18810,14 @@
         "clicks": 0,
         "impressions": 2,
         "position": 8
+      },
+      {
+        "query": "454 william floyd parkway shirley",
+        "page": "/guide/dunkin/454-williamfloyd-pky-shirley-5174/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
       },
       {
         "query": "454 william floyd parkway shirley",
@@ -17753,8 +18896,8 @@
         "page": "/guide/wafflehouse/4670-bill-gardner-locust-grove-2400/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 9,
-        "position": 8.7
+        "impressions": 10,
+        "position": 8.8
       },
       {
         "query": "4670 waffle house",
@@ -17777,8 +18920,16 @@
         "page": "/guide/dunkin/47-e-gun-hill-rd-bronx-0276/",
         "device": "MOBILE",
         "clicks": 0,
+        "impressions": 2,
+        "position": 7
+      },
+      {
+        "query": "470 washington st brighton",
+        "page": "/guide/bos-starbucks/470-washington-street-brighton-7192/",
+        "device": "MOBILE",
+        "clicks": 0,
         "impressions": 1,
-        "position": 8
+        "position": 17
       },
       {
         "query": "4703 main st joseph city az",
@@ -17813,6 +18964,14 @@
         "position": 8
       },
       {
+        "query": "481 kings highway",
+        "page": "/guide/nyc-starbucks/481-kings-highway-brooklyn-4722/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
+      },
+      {
         "query": "481 kings highway starbucks",
         "page": "/guide/nyc-starbucks/481-kings-highway-brooklyn-4722/",
         "device": "MOBILE",
@@ -17825,8 +18984,8 @@
         "page": "/guide/wafflehouse/4810-george-wash-hwy-portsmouth-2348/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 4,
+        "position": 9.5
       },
       {
         "query": "4830 william penn highway",
@@ -17901,6 +19060,30 @@
         "position": 11
       },
       {
+        "query": "4903 brainerd rd chattanooga tn",
+        "page": "/guide/wafflehouse/4903-brainard-road-north-moore-st-chattanooga-401/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
+      },
+      {
+        "query": "4903 brainerd rd chattanooga tn",
+        "page": "/guide/wafflehouse/4903-brainard-road-north-moore-st-chattanooga-401/",
+        "device": "TABLET",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 12
+      },
+      {
+        "query": "4930 n 91st ave",
+        "page": "/guide/circle-k/4930-n-91st-ave-phoenix-ve-2/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 10
+      },
+      {
         "query": "4th street starbucks",
         "page": "/guide/starbucks/1500-w-4th-st-pueblo-7904/",
         "device": "MOBILE",
@@ -17913,16 +19096,16 @@
         "page": "/guide/starbucks/2365-s-4th-st-el-centro-2225/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 6
+        "impressions": 2,
+        "position": 5.5
       },
       {
         "query": "5 washington st taunton ma",
         "page": "/guide/dunkin/5-washington-st-taunton-7996/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 7,
-        "position": 10
+        "impressions": 8,
+        "position": 10.3
       },
       {
         "query": "50 admiral st",
@@ -18029,6 +19212,22 @@
         "position": 11
       },
       {
+        "query": "506 w old country rd hicksville ny 11801",
+        "page": "/guide/starbucks/506-w-old-country-rd-hicksville-5500/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
+        "query": "5075 stage rd",
+        "page": "/guide/circle-k/5075-stage-rd-memphis-gerd/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 9
+      },
+      {
         "query": "509 cambridge st",
         "page": "/guide/dunkin/509-cambridge-st-allston-1871/",
         "device": "MOBILE",
@@ -18041,8 +19240,8 @@
         "page": "/guide/dunkin/5095-northfield-rd-bedford-heights-8313/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 5,
-        "position": 9.6
+        "impressions": 6,
+        "position": 9.7
       },
       {
         "query": "51 west main street",
@@ -18089,8 +19288,8 @@
         "page": "/guide/starbucks/5110-library-road-a-bethel-park-5725/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 3,
-        "position": 9.3
+        "impressions": 4,
+        "position": 9
       },
       {
         "query": "5151 lemmon ave dallas tx 75209",
@@ -18113,7 +19312,7 @@
         "page": "/guide/quiktrip/517-w-mckellips-rd-mesa-0426/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
+        "impressions": 2,
         "position": 10
       },
       {
@@ -18169,8 +19368,8 @@
         "page": "/guide/wawa/5280-west-mercury-boulevard-newport-news-7430/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 8,
-        "position": 10.1
+        "impressions": 11,
+        "position": 9.8
       },
       {
         "query": "5280 w mercury blvd",
@@ -18193,7 +19392,7 @@
         "page": "/guide/circle-k/530-warrensville-center-rd-bedford-errd/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
+        "impressions": 3,
         "position": 11
       },
       {
@@ -18227,6 +19426,14 @@
         "clicks": 0,
         "impressions": 6,
         "position": 10.7
+      },
+      {
+        "query": "532 king street",
+        "page": "/guide/starbucks/532-king-st-alexandria-1698/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 11
       },
       {
         "query": "5339 dixie highway",
@@ -18289,8 +19496,8 @@
         "page": "/guide/circle-k/5412-asheville-hwy-knoxville-ehwy/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 1,
-        "position": 11
+        "impressions": 3,
+        "position": 7.7
       },
       {
         "query": "5414 williamsburg rd",
@@ -18345,8 +19552,8 @@
         "page": "/guide/starbucks/55-e-jackson-blvd-chicago-9064/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 2,
-        "position": 11
+        "impressions": 3,
+        "position": 11.3
       },
       {
         "query": "55 east jackson starbucks",
@@ -18363,6 +19570,22 @@
         "clicks": 0,
         "impressions": 1,
         "position": 22
+      },
+      {
+        "query": "5501 o'donnell street",
+        "page": "/guide/travelcenters/5501-odonnell-street-baltimore-1570/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 13
+      },
+      {
+        "query": "5501 odonnell st baltimore md",
+        "page": "/guide/travelcenters/5501-odonnell-street-baltimore-1570/",
+        "device": "DESKTOP",
+        "clicks": 0,
+        "impressions": 3,
+        "position": 21.7
       },
       {
         "query": "552 cranston st",
@@ -18397,6 +19620,14 @@
         "position": 10
       },
       {
+        "query": "555 e craig rd",
+        "page": "/guide/circle-k/555-e-craig-rd-north-las-vegas-igrd/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 2,
+        "position": 9.5
+      },
+      {
         "query": "555 lincoln highway",
         "page": "/guide/dunkin/555-lincoln-hwy-fairless-hills-9621/",
         "device": "DESKTOP",
@@ -18409,8 +19640,8 @@
         "page": "/guide/dunkin/555-lincoln-hwy-fairless-hills-9621/",
         "device": "MOBILE",
         "clicks": 0,
-        "impressions": 5,
-        "position": 10.4
+        "impressions": 6,
+        "position": 10.3
       },
       {
         "query": "555 main st east greenwich ri",
@@ -18435,6 +19666,14 @@
         "clicks": 0,
         "impressions": 1,
         "position": 11
+      },
+      {
+        "query": "5556 boulder hwy",
+        "page": "/guide/speedway/5556-boulder-highway-las-vegas-2035/",
+        "device": "MOBILE",
+        "clicks": 0,
+        "impressions": 1,
+        "position": 5
       },
       {
         "query": "5590 n powers dr",
@@ -18483,885 +19722,9 @@
         "clicks": 0,
         "impressions": 3,
         "position": 11.3
-      },
-      {
-        "query": "57 eastern ave malden ma",
-        "page": "/guide/dunkin/57-eastern-ave-malden-0571/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "57 eastern ave malden ma",
-        "page": "/guide/dunkin/57-eastern-ave-malden-0571/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 10,
-        "position": 9.6
-      },
-      {
-        "query": "570 ohio pike",
-        "page": "/guide/speedway/570-ohio-pike-cincinnati-2701/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "570 ohio pike",
-        "page": "/guide/speedway/570-ohio-pike-cincinnati-2701/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "5717 castle hayne rd",
-        "page": "/guide/circle-k/5717-castle-hayne-rd-castle-hayne-rd-2/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 8.5
-      },
-      {
-        "query": "5750 drake terrace",
-        "page": "/guide/sheetz/5750-drake-terrace-frederick-958/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "5750 drake terrace frederick md",
-        "page": "/guide/sheetz/5750-drake-terrace-frederick-958/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "5750 drake terrace frederick md",
-        "page": "/guide/sheetz/5750-drake-terrace-frederick-958/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "5750 drake terrace frederick md 21703",
-        "page": "/guide/sheetz/5750-drake-terrace-frederick-958/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "577 elmwood ave buffalo ny",
-        "page": "/guide/speedway/577-elmwood-avenue-buffalo-6803/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10
-      },
-      {
-        "query": "5795 osage beach parkway",
-        "page": "/guide/caseys/5795-osage-beach-parkway-osage-beach-0409/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 5,
-        "position": 9.6
-      },
-      {
-        "query": "580 sunrise highway rockville centre ny",
-        "page": "/guide/speedway/580-sunrise-highway-rockville-centre-5598/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 4,
-        "position": 10.3
-      },
-      {
-        "query": "580 union ave bridgewater nj",
-        "page": "/guide/wawa/580-union-ave-bridgewater-5636/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "585 stewarts ferry pike",
-        "page": "/guide/mapco/585-stewarts-ferry-pike-nashville-9208/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 9
-      },
-      {
-        "query": "5897 lincoln ave buena park",
-        "page": "/guide/starbucks/5897-lincoln-ave-buena-park-promenade-buena-park-9848/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "59 e green st champaign il",
-        "page": "/guide/circle-k/59-e-green-champaign-reen/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "59 glenwood ave",
-        "page": "/guide/speedway/59-glenwood-avenue-binghamton-1630/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "5900 bristol pike bristol pa 19007",
-        "page": "/guide/wawa/5900-bristol-pike-bristol-9904/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 4,
-        "position": 21.3
-      },
-      {
-        "query": "5900 owens dr pleasanton ca 94588",
-        "page": "/guide/starbucks/4283-rosewood-dr-pleasanton-8983/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 50.7
-      },
-      {
-        "query": "5900 owens dr pleasanton ca 94588",
-        "page": "/guide/starbucks/5900-owens-dr-pleasanton-1929/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 15
-      },
-      {
-        "query": "5909 w davis st dallas tx 75211",
-        "page": "/guide/quiktrip/5909-w-davis-st-dallas-0922/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "5969 lusk blvd san diego",
-        "page": "/guide/starbucks/5969-lusk-blvd-san-diego-0438/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "5969 lusk blvd san diego",
-        "page": "/guide/starbucks/5969-lusk-blvd-san-diego-0438/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "5980 belair rd",
-        "page": "/guide/dunkin/5980-belair-rd-baltimore-4448/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "5995 callaghan rd",
-        "page": "/guide/circle-k/5995-callaghan-rd-san-antonio-anrd/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "5995 callaghan rd",
-        "page": "/guide/circle-k/5995-callaghan-rd-san-antonio-anrd/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "60 oxford road",
-        "page": "/guide/dunkin/60-oxford-road-oxford-3430/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "6001 peachtree dunwoody rd",
-        "page": "/guide/starbucks/6001-peachtree-dunwoody-rd-atlanta-5646/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 7
-      },
-      {
-        "query": "6008 s 49th w ave tulsa ok 74107",
-        "page": "/guide/quiktrip/6008-s-49th-w-ave-tulsa-0823/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "601 saratoga street cohoes ny",
-        "page": "/guide/speedway/601-saratoga-street-cohoes-0888/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "6025 watson blvd",
-        "page": "/guide/wafflehouse/6025-watson-blvd-byron-2284/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 8,
-        "position": 9.4
-      },
-      {
-        "query": "606 south main street",
-        "page": "/guide/speedway/606-south-main-street-horseheads-6551/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "6060 lankershim blvd",
-        "page": "/guide/starbucks/6060-lankershim-blvd-north-hollywood-8697/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "608 n goldenrod rd orlando fl 32807",
-        "page": "/guide/wawa/608-n-goldenrod-rd-orlando-2867/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "61-58 springfield blvd",
-        "page": "/guide/dunkin/61-58-springfield-blvd-oakland-gardens-7904/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 7
-      },
-      {
-        "query": "6124 n broadway st louis mo 63147",
-        "page": "/guide/loves/6124-n-broadway-st-louis-8244/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 20.5
-      },
-      {
-        "query": "613 thornton rd",
-        "page": "/guide/wafflehouse/613-thornton-rd-lithia-springs-1640/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "613 thornton rd",
-        "page": "/guide/wafflehouse/613-thornton-rd-lithia-springs-1640/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10
-      },
-      {
-        "query": "613 w 4th st covington ky",
-        "page": "/guide/speedway/613-west-4th-street-covington-7618/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "61470 s hwy 97",
-        "page": "/guide/starbucks/61470-s-hwy-97-ste-t-8-bend-2117/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 18
-      },
-      {
-        "query": "615 18th st s",
-        "page": "/guide/starbucks/615-18th-street-birmingham-9927/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "6150 slauson ave",
-        "page": "/guide/starbucks/6150-slauson-avenue-culver-city-4835/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "6167 george washington memorial hwy",
-        "page": "/guide/sheetz/6167-george-washington-memorial-hwy-gloucester-938/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "617 brighton beach ave",
-        "page": "/guide/dunkin/617-brighton-beach-ave-brooklyn-9066/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "618 s washington st",
-        "page": "/guide/dunkin/618-s-washington-st-maryville-6434/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "6209 washington ave",
-        "page": "/guide/speedway/6209-washington-avenue-mount-pleasant-7134/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 4.5
-      },
-      {
-        "query": "625 western ave lynn ma",
-        "page": "/guide/dunkin/625-western-avenue-lynn-7688/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 7,
-        "position": 9.3
-      },
-      {
-        "query": "627 bandera rd",
-        "page": "/guide/dunkin/627-bandera-road-san-antonio-3086/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 37.7
-      },
-      {
-        "query": "629 rice street",
-        "page": "/guide/holiday/629-rice-st-saint-paul-4828/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "630 squire rd revere ma",
-        "page": "/guide/speedway/630-squire-road-revere-4659/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10
-      },
-      {
-        "query": "6308 banner elk dr",
-        "page": "/guide/wafflehouse/6308-banner-elk-dr-charlotte-705/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 4,
-        "position": 7.3
-      },
-      {
-        "query": "6317 pearl rd",
-        "page": "/guide/dunkin/6317-pearl-rd-parma-heights-8341/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10
-      },
-      {
-        "query": "6321 s 23rd st mcallen tx",
-        "page": "/guide/circle-k/6321-s-23rd-st-mcallen-st-2/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "6321 s 23rd st mcallen tx",
-        "page": "/guide/circle-k/6321-s-23rd-st-mcallen-st-2/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 8,
-        "position": 9.3
-      },
-      {
-        "query": "6332 n broadway",
-        "page": "/guide/dunkin/6332-n-broadway-st-chicago-6072/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 5,
-        "position": 8.6
-      },
-      {
-        "query": "634 centre street brockton ma",
-        "page": "/guide/dunkin/634-centre-st-brockton-0621/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 17
-      },
-      {
-        "query": "6342 n milwaukee ave",
-        "page": "/guide/dunkin/6342-n-milwaukee-ave-chicago-4935/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "6364 irvine blvd irvine ca 92620",
-        "page": "/guide/starbucks/6364-irvine-blvd-woodbury-town-center-irvine-7874/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 42
-      },
-      {
-        "query": "637 e 32nd st yuma az",
-        "page": "/guide/circle-k/637-e-32nd-st-yuma-ndst/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "637 e 32nd st yuma az",
-        "page": "/guide/circle-k/637-e-32nd-st-yuma-ndst/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 9.5
-      },
-      {
-        "query": "6370 central ave portage in",
-        "page": "/guide/speedway/6370-central-avenue-portage-3256/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "6400 frederick rd",
-        "page": "/guide/dunkin/6400-frederick-rd-catonsville-4531/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 9.5
-      },
-      {
-        "query": "6402 de zavala rd",
-        "page": "/guide/circle-k/6402-de-zavala-rd-san-antonio-rd-3/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10.5
-      },
-      {
-        "query": "6405 n beach st",
-        "page": "/guide/starbucks/6405-n-beach-st-fossil-creek-plaza-ste-28-fort-worth-2366/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "6407 johnston street lafayette la 70503",
-        "page": "/guide/wafflehouse/6407-johnston-street-lafayette-2340/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "6408 w 95th st",
-        "page": "/guide/dunkin/6408-w-95th-st-chicago-ridge-0679/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 10
-      },
-      {
-        "query": "655 lexington ave",
-        "page": "/guide/nyc-starbucks/655-lexington-avenue-new-york-5312/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "655 lexington ave",
-        "page": "/guide/nyc-starbucks/655-lexington-avenue-new-york-5312/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 5,
-        "position": 9
-      },
-      {
-        "query": "66 montello st brockton ma",
-        "page": "/guide/dunkin/66-montello-st-brockton-0208/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "6621 delmar blvd",
-        "page": "/guide/starbucks/6621-delmar-blvd-university-city-5853/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 4,
-        "position": 14.3
-      },
-      {
-        "query": "6661 54th ave n",
-        "page": "/guide/circle-k/6661-54th-ave-n-saint-petersburg-aven/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 16
-      },
-      {
-        "query": "6672 alabama hwy ringgold ga",
-        "page": "/guide/mapco/6672-alabama-hwy-ringgold-9228/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 11
-      },
-      {
-        "query": "668 commack rd commack ny 11725",
-        "page": "/guide/starbucks/668-commack-rd-commack-8129/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "670 n main st alpharetta ga 30009",
-        "page": "/guide/dunkin/670-n-main-st-alpharetta-9612/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 46
-      },
-      {
-        "query": "6707 transit road starbucks",
-        "page": "/guide/starbucks/6707-transit-rd-100-lancaster-8887/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "6755 5th ave brooklyn",
-        "page": "/guide/dunkin/6755-5th-ave-brooklyn-0870/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 7.3
-      },
-      {
-        "query": "677 central ave",
-        "page": "/guide/dunkin/677-central-ave-albany-1801/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "677 central ave",
-        "page": "/guide/dunkin/677-central-ave-albany-1801/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "68 w river rd tucson az",
-        "page": "/guide/quiktrip/68-w-river-rd-tucson-0521/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 9.3
-      },
-      {
-        "query": "6804 shelbyville rd simpsonville ky",
-        "page": "/guide/speedway/6804-shelbyville-road-simpsonville-p-75/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 8
-      },
-      {
-        "query": "687 broad street newark nj",
-        "page": "/guide/starbucks/687-broad-st-newark-2914/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "687 broad street newark nj",
-        "page": "/guide/starbucks/687-broad-st-newark-2914/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "687 hancock st quincy ma",
-        "page": "/guide/dunkin/687-hancock-st-quincy-6820/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "687 hancock st quincy ma",
-        "page": "/guide/dunkin/687-hancock-st-quincy-6820/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 11.3
-      },
-      {
-        "query": "6901 market street",
-        "page": "/guide/dunkin/6901-market-street-upper-darby-9251/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 10
-      },
-      {
-        "query": "6903 airport blvd",
-        "page": "/guide/starbucks/6903-airport-blvd-austin-2004/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "6995 western blvd jacksonville nc",
-        "page": "/guide/speedway/6995-western-boulevard-jacksonville-3744/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 12
-      },
-      {
-        "query": "6th and layton starbucks",
-        "page": "/guide/starbucks/4703-s-6th-st-milwaukee-7201/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 9.5
-      },
-      {
-        "query": "7 ridgecrest rd jackson tn",
-        "page": "/guide/hucks/7-ridgecrest-road-jackson-n-tn/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 10
-      },
-      {
-        "query": "700 chestnut ave altoona pa",
-        "page": "/guide/sheetz/700-chestnut-avenue-altoona-z-11/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10.5
-      },
-      {
-        "query": "700 chestnut ave altoona pa",
-        "page": "/guide/sheetz/700-chestnut-avenue-altoona-z-11/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "700 clubhouse drive page az",
-        "page": "/guide/loves/700-clubhouse-drive-page-1056/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "7001 w sundust rd",
-        "page": "/guide/loves/7001-west-sundust-road-chandler-8923/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "701 ellis blvd nw",
-        "page": "/guide/caseys/701-ellis-blvd-nw-cedar-rapids-559/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "701 s sycamore ave",
-        "page": "/guide/caseys/701-s-sycamore-ave-sioux-falls-7326/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 6
-      },
-      {
-        "query": "701 s sycamore ave",
-        "page": "/guide/caseys/701-s-sycamore-ave-sioux-falls-7326/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 5
-      },
-      {
-        "query": "70383 hwy 21",
-        "page": "/guide/starbucks/70383-hwy-21-suite-100-covington-8597/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 6
-      },
-      {
-        "query": "7064 winchester rd",
-        "page": "/guide/starbucks/7064-winchester-rd-memphis-0852/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "710 w main st",
-        "page": "/guide/starbucks/710-w-main-st-uniontown-0197/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 6
-      },
-      {
-        "query": "7100 little river turnpike",
-        "page": "/guide/speedway/7100-little-river-turnpike-annandale-6044/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 9
-      },
-      {
-        "query": "7109 west broad street",
-        "page": "/guide/wafflehouse/7109-w-broad-st-richmond-350/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 8.3
-      },
-      {
-        "query": "711 east jefferson avenue detroit mi 48226",
-        "page": "/guide/speedway/711-east-jefferson-avenue-detroit-8772/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "715 s seeley ave",
-        "page": "/guide/starbucks/715-s-seeley-ave-chicago-6272/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 4,
-        "position": 6.8
-      },
-      {
-        "query": "7156 n harlem",
-        "page": "/guide/dunkin/7156-n-harlem-ave-chicago-0140/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 6,
-        "position": 7.7
-      },
-      {
-        "query": "718 washington st attleboro ma",
-        "page": "/guide/dunkin/718-washington-st-attleboro-2875/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 11
-      },
-      {
-        "query": "718 washington st attleboro ma",
-        "page": "/guide/dunkin/718-washington-st-attleboro-2875/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 9
-      },
-      {
-        "query": "720 atlantic ave",
-        "page": "/guide/starbucks/720-atlantic-ave-alameda-6288/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 1,
-        "position": 7
-      },
-      {
-        "query": "720 atlantic ave alameda ca 94501",
-        "page": "/guide/starbucks/720-atlantic-ave-alameda-6288/",
-        "device": "MOBILE",
-        "clicks": 0,
-        "impressions": 2,
-        "position": 10.5
-      },
-      {
-        "query": "720 gilbert ferry rd",
-        "page": "/guide/wafflehouse/961-gilbert-ferry-attalla-1475/",
-        "device": "DESKTOP",
-        "clicks": 0,
-        "impressions": 3,
-        "position": 15.3
       }
     ],
     "daily": {
-      "2026-09-26": {
-        "clicks": 0,
-        "impressions": 1
-      },
       "2026-09-27": {
         "clicks": 0,
         "impressions": 1
@@ -19721,6 +20084,10 @@
       "2026-12-25": {
         "clicks": 45,
         "impressions": 41137
+      },
+      "2026-12-26": {
+        "clicks": 70,
+        "impressions": 19261
       }
     }
   },
@@ -19749,10 +20116,14 @@
       "2026-12-27": {
         "activeUsers": 0,
         "sessions": 1
+      },
+      "2026-12-28": {
+        "activeUsers": 0,
+        "sessions": 1
       }
     },
     "funnel": {
-      "page_view": 23,
+      "page_view": 24,
       "view_item": 8,
       "add_to_cart": 1,
       "begin_checkout": 2,
@@ -19763,7 +20134,7 @@
         "source": "(direct)",
         "medium": "(none)",
         "campaign": "(direct)",
-        "sessions": 11
+        "sessions": 12
       },
       {
         "source": "bathroomreport.app",
