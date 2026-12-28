@@ -266,6 +266,33 @@ service cloud.firestore {
     // Phase 1 adds shape validation. saveMyVote() writes exactly these fields:
     //   store, bathroom (0–5), amenities/storeFeatures/amenityMeta (maps),
     //   clientId, locId, lastUpdated, and optionally username, ratedAt.
+    /* The name this account may put on what it writes: the one it holds in the taken-names
+     * register (usernameOwners, see "Taken usernames" below), or — for a username account the
+     * register hasn't caught up with yet, the few seconds between sign-up and its listing — its
+     * own login name. Anything else gets '' and may write no name at all.
+     *
+     * Before this, `username` on a vote, an activity entry or a profile was any string up to 40
+     * characters, so any signed-in person could rate under someone else's name and take their
+     * leaderboard credit. Compared lowercase: the register keys names lowercase, and the app
+     * writes the casing the person signed up with. */
+    function myName() {
+      return exists(/databases/$(database)/documents/usernameOwners/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/usernameOwners/$(request.auth.uid)).data.name
+        : (('email' in request.auth.token) && request.auth.token.email is string
+            && request.auth.token.email.matches('[a-z0-9_]{3,20}@stewarts-map[.]local')
+            ? request.auth.token.email.split('@')[0] : '');
+    }
+    // A name field is fine if it's absent, empty, or this account's own name.
+    function nameIsMine(key) {
+      return !(key in request.resource.data)
+        || request.resource.data[key] == ''
+        || (request.resource.data[key] is string && request.resource.data[key].lower() == myName());
+    }
+    // On a merge update, only a name the write actually changes is checked, so a vote or profile
+    // saved before this rule still updates.
+    function touchedNameIsMine(key) {
+      return !touchedKeys().hasAny([key]) || nameIsMine(key);
+    }
     function validVoteShape() {
       return strOrAbsent('locId')
         && ratingOrAbsent('store')
@@ -321,7 +348,8 @@ service cloud.firestore {
              'clientId','locId','lastUpdated','username','ratedAt','wasHiddenGem',
              'wasFirst','wasChanged'
            ])
-        && validVoteShape();
+        && validVoteShape()
+        && nameIsMine('username');
       allow update: if ownsVote()
         && id == request.resource.data.locId + '_' + request.auth.uid
         // An anonymous rater (or the account they later became — linking keeps the uid, so the
@@ -334,7 +362,8 @@ service cloud.firestore {
              'clientId','locId','lastUpdated','username','ratedAt','wasHiddenGem',
              'wasFirst','wasChanged'
            ])
-        && validVoteShape();
+        && validVoteShape()
+        && touchedNameIsMine('username');
       /* Admins too: FlushPanel's activity feed and user lookup remove a bad or abusive rating.
        * recomputeBathroomAggregate fires on the delete, so the place's totals and its activity
        * entry follow, exactly as when the owner deletes their own. */
@@ -449,7 +478,8 @@ service cloud.firestore {
          * because rating requires being within 0.3 miles of the location — the recognition is
          * earned by actually going somewhere, not by tapping from a sofa. Bounded to 40 to match
          * the votes rule. */
-        && boundedStrOrAbsent('username', 40);
+        && boundedStrOrAbsent('username', 40)
+        && nameIsMine('username');
       allow update, delete: if isAdmin();
     }
 
@@ -828,6 +858,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','username','lastUpdated','ratings'])
         && request.resource.data.uid == uid
         && boundedStrOrAbsent('username', 40)
+        && nameIsMine('username')
         && numOrAbsent('lastUpdated')
         && mapOrAbsent('ratings');
       // Merge updates: validate only what this write changes (legacy fields on
@@ -838,6 +869,7 @@ service cloud.firestore {
         && touchedKeys().hasOnly(['uid','username','lastUpdated','ratings'])
         && (!touchedKeys().hasAny(['uid']) || request.resource.data.uid == uid)
         && touchedIsBoundedStr('username', 40)
+        && touchedNameIsMine('username')
         && touchedIsNum('lastUpdated')
         && touchedIsMap('ratings');
       // Owners could always delete their own doc; keep that unchanged.

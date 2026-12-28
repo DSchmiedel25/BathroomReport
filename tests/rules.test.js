@@ -79,7 +79,9 @@ beforeEach(async () => {
   });
 });
 
-const asMe = () => testEnv.authenticatedContext(ME).firestore();
+// ME is a username account called "dave" (validVote and friends carry username: 'dave'):
+// the name rules accept that from its login until the register lists it.
+const asMe = () => testEnv.authenticatedContext(ME, { email: 'dave@stewarts-map.local', firebase: { sign_in_provider: 'password' } }).firestore();
 const asThem = () => testEnv.authenticatedContext(THEM).firestore();
 const asAdmin = () => testEnv.authenticatedContext(ADMIN).firestore();
 const asAnon = () => testEnv.unauthenticatedContext().firestore();
@@ -949,5 +951,58 @@ describe('usernames — a name is held by one account, and an account holds one 
     await assertSucceeds(getDoc(doc(asAnon(), 'usernames', 'held')));
     await assertFails(getDocs(collection(asAnon(), 'usernames')));
     await assertFails(getDoc(doc(asGoogle(), 'usernameOwners', THEM)));
+  });
+});
+
+describe('names on ratings — only your own', () => {
+  const GOOGLE = 'uid_google';
+  const asGoogle = () => testEnv.authenticatedContext(GOOGLE, { email: 'someone@gmail.com', firebase: { sign_in_provider: 'google.com' } }).firestore();
+  const asOther = () => testEnv.authenticatedContext(THEM, { email: 'mallory@stewarts-map.local', firebase: { sign_in_provider: 'password' } }).firestore();
+  const listed = (uid, name) => testEnv.withSecurityRulesDisabled(async (ctx) => {
+    const fs = ctx.firestore();
+    await setDoc(doc(fs, 'usernames', name), { name, at: new Date() });
+    await setDoc(doc(fs, 'usernameOwners', uid), { name, at: new Date() });
+  });
+
+  test('my own name, from my login, before I am listed', async () => {
+    await assertSucceeds(setDoc(doc(asMe(), 'votes', voteId(ME, 'loc1')), validVote(ME, 'loc1')));
+  });
+
+  test('my own name once listed, any casing', async () => {
+    await listed(ME, 'dave');
+    await assertSucceeds(setDoc(doc(asMe(), 'votes', voteId(ME, 'loc1')), { ...validVote(ME, 'loc1'), username: 'Dave' }));
+  });
+
+  test('someone else\'s name on my vote is rejected', async () => {
+    await assertFails(setDoc(doc(asOther(), 'votes', voteId(THEM, 'loc1')), validVote(THEM, 'loc1')));      // mallory as "dave"
+  });
+
+  test('a listed Google account rates under its own name, not another', async () => {
+    await listed(GOOGLE, 'roadtripper');
+    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc1')), { ...validVote(GOOGLE, 'loc1'), username: 'RoadTripper' }));
+    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), validVote(GOOGLE, 'loc2')));    // as "dave"
+  });
+
+  test('an account with no name may rate without one', async () => {
+    const { username, ...noName } = validVote(GOOGLE, 'loc1');
+    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc1')), noName));
+    await assertSucceeds(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc3')), { ...noName, username: '' }));
+    await assertFails(setDoc(doc(asGoogle(), 'votes', voteId(GOOGLE, 'loc2')), { ...noName, username: 'anyone' }));
+  });
+
+  test('an older vote under another name still updates when the name is not changed', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'votes', voteId(THEM, 'loc1')), { ...validVote(THEM, 'loc1'), username: 'old_name' });
+    });
+    await assertSucceeds(setDoc(doc(asOther(), 'votes', voteId(THEM, 'loc1')), { bathroom: 2, lastUpdated: Date.now() }, { merge: true }));
+    await assertFails(setDoc(doc(asOther(), 'votes', voteId(THEM, 'loc1')), { username: 'dave' }, { merge: true }));
+  });
+
+  test('the activity feed and profiles follow the same rule', async () => {
+    const entry = (u) => ({ type: 'rating', ts: Date.now(), locId: 'loc1', sourceId: 'loc1_x', username: u });
+    await assertSucceeds(addDoc(collection(asMe(), 'activity'), entry('dave')));
+    await assertFails(addDoc(collection(asOther(), 'activity'), entry('dave')));
+    await assertSucceeds(setDoc(doc(asMe(), 'users', ME), { uid: ME, username: 'dave', lastUpdated: Date.now(), ratings: {} }));
+    await assertFails(setDoc(doc(asOther(), 'users', THEM), { uid: THEM, username: 'dave', lastUpdated: Date.now(), ratings: {} }));
   });
 });
