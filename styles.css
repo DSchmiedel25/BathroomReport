@@ -199,9 +199,9 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
 }
   .anon-stars{display:flex;justify-content:center;gap:2px;
 }
-  .anon-stars button{min-width:44px;min-height:44px;border:0;background:none;font-size:28px;line-height:1;color:var(--popup-star-empty);cursor:pointer;padding:0;
+  .anon-stars button{min-width:44px;min-height:44px;border:0;background:none;font-size:30px;line-height:1;color:var(--popup-muted);opacity:.55;cursor:pointer;padding:0;
 }
-  .anon-stars button.on{color:var(--amber);
+  .anon-stars button.on{color:var(--amber);opacity:1;
 }
   .anon-stars button:focus-visible{outline:2px solid var(--amber);outline-offset:1px;border-radius:8px;
 }
@@ -212,6 +212,10 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
   .anon-msg.err{color:#d9534f;
 }
   .anon-keep{width:100%;margin-top:8px;min-height:44px;font-size:14px;
+}
+  /* .btn sets display, which beats the hidden attribute: without this the keep offer showed on
+   * every card to everyone (Dec 28). */
+  .anon-keep[hidden]{display:none;
 }
   .dual-rating-row{display:flex;gap:10px;margin:10px 0;
 }

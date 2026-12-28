@@ -971,6 +971,11 @@ function pinShapeStyle(chain, size){
 }
 
 function emptyAgg(){ return {bathroomSum:0, bathroomCount:0}; }
+/* What a pin holds until its aggregate has been read. Looks empty to everything else; the
+ * answer strip uses the flag to say "Loading" instead of "Nothing reported yet — be the first",
+ * which on a slow first load told people a rated place had never been rated (Dec 28). The flag
+ * isn't enumerable, so any real data spread over it drops it. */
+function pendingAgg(){ return Object.defineProperty(emptyAgg(), '_pending', { value: true }); }
 /* safe joins bathroom as a rating. Zero means unanswered, exactly as it does for the other,
  * so nothing downstream needs a new "unset" convention. */
 function emptyVote(){ return {store:0, bathroom:0, safe:0, amenities:{}, storeFeatures:{}, amenityMeta:{}}; }
@@ -3604,7 +3609,7 @@ function refreshOpenPopupStrip(){
     const old = inner.querySelector('.answer-strip');
     if(!loc || !old) return;
     const tmp = document.createElement('div');
-    tmp.innerHTML = stripHtml(loc, ratingsCache[id]);
+    tmp.innerHTML = stripHtml(loc, ratingsCache[id], { popup: true });
     const fresh = tmp.firstElementChild;
     if(fresh) old.replaceWith(fresh);
   });
@@ -3970,7 +3975,7 @@ function ssRenderHiddenSpots(){
   }).join('');
 }
 
-function stripHtml(loc, agg){
+function stripHtml(loc, agg, opts){
   const picks = stripPicks();
   const cells = picks.map(k => {
     const def = STRIP_FACTS[k];
@@ -3984,6 +3989,7 @@ function stripHtml(loc, agg){
    * is most of the 84,000 locations on day one, so it has to read as an invitation rather than
    * a broken row. */
   if(!cells.some(c => c.got)){
+    if(opts && opts.popup && agg && agg._pending) return `<div class="answer-strip is-empty is-loading" aria-busy="true"><span>Loading ratings\u2026</span></div>`;
     return `<div class="answer-strip is-empty"><span>Nothing reported yet \u2014 be the first</span></div>`;
   }
   return `<div class="answer-strip">` + cells.map(c => {
@@ -4143,7 +4149,7 @@ function metroPopupHtml(loc, agg, myVote){
     <div class="popup-head-row">
       <div class="chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>
     </div>
-    ${stripHtml(loc, agg)}
+    ${stripHtml(loc, agg, { popup: true })}
     <div class="addr addr-title">${escapeHtml(loc.addr || '')}</div>
     ${metroAccessBadge(loc)}
     ${bathroomFactsHtml(loc)}
@@ -4211,7 +4217,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.87.2';
+const BUILD = 'v2.87.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4498,7 +4504,7 @@ function popupHtml(loc, agg, myVote){
       <div class="chain-badge" style="background:${chain.color};color:${chain.textColor};">${chain.name}</div>
       <span class="store-icons" id="store-icons-${loc.id}">${storeFeatureIconsHtml(loc, storeFeatureCache[loc.id])}</span>
     </div>
-    ${stripHtml(loc, agg)}
+    ${stripHtml(loc, agg, { popup: true })}
     <div class="addr addr-title">${escapeHtml(loc.addr)}${loc.num ? ' &middot; Shop #' + escapeHtml(loc.num) : ''}</div>
     ${partnerCardHtml(loc)}
     ${noStoreNoteHtml(loc)}
@@ -4566,7 +4572,7 @@ const loadedIds = new Set();
 
 function addMarker(loc){
   // Start every pin with placeholder (unrated-looking) data — colors/rings fill in as real data arrives
-  ratingsCache[loc.id] = ratingsCache[loc.id] || emptyAgg();
+  ratingsCache[loc.id] = ratingsCache[loc.id] || pendingAgg();
   myVoteCache[loc.id] = myVoteCache[loc.id] || emptyVote();
   const marker = L.marker([loc.lat, loc.lng], {icon: makeIcon(loc.id)});
   marker.locId = loc.id; // used by the cluster icon function to compute the cluster's average rating
@@ -4609,6 +4615,12 @@ function addMarker(loc){
         if(marker.isPopupOpen()){ marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id])); requestAnimationFrame(() => positionSelectedMarker(marker, false)); }
       }
     }catch(e){ /* non-fatal — popup shows the placeholder rating until next open */ }
+    // Read finished with nothing to show (no aggregate yet, or the read failed): from here on
+    // it really is "nothing reported", so stop saying "Loading".
+    if(ratingsCache[loc.id] && ratingsCache[loc.id]._pending){
+      ratingsCache[loc.id] = emptyAgg();
+      if(marker.isPopupOpen()) marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id]));
+    }
 
     // Each handler runs independently — a thrown error in one must not stop the rest.
     const safeAttach = (fn) => {
@@ -7754,8 +7766,7 @@ function anonRateHtml(loc, agg, myVote){
   const head = mine ? 'Your rating'
     : here === 'here' ? 'You\u2019re here \u2014 how was it?'
     : here === 'stop' ? 'You stopped here \u2014 how was it?'
-    : count === 0 ? 'Be the first to rate it'
-    : 'Rate this bathroom';
+    : 'Rate this bathroom';     // "be the first" already shows above, in the ratings summary
   let stars = '';
   for(let i = 1; i <= 5; i++)
     stars += `<button type="button" data-anonstar="${i}" class="${i <= mine ? 'on' : ''}" aria-label="${i} star${i > 1 ? 's' : ''}">\u2605</button>`;
@@ -7764,9 +7775,11 @@ function anonRateHtml(loc, agg, myVote){
       ${plate(head)}
       <div class="anon-stars" role="group" aria-label="Rate the bathroom, 1 to 5 stars">${stars}</div>
       <div class="anon-msg" aria-live="polite">${mine ? `You rated it ${mine}/5. Tap to change.` : 'No account needed. We check you\u2019re here so ratings stay honest.'}</div>
-      <button type="button" class="btn btn-secondary anon-keep"${n && isAnonUser() ? '' : ' hidden'}>${keepLabel(n)}</button>
+      <button type="button" class="btn btn-secondary anon-keep"${mine && isAnonUser() ? '' : ' hidden'}>${keepLabel(n)}</button>
     </div>`;
 }
+// Shown only on a card they've rated (here or before), so it never reads as "keep" a rating
+// they haven't given. Dec 28: it showed on every card once any anonymous rating existed.
 function keepLabel(n){
   return n > 1 ? `Keep your ${n} ratings \u2014 free account` : 'Keep your rating \u2014 free account';
 }
@@ -7791,6 +7804,7 @@ function attachAnonRateHandlers(loc){
       myVoteCache[loc.id] = v;
       box.querySelectorAll('.anon-stars button').forEach((b, i) => b.classList.toggle('on', i < v.bathroom));
       const m = box.querySelector('.anon-msg'); if(m) m.textContent = `You rated it ${v.bathroom}/5. Tap to change.`;
+      const k = box.querySelector('.anon-keep'); if(k){ k.textContent = keepLabel(anonRatedCount()); k.hidden = false; }
     }).catch(() => {});
   }
   box.querySelector('.anon-stars')?.addEventListener('click', (e) => {
@@ -8764,11 +8778,15 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
   const open = (retry) => {
     const target = locationsById[targetId];
     const found = Boolean(target && markers[targetId]);
-    if(found) zoomToMarker(markers[targetId]);
-    /* ?rate=N from a guide page's star row: they tapped N stars there, so carry it through the
-     * same nearby check as a tap here — once the card is open and its handlers are attached. */
-    const rateVal = Number(params.get('rate'));
-    if(found && rateVal >= 1 && rateVal <= 5 && Number.isInteger(rateVal)) rateWhenCardReady(target, rateVal);
+    if(found){
+      zoomToMarker(markers[targetId]);
+      /* ?rate=N from a guide page's star row: they tapped N stars there, so carry it through the
+       * same nearby check as a tap here — once the card is open and its handlers are attached.
+       * Kept inside this branch: v2.87.0 put it between `if(found)` and the `else` chain below,
+       * so every link that DID open its place also said "Couldn't load that listing". */
+      const rateVal = Number(params.get('rate'));
+      if(rateVal >= 1 && rateVal <= 5 && Number.isInteger(rateVal)) rateWhenCardReady(target, rateVal);
+    }
     /* Never leave someone who tapped "Open in BathroomReport" looking at a map with no card and
      * no word why. A cafe region that didn't download gets one retry; anything else is said. */
     else if(!retry && isLazyCafeId(targetId) && pendingCafeCount() > 0) showHideToast('Still loading that place\u2026', () => ensureAllCafeRegions(15000).then(() => open(true)), 'Try again');

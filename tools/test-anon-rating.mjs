@@ -110,9 +110,16 @@ console.log('rating without an account');
   try{
     await card(page);
     const t = await page.textContent(`#anonrate-${ID}`);
-    (t.includes('Be the first') ? ok : bad)(`unrated place: "${t.trim().split('\n')[0]}"`);
+    (t.includes('Rate this bathroom') && !(await page.isVisible(`#anonrate-${ID} .anon-keep`)) ? ok : bad)(`unrated place, no keep offer yet: "${t.trim().split('\n')[0]}"`);
     const n = await page.locator(`#anonrate-${ID} .anon-stars button`).count();
     (n === 5 ? ok : bad)(`${n} star buttons`);
+    await page.waitForTimeout(800);
+    const toast = await page.evaluate(() => document.body.innerText.includes('load that listing'));
+    (!toast ? ok : bad)('a link that opens its place does not also say "Couldn\'t load that listing"');
+    const strip = await page.textContent('.answer-strip');
+    (!/Loading/.test(strip) ? ok : bad)(`strip settles once the read is done: "${strip.trim()}"`);
+    const keepShown = await page.isVisible(`#anonrate-${ID} .anon-keep`);
+    (!keepShown ? ok : bad)('no "keep your rating" offer before rating');
     const hint = await page.textContent('.popup-signin-hint');
     (!/rate this bathroom/.test(hint) ? ok : bad)('sign-in hint no longer says rating needs an account');
   }catch(e){ bad('no rating block in the card: ' + e.message); }
@@ -157,6 +164,13 @@ console.log('rating without an account');
   const head = await page.evaluate(id => { const l = locationsById[id]; return youAreHere(l) + ' | ' + anonRateHtml(l, { bathroomCount: 2 }, {}).includes('You\u2019re here'); }, ID);
   (head === 'here | true' ? ok : bad)(`"you're here" once the position is known: ${head}`);
   if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+
+{ // A link to a place we don't have still says so.
+  const { ctx, page } = await openApp('?loc=no-such-place-xyz');
+  const said = await page.waitForFunction(() => document.body.innerText.includes('load that listing'), null, { timeout: 25000 }).then(() => true).catch(() => false);
+  (said ? ok : bad)('a link to a missing place says "Couldn\'t load that listing"');
   await ctx.close();
 }
 
