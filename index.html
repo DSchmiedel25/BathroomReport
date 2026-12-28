@@ -473,24 +473,28 @@
 <button type="button" id="authModeSignUp" aria-pressed="true">Sign Up</button>
 <button type="button" id="authModeLogIn" aria-pressed="false">Log In</button>
 </div>
+<!-- A real <form>, so iPhone and Android password managers see a sign-up or log-in: iOS offers a
+     strong password on new-password and saves it to Keychain, and fills it on current-password.
+     The submit is handled in app.js (no page load); Enter picks the mode that is showing. -->
+<form id="authForm" autocomplete="on" novalidate>
 <div class="rating-label" style="color:var(--cream);">Username</div>
-<input type="text" id="authUsername" maxlength="20" autocomplete="username" placeholder="letters, numbers, underscore" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
+<input type="text" id="authUsername" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="letters, numbers, underscore" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
 <div class="rating-label" style="color:var(--cream);">Password</div>
-<input type="password" id="authPassword" autocomplete="new-password" placeholder="at least 6 characters" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
-<!-- Signup only. signUpAccount() rejects a missing or malformed address, so this is required
-     in fact — it was previously labelled "(new accounts)" and told people they could leave it
-     blank, which is true for logging in and fails the signup it appeared to belong to. -->
+<input type="password" id="authPassword" name="password" autocomplete="new-password" passwordrules="minlength: 12; required: lower; required: upper; required: digit;" placeholder="at least 6 characters" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
+<!-- Signup only, and optional (Dec 28): asked for here, and again from Account settings for
+     anyone who skips it, because without it a forgotten password can't be reset. -->
 <div id="authEmailBlock">
-<div class="rating-label" style="color:var(--cream);">Email</div>
-<input type="email" id="authEmail" autocomplete="email" inputmode="email" maxlength="254" placeholder="so you can reset a forgotten password" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
+<div class="rating-label" style="color:var(--cream);">Email <span style="opacity:.7;font-weight:400;">(optional)</span></div>
+<input type="email" id="authEmail" name="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="so you can reset a forgotten password" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
 <p style="background:#1e2a33;border:1px solid #2ea1aa;border-radius:6px;padding:8px 10px;color:#bcd7dd;font-size:12px;margin:0 0 12px;">
-📧 Required. You log in with your username, so this is the only way to reset a forgotten password. Not shown publicly, not used for anything else.
+📧 Recommended. You log in with your username, so this is the only way to reset a forgotten password. Not shown publicly, not used for anything else. You can add it later in Account settings.
 </p>
 </div>
-<button class="btn btn-amber" id="authSignUpBtn" style="width:100%;">Create Account</button>
-<button class="btn btn-amber" id="authLogInBtn" style="width:100%;display:none;">Log In</button>
-<button class="btn btn-secondary" id="authForgotBtn" style="width:100%;margin-top:8px;font-size:13px;display:none;">Forgot your password?</button>
+<button type="submit" class="btn btn-amber" id="authSignUpBtn" style="width:100%;">Create Account</button>
+<button type="submit" class="btn btn-amber" id="authLogInBtn" style="width:100%;display:none;">Log In</button>
+<button type="button" class="btn btn-secondary" id="authForgotBtn" style="width:100%;margin-top:8px;font-size:13px;display:none;">Forgot your password?</button>
 <button id="onboardingInfoBtn" class="btn btn-secondary" style="width:100%;margin-top:8px;">ℹ️ How it works</button>
+</form>
 <div class="save-note" id="authNote" style="height:auto;margin-top:8px;"></div>
 </div>
 <div id="loggedInView" style="display:none;">
@@ -790,7 +794,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.87.0">v2.87.0 · 2026-12-28</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.87.1">v2.87.1 · 2026-12-28</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

@@ -71,7 +71,7 @@ const FAKE_FB = (count) => `
     collection: () => ({}), query: () => ({}), where: () => ({}), addDoc: async () => ({}), deleteDoc: async () => {},
     deleteField: () => null, increment: n => n, arrayUnion: (...a) => a, getCountFromServer: async () => ({ data: () => ({ count: 0 }) }),
     auth: {}, signInAnonymously: async () => { window.__currentUser = user; return { user }; },
-    createUserWithEmailAndPassword: async () => { throw new Error('no'); }, signInWithEmailAndPassword: async () => { throw new Error('no'); },
+    createUserWithEmailAndPassword: async (a, email) => { window.__signup = email; const u = { uid: 'new-user', isAnonymous: false, email, displayName: null }; window.__currentUser = u; return { user: u }; }, signInWithEmailAndPassword: async () => { throw new Error('no'); },
     signOut: async () => {}, updateProfile: async () => {}, linkWithCredential: async () => {}, EmailAuthProvider: { credential: () => ({}) },
     functions: {}, httpsCallable: () => async () => ({ data: {} })
   };
@@ -154,6 +154,36 @@ console.log('rating without an account');
   // The next card opened here leads with "You're here" (until they've rated it).
   const head = await page.evaluate(id => { const l = locationsById[id]; return youAreHere(l) + ' | ' + anonRateHtml(l, { bathroomCount: 2 }, {}).includes('You\u2019re here'); }, ID);
   (head === 'here | true' ? ok : bad)(`"you're here" once the position is known: ${head}`);
+  if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+
+console.log('sign-up form');
+{ // A real form, Enter submits the mode showing, and the email is optional.
+  const { ctx, page, errors } = await openApp('');
+  await page.waitForFunction(() => typeof openAccountPanel === 'function' && window.__fb, null, { timeout: 25000 });
+  await page.evaluate(() => openAccountPanel('account'));
+  const inForm = await page.evaluate(() => ['authUsername','authPassword','authEmail','authSignUpBtn'].every(id => document.getElementById(id).closest('form#authForm')));
+  (inForm ? ok : bad)('fields and button are inside a <form> for password managers');
+  const ac = await page.evaluate(() => [document.getElementById('authUsername').autocomplete, document.getElementById('authPassword').autocomplete]);
+  (ac.join() === 'username,new-password' ? ok : bad)(`autocomplete: ${ac.join(', ')}`);
+  await page.fill('#authUsername', 'test_user');
+  await page.fill('#authPassword', 'Abcdefgh1234');
+  await page.press('#authPassword', 'Enter');
+  await page.waitForFunction(() => /Account created/.test(document.getElementById('authNote').textContent), null, { timeout: 10000 }).catch(() => {});
+  const note = await page.textContent('#authNote');
+  const url = page.url();
+  (/Account created/.test(note) && !/test_user/.test(url) ? ok : bad)(`no email, Enter: "${note.trim()}" (no page load: ${!url.includes('?')})`);
+  await page.waitForTimeout(1800);
+  await page.evaluate(() => { window.__currentUser = null; openAccountPanel('account'); setAuthMode('signup'); });
+  await page.fill('#authEmail', 'not-an-email');
+  await page.click('#authSignUpBtn');
+  await page.waitForTimeout(500);
+  const bad1 = await page.textContent('#authNote');
+  (/doesn.t look right/.test(bad1) ? ok : bad)(`typo'd email caught: "${bad1.trim()}"`);
+  await page.click('#authModeLogIn');
+  const ac2 = await page.evaluate(() => document.getElementById('authPassword').autocomplete);
+  (ac2 === 'current-password' ? ok : bad)(`log-in mode autocomplete: ${ac2}`);
   if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
   await ctx.close();
 }

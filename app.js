@@ -2424,7 +2424,9 @@ async function signUpAccount(username, password, email){
   if(clean.length > 20) return { ok: false, reason: 'Username can be at most 20 characters.' };
   if(!/^[a-zA-Z0-9_]+$/.test(clean)) return { ok: false, reason: 'Letters, numbers, and underscores only.' };
   if(password.length < 6) return { ok: false, reason: 'Password needs to be at least 6 characters.' };
-  if(!looksLikeEmail(String(email || '').trim())) return { ok: false, reason: 'Enter an email address so you can recover this account.' };
+  // Optional since Dec 28 (shorter sign-up); a typo is still caught before it's saved.
+  const hasEmail = String(email || '').trim() !== '';
+  if(hasEmail && !looksLikeEmail(String(email).trim())) return { ok: false, reason: "That email doesn't look right. Fix it, or leave it blank and add one later." };
   try{
     const {auth, createUserWithEmailAndPassword, updateProfile, db, doc, setDoc,
            linkWithCredential, EmailAuthProvider} = await fb();
@@ -2466,13 +2468,13 @@ async function signUpAccount(username, password, email){
     /* Recovery email last, and non-fatal. The account exists and is usable by this point; a
      * send failure means an unconfirmed address, not a failed signup. Telling somebody their
      * signup failed after it actually succeeded would be the worse outcome. */
-    const rec = await saveRecoveryEmail(String(email).trim().toLowerCase());
+    const rec = hasEmail ? await saveRecoveryEmail(String(email).trim().toLowerCase()) : { ok: false, skipped: true };
     /* Counted here rather than at form submit, so a failed or abandoned signup never inflates it.
      * This is the growth number the analytics board reports a daily and weekly delta on. It will
      * always sit slightly under the true total in the Firebase console — blockers and consent
      * refusals eat some — so treat it as a trend, not a headcount. */
-    track('sign_up', { method: 'username', recovery_email_sent: rec.ok });
-    return { ok: true, emailSent: rec.ok, emailReason: rec.reason };
+    track('sign_up', { method: 'username', recovery_email_sent: rec.ok, recovery_email_skipped: !!rec.skipped });
+    return { ok: true, emailSent: rec.ok, emailSkipped: !!rec.skipped, emailReason: rec.reason };
   }catch(e){
     if(e.code === 'auth/email-already-in-use') return { ok: false, reason: 'That username is already taken.' };
     console.error('signUpAccount failed', e);
@@ -4157,7 +4159,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.87.0';
+const BUILD = 'v2.87.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -11538,6 +11540,14 @@ function setAuthMode(mode){
   if(note) note.textContent = '';
 }
 
+/* The form exists for password managers; it never loads a page. Enter (or Go on a phone
+ * keyboard) presses whichever button the mode is showing. */
+document.getElementById('authForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const signUp = document.getElementById('authModeSignUp')?.getAttribute('aria-pressed') === 'true';
+  const btn = document.getElementById(signUp ? 'authSignUpBtn' : 'authLogInBtn');
+  if(btn && !btn.disabled) btn.dispatchEvent(new Event('run'));
+});
 document.getElementById('authModeSignUp')?.addEventListener('click', () => setAuthMode('signup'));
 document.getElementById('authModeLogIn')?.addEventListener('click', () => setAuthMode('login'));
 
@@ -11570,7 +11580,7 @@ document.getElementById('authForgotBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-document.getElementById('authSignUpBtn').addEventListener('click', async () => {
+document.getElementById('authSignUpBtn').addEventListener('run', async () => {
   const username = document.getElementById('authUsername').value;
   const password = document.getElementById('authPassword').value;
   const note = document.getElementById('authNote');
@@ -11584,18 +11594,20 @@ document.getElementById('authSignUpBtn').addEventListener('click', async () => {
     /* The account exists either way — the recovery email is sent after it is created and is
      * deliberately non-fatal. Saying "created" and nothing else would leave somebody quietly
      * unrecoverable behind a success message, so a failed send is named and points somewhere. */
-    note.style.color = result.emailSent ? '#4caf50' : '#f59e0b';
+    note.style.color = result.emailSent || result.emailSkipped ? '#4caf50' : '#f59e0b';
     note.textContent = result.emailSent
       ? "Account created — check your email to confirm it."
-      : "Account created, but " + (result.emailReason || "the confirmation email didn't send.")
-        + " You can add it from Account settings.";
+      : result.emailSkipped
+        ? "Account created. Add a recovery email any time in Account settings."
+        : "Account created, but " + (result.emailReason || "the confirmation email didn't send.")
+          + " You can add it from Account settings.";
     updateAccountUI();
     loadAllRatings();
     // Close the panel so the map is usable immediately — but ONLY on a clean run. If the
     // confirmation mail failed there is something to read and act on, and closing over it would
     // leave the account quietly unrecoverable behind a success message.
     // Guarded: if the user opened Passport in the meantime, leave their panel alone.
-    if(result.emailSent) setTimeout(() => {
+    if(result.emailSent || result.emailSkipped) setTimeout(() => {
       document.getElementById('accountPanel')?.classList.remove('show');
       note.textContent = '';
     }, 1600);
@@ -11606,7 +11618,7 @@ document.getElementById('authSignUpBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-document.getElementById('authLogInBtn').addEventListener('click', async () => {
+document.getElementById('authLogInBtn').addEventListener('run', async () => {
   const username = document.getElementById('authUsername').value;
   const password = document.getElementById('authPassword').value;
   const note = document.getElementById('authNote');
