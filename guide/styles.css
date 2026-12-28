@@ -168,3 +168,11 @@ body.has-a2hs .now-bar{display:none}
 .live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
 .share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .a2hs .a2hs-go.share{padding:0 16px}
+/* Star row on store pages: each star opens the map with ?rate=N, where the nearby check runs. */
+.rate-row{margin-top:14px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.rate-row .rate-q{margin:0 0 4px;font-size:.93rem}.rate-row .rate-q b{display:block;font-size:1.05rem}
+.rate-stars{display:flex;justify-content:center;gap:2px}
+.rate-stars a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#c9ced6;text-decoration:none;border-radius:10px}
+.rate-stars:hover a{color:#f5b93b}.rate-stars a:hover~a{color:#c9ced6}
+.rate-stars a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rate-row .rate-note{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
