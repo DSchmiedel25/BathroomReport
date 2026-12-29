@@ -359,6 +359,50 @@ const locationsById = {};
 seedLocations.forEach(loc => { locationsById[loc.id] = loc; });
 perfMark('location data merged (' + seedLocations.length + ' locations)');
 
+/* A chain's usual hours, for a HINT on its stores that have no hours of their own: "Hours unknown ·
+ * most Speedway stores are open 24/7". Display only — the store's own hours stay unknown, so it
+ * never counts as open in Open now or Bathroom Now. A chain qualifies when at least
+ * CHAIN_USUAL_MIN_SHARE of its stores with known hours (and at least CHAIN_USUAL_MIN_KNOWN of them)
+ * share one daily window; assumed hours don't count as known. Worked out from the loaded data the
+ * first time it's needed, so it follows the data with no list to maintain. Public restrooms and
+ * rest areas are not chains and never get a hint. */
+const CHAIN_USUAL_MIN_SHARE = 0.9;
+const CHAIN_USUAL_MIN_KNOWN = 20;
+let _chainUsualHours = null;
+function chainUsualHours(chainKey){
+  if(!_chainUsualHours){
+    _chainUsualHours = {};
+    const tally = {};
+    seedLocations.forEach(loc => {
+      const key = loc.chain;
+      if(!key || isPublicRestroomChain(key) || key === 'restarea' || hoursAssumed(loc)) return;
+      const t = tally[key] || (tally[key] = { known: 0, counts: {} });
+      if(hasPerDayHours(loc)){ t.known++; return; }        // varies by day: counts against any one window
+      const v = loc.hrs == null ? '' : String(loc.hrs);
+      if(!v) return;
+      t.known++;
+      if(v === '24' || /^\d{4}-\d{4}$/.test(v)) t.counts[v] = (t.counts[v] || 0) + 1;
+    });
+    Object.keys(tally).forEach(key => {
+      const t = tally[key];
+      if(t.known < CHAIN_USUAL_MIN_KNOWN) return;
+      const top = Object.entries(t.counts).sort((a, b) => b[1] - a[1])[0];
+      if(top && top[1] / t.known >= CHAIN_USUAL_MIN_SHARE) _chainUsualHours[key] = top[0];
+    });
+  }
+  return _chainUsualHours[chainKey] || null;
+}
+/* "most Speedway stores are open 24/7", or null. Only for a place with no hours at all. */
+function usualHoursHint(loc){
+  if(!loc || todayHrsString(loc) || hasPerDayHours(loc)) return null;
+  const v = chainUsualHours(loc.chain);
+  if(!v) return null;
+  const name = (CHAIN_REGISTRY[loc.chain] && CHAIN_REGISTRY[loc.chain].name) || 'chain';
+  if(v === '24') return `most ${name} stores are open 24/7`;
+  const q = v.split('-').map(n => parseInt(n, 10));
+  return `most ${name} stores are open ${formatTime12h(q[0])} – ${formatTime12h(q[1])}`;
+}
+
 // Total location count shown in the menu (hamburger) drawer footer, above the version.
 /* A FUNCTION now, for two reasons that arrived together with the nationwide data:
  *
@@ -4304,7 +4348,8 @@ function metroPopupHtml(loc, agg, myVote){
   } else if(raw){
     hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown · listed as &ldquo;${escapeHtml(raw)}&rdquo;</div>`;
   } else {
-    hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown${isLoggedIn() ? ' — Know them? Report hours below.' : ''}</div>`;
+    const usual = usualHoursHint(loc);
+    hoursLine = `<div class="hours-line">${ico('clock')} Hours unknown${usual ? ' · ' + escapeHtml(usual) : ''}${isLoggedIn() ? ' — Know them? Report hours below.' : ''}</div>`;
   }
   /* The same community hours flow the pit-stop popup has, not the old "tap Report below"
    * detour into the problem-report form. Hours sent that way arrived as free text in a
@@ -4391,7 +4436,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.89.7';
+const BUILD = 'v2.90.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4659,6 +4704,7 @@ function popupHtml(loc, agg, myVote){
     hoursLine = `<div class="status-line status-maybe">
       <span class="status-dot" aria-hidden="true"></span>
       <span class="status-word">Hours unknown</span>
+      ${usualHoursHint(loc) ? `<span class="status-hours">${escapeHtml(usualHoursHint(loc).replace(/^m/, 'M'))}</span>` : ''}
       ${isLoggedIn() ? '<span class="status-hours">Know them? Report hours below.</span>' : ''}
     </div>`;
   }
@@ -10840,7 +10886,7 @@ function listRowHtml(loc, dist){
     const status = (likelyOpenOnly(loc, open) ? '🟡 Store likely open' + (verifiedAccess(loc) ? '' : ' · restroom access unverified')
       : open===true ? '🟢 Open'
       : open===false ? '🔴 Closed'
-      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unknown'))
+      : (todayHrsString(loc) ? '🕐 ' + formatHrsDisplay(loc) : '⚪ Hours unknown' + (usualHoursHint(loc) ? ' · ' + escapeHtml(usualHoursHint(loc)) : '')))
       + (open === false && hoursAssumed(loc) ? ' (unconfirmed)' : '')
       + (verifiedAccess(loc) ? ' · ✓ access checked' : '');
     /* The chain, which the list never showed.
@@ -12290,7 +12336,7 @@ function bathroomNowCard(result,fallback=false){
   const nowHours = todayHrsString(result.loc) ? formatHrsDisplay(result.loc) : null;
   const openLine = likelyOpenOnly(result.loc, open)
     ? '🟡 Store likely open' + (verifiedAccess(result.loc) ? '' : ' · restroom access unverified')
-    : open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown');
+    : open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown' + (usualHoursHint(result.loc) ? ' · ' + escapeHtml(usualHoursHint(result.loc)) : ''));
   const hoursMissingNote=(open===null && !nowHours)?'<br><small>No hours listed for this place — tap "Details" to see more.</small>':'';
   // If we had to fall back to a spot whose access isn't recorded, say so up front rather than
   // letting someone discover it at the door.

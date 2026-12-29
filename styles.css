@@ -989,7 +989,7 @@ html[data-theme="light"] #appDrawer .nav-pref-select{
   .status-open  .status-dot{ background:var(--green); }
   .status-shut  .status-dot{ background:#c62828; }
   .status-maybe .status-dot{ background:var(--muted); }
-  .status-word{ font-weight:800; letter-spacing:.02em; }
+  .status-word{ font-weight:800; letter-spacing:.02em; white-space:nowrap; }
   .status-open  .status-word{ color:var(--green); }
   .status-shut  .status-word{ color:#c62828; }
   .status-maybe .status-word{ color:var(--popup-muted); }
