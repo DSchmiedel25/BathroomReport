@@ -3997,7 +3997,7 @@ async function setSpotHidden(loc, hide){
   try{
     const {db, doc, setDoc} = await fb();
     await setDoc(doc(db, 'settings', getEffectiveId()), { hiddenSpots: [...hiddenSpots] }, { merge: true });
-    track(hide ? 'spot_hidden' : 'spot_unhidden', { chain: loc.n || '' });
+    track(hide ? 'spot_hidden' : 'spot_unhidden', { chain: loc.chain || DEFAULT_CHAIN_KEY });
     return true;
   }catch(e){
     console.error('saving hidden spots failed', e && (e.code || e.message));
@@ -4189,7 +4189,7 @@ async function setSpotSaved(loc, save){
   try{
     const {db, doc, setDoc} = await fb();
     await setDoc(doc(db, 'settings', getEffectiveId()), { savedSpots: [...savedSpots] }, { merge: true });
-    track(save ? 'spot_saved' : 'spot_unsaved', { chain: loc.n || '' });
+    track(save ? 'spot_saved' : 'spot_unsaved', { chain: loc.chain || DEFAULT_CHAIN_KEY });
     return true;
   }catch(e){
     console.error('saving saved places failed', e && (e.code || e.message));
@@ -4540,7 +4540,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.91.1';
+const BUILD = 'v2.92.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7469,7 +7469,7 @@ function attachStarHandlers(loc){
         if(okVote) track('rating_submit', {
           rating_type: type,
           value: val,
-          chain: loc.n || '',
+          chain: loc.chain || DEFAULT_CHAIN_KEY,
           is_change: rollback.vote > 0
         });
         if(note) note.textContent = okVote ? 'Saved ✓ — visible to everyone' : 'Save failed — nothing was recorded';
@@ -8055,7 +8055,7 @@ async function quickRateBathroom(loc, val){
     logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
     if(!(prev > 0)) leaderboardDirty();
   }
-  track('rating_submit', { rating_type: 'bathroom', value: val, chain: loc.n || '', is_change: prev > 0,
+  track('rating_submit', { rating_type: 'bathroom', value: val, chain: loc.chain || DEFAULT_CHAIN_KEY, is_change: prev > 0,
                            source: isAnonUser() ? 'anon_after_directions' : 'visit_check' });
   try{ refreshVoteViews(loc); }catch(e){}
   if(markers[loc.id] && !markers[loc.id].isPopupOpen()) try{ markers[loc.id].setIcon(makeIcon(loc.id)); }catch(e){}
@@ -8234,7 +8234,8 @@ document.querySelector('#visitCheck .vc-stars')?.addEventListener('click', async
  * Abuse is handled by what it DOESN'T claim, not by a check: it is a polite request ("May I
  * please use your restroom?"), says staff decide, names no law, copies no organization's card
  * and carries no logo. Faking it gets nobody more than simply asking would. Nothing is stored —
- * no account, no condition, no record of who opened it; only a count of opens (cant_wait). */
+ * no account, no condition, no record of who opened it; only a count of opens (cant_wait).
+ * Two ways in: the menu, and "Show staff a card" on an answer that is usually customers only. */
 const CANT_WAIT_TEXT = {
   en: { big: 'I need a restroom urgently.',
         text: 'I have a medical condition that means I can’t wait. May I please use your restroom?',
@@ -8256,14 +8257,16 @@ function setCantWaitLang(lang){
   const b = document.getElementById('cwLang');
   b.textContent = t.other; b.setAttribute('aria-label', t.otherLabel);
 }
-function openCantWait(from){
+function openCantWait(){
   const el = document.getElementById('cantWait');
   if(!el) return;
   _cantWaitReturn = document.activeElement;
   setCantWaitLang('en');
   el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
   setTimeout(() => document.getElementById('cwClose')?.focus(), 30);
-  track('cant_wait', { action: 'open', from: from || 'menu' });
+  /* Google Analytics only, and only that it was opened: no language, no place, no way in. Clarity gets
+   * nothing (its terms bar health-related content) and the card's text is masked in its recordings. */
+  try{ if(typeof gtag === 'function') gtag('event', 'cant_wait'); }catch(e){}
 }
 function closeCantWait(){
   const el = document.getElementById('cantWait');
@@ -8278,12 +8281,11 @@ document.getElementById('planTripRow')?.addEventListener('click', () => {
   closeSettingsSheet(() => { setAddressSearchOpen(true, true); setSearchMode('trip'); });
 });
 document.getElementById('cantWaitRow')?.addEventListener('click', () => {
-  closeSettingsSheet(() => openCantWait('menu'));
+  closeSettingsSheet(() => openCantWait());
 });
 document.getElementById('cwClose')?.addEventListener('click', closeCantWait);
 document.getElementById('cwLang')?.addEventListener('click', () => {
   setCantWaitLang(_cantWaitLang === 'en' ? 'es' : 'en');
-  track('cant_wait', { action: 'language', lang: _cantWaitLang });
 });
 document.addEventListener('keydown', (e) => {
   if(!document.getElementById('cantWait')?.classList.contains('show')) return;
@@ -12525,7 +12527,10 @@ function nowAccessHtml(loc, open){
   const fee = mi && mi.fee && mi.fee !== 'free' ? line('help', 'There may be a fee.') : '';
   const checked = verifiedAccessHtml(loc), entry = entryNoteText(loc);
   if(checked) return checked + fee;
-  if(entry) return line('lock', entry) + fee;
+  /* The moment the Can't wait card is for: a place that may turn you away. */
+  const ask = entry && entryState(loc).state === 'customers'
+    ? '<button type="button" class="now-ask" id="bathroom-now-ask" data-clarity-mask="true">Can&rsquo;t wait? Show staff a card</button>' : '';
+  if(entry) return line('lock', entry) + ask + fee;
   if(!accessKnown(loc)) return line('help', "We can't confirm this one is open to the public.") + fee;
   if(restroomUnconfirmed(loc)) return line('help', "This store doesn't list a public restroom.") + fee;
   if(mi && accessState(loc) === 'public') return line('check', 'Listed as open to the public.') + fee;
@@ -12929,6 +12934,7 @@ function showBathroomNowResult(result,fallback=false){
    * reads its title) and back to the button when it closes. */
   if([document.body, null, locateBtn].includes(document.activeElement)) card.focus({ preventScroll: true });
   document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; syncNowOpen(); locateBtn.focus({ preventScroll: true }); };
+  document.getElementById('bathroom-now-ask')?.addEventListener('click', openCantWait);
   const again = document.getElementById('bathroom-now-again');
   if(again) again.onclick = () => locateBtn.click();
   const next = document.getElementById('bathroom-now-next');
@@ -13255,7 +13261,8 @@ async function runBathroomNowFor(user){
     _bnRun = { list: [best, ...ranked.slice(1).filter(x => isLocationOpenNow(x.loc) !== false)], i: 0, fallback: !routed };
     showBathroomNowResult(best, !routed);
     // routed:false is still a result, but straight-line: the routing service failed or was offline.
-    track('bathroom_now',{outcome:'found',chain:best.loc.n||'',miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
+    /* The chain, not the store: its street plus the miles to it would tell analytics where they are. */
+    track('bathroom_now',{outcome:'found',chain:best.loc.chain||DEFAULT_CHAIN_KEY,miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
     noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(best.loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }

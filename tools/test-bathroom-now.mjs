@@ -433,6 +433,11 @@ const face = await page.evaluate(async () => {
   r.one1 = { next: !!el('bathroom-now-next'), main: seen('locateBtn'), focus: document.activeElement.className, dir: el('bathroom-now-directions').offsetHeight, close: el('bathroom-now-close').offsetHeight, w: el('bathroom-now-directions').offsetWidth / el('nearestInfo').offsetWidth };
   el('bathroom-now-close').click(); await new Promise(r => setTimeout(r, 30)); r.closed = { main: seen('locateBtn'), focus: document.activeElement.id };
   r.shop = await go([mk("Dunkin'", .5, { chain: 'dunkin', metroInfo: { access: 'customer' } })]);
+  const sent = []; const g0 = window.gtag, c0 = window.clarity; window.gtag = (...a) => sent.push(['ga', ...a]); window.clarity = (...a) => sent.push(['clarity', ...a]);
+  r.ask = !!el('bathroom-now-ask'); el('bathroom-now-ask').focus(); el('bathroom-now-ask').click(); await new Promise(r => setTimeout(r, 60));
+  r.askOpen = el('cantWait').classList.contains('show'); el('cwLang').click(); el('cwClose').click(); r.askBack = document.activeElement.id; r.sent = JSON.stringify(sent);
+  sent.length = 0; await go([mk('3 Elm St, Smalltown', .5, { chain: 'stewarts', metroInfo: undefined })]); r.found = JSON.stringify(sent); r.noAsk = !el('bathroom-now-ask'); window.gtag = g0; window.clarity = c0;
+  r.masked = ['cantWait', 'cantWaitRow', 'accountPanel', 'accountToggle'].every(i => el(i).dataset.clarityMask === 'true');
   r.words = await go([mk('a', .5, { metroInfo: { access: '', hoursRaw: 'Lock at 9pm <b>' } })]);
   ratingsCache['rated'] = { ...emptyAgg(), bathroomSum: 9, bathroomCount: 2 }; r.rated = await go([mk('rated', .5)]); delete ratingsCache['rated'];
   const three = [mk('A', .2), mk('B', .4), mk('C', .6)]; r.t = [await go(three)];
@@ -446,6 +451,10 @@ const face = await page.evaluate(async () => {
 check(/Closest open bathroom/.test(face.one) && /Open 24 hours/.test(face.one) && /Mill Park restroom/.test(face.one) && /1 Mill Rd/.test(face.one) && /Under 0\.1 mi/.test(face.one) && /Listed as open to the public/.test(face.one), 'open, name, address, distance and who may use it');
 check(!/0 ratings|—★/.test(face.one) && /4\.5★ · 2 ratings/.test(face.rated), 'ratings show only when there are some');
 check((face.shop.match(/Dunkin'/g) || []).length === 1, 'a brand is named once, not twice');
+check(face.ask && face.askOpen && face.askBack === 'bathroom-now-ask' && face.noAsk, 'usually customers only: offers the Can\'t wait card, and only then');
+check(face.sent === '[["ga","event","cant_wait"]]', 'opening it is one count in Google Analytics, nothing about it, nothing to Clarity');
+check(/"outcome":"found","chain":"stewarts"/.test(face.found) && !/Elm St|Smalltown/.test(face.found), 'analytics get the chain of the answer, never its street');
+check(face.masked, 'that card and the account screens are masked in Clarity recordings');
 check(/Hours unknown · listed as “Lock at 9pm <b>”/.test(face.words), 'hours the app cannot read as times are quoted, as text');
 check(!face.one1.main && face.closed.main && face.msgMain, 'the big button steps aside for the card, and is back when it closes or for a message');
 check(/bathroom-now-card/.test(face.one1.focus) && face.closed.focus === 'locateBtn', 'focus goes to the card, and back to the button');

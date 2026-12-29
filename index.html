@@ -189,7 +189,7 @@
 <div id="headerActions">
 <button id="getPhoneBtn" type="button" aria-haspopup="dialog">Get it on your phone</button>
 <button id="addressSearchToggle" aria-label="Search an address" aria-expanded="false" aria-controls="addressSearchForm"><svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg></button>
-<button id="accountToggle">👤 Log In</button>
+<button id="accountToggle" data-clarity-mask="true">👤 Log In</button>
 </div>
 </div>
 <!-- Address search: recenters the map on a typed address, the same way Where Am I? recenters
@@ -438,7 +438,7 @@
 <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 5.7A9.6 9.6 0 0112 5.4c6 0 9.6 6.6 9.6 6.6a16.3 16.3 0 01-2.7 3.5M6.4 7.3C3.9 9 2.4 12 2.4 12s3.6 6.6 9.6 6.6a9.4 9.4 0 004.6-1.2"/><path d="M10 10a2.8 2.8 0 004 4"/><path d="M3.6 3.6l16.8 16.8"/></symbol>
 <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.2 18.2h5.6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5.9 1.1.9 1.8v.5h5.2v-.5c0-.7.3-1.3.9-1.8A6 6 0 0012 3z"/></symbol>
 </defs></svg>
-<div id="accountPanel" role="dialog" aria-modal="true" aria-labelledby="accountHeaderTitle">
+<div id="accountPanel" data-clarity-mask="true" role="dialog" aria-modal="true" aria-labelledby="accountHeaderTitle">
 <div id="accountHeader">
 <span id="accountHeaderTitle">👤 Account</span>
 <button id="accountClose" aria-label="Close account panel">✕</button>
@@ -704,7 +704,7 @@ This is tracked on this device only. Log in to sync it across devices.
             <span class="ss-desc">Bathrooms along your route, spaced out</span></span>
           <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
-        <button class="ss-row" id="cantWaitRow">
+        <button class="ss-row" id="cantWaitRow" data-clarity-mask="true">
           <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.4" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           <span class="ss-main"><span class="ss-lab">Can&rsquo;t wait card</span>
             <span class="ss-desc">A screen to show staff when you need a restroom urgently</span></span>
@@ -822,7 +822,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.91.1">v2.91.1 · 2026-12-29</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.92.0">v2.92.0 · 2026-12-29</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -1112,7 +1112,7 @@ This is tracked on this device only. Log in to sync it across devices.
 <!-- "How was it?" — a stop the app saw you at, not rated yet. Logic in app.js (search: Rate it later). -->
 <!-- Can't wait card: a screen to SHOW to staff. A polite request, not a pass — it claims no legal
      right, carries no logo, and stores nothing. Logic in app.js (search: Can't wait card). -->
-<div id="cantWait" role="dialog" aria-modal="true" aria-labelledby="cwTitle" aria-hidden="true" lang="en">
+<div id="cantWait" data-clarity-mask="true" role="dialog" aria-modal="true" aria-labelledby="cwTitle" aria-hidden="true" lang="en">
   <div class="cw-card">
     <div class="cw-say" id="cwSay">
       <p class="cw-big" id="cwTitle">I need a restroom urgently.</p>

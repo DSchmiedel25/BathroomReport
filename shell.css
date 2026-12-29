@@ -307,6 +307,7 @@ body.now-open #nearestInfo{
 #nearestInfo .now-dist{ font-size:16px; font-weight:700; }
 #nearestInfo .now-access{ display:flex; gap:7px; align-items:flex-start; margin-top:4px; }
 #nearestInfo .now-access .ico{ flex:none; width:16px; height:16px; margin-top:3px; }
+#nearestInfo .now-ask{ display:block; border:0; background:none; min-height:44px; padding:0 0 0 23px; margin:0 0 -8px; font:inherit; font-weight:700; color:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #nearestInfo .now-rating{ margin-top:4px; }
 #nearestInfo .now-again{ border:0; background:none; padding:6px 4px; margin:-6px 0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
 #nearestInfo .now-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
