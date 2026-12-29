@@ -1,0 +1,13 @@
+{
+  "_readme": "One row per printed card design. campaign stays card_v2; content is that design's utm_content, exactly as on its QR link (lowercase, underscores). Fill cardsDistributed with cards actually handed out, not printed. proofScan records the iPhone proof check. Leave a value null until it is checked; the dashboard shows null as pending. See docs/qr-proof-checklist.md.",
+  "designs": [
+    {
+      "campaign": "card_v2",
+      "content": null,
+      "design": "Design name (fill in)",
+      "printed": null,
+      "cardsDistributed": null,
+      "proofScan": { "date": null, "device": null, "landedTagged": null, "seenInAnalytics": null }
+    }
+  ]
+}

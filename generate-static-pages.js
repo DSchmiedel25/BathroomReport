@@ -1,0 +1,1943 @@
+#!/usr/bin/env node
+/*
+ * BathroomReport — static SEO page generator  (v2)
+ * ------------------------------------------------------------
+ * Reads your *-locations.js files directly (the same globals the
+ * PWA loads), and emits crawlable HTML pages, sitemap.xml and
+ * robots.txt. Runs in a GitHub Action so you never touch a terminal.
+ *
+ * SAFETY: everything it generates lives under /guide/ (plus root
+ * sitemap.xml + robots.txt). It never writes your index.html or
+ * styles.css, so your live app is untouched.
+ *
+ * Pure Node, no dependencies:  node generate-static-pages.js
+ * ------------------------------------------------------------
+ */
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+/* ============================================================
+ * 1. CONFIG
+ * ==========================================================*/
+const CONFIG = {
+  baseUrl: process.env.BASE_URL || "https://bathroomreport.app",
+  appUrl: "https://bathroomreport.app",
+  // Folder holding your *-locations.js files (repo root by default):
+  locationsDir: process.env.LOCATIONS_DIR || ".",
+  // Where output is written. In the Action this is the repo root (".").
+  outDir: process.env.OUT_DIR || "./dist",
+  // All generated SEO pages live under this path so nothing collides
+  // with your live app at the repo root:
+  sectionPath: "guide",
+  // GA4 measurement ID — same property as the app, so guide→app is one funnel.
+  // Set to "" to omit GA4 from generated pages.
+  ga4Id: process.env.GA4_ID || "G-P30WFPVB80",
+  // Microsoft Clarity project id — session recordings and heatmaps for the
+  // guide pages. Set to "" to omit Clarity from generated pages.
+  clarityProjectId: process.env.CLARITY_PROJECT_ID || "xrq6arvfpv",
+  // Deep link into the live map, tagged so GA4 attributes the session to the
+  // guide page it came from. The app reads ?loc= and zooms to that pin.
+  appDeepLink: (loc) =>
+    `${CONFIG.appUrl}/?loc=${encodeURIComponent(loc.id)}` +
+    `&utm_source=guide&utm_medium=organic&utm_campaign=location_page` +
+    `&utm_content=${encodeURIComponent(chainSlug(loc))}`,
+  siteName: "BathroomReport",
+  siteTagline: "Find and rate clean bathrooms at the stops on your route.",
+  // Pretty display names where the filename can't produce them:
+  chainNameOverrides: {
+    quiktrip: "QuikTrip", "pilot-flying-j": "Pilot Flying J", quikchek: "QuickChek",
+    alltownfresh: "AllTownFresh", "cumberland-farms": "Cumberland Farms",
+    pilot: "Pilot Flying J", loves: "Love's", maverik: "Maverik",
+    speedway: "Speedway", bucees: "Buc-ee's", caseys: "Casey's",
+    "byrne-dairy": "Byrne Dairy", fastrac: "Fastrac",
+  },
+};
+
+/* ============================================================
+ * 2. READ *-locations.js  (auto-detect, no pasting needed)
+ * Each file is executed in a sandbox; any global array that looks
+ * like locations is harvested. const/let/var and window.* all work.
+ * ==========================================================*/
+/* Display names come from the app's own CHAIN_REGISTRY (app.js), matched via the
+ * dataVar each locations file defines (window.kwikTripLocations -> kwikTrip ->
+ * "Kwik Trip"). The registry is the single source of truth the app renders from,
+ * so titles can never drift from what users see on the map again. Overrides and
+ * the filename prettifier remain as fallbacks for files the registry doesn't know. */
+let REGISTRY_NAME_BY_DATAVAR = null;
+// dataVar -> { color, textColor }: the same badge colours the app's place card uses.
+const REGISTRY_COLOR_BY_DATAVAR = {};
+function registryNames() {
+  if (REGISTRY_NAME_BY_DATAVAR) return REGISTRY_NAME_BY_DATAVAR;
+  REGISTRY_NAME_BY_DATAVAR = {};
+  try {
+    const appSrc = fs.readFileSync(path.join(CONFIG.locationsDir, "app.js"), "utf8");
+    const seg = appSrc.slice(appSrc.indexOf("CHAIN_REGISTRY"), appSrc.indexOf("DEFAULT_CHAIN_KEY"));
+    // Entries mix quote styles (name: "Stewart's Shops" vs name: 'Wawa'), so anchor on
+    // dataVar and read the name from the same entry with either quoting.
+    const re = /name:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")[^}]*?dataVar:\s*['"]([\w$]+)['"]/g;
+    let m;
+    while ((m = re.exec(seg))) {
+      const nm = (m[1] ?? m[2]).replace(/\\(['"])/g, "$1");
+      REGISTRY_NAME_BY_DATAVAR[m[3]] = nm;
+      const entry = m[0];
+      const col = entry.match(/\bcolor:\s*['"](#[0-9a-fA-F]{3,8})['"]/);
+      const txt = entry.match(/\btextColor:\s*['"](#[0-9a-fA-F]{3,8})['"]/);
+      if (col) REGISTRY_COLOR_BY_DATAVAR[m[3]] = { color: col[1], textColor: txt ? txt[1] : "#ffffff" };
+    }
+    console.log(`  registry: ${Object.keys(REGISTRY_NAME_BY_DATAVAR).length} chain names loaded from app.js`);
+  } catch (e) {
+    console.warn("  ! could not read CHAIN_REGISTRY from app.js — falling back to overrides/filenames: " + e.message);
+  }
+  return REGISTRY_NAME_BY_DATAVAR;
+}
+function chainFromFilename(file, code) {
+  // 1. the registry name for whatever global this file defines
+  const dv = code && code.match(/window\.([A-Za-z_$][\w$]*)\s*=/);
+  if (dv) {
+    const names = registryNames();
+    if (names[dv[1]]) return names[dv[1]];
+  }
+  // 2. hand overrides, 3. prettified filename
+  const stem = path.basename(file).replace(/-locations\.js$/i, "");
+  if (CONFIG.chainNameOverrides[stem]) return CONFIG.chainNameOverrides[stem];
+  return stem.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+function looksLikeLocations(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return false;
+  const keys = ["lat", "latitude", "lng", "lon", "longitude", "coords", "geo", "address", "street", "city"];
+  const sample = arr.slice(0, Math.min(5, arr.length));
+  const hits = sample.filter((el) => el && typeof el === "object" && keys.some((k) => k in el)).length;
+  return hits >= Math.ceil(sample.length / 2);
+}
+function harvest(code) {
+  // Rewrite top-level (column-0) declarations onto the sandbox global.
+  const transformed = code.replace(/^(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/gm, "globalThis.$1 =");
+  const noop = new Proxy(function () {}, { get: () => noop, apply: () => noop, construct: () => ({}) });
+  const sandbox = {};
+  sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
+  sandbox.document = noop; sandbox.L = noop; sandbox.firebase = noop; sandbox.firestore = noop;
+  sandbox.console = { log() {}, warn() {}, error() {} };
+  const reserved = new Set(["window", "self", "globalThis", "document", "L", "firebase", "firestore", "console"]);
+  vm.createContext(sandbox);
+  vm.runInContext(transformed, sandbox, { timeout: 5000 });
+  const out = [];
+  for (const k of Object.keys(sandbox)) {
+    if (reserved.has(k)) continue;
+    if (looksLikeLocations(sandbox[k])) out.push(...sandbox[k]);
+  }
+  return out;
+}
+function readAllLocationFiles() {
+  const files = fs.readdirSync(CONFIG.locationsDir)
+    .filter((f) => /-locations\.js$/i.test(f)).sort();
+  const all = [];
+  for (const f of files) {
+    const full = path.join(CONFIG.locationsDir, f);
+    let recs = [], fileChain;
+    try {
+      const code = fs.readFileSync(full, "utf8");
+      fileChain = chainFromFilename(f, code);
+      recs = harvest(code);
+    } catch (e) {
+      console.warn(`  ! skipped ${f}: ${e.message}`);
+      continue;
+    }
+    let fileColor = null;
+    try {
+      const dv = fs.readFileSync(full, "utf8").match(/window\.([A-Za-z_$][\w$]*)\s*=/);
+      registryNames();
+      if (dv && REGISTRY_COLOR_BY_DATAVAR[dv[1]]) fileColor = REGISTRY_COLOR_BY_DATAVAR[dv[1]];
+    } catch (e) { /* colour is cosmetic; the neutral default is used */ }
+    let stem = path.basename(f).replace(/-locations\.js$/i, "");
+    // The already-published /guide/ URLs for these two used name-derived slugs
+    // (from the old generator). The published URL always wins — never move it.
+    const SLUG_PIN = { bucees: "buc-ees", pilot: "pilot-flying-j" };
+    stem = SLUG_PIN[stem] || stem;
+    recs.forEach((r) => { r.__fileChain = fileChain; r.__fileSlug = stem; r.__fileColor = fileColor; });
+    all.push(...recs);
+    console.log(`  ${f}: ${recs.length} records  (chain: ${fileChain})`);
+  }
+  return all;
+}
+
+/* ============================================================
+ * 3. NORMALIZE  (defensive — nested or flat both work)
+ * ==========================================================*/
+/* Restrooms an admin checked in person: { id: { state, date } }. */
+const ACCESS_CHECKS = (() => {
+  try {
+    const w = {}; vm.runInNewContext(fs.readFileSync(path.join(CONFIG.locationsDir, "access-checks.js"), "utf8"), { window: w });
+    return w.ACCESS_CHECKS || {};
+  } catch (e) { return {}; }
+})();
+function normalize(raw) {
+  const meta = raw.meta || {};                    // your real records nest here
+  const addr = raw.address || {};                 // keep older nested shape working too
+  const geo = raw.geo || raw.coordinates || {};
+  const hrs = raw.hours_full || meta.hours_full || (String(raw.hrs) === "24" ? "24/7" : "");
+  // Some records store the whole address in one string ("123 Main St, Ada, OK 74820")
+  // and leave city/state empty. Split it so those pages get real titles and headings.
+  const rawStreet = raw.addr || raw.street || addr.street || addr.line1 || "";
+  const parsed = parseCombinedAddress(rawStreet);
+  return {
+    id: String(raw.id ?? raw.placeId ?? raw._id ?? meta.osm_id ?? ""),
+    // The source FILE decides the chain. Per-record chain fields are inconsistent
+    // across imports (some records carry none), which used to split one chain
+    // across two folders — e.g. /guide/pilot/ and /guide/pilot-flying-j/.
+    chain: raw.__fileChain || raw.chain || meta.chain || raw.brand || "Unknown",
+    // URL folder — pinned to the source FILENAME forever. Display names may be
+    // corrected freely (they come from CHAIN_REGISTRY now), but the slug moving
+    // would 404 every already-published /guide/ URL: GitHub Pages cannot redirect,
+    // and bos-dunkin + nyc-dunkin would collapse into one colliding folder.
+    chainSlug: raw.__fileSlug ? slugify(raw.__fileSlug) : null,
+    street: parsed.street || rawStreet,
+    city: raw.city || meta.city || addr.city || parsed.city || "",
+    state: raw.state || meta.state || addr.state || addr.region || parsed.state || "",
+    zip: raw.zip || meta.zip || raw.postalCode || addr.zip || addr.postalCode || parsed.zip || "",
+    lat: num(raw.lat ?? raw.latitude ?? geo.lat ?? geo.latitude),
+    lng: num(raw.lng ?? raw.lon ?? raw.longitude ?? geo.lng ?? geo.longitude),
+    rating: num(raw.rating ?? raw.avgRating ?? raw.score),
+    ratingCount: int(raw.ratingCount ?? raw.reviewCount ?? raw.votes ?? 0),
+    amenities: coerceAmenities(raw.amenities ?? meta.amenities),
+    hours: hrs,
+    // Listed access, for the search snippet. Only what the data says: customers-only or public.
+    accessListed: raw.metroInfo && raw.metroInfo.access === "customer" ? "customer" : raw.metroInfo && raw.metroInfo.access === "public" ? "public" : "",
+    // On a chain's store "customer" is our rule for the whole chain, not a fact about that store.
+    accessFromChain: Boolean(raw.metroInfo && raw.metroInfo.access === "customer" && !/(^|-)public(-|$)/.test(raw.__fileSlug || "")),
+    outOfOrder: Boolean(raw.outOfOrder),
+    name: raw.n || "",                               // rest areas: their own name ("Cactus City Eastbound Rest Area")
+    hrsRaw: raw.hrs || (raw.hours && typeof raw.hours === "object" ? "perday" : ""),
+    // For the "What we know" block: the structured hours and the facts with where they came from.
+    hrsCode: raw.hrs == null ? "" : String(raw.hrs),
+    perDay: raw.hours && typeof raw.hours === "object" && !Array.isArray(raw.hours) ? raw.hours : null,
+    seasonal: Boolean(raw.seasonal),
+    stepFree: (raw.conf && raw.conf.accessible) ? "community"
+      : ((raw.osm && raw.osm.accessible) || raw.wheelchair === "yes" || raw.wheelchair === "designated") ? "yes"
+      : ((raw.osm && raw.osm.accessibleLimited) || raw.wheelchair === "limited") ? "limited"
+      : ((raw.osm && raw.osm.accessibleNo) || raw.wheelchair === "no") ? "no" : "",
+    // Badge colour from the app's CHAIN_REGISTRY; neutral grey when the registry has none.
+    color: (raw.__fileColor && raw.__fileColor.color) || "#6b7280",
+    textColor: (raw.__fileColor && raw.__fileColor.textColor) || "#ffffff",
+    // Same rule as the app's hoursAssumed(): usual hours, not read for this place. An "open"
+    // verdict from these says "Store likely open", never "Open now".
+    hoursAssumed: meta.hrsSrc === "assumed_24_7" || meta.hours_source === "chain_default",
+    dataSource: meta.dataSource || "",
+    // The day the source listed this place (locatorDate on newer store-finder imports, lastVerified on
+    // the rest). Not a visit: restroom checks come only from access-checks.js, below.
+    sourceDate: meta.locatorDate || meta.lastVerified || "",
+    accessChecked: ACCESS_CHECKS[String(raw.id ?? "").replace(/\//g, "__")] || null,
+    updated: raw.lastUpdated || raw.updated || meta.updated || null,
+  };
+}
+// A record earns an indexable page only if it has real location context.
+// Coords-only records (addr_complete:false) would make thin, near-duplicate
+// pages that hurt the whole section's ranking, so we hold them back.
+function hasLocationContext(l) {
+  // A bare brand name in the address field ("Pilot Travel Center") is not an
+  // address — publishing those makes thin, near-duplicate pages. Require either
+  // a real street (starts with a house number) or a city+state pair.
+  const realStreet = /^\s*\d/.test(String(l.street || ""));
+  return Boolean(realStreet || (l.city && l.state));
+}
+// "5725 Highway 58, Boron, CA 93516" -> {street, city, state, zip}
+// Returns empty fields when the string isn't in that shape, so callers can fall back.
+function parseCombinedAddress(s) {
+  const str = String(s || "").trim();
+  if (!str || !str.includes(",")) return { street: "", city: "", state: "", zip: "" };
+  const m = str.match(/^(.*?),\s*([^,]+?),\s*([A-Z]{2})(?:\s+(\d{5})(?:-\d{4})?)?\s*$/);
+  if (!m) return { street: "", city: "", state: "", zip: "" };
+  return { street: m[1].trim(), city: m[2].trim(), state: m[3], zip: m[4] || "" };
+}
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+const int = (v) => (Number.isFinite(parseInt(v, 10)) ? parseInt(v, 10) : 0);
+function coerceAmenities(a) {
+  if (!a) return [];
+  if (Array.isArray(a)) return a.map(humanize);
+  return Object.entries(a)
+    .filter(([, v]) => v === true || v === "yes" || v === "confirmed" || (v && v.confirmed))
+    .map(([k]) => humanize(k));
+}
+const humanize = (k) => String(k).replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2")
+  .replace(/\b\w/g, (c) => c.toUpperCase()).trim();
+
+/* ============================================================
+ * 4. HELPERS
+ * ==========================================================*/
+const slugify = (...p) => p.filter(Boolean).join(" ").toLowerCase().normalize("NFKD")
+  .replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").slice(0, 80);
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* JSON for inside a <script> element. JSON.stringify alone leaves "</script>" as it is, so a place
+ * name holding one would end the block and the rest would run as part of the page. Place names come
+ * partly from OpenStreetMap, which anyone can edit. */
+const scriptJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
+// Accepts a location record (preferred: uses the pinned filename slug) or a bare
+// chain-name string (fallback for grouping keys with no record in hand).
+const chainSlug = (c) => (c && typeof c === "object" ? (c.chainSlug || slugify(c.chain)) : slugify(c));
+/* Precomputed by assignLocationSlugs(). The raw form below is only the STARTING point — it
+ * ends in id.slice(-4), and four characters is not enough: 135 locations collided across the
+ * dataset because OSM ids routinely share their last four digits, and each collision meant one
+ * page silently overwrote another. Those locations had no page at all. */
+const rawLocSlug = (l) => slugify(l.street || l.city, l.city, l.id.slice(-4));
+const locSlug = (l) => l.__slug || rawLocSlug(l);
+
+/* Resolve collisions ONCE, deterministically, before anything is written.
+ *
+ * The first record for a given slug keeps it, so every URL already published and indexed stays
+ * exactly where it is. Later records get progressively more of their id appended until unique.
+ * Ordering is by id so the same record wins on every run — otherwise a rebuild could swap two
+ * pages' URLs and break inbound links. */
+function assignLocationSlugs(locations) {
+  const taken = new Map();          // "chain/slug" -> id that owns it
+  let resolved = 0;
+  for (const l of [...locations].sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
+    const chain = chainSlug(l);
+    const base = rawLocSlug(l);
+    let slug = base;
+    // Widen the id fragment until unique: 4 chars, then 6, 8, 10, then the whole id.
+    for (const n of [4, 6, 8, 10, 999]) {
+      slug = n === 4 ? base : slugify(l.street || l.city, l.city, String(l.id).slice(-n));
+      if (!taken.has(chain + "/" + slug)) break;
+    }
+    if (taken.has(chain + "/" + slug)) {
+      // Two records with the same address AND the same full id can't happen (ids are unique),
+      // so reaching here means something upstream is wrong. Fail rather than overwrite a page.
+      console.error(`FATAL: unresolvable slug collision ${chain}/${slug} (${taken.get(chain + "/" + slug)} vs ${l.id})`);
+      process.exit(1);
+    }
+    if (slug !== base) resolved++;
+    taken.set(chain + "/" + slug, l.id);
+    l.__slug = slug;
+  }
+  if (resolved) console.log(`Resolved ${resolved} slug collision(s) by widening the id fragment.`);
+  return locations;
+}
+const fullAddress = (l) => [l.street, l.city, [l.state, l.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+const ratingLabel = (r) => (r == null ? "Not yet rated" : r >= 4 ? "Clean" : r >= 3 ? "Okay" : "Rough");
+const groupBy = (arr, fn) => arr.reduce((m, x) => ((m[fn(x)] ??= []).push(x), m), {});
+const S = () => `${CONFIG.baseUrl}/${CONFIG.sectionPath}`;
+const locUrl = (l) => `${S()}/${chainSlug(l)}/${locSlug(l)}/`;
+const chainUrl = (c) => `${S()}/${chainSlug(c)}/`;
+const homeUrl = () => `${S()}/`;
+
+/* ============================================================
+ * 5. STRUCTURED DATA
+ * ==========================================================*/
+/* schema.org type by what the place actually IS.
+ *
+ * Every page was emitted as ConvenienceStore, including rest areas, municipal restrooms and
+ * cafes — structured data contradicting its own page. Search engines can discount an entire
+ * JSON-LD block on that basis, so a wrong type is worse than a generic one. Keyed off the source
+ * FILENAME slug, which is already pinned and never changes.
+ *
+ * Rest areas are TouristInformationCenter: schema.org has no RestArea, and that is the type
+ * highway authorities' own sites use. Municipal restrooms are CivicStructure. */
+function schemaTypeFor(loc) {
+  const s = loc.chainSlug || "";
+  if (s === "restarea") return "TouristInformationCenter";
+  if (/(^|-)public$/.test(s)) return "CivicStructure";
+  if (/starbucks|dunkin|tatte|nero|flour|pavement|gregorys/.test(s)) return "CafeOrCoffeeShop";
+  return "ConvenienceStore";
+}
+
+function jsonLd(loc, url) {
+  const d = { "@context": "https://schema.org", "@type": schemaTypeFor(loc),
+    name: `${loc.chain}${loc.city ? " — " + loc.city : ""}`, url,
+    address: { "@type": "PostalAddress", streetAddress: loc.street || undefined,
+      addressLocality: loc.city || undefined, addressRegion: loc.state || undefined,
+      postalCode: loc.zip || undefined, addressCountry: "US" } };
+  if (loc.lat != null && loc.lng != null)
+    d.geo = { "@type": "GeoCoordinates", latitude: loc.lat, longitude: loc.lng };
+  if (loc.rating != null && loc.ratingCount > 0)
+    // ratingCount, not reviewCount: these are star ratings, not written reviews.
+    d.aggregateRating = { "@type": "AggregateRating", ratingValue: loc.rating.toFixed(1),
+      ratingCount: loc.ratingCount, bestRating: 5, worstRating: 1 };
+  if (loc.amenities.length)
+    d.amenityFeature = loc.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true }));
+  if (known24(loc)) d.openingHours = "Mo-Su 00:00-23:59";   // never from usual hours: search shows it as fact
+  return scriptJson(d);
+}
+
+/* ============================================================
+ * 6. STYLES  — the app's own look (shell.css / styles.css tokens), not a separate site
+ *
+ * Same teal, navy ink, Fredoka badges and Overpass body as bathroomreport.app, the same chain
+ * badge colours (CHAIN_REGISTRY), the same Open / Bathroom strip and status-dot line as the
+ * place card, and the same "Find me the closest bathroom" bar. Light by default; dark when the
+ * visitor picked dark in the app (same origin, so its saved theme is readable here).
+ * ==========================================================*/
+const STYLES = `
+:root{--accent:#2ea1aa;--accent-deep:#26828a;--accent-ink:#04211f;--accent-text:#1b6a71;
+--bg:#eef3f5;--card:#ffffff;--card2:#f6f9fa;--ink:#0b192a;--muted:#5a6b7a;--line:#dfe6ea;
+--dir:#0d47a1;--dir-ink:#ffffff;--good:#1f7a35;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
+--shadow:0 1px 2px rgba(11,25,42,.06),0 6px 20px rgba(11,25,42,.07);--radius:16px;
+--font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+--font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:light}
+html[data-theme="dark"]{--accent-text:#62c9d0;--bg:#0e0f12;--card:#141619;--card2:#1b1e23;--ink:#f6f8fa;
+--muted:#9aa3ad;--line:rgba(255,255,255,.09);--dir:#2f6fd6;--good:#6fcf7f;--bad:#f08a86;--warn:#f0c36a;--unk:#7d8893;
+--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;
+padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+body[data-pagetype="location"]{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+@media (min-width:900px){body:not([data-pagetype="location"]) .wrap{max-width:1080px}}
+
+/* Header — the app's: logo, BATHROOM REPORT wordmark, one teal pill */
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);min-height:44px}
+.brand img{width:30px;height:30px;object-fit:contain}
+.brand b{font-family:var(--font-display);font-weight:700;font-size:clamp(15px,4.4vw,19px);letter-spacing:.02em;white-space:nowrap}
+.brand b i{font-style:normal;color:var(--accent)}
+.bar-pill{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--accent);border-radius:999px;
+color:var(--accent-text);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.bar-pill:hover{background:var(--accent);color:var(--accent-ink)}
+.brand{min-width:0}.brand b{overflow:hidden;text-overflow:clip}
+@media (max-width:359px){.brand img{width:26px;height:26px}.brand b{font-size:14px;letter-spacing:0}.bar-pill{padding:6px 11px;font-size:12px}}
+
+/* Breadcrumb + headings */
+.crumbs{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--accent-text);text-decoration:underline}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.55rem,6vw,2.1rem);line-height:1.12;margin:0 0 6px;letter-spacing:.005em}
+.lede{color:var(--muted);margin:0 0 16px;font-size:1rem}
+.section-label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+color:var(--accent-text);margin:30px 0 10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.section-label[id]{scroll-margin-top:72px}
+
+/* The place card — mirrors the app's popup */
+.place{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:14px}
+.place-title{margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:1rem}
+.chain-badge{display:inline-block;background:var(--c,#6b7280);color:var(--ct,#fff);font-family:var(--font-display);font-weight:600;
+font-size:clamp(18px,5.4vw,22px);letter-spacing:.01em;line-height:1.15;padding:7px 12px;border-radius:9px}
+.place-kicker{font-family:var(--font-body);font-weight:700;font-size:.95rem;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.strip>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px;min-height:58px}
+.strip>div+div{border-left:1px solid var(--line)}
+.strip .v{font-weight:800;font-size:1.05rem;line-height:1.15}
+.strip .k{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.strip .blank{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
+.strip .blank .v{color:var(--unk)}
+.v.good{color:var(--good)}.v.bad{color:var(--bad)}.v.warn{color:var(--warn)}
+.place-addr{font-weight:800;font-size:1.12rem;line-height:1.3;margin:14px 0 6px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 8px;font-size:.95rem}
+.status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--unk);flex:none}
+.status .word{font-weight:800}
+.status .hrs{color:var(--muted)}
+.status.is-open::before{background:var(--good)}.status.is-open .word{color:var(--good)}
+.status.is-shut::before{background:var(--bad)}.status.is-shut .word{color:var(--bad)}
+.status.is-likely::before{background:var(--warn)}.status.is-likely .word{color:var(--warn)}
+.facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.facts li{display:flex;gap:8px;align-items:flex-start;font-size:.93rem;line-height:1.4}
+.facts li .i{flex:none;width:1.3em;text-align:center}
+.facts li.unknown{color:var(--muted)}
+.facts b{font-weight:700}
+.warnbox{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad);
+border-radius:10px;padding:8px 12px;font-weight:700;font-size:.9rem;margin:10px 0 0}
+.actions{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 16px;border-radius:12px;font-weight:800;
+font-size:1rem;text-decoration:none;cursor:pointer;border:0;font-family:inherit;line-height:1.1}
+.btn-dir{background:var(--dir);color:var(--dir-ink)}
+.btn-dir:hover{filter:brightness(1.1)}
+.btn-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:46px;font-size:.92rem;font-weight:700}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-text)}
+.note{color:var(--muted);font-size:.84rem;margin:12px 0 0}
+.rate-nudge{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:14px;
+background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.rate-nudge p{margin:0;font-size:.93rem;flex:1}.rate-nudge b{display:block;font-size:1rem}
+.rate-nudge a{flex:none;font-weight:800;color:var(--accent-text);text-decoration:none;padding:10px 4px;min-height:44px;display:flex;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;font-weight:700}
+
+/* Lists — the app's list view rows */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media (min-width:900px){body:not([data-pagetype="location"]) .rows{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+.rows li{display:flex}
+.row{flex:1;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:12px 14px;min-height:64px;color:var(--ink);text-decoration:none}
+.row:hover{border-color:var(--accent)}
+.rows li:has(.row-dir){gap:8px}
+.row-dir{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:56px;min-height:64px;
+border-radius:14px;background:var(--dir);color:var(--dir-ink);text-decoration:none;font-size:1.25rem;line-height:1}
+.row-dir small{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.row-dir:hover{filter:brightness(1.1)}
+.row-dir:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row-dot{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c,#6b7280);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#6b7280) 22%,transparent)}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row-main b{font-weight:800;font-size:.98rem;line-height:1.25}
+.row-main small{color:var(--muted);font-size:.85rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.row-main .status{margin:2px 0 0;font-size:.82rem}
+.row-main .status::before{width:8px;height:8px}
+.row-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.row-side small{color:var(--muted);font-size:.8rem;font-weight:700}
+.pill{display:inline-block;font-weight:800;font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.pill.clean{background:color-mix(in srgb,var(--good) 14%,var(--card));border-color:color-mix(in srgb,var(--good) 40%,transparent);color:var(--good)}
+.pill.rough{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.pill.none{color:var(--muted);font-weight:700}
+.row-plain .row-main b{font-size:1rem}
+
+/* City/state hero tiles */
+.tiles{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tiles a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+min-height:72px;color:var(--muted);text-decoration:none;font-size:.85rem;line-height:1.3}
+.tiles a:hover{border-color:var(--accent)}
+.tiles b{font-family:var(--font-display);font-size:1.7rem;font-weight:700;color:var(--accent-text);line-height:1}
+.sources{color:var(--muted);font-size:.8rem;margin:10px 0 0}
+
+/* Open now filter — the app's control */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
+.chip-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip-btn .n{font-weight:700;opacity:.8}
+.rows li[hidden]{display:none}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 2px}
+
+/* The bar at the bottom — the app's #locateBtn */
+.now-bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;display:flex;align-items:center;
+justify-content:center;max-width:696px;margin:0 auto;background:var(--accent);color:var(--accent-ink);border-radius:18px;
+padding:19px 18px 15px;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;text-align:center;
+box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 45%,transparent)}
+.now-bar:hover,.now-bar:active{background:var(--accent-deep);color:#fff}
+
+/* Desktop "get it on your phone" */
+.phone-aside{display:none}
+@media (min-width:900px){.phone-aside{display:flex;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);
+border-radius:var(--radius);padding:18px 22px;margin-top:32px;box-shadow:var(--shadow)}
+.phone-aside img{flex:none;border-radius:8px;background:#fff;padding:4px}
+.phone-aside p{margin:0 0 6px}.phone-aside .phone-how{color:var(--muted);font-size:.86rem;margin:0}
+.phone-aside .section-label{margin:0 0 6px}.phone-aside .section-label::after{display:none}}
+
+.foot{margin:36px 0 0;padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;line-height:1.7}
+.foot a{color:var(--muted)}.foot a:hover{color:var(--accent-text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Home-screen bar: after someone comes back from Directions (guide.js). Same snooze and limits as
+ * the app's install banner, sharing its saved keys. */
+.a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;display:flex;align-items:center;gap:12px;
+background:#0f2a2e;color:#fff;border:2px solid #f5b93b;border-radius:16px;padding:10px 6px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.95rem;line-height:1.35}
+.a2hs[hidden]{display:none}
+.a2hs .a2hs-ico{font-size:1.7rem;flex:none}
+.a2hs .a2hs-msg{flex:1}
+.a2hs b{color:#f5b93b}
+.a2hs .a2hs-msg b+br+span b{color:#fff}
+.a2hs button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.a2hs .a2hs-go{background:#f5b93b;color:#1a1a1a;padding:0 14px}
+.a2hs .a2hs-x{background:none;color:#bbb;font-size:1.3rem}
+.a2hs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.has-a2hs .now-bar{display:none}
+@media (prefers-reduced-motion:no-preference){.a2hs{animation:a2hsIn .25s ease-out}@keyframes a2hsIn{from{transform:translateY(20px);opacity:0}}}
+.live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.a2hs .a2hs-go.share{padding:0 16px}
+/* Star row on store pages: each star opens the map with ?rate=N, where the nearby check runs. */
+.rate-row{margin-top:14px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.rate-row .rate-q{margin:0 0 4px;font-size:.93rem}.rate-row .rate-q b{display:block;font-size:1.05rem}
+.rate-stars{display:flex;justify-content:center;gap:2px}
+.rate-stars a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#c9ced6;text-decoration:none;border-radius:10px}
+.rate-stars:hover a{color:#f5b93b}.rate-stars a:hover~a{color:#c9ced6}
+.rate-stars a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rate-row .rate-note{margin:4px 0 0;font-size:.8rem;color:var(--muted)}
+`;
+
+/* ============================================================
+ * 7. TEMPLATES
+ * ==========================================================*/
+/* Analytics for the static guide pages: GA4 for the aggregate/trend numbers,
+ * Clarity for recordings and heatmaps. Both use the SAME ids as the app, so a
+ * visitor who lands on a guide page and taps through to the map is one session,
+ * not two. Either can be disabled independently by setting its CONFIG id to "".
+ *
+ * The shared click handler fires `guide_cta_click` to whichever tools are loaded
+ * before navigation, so you can see which chains and pages actually drive people
+ * into the app. */
+function analyticsSnippet() {
+  const ga = CONFIG.ga4Id, cl = CONFIG.clarityProjectId;
+  if (!ga && !cl) return "";
+  let out = "";
+  if (ga) {
+    out += `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(ga)}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${esc(ga)}');
+</script>`;
+  }
+  if (cl) {
+    out += `<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "${esc(cl)}");
+</script>`;
+  }
+  return out;
+}
+
+/* Link-preview card for a store page: og/<chain folder>-<rating band>.jpg, made by
+ * tools/build_og_cards.py. Bands, not one image per page — 47k images would blow past GitHub
+ * Pages' 1 GB site limit. Missing file (a chain added since the cards were built) -> og.png. */
+const OG_DIR = path.join(CONFIG.outDir, "og");
+const ogBand = (l) => (l.rating == null || !(l.ratingCount > 0) ? "unrated" : l.rating >= 4 ? "clean" : l.rating >= 3 ? "okay" : "rough");
+function ogImageFor(loc) {
+  const file = `${chainSlug(loc)}-${ogBand(loc)}.jpg`;
+  return fs.existsSync(path.join(OG_DIR, file))
+    ? { url: `${CONFIG.baseUrl}/og/${file}`, alt: `${loc.chain} — ${ogBand(loc) === "unrated" ? "not rated yet" : "bathroom rated " + ratingLabel(loc.rating)}` }
+    : null;
+}
+
+/* The page frame. `nowBar` is the app's bottom "Find me the closest bathroom" bar, pointed at the
+ * app with this page's area (?view=) so the map opens here. Store pages leave it off, as the app
+ * hides its own bar while a place card is open: Directions is the one obvious action there. */
+function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType, ogImage, nowBar }) {
+  return `<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(canonical)}">
+<meta name="theme-color" content="#2ea1aa">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:site_name" content="${esc(CONFIG.siteName)}">
+<meta property="og:image" content="${esc(ogImage ? ogImage.url : CONFIG.baseUrl + "/og.png")}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(ogImage ? ogImage.alt : CONFIG.siteName)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(ogImage ? ogImage.url : CONFIG.baseUrl + "/og.png")}">
+<link rel="icon" href="${esc(CONFIG.appUrl)}/icon-512.png">
+<link rel="apple-touch-icon" href="${esc(CONFIG.appUrl)}/apple-touch-icon.png">
+<link rel="manifest" href="${esc(CONFIG.appUrl)}/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BathroomReport">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Overpass:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${esc(S())}/styles.css?v=${GUIDE_ASSET_VERSION}">
+${jsonLdStr ? `<script type="application/ld+json">${jsonLdStr}</script>` : ""}
+${analyticsSnippet()}
+<script defer src="${esc(S())}/guide.js?v=${GUIDE_ASSET_VERSION}"></script>
+</head>
+<body data-chain="${esc(chain || "")}" data-locid="${esc(locId || "")}" data-pagetype="${esc(pageType || "")}">
+<header class="bar"><div class="wrap">
+<a class="brand" href="${esc(homeUrl())}" aria-label="${esc(CONFIG.siteName)} guide home"><img src="${esc(CONFIG.appUrl)}/logo.png" width="30" height="30" alt=""><b>BATHROOM <i>REPORT</i></b></a>
+<a class="bar-pill" href="${esc(CONFIG.appUrl)}/?utm_source=guide&utm_medium=organic&utm_campaign=guide_header">Open the map</a>
+</div></header>
+<main class="wrap">
+${withPhoneAside(body)}
+</main>
+${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bathroom</a>` : ""}
+</body>
+</html>`;
+}
+// Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
+const GUIDE_ASSET_VERSION = "7";
+
+/* ============================================================
+ * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
+ * never baked into the HTML: pages are rebuilt nightly, so a baked "Open now" would be wrong
+ * most of the day. The HTML carries the hours and the place's time zone; with no time zone the
+ * page shows the hours and gives no verdict, except "24 hours", which holds everywhere.
+ *
+ * Time zone comes from the state, and only for states that sit wholly in one zone. States split
+ * between zones (Florida's panhandle, west Texas, Indiana's corners...) get no timed verdict
+ * rather than a guessed one. The location files carry no time zone of their own.
+ * ==========================================================*/
+const STATE_TZ = {
+  CT: "America/New_York", DE: "America/New_York", DC: "America/New_York", GA: "America/New_York", ME: "America/New_York",
+  MD: "America/New_York", MA: "America/New_York", NH: "America/New_York", NJ: "America/New_York", NY: "America/New_York",
+  NC: "America/New_York", OH: "America/New_York", PA: "America/New_York", RI: "America/New_York", SC: "America/New_York",
+  VT: "America/New_York", VA: "America/New_York", WV: "America/New_York",
+  AL: "America/Chicago", AR: "America/Chicago", IL: "America/Chicago", IA: "America/Chicago", LA: "America/Chicago",
+  MN: "America/Chicago", MS: "America/Chicago", MO: "America/Chicago", OK: "America/Chicago", WI: "America/Chicago",
+  CO: "America/Denver", MT: "America/Denver", NM: "America/Denver", UT: "America/Denver", WY: "America/Denver",
+  CA: "America/Los_Angeles", WA: "America/Los_Angeles", HI: "Pacific/Honolulu",
+};
+const tzFor = (l) => STATE_TZ[placeState(l)] || "";
+// "24" | "closed" | "HHMM-HHMM" | "solar" for one code; per-day as seven comma-separated codes Mon..Sun.
+function hoursAttr(l) {
+  if (l.perDay) return DAY_ORDER.map((d) => (l.perDay[d] == null ? "" : String(l.perDay[d]))).join(",");
+  if (l.hrsCode) return l.hrsCode;
+  return l.hours === "24/7" ? "24" : "";
+}
+/* is24 says what the hours field reads; known24 says it was read for this store. 1,191 stores carry
+ * their chain's usual 24 hours, and told Google "Open 24 hours" while the page said "not confirmed". */
+const known24 = (l) => Boolean(is24(l)) && !l.hoursAssumed;
+const is24 = (l) => l.hours === "24/7" || l.hrsCode === "24" || (l.perDay && DAY_ORDER.every((d) => l.perDay[d] === "24"));
+// The status line, as the HTML ships it: hours only, neutral dot. guide.js fills in the verdict.
+function statusHtml(l, { short } = {}) {
+  const txt = is24(l) ? "Open 24 hours" : (hoursKnownText(l) || "Hours unknown");
+  const word = is24(l) && !l.hoursAssumed ? "Open 24 hours" : "";
+  const shown = short && l.perDay ? "" : txt;
+  return `<span class="status${word ? " is-open" : ""}" data-h="${esc(hoursAttr(l))}" data-z="${esc(tzFor(l))}"${l.hoursAssumed ? ' data-a="1"' : ""}>` +
+    `<span class="word">${esc(word)}</span><span class="hrs">${esc(word ? (l.hoursAssumed ? "unconfirmed" : "") : shown)}</span></span>`;
+}
+function ratingPill(l) {
+  if (l.rating != null && l.ratingCount > 0) {
+    const band = l.rating >= 4 ? "clean" : l.rating < 3 ? "rough" : "";
+    return `<span class="pill ${band}" aria-label="Bathroom rated ${l.rating.toFixed(1)} out of 5, ${ratingLabel(l.rating)}">${l.rating.toFixed(1)}★</span>`;
+  }
+  return `<span class="pill none">Unrated</span>`;
+}
+const colorVars = (l) => `--c:${esc(l.color || "#6b7280")};--ct:${esc(l.textColor || "#ffffff")}`;
+/* One list row, the app's list-view shape: chain dot, name, address, live status, rating. */
+function rowHtml(l, { href, title, sub, side, status = true, dir = false } = {}) {
+  /* dir: a Directions button beside the row, so a list on a city or highway page is one tap from
+   * Google to navigating. A sibling of the row link, never inside it (no nested links). */
+  const geo = dir && Number.isFinite(l.lat) && Number.isFinite(l.lng);
+  return `<li><a class="row" href="${esc(href || locUrl(l))}"><i class="row-dot" style="--c:${esc(l.color || "#6b7280")}"></i>` +
+    `<span class="row-main"><b>${esc(title || l.chain)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${status ? statusHtml(l, { short: true }) : ""}</span>` +
+    `<span class="row-side">${ratingPill(l)}${side ? `<small>${esc(side)}</small>` : ""}</span></a>` +
+    (geo ? `<a class="row-dir cta-dir" data-lat="${l.lat}" data-lng="${l.lng}" data-chain="${esc(l.chain)}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`)}" aria-label="${esc(`Directions to ${title || l.chain}${sub ? ", " + sub : ""}`)}"><span aria-hidden="true">🧭</span><small>Go</small></a>` : "") +
+    `</li>`;
+}
+
+/* Runs on every guide page (guide/guide.js). Fills each .status with the verdict for the place's
+ * own time zone, wires the "Open now" filter on lists and the Share button on store pages.
+ * Same rules as the app: unknown hours are never shown as open or closed and are never hidden by
+ * Open now; usual-hours-only places say "Store likely open"; overnight hours count from the day
+ * they start, so 10 PM - 2 AM on Friday is still open at 1 AM Saturday. */
+const GUIDE_JS = `  /* Directions on a store page open the same maps app the app itself would: the one the visitor
+   * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
+   * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    var lat = d.dataset.lat, lng = d.dataset.lng, app = '';
+    try { app = localStorage.getItem('preferredNavApp') || ''; } catch(err) {}
+    if(!app){
+      var ua = navigator.userAgent || '';
+      app = (/iPhone|iPad|iPod|Macintosh/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)) ? 'apple' : 'google';
+    }
+    var url = app === 'waze' ? 'https://www.waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes'
+      : app === 'apple' ? 'https://maps.apple.com/?daddr=' + lat + ',' + lng
+      : 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    d.href = url;
+    var chain = d.dataset.chain || document.body.dataset.chain || '';
+    var where = d.classList.contains('row-dir') ? 'list' : 'page';
+    if(window.gtag) gtag('event','directions_open',{chain:chain,page_type:document.body.dataset.pagetype || 'location',nav_app:app,source:'guide',placement:where});
+    if(window.clarity) clarity('event','guide_directions');
+  });
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a.cta');
+    if(!a) return;
+    var chain = document.body.dataset.chain || '';
+    var pageType = document.body.dataset.pagetype || '';
+    if(window.gtag) gtag('event','guide_cta_click',{chain:chain,page_type:pageType,cta:a.dataset.cta||(a.classList.contains('now-bar')?'now_bar':'')});
+    if(window.clarity){
+      clarity('set','chain',chain);
+      clarity('set','page_type',pageType);
+      clarity('event','guide_cta_click');
+    }
+  });
+(function(){
+var DAYS=['mon','tue','wed','thu','fri','sat','sun'];
+function t12(v){var h=Math.floor(v/100)%24,m=v%100;return (h%12||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');}
+function nowIn(tz){
+  try{
+    var p=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    var o={};p.forEach(function(x){o[x.type]=x.value;});
+    var d=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(o.weekday);
+    if(d<0)return null;
+    return {day:d,mins:(parseInt(o.hour,10)%24)*100+parseInt(o.minute,10)};
+  }catch(e){return null;}
+}
+function span(c){var m=/^(\\d{4})-(\\d{4})$/.exec(c||'');return m?{o:+m[1],c:+m[2]}:null;}
+/* -> {open:true|false|null, until:'', next:''} */
+function verdict(h,tz){
+  if(!h)return {open:null};
+  var codes=h.indexOf(',')>=0?h.split(','):null;
+  if(!codes&&h==='24')return {open:true,allDay:true};
+  if(!tz)return {open:null};
+  var n=nowIn(tz);if(!n)return {open:null};
+  var today=codes?codes[n.day]:h, yest=codes?codes[(n.day+6)%7]:h;
+  var ys=span(yest);
+  if(ys&&ys.c<ys.o&&n.mins<ys.c)return {open:true,until:t12(ys.c)};
+  if(today==='24')return {open:true,allDay:true};
+  if(today==='closed')return {open:false,todayClosed:true};
+  var ts=span(today);
+  if(!ts)return {open:null};
+  if(ts.c>ts.o){
+    if(n.mins>=ts.o&&n.mins<ts.c)return {open:true,until:t12(ts.c)};
+    return {open:false,next:n.mins<ts.o?t12(ts.o):''};
+  }
+  if(n.mins>=ts.o)return {open:true,until:t12(ts.c)};
+  return {open:false,next:t12(ts.o)};
+}
+function todayText(h,tz){
+  if(h.indexOf(',')<0)return '';
+  var n=tz?nowIn(tz):null;if(!n)return '';
+  var c=h.split(',')[n.day];
+  if(!c)return 'Hours unknown today';
+  if(c==='24')return 'Open 24 hours today';
+  if(c==='closed')return 'Closed today';
+  var s=span(c);return s?'Today '+t12(s.o)+' \\u2013 '+t12(s.c):'';
+}
+var counts={open:0};
+document.querySelectorAll('.status[data-h]').forEach(function(el){
+  var h=el.getAttribute('data-h')||'',tz=el.getAttribute('data-z')||'',assumed=el.getAttribute('data-a')==='1';
+  var v=verdict(h,tz),w=el.querySelector('.word'),hr=el.querySelector('.hrs');
+  el.classList.remove('is-open','is-shut','is-likely');
+  var li=el.closest('li');
+  if(v.open===true){
+    el.classList.add(assumed?'is-likely':'is-open');
+    w.textContent=assumed?'Store likely open':(v.allDay?'Open 24 hours':'Open now');
+    hr.textContent=assumed?'hours unconfirmed':(v.until?'until '+v.until:'');
+    counts.open++;
+    if(li)li.setAttribute('data-open','1');
+  }else if(v.open===false){
+    el.classList.add('is-shut');w.textContent='Closed now';
+    hr.textContent=v.todayClosed?'closed today':(v.next?'opens '+v.next:'');
+    if(li)li.setAttribute('data-open','0');
+  }else{
+    var tt=todayText(h,tz);
+    if(tt&&hr)hr.textContent=tt;
+    if(!hr.textContent)hr.textContent=h?'Hours listed':'Hours unknown';
+    if(li)li.setAttribute('data-open','?');
+  }
+  var cell=document.getElementById('open-cell');
+  if(cell&&el.closest('.place')){
+    var cv=cell.querySelector('.v');cell.classList.remove('blank');
+    if(v.open===true){cv.textContent=assumed?'Likely':(v.allDay?'24 hrs':'Open');cv.className='v '+(assumed?'warn':'good');}
+    else if(v.open===false){cv.textContent='Closed';cv.className='v bad';}
+    else{cv.textContent='\\u2014';cv.className='v';cell.classList.add('blank');}
+  }
+});
+/* Open now: hides what is known to be closed. Unknown hours stay, as in the app. */
+document.querySelectorAll('[data-filter-open]').forEach(function(btn){
+  var list=document.getElementById(btn.getAttribute('data-filter-open'));if(!list)return;
+  var items=list.querySelectorAll('li');var n=0;items.forEach(function(li){if(li.getAttribute('data-open')==='1')n++;});
+  var c=btn.querySelector('.n');if(c)c.textContent='('+n+')';
+  btn.hidden=false;
+  btn.addEventListener('click',function(){
+    var on=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',on?'true':'false');
+    var shown=0;items.forEach(function(li){var hide=on&&li.getAttribute('data-open')==='0';li.hidden=hide;if(!hide)shown++;});
+    var e=document.getElementById(btn.getAttribute('data-filter-open')+'-empty');if(e)e.hidden=!(on&&shown===0);
+    if(window.gtag)gtag('event','guide_open_now',{on:on,page_type:document.body.dataset.pagetype||''});
+  });
+});
+var sh=document.getElementById('share-btn');
+if(sh)sh.addEventListener('click',function(){
+  var url=location.href.split('?')[0].split('#')[0];
+  var data={title:sh.dataset.shareTitle||document.title,text:sh.dataset.shareText||'',url:url};
+  var label=sh.innerHTML;
+  if(navigator.share){navigator.share(data).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText((data.text?data.text+' ':'')+url).then(function(){sh.textContent='Link copied';setTimeout(function(){sh.innerHTML=label;},2000);});}
+  if(window.gtag)gtag('event','share',{source:'guide',page_type:document.body.dataset.pagetype||'location'});
+});
+})();
+/* Visits and the home-screen bar. Shares the app's localStorage keys (same site), so a visitor
+ * from Google who later opens the app is one person, and the bar never shows more often than
+ * the app's own: ✕ snoozes it 14 days, three ✕ and it stops for good, once per visit at most,
+ * and only after a Directions tap has just worked. */
+(function(){
+  function get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+  function ev(n, p){ if(window.gtag) gtag('event', n, p); }
+  var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  /* Opened from a home-screen icon saved on a guide page (iPhone keeps the page's own address):
+   * go to the map, which is what the icon is for. A guide page reached by a link is left alone. */
+  if(standalone && !document.referrer && history.length <= 1){ location.replace('/?utm_source=homescreen&utm_medium=guide_icon'); return; }
+  try {
+    if(!sessionStorage.getItem('br_visit_counted')){
+      sessionStorage.setItem('br_visit_counted', '1');
+      var visits = Number(get('br_visits') || 0) + 1; set('br_visits', String(visits));
+      var now = Date.now(), last = Number(get('br_last_seen') || 0);
+      if(!get('br_first_seen')) set('br_first_seen', String(now));
+      set('br_last_seen', String(now));
+      if(visits >= 2){
+        var d = last ? (now - last) / 864e5 : -1;
+        var gap = d < 0 ? 'unknown' : d < 1 ? 'same day' : d < 2 ? '1 day' : d < 8 ? '2-7 days' : d < 31 ? '8-30 days' : '31+ days';
+        ev('return_visit', { gap: gap, visit_n: visits >= 10 ? '10+' : String(visits), where: 'guide', installed: standalone ? 'yes' : 'no' });
+      }
+    }
+  } catch(e) {}
+
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function(){ set('br_install_done', '1'); ev('install_prompt', { action: 'installed', reason: 'guide_after_directions' }); });
+  function blocked(){
+    return standalone || get('br_install_done') === '1' || Number(get('br_install_dismissals') || 0) >= 3
+      || Date.now() < Number(get('br_install_snooze_until') || 0);
+  }
+  var pendingAt = 0, shown = false, picked = null;
+  /* Remember what they went to: on a store page, the page itself; from a list row, that row's
+   * store page. That's what "send it" shares. */
+  document.addEventListener('click', function(e){
+    var d = e.target.closest && e.target.closest('a.cta-dir');
+    if(!d) return;
+    pendingAt = Date.now();
+    var row = d.parentNode && d.parentNode.querySelector && d.parentNode.querySelector('a.row');
+    var sb = document.getElementById('share-btn');
+    var nm = row && row.querySelector('b'), sub = row && row.querySelector('small');
+    picked = row ? { url: row.href, title: 'Bathroom: ' + (nm ? nm.textContent : '') + (sub ? ', ' + sub.textContent : '') }
+      : { url: location.href.split('?')[0].split('#')[0], title: (sb && document.body.dataset.pagetype === 'location' && sb.dataset.shareTitle) || document.title };
+  }, true);
+  /* One prompt per visit after Directions: "send it" or "home screen", never both. They take
+   * turns by visit; whichever is snoozed or done steps aside for the other. */
+  var canShare = !!(navigator.share || navigator.clipboard);
+  function shareBlocked(){ return !canShare || Date.now() < Number(get('br_share_prompt_snooze_until') || 0); }
+  function showShare(){
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Send this to someone');
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">\ud83d\udce4</span>'
+      + '<span class="a2hs-msg"><b>Found it?</b><br><span>Send it to whoever\u2019s with you.</span></span>'
+      + '<button type="button" class="a2hs-go share">Send</button>'
+      + '<button type="button" class="a2hs-x" aria-label="Not now">\u2715</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    var pt = document.body.dataset.pagetype || '';
+    ev('share_prompt', { action: 'shown', page_type: pt });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    bar.querySelector('.a2hs-go').addEventListener('click', function(){
+      var p = picked || { url: location.href.split('?')[0], title: document.title };
+      var data = { title: p.title, text: p.title + ' \u2014 directions, hours and the nearest backups:', url: p.url };
+      close();
+      if(navigator.share){
+        navigator.share(data).then(function(){ ev('share_prompt', { action: 'shared', page_type: pt }); }, function(){ ev('share_prompt', { action: 'cancelled', page_type: pt }); });
+      } else {
+        navigator.clipboard.writeText(data.text + ' ' + data.url).then(function(){ ev('share_prompt', { action: 'copied', page_type: pt }); });
+      }
+      ev('share', { source: 'guide_prompt', page_type: pt });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close(); set('br_share_prompt_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('share_prompt', { action: 'dismissed', page_type: pt });
+    });
+  }
+  function show(){
+    if(shown) return;
+    if(!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return; // phones and tablets only
+    var inst = !blocked(), shr = !shareBlocked();
+    if(!inst && !shr) return;
+    shown = true;
+    var turn = Number(get('br_visits') || 1) % 2 === 0 ? 'share' : 'install';
+    if(shr && (!inst || turn === 'share')){ showShare(); return; }
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    var bar = document.createElement('div');
+    bar.className = 'a2hs'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Add to home screen');
+    var msg = deferred ? 'Keep the map on your home screen.'
+      : ios ? 'Tap <b>Share</b> \u2b06\ufe0f, then <b>Add to Home Screen</b>.'
+      : 'In the browser menu \u22ee, choose <b>Add to Home screen</b> or <b>Install app</b>.';
+    bar.innerHTML = '<span class="a2hs-ico" aria-hidden="true">\ud83d\udebb</span>'
+      + '<span class="a2hs-msg"><b>Next time, one tap.</b><br><span>' + msg + '</span></span>'
+      + (deferred ? '<button type="button" class="a2hs-go">Install</button>' : '')
+      + '<button type="button" class="a2hs-x" aria-label="Not now">\u2715</button>';
+    document.body.appendChild(bar); document.body.classList.add('has-a2hs');
+    ev('install_prompt', { action: 'shown', reason: 'guide_after_directions', page_type: document.body.dataset.pagetype || '' });
+    function close(){ bar.remove(); document.body.classList.remove('has-a2hs'); }
+    var go = bar.querySelector('.a2hs-go');
+    if(go) go.addEventListener('click', function(){
+      var p = deferred; deferred = null; close();
+      p.prompt(); p.userChoice.then(function(c){
+        var ok = c && c.outcome === 'accepted'; if(ok) set('br_install_done', '1');
+        ev('install_prompt', { action: ok ? 'accepted' : 'native_dismissed', reason: 'guide_after_directions' });
+      });
+    });
+    bar.querySelector('.a2hs-x').addEventListener('click', function(){
+      close();
+      var n = Number(get('br_install_dismissals') || 0) + 1;
+      set('br_install_dismissals', String(n)); set('br_install_snooze_until', String(Date.now() + 14 * 864e5));
+      ev('install_prompt', { action: 'dismissed', reason: 'guide_after_directions', times: n });
+    });
+  }
+  function back(){
+    if(document.visibilityState !== 'visible' || !pendingAt) return;
+    if(Date.now() - pendingAt < 3 * 3600e3){ pendingAt = 0; setTimeout(show, 1200); }
+  }
+  document.addEventListener('visibilitychange', back);
+  window.addEventListener('pageshow', function(e){ if(e.persisted) back(); });
+})();
+`;
+
+/* Shown on computers only (CSS hides it under 900px): someone who found a page at home or work
+ * gets the app onto their phone. The QR is a static file copied in from qr-guide.svg. */
+const PHONE_ASIDE = () => `<aside class="phone-aside" aria-label="Get it on your phone">
+<img src="${esc(S())}/qr.svg" width="120" height="120" alt="QR code that opens bathroomreport.app on your phone" loading="lazy">
+<div><p class="section-label">Best on your phone</p>
+<p>Scan to open ${esc(CONFIG.siteName)} on your phone, then add it to your home screen. Free, no app store, no account.</p>
+<p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
+</aside>`;
+
+/* The top of guide.js: what used to sit in every page (see slim). Analytics first, so everything below
+ * can report; skipped when a page saved in the browser still carries its own copy. */
+function guideStartJs() {
+  const ga = CONFIG.ga4Id, cl = CONFIG.clarityProjectId;
+  let js = "";
+  if (ga) js += `if(!window.gtag){
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  gtag('js',new Date());gtag('config',${scriptJson(ga)});
+  (function(s){s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+${scriptJson(ga)};document.head.appendChild(s);})(document.createElement('script'));
+}
+`;
+  if (cl) js += `if(!window.clarity){
+  window.clarity=function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
+  (function(s){s.async=true;s.src='https://www.clarity.ms/tag/'+${scriptJson(cl)};document.head.appendChild(s);})(document.createElement('script'));
+}
+`;
+  js += `if(window.matchMedia&&matchMedia('(min-width:900px)').matches&&!document.querySelector('.phone-aside')){
+  var feet=document.querySelectorAll('main .foot'),foot=feet[feet.length-1],main=document.querySelector('main');
+  if(foot)foot.insertAdjacentHTML('beforebegin',${scriptJson(PHONE_ASIDE().split(CONFIG.baseUrl + "/").join("/"))});
+  else if(main)main.insertAdjacentHTML('beforeend',${scriptJson(PHONE_ASIDE().split(CONFIG.baseUrl + "/").join("/"))});
+}
+`;
+  return js;
+}
+/* The whole site against GitHub Pages' limit (1 GB published; counted here as 1,000 MB). Written to
+ * guide/size.json for the numbers dashboard. Past the stop the run fails before anything is committed,
+ * and GitHub emails the owner: better a day-old guide than a site that will not publish. */
+const SIZE_WARN_MB = 850, SIZE_STOP_MB = 950, SIZE_LIMIT_MB = 1000;
+function checkSiteSize(root) {
+  let bytes = 0, files = 0, guide = 0;
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === ".git" || e.name === "node_modules") continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile()) { const n = fs.statSync(p).size; bytes += n; files++; if (path.relative(root, p).startsWith(CONFIG.sectionPath + path.sep)) guide += n; }
+    }
+  };
+  walk(root);
+  const mb = Math.round(bytes / 1e6);
+  writeFile(path.join(CONFIG.sectionPath, "size.json"), JSON.stringify({ mb, guideMb: Math.round(guide / 1e6), files, warn: SIZE_WARN_MB, stop: SIZE_STOP_MB, limit: SIZE_LIMIT_MB }));
+  console.log(`Site size: ${mb} MB of ${SIZE_LIMIT_MB} (${files} files, guide ${Math.round(guide / 1e6)} MB)`);
+  if (mb >= SIZE_STOP_MB) { console.error(`::error::Site is ${mb} MB; GitHub Pages allows ${SIZE_LIMIT_MB}. Nothing was published. Trim the guide or move it before adding more.`); return false; }
+  if (mb >= SIZE_WARN_MB) console.warn(`::warning::Site is ${mb} MB of GitHub Pages' ${SIZE_LIMIT_MB}. Publishing stops at ${SIZE_STOP_MB}.`);
+  return true;
+}
+
+// Just above the page's footer links, or at the end when a page has none.
+function withPhoneAside(body) {
+  const i = body.lastIndexOf('<div class="foot"');
+  return i < 0 ? body + PHONE_ASIDE() : body.slice(0, i) + PHONE_ASIDE() + "\n" + body.slice(i);
+}
+
+/* ============================================================
+ * NEARBY  — the other bathrooms around each page
+ *
+ * A search visitor who lands on one store page and finds it closed, unrated or out of the way
+ * had nowhere to go but back to Google. Each page now lists the closest other places that have
+ * pages (any chain), with distance and rating. Two jobs: the visitor gets a next option, and
+ * every page links to its neighbours, which is how a crawler finds the 18k+ pages that the
+ * chain index alone buries several clicks deep.
+ *
+ * Built once per run with a quarter-degree grid, so 75k pages cost a few seconds, not O(n²).
+ * ==========================================================*/
+const NEARBY_COUNT = 6;
+const NEARBY_MAX_MI = 15;
+let NEARBY_GRID = null;
+function milesBetween(a, b) {
+  const R = 3958.8, toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const gridKey = (la, ln) => la + "," + ln;
+function buildNearbyGrid(locations) {
+  NEARBY_GRID = new Map();
+  for (const l of locations) {
+    const k = gridKey(Math.floor(l.lat * 4), Math.floor(l.lng * 4));
+    (NEARBY_GRID.get(k) || NEARBY_GRID.set(k, []).get(k)).push(l);
+  }
+}
+function nearbyFor(loc) {
+  if (!NEARBY_GRID) return [];
+  const la = Math.floor(loc.lat * 4), ln = Math.floor(loc.lng * 4);
+  const out = [];
+  // 15 miles is under one cell (17 mi) of latitude; two cells each way also covers longitude
+  // up to ~45°N, and the distance cap below keeps the answer exact either way.
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+    for (const o of NEARBY_GRID.get(gridKey(la + i, ln + j)) || []) {
+      if (o.id === loc.id) continue;
+      const d = milesBetween(loc, o);
+      if (d <= NEARBY_MAX_MI) out.push({ o, d });
+    }
+  }
+  return out.sort((a, b) => a.d - b.d).slice(0, NEARBY_COUNT);
+}
+function nearbyHtml(loc) {
+  const near = nearbyFor(loc);
+  if (!near.length) return "";
+  const items = near.map(({ o, d }) => rowHtml(o, {
+    sub: o.street ? streetDisplay(o.street) : (o.city || ""),
+    side: d < 0.1 ? "next door" : d.toFixed(1) + " mi", dir: true,
+  })).join("");
+  return `<h2 class="section-label">Other bathrooms nearby</h2><ul class="rows">${items}</ul>`;
+}
+
+/* ============================================================
+ * CHAIN SCORES — how a chain's bathrooms rate across all its rated locations
+ *
+ * Most store pages are unrated. Chains are consistent, so an unrated page can honestly say how
+ * the chain rates elsewhere — always as the CHAIN's number, never this store's. Weighted by each
+ * store's rating count; a chain needs CHAIN_MIN_RATINGS across CHAIN_MIN_PLACES stores first.
+ * The same numbers, per state, make the "Best-rated chains in <state>" list on state pages.
+ * Public restrooms are not a chain and are left out.
+ * ==========================================================*/
+const CHAIN_MIN_RATINGS = 10, CHAIN_MIN_PLACES = 3;
+const STATE_MIN_RATINGS = 5, STATE_MIN_PLACES = 2;
+let CHAIN_SCORES = null;   // chainSlug -> { avg, count, places, name }
+let STATE_CHAIN_SCORES = null;   // state -> chainSlug -> { avg, count, places, name }
+const isPublicSlug = (slug) => /(^|-)public(-|$)/.test(slug || "") || slug === "restarea";
+const CHAIN_COLOR = {};   // chainSlug -> badge colour, for lists that name a chain without a record
+function buildChainScores(locations) {
+  for (const l of locations) if (!CHAIN_COLOR[chainSlug(l)]) CHAIN_COLOR[chainSlug(l)] = l.color;
+  const all = {}, byState = {};
+  const add = (m, k, l) => { const a = m[k] || (m[k] = { sum: 0, count: 0, places: 0, name: l.chain }); a.sum += l.rating * l.ratingCount; a.count += l.ratingCount; a.places += 1; };
+  for (const l of locations) {
+    if (l.rating == null || !(l.ratingCount > 0)) continue;
+    const slug = chainSlug(l);
+    if (isPublicSlug(slug)) continue;
+    add(all, slug, l);
+    const st = placeState(l);
+    if (STATE_NAMES[st]) add(byState[st] || (byState[st] = {}), slug, l);
+  }
+  const finish = (m, minR, minP) => Object.fromEntries(Object.entries(m)
+    .filter(([, a]) => a.count >= minR && a.places >= minP)
+    .map(([k, a]) => [k, { avg: a.sum / a.count, count: a.count, places: a.places, name: a.name }]));
+  CHAIN_SCORES = finish(all, CHAIN_MIN_RATINGS, CHAIN_MIN_PLACES);
+  STATE_CHAIN_SCORES = Object.fromEntries(Object.entries(byState).map(([st, m]) => [st, finish(m, STATE_MIN_RATINGS, STATE_MIN_PLACES)]));
+  console.log(`Chain scores: ${Object.keys(CHAIN_SCORES).length} chains with enough ratings`);
+}
+const chainScoreFor = (loc) => (CHAIN_SCORES && CHAIN_SCORES[chainSlug(loc)]) || null;
+
+/* "What we know" on each page: hours, step-free access and whether a key is needed, each stated
+ * as known (with where it came from) or plainly as unknown. Unknown is never shown as yes or no. */
+const DAY_ORDER = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_NAME = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+function clock12(hhmm) {
+  const h = parseInt(hhmm.slice(0, 2), 10), m = hhmm.slice(2, 4);
+  if (h === 24 || h === 0) return `12:${m} AM`;
+  return `${h % 12 === 0 ? 12 : h % 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+}
+function spanText(v) {
+  if (v === "24") return "Open 24 hours";
+  if (v === "closed") return "Closed";
+  const m = /^(\d{4})-(\d{4})$/.exec(String(v || ""));
+  return m ? `${clock12(m[1])} – ${clock12(m[2])}` : "";
+}
+function hoursKnownText(loc) {
+  if (loc.perDay) {
+    const parts = [];
+    let i = 0;
+    while (i < 7) {
+      const v = loc.perDay[DAY_ORDER[i]];
+      let j = i;
+      while (j + 1 < 7 && loc.perDay[DAY_ORDER[j + 1]] === v) j++;
+      const t = v == null ? "unknown" : (spanText(v) || "");
+      if (!t) return "";   // a value we can't read: say unknown rather than half a week
+      parts.push(`${DAY_NAME[DAY_ORDER[i]]}${j > i ? "–" + DAY_NAME[DAY_ORDER[j]] : ""} ${t}`);
+      i = j + 1;
+    }
+    return parts.length === 1 ? parts[0].replace(/^Mon–Sun /, "Every day: ") : parts.join("; ");
+  }
+  if (loc.hrsCode === "24") return "Open 24 hours";
+  if (/^\d{4}-\d{4}$/.test(loc.hrsCode)) return `Every day: ${spanText(loc.hrsCode)}`;
+  if (loc.hrsCode === "solar") return "Sunrise to sunset";
+  return "";
+}
+const SOURCE_NAME = { alltheplaces: "the chain's store finder", "alltheplaces (chain store locator)": "the chain's store finder", openstreetmap_overpass: "OpenStreetMap", nyc_opendata: "NYC Open Data" };
+function factDate(d) {
+  const t = Date.parse(d);
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
+}
+/* "What we know" as the place card's fact rows: hours, step-free access and getting in, each
+ * stated as known (with where it came from) or plainly as unknown. Unknown is never yes or no. */
+function knownFactsHtml(loc) {
+  const rows = [];
+  const hrs = is24(loc) ? "Open 24 hours" : hoursKnownText(loc);
+  rows.push(hrs
+    ? `<li><span class="i" aria-hidden="true">🕒</span><span><b>Hours</b> ${esc(hrs)}${loc.hoursAssumed ? " · usual hours, not confirmed here" : ""}${loc.seasonal ? " · seasonal, may be closed in winter" : ""}</span></li>`
+    : `<li class="unknown"><span class="i" aria-hidden="true">🕒</span><span>Hours unknown${loc.seasonal ? " · seasonal" : ""}</span></li>`);
+  const sf = { community: "Wheelchair accessible — confirmed by visitors", reported: "Wheelchair accessible — reported by visitors",
+    yes: "Wheelchair accessible — per OpenStreetMap", limited: "Limited step-free access — per OpenStreetMap",
+    no: "Not step-free — per OpenStreetMap" }[loc.stepFree];
+  rows.push(sf ? `<li><span class="i" aria-hidden="true">♿</span><span>${esc(sf)}</span></li>`
+    : `<li class="unknown"><span class="i" aria-hidden="true">♿</span><span>Step-free access unverified</span></li>`);
+  rows.push(loc.entryReported
+    ? `<li><span class="i" aria-hidden="true">🔑</span><span><b>Getting in</b> ${esc(PIN_FACT_CHIPS.access[loc.entryReported])} — reported by visitors</span></li>`
+    : `<li class="unknown"><span class="i" aria-hidden="true">🔑</span><span>Key requirement unknown</span></li>`);
+  if (loc.accessListed === "customer") rows.push(`<li><span class="i" aria-hidden="true">🛒</span><span>${loc.accessFromChain ? "Restroom usually for customers · not confirmed here" : "Listed as for customers"}</span></li>`);
+  else if (loc.accessListed === "public") rows.push(`<li><span class="i" aria-hidden="true">🚻</span><span>Public restroom</span></li>`);
+  return `<ul class="facts">${rows.join("")}</ul>`;
+}
+function factsNote(loc) {
+  const when = factDate(loc.sourceDate);
+  const src = SOURCE_NAME[loc.dataSource] || "";
+  /* Two dates that used to read as one: when the source listed the place, and when somebody checked
+   * the restroom. "Store details checked Dec 29" sat on stores nobody had been to. */
+  const checked = loc.accessChecked && factDate(loc.accessChecked.date);
+  const note = (when ? `Listed by ${src || "the source"} as of ${when}. ` : "") +
+    (checked ? `Restroom access checked in person ${checked}. ` : loc.entryReported ? "" : "Nobody has confirmed restroom access here yet. ");
+  return `<p class="note">${esc(note)}Unknown means nobody has confirmed it yet, not yes or no.</p>`;
+}
+
+function locationPage(loc) {
+  const url = locUrl(loc);
+  const addr = fullAddress(loc);
+  /* Titles match what people type (Search Console, Dec 2026): a street address, or the store and
+   * "bathroom". "Speedway, 351 Southern Blvd, Albany NY: bathroom, hours & access". */
+  const place = [loc.street, [loc.city, loc.state].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const title = `${loc.chain}${place ? ", " + place : ""}: bathroom, hours & access`;
+  /* The description leads with the answers: hours, who can use it, a real rating, then what the
+   * page gives you. Search Console (Dec 2026): 30K impressions a day at ~0.2% clicks, and the old
+   * text ended "Restroom access not confirmed. No ratings yet." — two non-answers. Unknown hours
+   * still say so (never guessed); unknown access and a missing rating are left out, not shown as
+   * yes or no, and their room goes to what the page does offer. */
+  const hoursBit = known24(loc) ? "Open 24 hours" : is24(loc) ? "Usually open 24 hours, not confirmed here" : loc.hoursAssumed && hoursKnownText(loc) ? `Usual hours: ${hoursKnownText(loc)}, not confirmed here` : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
+  const accessBit = loc.accessListed === "customer" ? (loc.accessFromChain ? "Restroom usually for customers. " : "Restroom for customers. ") : loc.accessListed === "public" ? "Public restroom. " : "";
+  const rateBit = loc.rating != null && loc.ratingCount > 0
+    ? `Bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. `
+    : (() => { const cs = chainScoreFor(loc); return cs ? `${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5. ` : ""; })();
+  const desc = `${loc.chain}${addr ? " at " + addr : ""}. ${hoursBit}. ${accessBit}${rateBit}One-tap directions, open-now status and the nearest backup bathrooms.`;
+  const rated = loc.rating != null && loc.ratingCount > 0;
+  const cs = !rated ? chainScoreFor(loc) : null;
+  const open24 = known24(loc);
+  /* "Live map + 3 nearby": the other places within 2 miles, the reason to open the map instead of
+   * stopping at this page. Share carries the answer in the text itself, so a link sent to a group
+   * chat says what it is before anyone taps it. */
+  const backups = nearbyFor(loc).filter((x) => x.d <= 2).length;
+  const shareTitle = `Bathroom: ${loc.chain}${loc.street ? ", " + loc.street : ""}${loc.city ? ", " + cityDisplay(loc.city) : ""}`;
+  const shareText = `${shareTitle}. ${hoursBit}. Directions and the nearest backups:`;
+  /* The app's answer strip: Open | Bathroom | Reports (or the chain's average when unrated). The
+   * Open cell ships blank and guide.js fills it for the visitor's moment, except 24 hours. */
+  const strip = `<div class="strip" role="group" aria-label="At a glance">
+<div id="open-cell"${open24 ? "" : ' class="blank"'}><span class="v${open24 ? " good" : ""}">${open24 ? "24 hrs" : "—"}</span><span class="k">Open</span></div>
+<div${rated ? "" : ' class="blank"'}><span class="v${rated ? (loc.rating >= 4 ? " good" : loc.rating < 3 ? " bad" : "") : ""}">${rated ? `${loc.rating.toFixed(1)}★` : "—"}</span><span class="k">${rated ? esc(ratingLabel(loc.rating)) : "Bathroom"}</span></div>
+${rated ? `<div><span class="v">${loc.ratingCount}</span><span class="k">${loc.ratingCount === 1 ? "Report" : "Reports"}</span></div>`
+  : cs ? `<div><span class="v">${cs.avg.toFixed(1)}★</span><span class="k">Chain avg</span></div>`
+  : `<div class="blank"><span class="v">0</span><span class="k">Reports</span></div>`}
+</div>`;
+  const hasGeo = Number.isFinite(loc.lat) && Number.isFinite(loc.lng);
+  const hub = cityHubFor(loc);
+  const body = `
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(`${S()}/${chainSlug(loc)}/`)}">${esc(loc.chain)}</a>${hub ? ` · <a href="${esc(hub.url)}">${esc(hub.name)}</a>` : ""}</nav>
+<article class="place">
+  <h1 class="place-title"><span class="chain-badge" style="${colorVars(loc)}">${esc(loc.chain)}</span><span class="place-kicker">Bathroom${loc.city ? " in " + esc(cityDisplay(loc.city)) : ""}</span></h1>
+  ${strip}
+  <p class="place-addr">${esc(addr || "Address on file")}</p>
+  ${statusHtml(loc)}
+  ${loc.outOfOrder ? `<p class="warnbox">⚠ Recently reported out of order</p>` : ""}
+  ${loc.noRestroomReported ? `<p class="warnbox">Visitors report there may be no public restroom here. Check the live map before you go.</p>` : ""}
+  <div class="actions">
+    ${hasGeo ? `<a class="btn btn-dir cta-dir" data-lat="${loc.lat}" data-lng="${loc.lng}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`)}"><span aria-hidden="true">🧭</span> Directions</a>` : ""}
+    <div class="btn-sub">
+      <a class="btn btn-ghost cta" data-cta="store_live" href="${esc(CONFIG.appDeepLink(loc))}">${backups ? `Live map + ${backups} nearby` : "See it on the live map"}</a>
+      <button class="btn btn-ghost" id="share-btn" type="button" data-share-title="${esc(shareTitle)}" data-share-text="${esc(shareText)}">Share</button>
+    </div>
+  </div>
+  <p class="live-note">On the live map: out-of-order alerts, ratings, and the closest open one in one tap.</p>
+  ${knownFactsHtml(loc)}
+  ${factsNote(loc)}
+</article>
+<div class="rate-row">
+  <p class="rate-q"><b>${rated ? "Been here? Rate it" : "Be the first to rate it"}</b>${!rated && cs ? `${esc(loc.chain)} bathrooms average ${cs.avg.toFixed(1)} out of 5 across ${cs.count} reports.` : ""}</p>
+  <div class="rate-stars" role="group" aria-label="Rate this bathroom">${[1, 2, 3, 4, 5].map((n) => `<a class="cta" data-cta="rate" href="${esc(CONFIG.appDeepLink(loc) + "&rate=" + n)}" aria-label="${n} star${n > 1 ? "s" : ""}"><span aria-hidden="true">★</span></a>`).join("")}</div>
+  <p class="rate-note">No account needed. It opens the map and checks you&rsquo;re there, so ratings stay honest.</p>
+</div>
+${loc.amenities.length ? `<h2 class="section-label">Reported here</h2><ul class="chips">${loc.amenities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+${nearbyHtml(loc)}
+<div class="foot">${loc.updated ? `${rated ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change.<br>
+  ${hub ? `<a href="${esc(hub.url)}">All restrooms in ${esc(hub.name)}</a> &middot; ` : ""}<a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
+  <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location", ogImage: ogImageFor(loc) }) };
+}
+
+function chainPage(chainKey, locs) {
+  const chain = locs[0].chain;                       // display name from the registry
+  const url = `${S()}/${chainKey}/`;                 // URL from the pinned slug
+  // Answers the question people search: "does Speedway have a bathroom".
+  const title = `Does ${chain} have a public bathroom? Ratings at ${locs.length.toLocaleString("en-US")} locations`;
+  const rated = locs.filter((l) => l.ratingCount > 0).length;
+  const desc = `${chain} bathrooms at ${locs.length.toLocaleString("en-US")} locations: hours, who can use them and community ratings${rated ? ` (${rated} rated so far)` : ""}. Find the closest open one.`;
+  const byState = groupBy(locs, (l) => l.state || "Other");
+  let sections = "";
+  for (const st of Object.keys(byState).sort()) {
+    const byCity = groupBy(byState[st], (l) => l.city || "Other");
+    sections += Object.keys(byCity).sort().map((city) => {
+      // No live status here: the biggest chain pages list thousands of stores, and the city
+      // pages are where the Open now view lives.
+      const links = byCity[city].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1)).map((l) =>
+        rowHtml(l, { title: l.street ? streetDisplay(l.street) : l.chain, sub: `${cityDisplay(city)}${l.state ? ", " + l.state : ""}`, status: false })).join("");
+      return `<h2 class="section-label">${esc(cityDisplay(city))}${st !== "Other" ? ", " + esc(st) : ""}</h2><ul class="rows">${links}</ul>`;
+    }).join("");
+  }
+  const sc = CHAIN_SCORES && CHAIN_SCORES[chainKey];
+  const tilesHtml = `<ul class="tiles">
+<li><a href="#list"><b>${locs.length.toLocaleString("en-US")}</b> locations mapped</a></li>
+${sc ? `<li><a href="#list"><b>${sc.avg.toFixed(1)}★</b> average bathroom, ${sc.count} reports</a></li>` : ""}
+${rated ? `<li><a href="#list"><b>${rated}</b> rated by people who stopped</a></li>` : ""}
+</ul>`;
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · Chains</nav>
+<h1 class="place-title"><span class="chain-badge" style="${colorVars(locs[0])}">${esc(chain)}</span><span class="place-kicker">Bathroom ratings</span></h1>
+<p class="lede">Every ${esc(chain)} we have mapped, sorted by bathroom rating within each town.</p>
+${tilesHtml}
+<span id="list"></span>
+${sections}<div class="foot"><a href="${esc(homeUrl())}">← All chains</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, chain, pageType: "chain", nowBar: `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=chain_page&utm_content=${encodeURIComponent(chainKey)}` }) };
+}
+
+/* ============================================================
+ * PLACES  — city and state hubs: /guide/places/ny/ and /guide/places/ny/schenectady/
+ *
+ * People search "public restrooms in Schenectady", not "Stewart's Shops bathroom 81 State Rte
+ * 3". The per-store pages answer a question almost nobody types; a city page answers the one
+ * they do, with every chain in town on one page. It is also the page most worth linking to:
+ * each store page links up to its city, each city to its state, the guide home to every state.
+ *
+ * A city gets a page only with PLACES_MIN_PER_CITY or more places, so no hub is a one-line page.
+ * The "places" folder can't collide with a chain: chain folders come from *-locations.js names.
+ * ==========================================================*/
+const PLACES_MIN_PER_CITY = 2;
+const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",
+  DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",
+  IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",
+  MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",
+  NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",
+  OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",
+  UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+// "SCHENECTADY" and "schenectady" are the same town; show it the way a person writes it.
+const cityDisplay = (c) => /[a-z]/.test(c) ? c.trim() : c.trim().toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
+const placeState = (l) => String(l.state || "").trim().toUpperCase();
+const placesStateUrl = (st) => `${S()}/places/${st.toLowerCase()}/`;
+const placesCityUrl = (st, city) => `${S()}/places/${st.toLowerCase()}/${slugify(city)}/`;
+let PLACES = null;   // state -> Map(citySlug -> { name, locs })
+const milesApart = (a, b) => 69 * Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos(a.lat * Math.PI / 180));
+const isPublicSite = (l) => l.accessListed === "public" || /public|rest area|park/i.test(l.chain);
+function buildPlaces(locations) {
+  const byState = new Map();
+  for (const l of locations) {
+    const st = placeState(l);
+    if (!STATE_NAMES[st] || !l.city) continue;
+    const key = slugify(l.city);
+    if (!key) continue;
+    if (!byState.has(st)) byState.set(st, new Map());
+    const cities = byState.get(st);
+    if (!cities.has(key)) cities.set(key, { name: cityDisplay(l.city), locs: [] });
+    cities.get(key).locs.push(l);
+  }
+  for (const cities of byState.values())
+    for (const [k, c] of cities) if (c.locs.length < PLACES_MIN_PER_CITY) cities.delete(k);
+  for (const [st, cities] of byState) if (!cities.size) byState.delete(st);
+  // A centre for each town (mean of its places), so its page can link the towns nearest it.
+  for (const cities of byState.values())
+    for (const c of cities.values()) {
+      const pts = c.locs.filter((l) => Number.isFinite(l.lat) && Number.isFinite(l.lng));
+      c.center = pts.length ? { lat: pts.reduce((a, l) => a + l.lat, 0) / pts.length, lng: pts.reduce((a, l) => a + l.lng, 0) / pts.length } : null;
+    }
+  PLACES = byState;
+}
+// The towns nearest a town (any state, 30 miles), for "Nearby towns" links between city pages.
+function nearbyTowns(st, city, max) {
+  if (!city.center) return [];
+  const out = [];
+  for (const [st2, cities] of PLACES)
+    for (const c of cities.values()) {
+      if (c === city || !c.center) continue;
+      const d = milesApart(city.center, c.center);
+      if (d <= 30) out.push({ st: st2, c, d });
+    }
+  return out.sort((a, b) => a.d - b.d).slice(0, max || 8);
+}
+// The city hub a store page should link up to, if its city has one.
+function cityHubFor(loc) {
+  const st = placeState(loc);
+  const c = PLACES && PLACES.get(st) && PLACES.get(st).get(slugify(loc.city || ""));
+  return c ? { url: placesCityUrl(st, c.name), name: c.name, st } : null;
+}
+const byRatingThenName = (a, b) =>
+  ((b.ratingCount > 0 ? b.rating : -1) - (a.ratingCount > 0 ? a.rating : -1)) ||
+  String(a.chain).localeCompare(String(b.chain)) || String(a.street).localeCompare(String(b.street));
+function cityPage(st, city) {
+  const url = placesCityUrl(st, city.name);
+  const locs = [...city.locs].sort(byRatingThenName);
+  const rated = locs.filter((l) => l.ratingCount > 0);
+  const chains = [...new Set(locs.map((l) => l.chain))].sort();
+  const where = `${city.name}, ${st}`;
+  /* What a person deciding where to go wants first, counted from this town's own data. Each
+   * town's page differs in its numbers and its lists, not just its name. */
+  const all24 = locs.filter(known24);
+  const withHours = locs.filter((l) => !l.hoursAssumed && (l.hours === "24/7" || hoursKnownText(l))).length;
+  const pub = locs.filter(isPublicSite);
+  const cust = locs.filter((l) => l.accessListed === "customer").length;
+  const title = `Public bathrooms in ${where}: ${locs.length} places, hours & access`;
+  /* Leads with the job people search for (find one now), then the counts. */
+  const desc = `Find the closest bathroom in ${where}: ${locs.length} place${locs.length === 1 ? "" : "s"}` +
+    (all24.length ? `, ${all24.length} open 24 hours` : "") + (pub.length ? `, ${pub.length} public restroom${pub.length === 1 ? "" : "s"}` : "") +
+    `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}, with hours and one-tap directions.`;
+  /* Each "At a glance" number is a jump link to the list it counts (Clarity showed people
+   * tapping these tiles and getting nothing). The 24-hour and public lists show only 6, so
+   * their tiles jump there; the rest go to the full list. */
+  const tile = (target, html) => `<li><a href="#${target}">${html}</a>`;
+  const facts = [
+    tile("every", `<b>${locs.length}</b> places with a restroom`),
+    all24.length ? tile("open-24", `<b>${all24.length}</b> open 24 hours`) : "",
+    pub.length ? tile("public", `<b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
+    cust ? tile("every", `<b>${cust}</b> usually for customers`) : "",
+    tile("every", `<b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`),
+    rated.length ? tile("every", `<b>${rated.length}</b> rated by people who stopped`) : "",
+  ].filter(Boolean).join("</li>") + "</li>";
+  /* Where this town's listings come from and when they were last checked, like the store pages'
+   * "What we know" note. Grouped by source; the date is the newest check in that group. Places
+   * with no recorded source or date are counted as such, never given one. */
+  const bySrc = {};
+  for (const l of locs) {
+    const k = SOURCE_NAME[l.dataSource] || "";
+    const g = bySrc[k] = bySrc[k] || { n: 0, latest: 0, chains: {} };
+    g.n++;
+    g.chains[l.chain] = (g.chains[l.chain] || 0) + 1;
+    const t = Date.parse(l.sourceDate);
+    if (Number.isFinite(t) && t > g.latest) g.latest = t;
+  }
+  const srcParts = Object.entries(bySrc).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => {
+    const when = g.latest ? `, as of ${factDate(new Date(g.latest).toISOString())}` : "";
+    if (k) return `${g.n} from ${k}${when}`;
+    const names = Object.entries(g.chains).sort((a, b) => b[1] - a[1]).map(([c]) => c);
+    return `${g.n} others (${names.slice(0, 3).join(", ")}${names.length > 3 ? " and more" : ""})${when || ", date not recorded"}`;
+  });
+  const sourcesNote = `<p class="sources">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
+  const nameOf = (l) => (l.name && isPublicSite(l) ? l.name : l.chain);
+  const subOf = (l) => (l.street ? streetDisplay(l.street) : where);
+  const short = (list) => list.slice(0, 6).map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
+  const lateNight = all24.length ? `<h2 class="section-label" id="open-24">Open 24 hours</h2><ul class="rows">${short(all24)}</ul>` : "";
+  const publicList = pub.length ? `<h2 class="section-label" id="public">Public restrooms</h2><ul class="rows">${short(pub)}</ul>` : "";
+  const near = nearbyTowns(st, city, 8);
+  const nearHtml = near.length ? `<h2 class="section-label">Nearby towns</h2><ul class="rows">${near.map(({ st: s2, c, d }) =>
+    `<li><a class="row row-plain" href="${esc(placesCityUrl(s2, c.name))}"><span class="row-main"><b>${esc(c.name)}, ${esc(s2)}</b><small>${c.locs.length} places</small></span><span class="row-side"><small>${Math.round(d)} mi</small></span></a></li>`).join("")}</ul>` : "";
+  const items = locs.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
+  const nowBar = `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}${viewParam(locs)}`;
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a></nav>
+<h1>Public Restrooms in ${esc(where)}</h1>
+<p class="lede">${locs.length} places with a restroom${chains.length > 1 ? `, from ${chains.length} chains and public sites` : ""}. Hours and who can get in.</p>
+<ul class="tiles">${facts}</ul>
+${lateNight}
+${publicList}
+<h2 class="section-label" id="every">Every place in ${esc(city.name)}</h2>
+<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="every-list" hidden>Open now <span class="n"></span></button></div>
+<ul class="rows" id="every-list">${items}</ul>
+<p class="empty" id="every-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+${sourcesNote}
+${nearHtml}
+<div class="foot"><a href="${esc(placesStateUrl(st))}">More cities in ${esc(STATE_NAMES[st])}</a> &middot; <a href="${esc(homeUrl())}">All chains</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "city", nowBar }) };
+}
+// "Best-rated chain bathrooms in <state>": the GasBuddy-style ranking, from this site's own reports.
+function bestChainsHtml(st) {
+  const m = STATE_CHAIN_SCORES && STATE_CHAIN_SCORES[st];
+  if (!m) return "";
+  const top = Object.entries(m).sort((a, b) => b[1].avg - a[1].avg || b[1].count - a[1].count).slice(0, 8);
+  if (top.length < 2) return "";
+  const items = top.map(([slug, a], i) => {
+    const band = a.avg >= 4 ? "clean" : a.avg < 3 ? "rough" : "";
+    return `<li><a class="row" href="${esc(`${S()}/${slug}/`)}"><span class="row-dot" style="--c:${esc(CHAIN_COLOR[slug] || "#6b7280")}" aria-hidden="true"></span><span class="row-main"><b>${i + 1}. ${esc(a.name)}</b><small>${a.count} reports at ${a.places} locations</small></span><span class="row-side"><span class="pill ${band}">${a.avg.toFixed(1)}★</span><small>${esc(ratingLabel(a.avg))}</small></span></a></li>`;
+  }).join("");
+  return `<h2 class="section-label">Best-rated chain bathrooms in ${esc(STATE_NAMES[st])}</h2><ul class="rows">${items}</ul>
+<p class="sources">Ranked by average community bathroom rating. Chains need ${STATE_MIN_RATINGS}+ reports at ${STATE_MIN_PLACES}+ locations in the state to be listed.</p>`;
+}
+function statePage(st, cities) {
+  const url = placesStateUrl(st);
+  const list = [...cities.values()].sort((a, b) => b.locs.length - a.locs.length || a.name.localeCompare(b.name));
+  const total = list.reduce((n, c) => n + c.locs.length, 0);
+  const title = `Public Restrooms in ${STATE_NAMES[st]} by City | ${CONFIG.siteName}`;
+  const desc = `Clean public restrooms in ${list.length} ${STATE_NAMES[st]} cities and towns — ${total} places rated and mapped by travelers.`;
+  const items = list.sort((a, b) => a.name.localeCompare(b.name)).map((c) =>
+    `<li><a class="row row-plain" href="${esc(placesCityUrl(st, c.name))}"><span class="row-main"><b>${esc(c.name)}</b></span><span class="row-side"><small>${c.locs.length} places</small></span></a></li>`).join("");
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · ${esc(STATE_NAMES[st])}</nav>
+<h1>Public Restrooms in ${esc(STATE_NAMES[st])}</h1>
+<p class="lede">${total.toLocaleString("en-US")} places in ${list.length} cities and towns. Pick a town to see every restroom there, best-rated first.</p>
+${bestChainsHtml(st)}
+<h2 class="section-label">Cities and towns</h2>
+<ul class="rows">${items}</ul>
+<div class="foot"><a href="${esc(homeUrl())}">← All states and chains</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "state", nowBar: `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=state_page&utm_content=${encodeURIComponent(st.toLowerCase())}` }) };
+}
+
+function statesHtml() {
+  if (!PLACES || !PLACES.size) return "";
+  const items = [...PLACES.keys()].sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map((st) => {
+    const n = [...PLACES.get(st).values()].reduce((k, c) => k + c.locs.length, 0);
+    return `<li><a class="row row-plain" href="${esc(placesStateUrl(st))}"><span class="row-main"><b>${esc(STATE_NAMES[st])}</b></span><span class="row-side"><small>${n.toLocaleString("en-US")} places</small></span></a></li>`;
+  }).join("");
+  return `<h2 class="section-label">By state</h2><ul class="rows">${items}</ul>`;
+}
+function homePage(counts) {
+  const url = homeUrl();
+  const title = `${CONFIG.siteName} — ${CONFIG.siteTagline}`;
+  const desc = CONFIG.siteTagline + " Community ratings, amenities and out-of-order alerts across major chains.";
+  const links = counts.map((c) =>
+    `<li><a class="row" href="${esc(`${S()}/${c.slug}/`)}"><span class="row-dot" style="--c:${esc(c.color || "#6b7280")}" aria-hidden="true"></span><span class="row-main"><b>${esc(c.name)}</b></span><span class="row-side"><small>${c.count.toLocaleString("en-US")}</small></span></a></li>`).join("");
+  const hwyCount = HWY && HWY.size ? new Set([...HWY.values()].map((h) => h.num)).size : 0;
+  const body = `<h1 style="margin-top:22px">${esc(CONFIG.siteTagline)}</h1>
+<p class="lede">Convenience stores, travel stops, rest areas and public restrooms, with their hours, who can get in, and how clean people say they are. Free, no account.</p>
+${hwyCount ? `<ul class="tiles"><li><a href="${esc(hwyHubUrl())}"><b>${hwyCount}</b> interstates: rest areas and 24-hour stops</a></li></ul>` : ""}
+${statesHtml()}
+<h2 class="section-label">Chains</h2><ul class="rows">${links}</ul>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "home", nowBar: `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=guide_home` }) };
+}
+
+/* ============================================================
+ * 7b. HIGHWAY PAGES — "Bathrooms along I-90 in New York"
+ *
+ * People search by the road they are on. A place is "along" an interstate when it is within
+ * HWY_NEAR_M of the interstate's line in tools/data/us-interstates.json (Natural Earth 1:10m,
+ * public domain; accurate to a few hundred metres, so the pages say "within about a mile").
+ * Listed: rest areas, and stores and travel stops — not cafés or city restrooms, which near an
+ * urban interstate would bury the stops a driver actually means. Ordered along the road:
+ * even-numbered interstates west to east, odd ones south to north.
+ * ==========================================================*/
+const HWY_NEAR_M = 1000, HWY_REST_NEAR_M = 2500, HWY_MIN_PLACES = 3, HWY_CELL = 0.05;
+const HWY_SKIP = /^(starbucks|dunkin|bos-|nyc-|ny-public|public-)/;
+let HWY = null;   // "90|NY" -> { num, st, items: [{ l, kind }] }
+function buildHighways(locations, allGeo) {
+  let data;
+  try { data = JSON.parse(fs.readFileSync(path.join(__dirname, "tools", "data", "us-interstates.json"), "utf8")).interstates; }
+  catch (e) { console.warn("Highway pages skipped: tools/data/us-interstates.json not readable"); HWY = new Map(); return; }
+  const grid = new Map();   // cell -> [[num, ax, ay, bx, by]]
+  const cell = (x, y) => `${Math.floor(x / HWY_CELL)},${Math.floor(y / HWY_CELL)}`;
+  for (const [num, lines] of Object.entries(data)) for (const L of lines) for (let i = 1; i < L.length; i++) {
+    const [ax, ay] = L[i - 1], [bx, by] = L[i];
+    const pad = 0.03;
+    for (let x = Math.floor((Math.min(ax, bx) - pad) / HWY_CELL); x <= Math.floor((Math.max(ax, bx) + pad) / HWY_CELL); x++)
+      for (let y = Math.floor((Math.min(ay, by) - pad) / HWY_CELL); y <= Math.floor((Math.max(ay, by) + pad) / HWY_CELL); y++) {
+        const k = `${x},${y}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([num, ax, ay, bx, by]);
+      }
+  }
+  const M_PER_DEG = 111320;
+  const near = (lat, lng) => {   // num -> metres, for every interstate in this point's cell
+    const segs = grid.get(cell(lng, lat)); if (!segs) return null;
+    const k = Math.cos(lat * Math.PI / 180), out = {};
+    for (const [num, ax, ay, bx, by] of segs) {
+      const px = (ax - lng) * k, py = ay - lat, qx = (bx - lng) * k, qy = by - lat, dx = qx - px, dy = qy - py;
+      const L2 = dx * dx + dy * dy; let u = L2 ? -(px * dx + py * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const d = Math.hypot(px + u * dx, py + u * dy) * M_PER_DEG;
+      if (out[num] == null || d < out[num]) out[num] = d;
+    }
+    return out;
+  };
+  HWY = new Map();
+  const add = (l, kind, maxM) => {
+    const st = placeState(l); if (!STATE_NAMES[st]) return;
+    const d = near(l.lat, l.lng); if (!d) return;
+    for (const [num, m] of Object.entries(d)) if (m <= maxM) {
+      const key = `${num}|${st}`;
+      if (!HWY.has(key)) HWY.set(key, { num, st, items: [] });
+      HWY.get(key).items.push({ l, kind });
+    }
+  };
+  for (const l of locations) {
+    const slug = l.chainSlug || slugify(l.chain);
+    if (HWY_SKIP.test(slug) || slug === "restarea") continue;
+    add(l, "store", HWY_NEAR_M);
+  }
+  for (const l of allGeo) if ((l.chainSlug || "") === "restarea") add(l, "rest", HWY_REST_NEAR_M);
+  for (const [k, h] of HWY) if (h.items.length < HWY_MIN_PLACES) HWY.delete(k);
+}
+/* The area a city or highway page covers, as ?view=south,west,north,east for the app, so
+ * "Find the closest one open now" opens the map there instead of on the app's default (Albany).
+ * Five decimals is about a metre; a little padding keeps edge pins off the screen edge. */
+function viewParam(points) {
+  const pts = points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+  if (!pts.length) return "";
+  let s = 90, w = 180, n = -90, e = -180;
+  for (const p of pts) { s = Math.min(s, p.lat); n = Math.max(n, p.lat); w = Math.min(w, p.lng); e = Math.max(e, p.lng); }
+  const pad = 0.01;
+  return `&view=${[s - pad, w - pad, n + pad, e + pad].map((v) => v.toFixed(5)).join(",")}`;
+}
+const hwyUrl = (num, st) => `${S()}/highways/i-${String(num).toLowerCase()}/${st.toLowerCase()}/`;
+const hwyHubUrl = () => `${S()}/highways/`;
+// "5325 SUMMER AVE" / "1071 wayne ave" read as shouting or typos on a list; written normally here only.
+const streetDisplay = (t) => (/[a-z]/.test(t) && /[A-Z]/.test(t)) ? t : String(t).toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
+  .replace(/\b(Us|Sr|Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase());
+function hwyHoursLabel(l) {
+  if (known24(l)) return "Open 24 hours";
+  if (l.hoursAssumed) return is24(l) ? "Usually open 24 hours" : "Usual hours only";
+  if (l.hrsRaw) return "Hours listed";
+  return "Hours unknown";
+}
+function highwayPage(h) {
+  const url = hwyUrl(h.num, h.st);
+  const road = `I-${h.num}`, where = STATE_NAMES[h.st];
+  const eastWest = Number.parseInt(h.num, 10) % 2 === 0;
+  const items = [...h.items].sort((a, b) => eastWest ? a.l.lng - b.l.lng : a.l.lat - b.l.lat);
+  const rest = items.filter((x) => x.kind === "rest").length;
+  const h24 = items.filter((x) => x.kind === "store" && hwyHoursLabel(x.l) === "Open 24 hours").length;
+  const title = `Bathrooms Along ${road} in ${where} — Rest Areas, Travel Stops & 24-Hour Stores | ${CONFIG.siteName}`;
+  const desc = `${items.length} places to stop along ${road} in ${where}` +
+    `${rest ? `: ${rest} rest area${rest === 1 ? "" : "s"}` : ""}${h24 ? `${rest ? "," : ":"} ${h24} open 24 hours` : ""}. ` +
+    `Listed ${eastWest ? "west to east" : "south to north"}, with hours and community ratings.`;
+  const li = items.map(({ l, kind }) => {
+    const label = kind === "rest" ? (l.name || "Rest area") : `${l.chain}`;
+    const sub = kind === "rest" ? "Rest area" : `${l.street ? streetDisplay(l.street) + ", " : ""}${cityDisplay(l.city || "")}`;
+    const href = kind === "rest" ? `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}` : locUrl(l);
+    return rowHtml(l, { href, title: label, sub, dir: true });
+  }).join("");
+  const others = [...HWY.values()].filter((x) => x.num === h.num && x.st !== h.st).sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]));
+  const otherLinks = others.length ? `<h2 class="section-label">${esc(road)} in other states</h2><ul class="rows">${others.map((x) =>
+    `<li><a class="row row-plain" href="${esc(hwyUrl(x.num, x.st))}"><span class="row-main"><b>${esc(STATE_NAMES[x.st])}</b></span><span class="row-side"><small>${x.items.length} places</small></span></a></li>`).join("")}</ul>` : "";
+  const nowBar = `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=highway_page&utm_content=${encodeURIComponent("i-" + h.num + "-" + h.st.toLowerCase())}${viewParam(items.map((x) => x.l))}`;
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(hwyHubUrl())}">Highways</a> · ${esc(road)}</nav>
+<h1>Bathrooms Along ${esc(road)} in ${esc(where)}</h1>
+<p class="lede">${items.length} places within about a mile of ${esc(road)}, ${eastWest ? "west to east" : "south to north"}. Rest areas are right on the highway; stores and travel stops are near an exit.</p>
+<button class="btn btn-ghost share-trip" id="share-btn" type="button" data-share-title="${esc(`Bathroom stops along ${road} in ${where}`)}" data-share-text="${esc(`${items.length} bathroom stops along ${road} in ${where}, in order, with hours:`)}"><span aria-hidden="true">📤</span> Send these stops to your group</button>
+<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="hwy-list" hidden>Open now <span class="n"></span></button></div>
+<ul class="rows" id="hwy-list">${li}</ul>
+<p class="empty" id="hwy-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+${otherLinks}
+<div class="foot"><a href="${esc(hwyHubUrl())}">All highways</a> &middot; <a href="${esc(placesStateUrl(h.st))}">${esc(where)} by city</a> &middot; <a href="${esc(homeUrl())}">Guide home</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "highway", nowBar }) };
+}
+function highwayHubPage() {
+  const url = hwyHubUrl();
+  const byNum = groupBy([...HWY.values()], (h) => h.num);
+  const nums = Object.keys(byNum).sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || a.localeCompare(b));
+  const sections = nums.map((n) => `<h2 class="section-label">I-${esc(n)}</h2><ul class="rows">${byNum[n]
+    .sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]))
+    .map((h) => `<li><a class="row row-plain" href="${esc(hwyUrl(h.num, h.st))}"><span class="row-main"><b>${esc(STATE_NAMES[h.st])}</b></span><span class="row-side"><small>${h.items.length} places</small></span></a></li>`).join("")}</ul>`).join("");
+  const title = `Bathrooms Along Interstate Highways — Rest Areas & 24-Hour Stops by State | ${CONFIG.siteName}`;
+  const desc = `Rest areas, travel stops and 24-hour stores along ${nums.length} US interstates, state by state.`;
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · Highways</nav>
+<h1>Bathrooms Along the Interstates</h1>
+<p class="lede">Pick your interstate and state to see every rest area, travel stop and store within about a mile of the road, in order.</p>
+${sections}
+<div class="foot"><a href="${esc(homeUrl())}">← Guide home</a></div>`;
+  return { url, html: shell({ title, desc, canonical: url, body, pageType: "highways", nowBar: `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=highway_hub` }) };
+}
+
+/* ============================================================
+ * 8. BUILD  (never removes anything outside /guide/)
+ * ==========================================================*/
+function writeFile(rel, contents) {
+  const full = path.join(CONFIG.outDir, rel);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, contents);
+}
+const relFromUrl = (url) => url.replace(CONFIG.baseUrl + "/", "").replace(/\/$/, "");
+/* LASTMOD — each sitemap entry says when that page's content last changed, so Google crawls what
+ * changed first. Pages are deterministic, so a content hash tells real changes from rebuilds:
+ * guide/lastmod.json keeps url-path -> [hash, date]; a page whose hash moved gets today's date. */
+const PAGE_HASH = new Map();
+let PREV_LASTMOD = {};
+let PREV_MOVED = {};
+/* MOVED PAGES — GitHub Pages cannot send a real redirect, and the guide folder is rebuilt from
+ * scratch every night, so any page whose address changes (a city spelling fixed, a store renumbered,
+ * a chain folder renamed) would leave its old URL a 404 that Google keeps asking for. Instead, every
+ * address the guide has ever published that no longer has a page gets a tiny stub that forwards to
+ * the same store's new page (matched on street number + street + city words), or to the chain's
+ * page when the store is gone. An instant meta refresh plus a canonical is treated by Google as a
+ * permanent redirect. guide/moved.json carries the old -> new list from one build to the next. */
+const ADDR_ABBR = { street:"st", avenue:"ave", av:"ave", road:"rd", drive:"dr", boulevard:"blvd", lane:"ln",
+  highway:"hwy", parkway:"pkwy", place:"pl", court:"ct", north:"n", south:"s", east:"e", west:"w",
+  route:"rt", rte:"rt", turnpike:"tpke", square:"sq", terrace:"ter", circle:"cir", expressway:"expy",
+  one:"1", plaza:"plz", center:"ctr", mount:"mt", saint:"st", fort:"ft" };
+// Chain folders that were merged or renamed; their old store URLs look for a match in the new folder.
+const FOLDER_ALIAS = { "nyc-dunkin": ["dunkin"], "bos-dunkin": ["dunkin"], "travel-centers-of-america": ["travelcenters"], "pilot": ["pilot-flying-j"] };
+const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
+function writeMovedStubs() {
+  const section = CONFIG.sectionPath;
+  const live = (rel) => fs.existsSync(path.join(CONFIG.outDir, rel, "index.html")) && !STUBS.has(rel);
+  // Index the store pages that exist now: folder + first address word (usually the street number).
+  const idx = new Map();
+  for (const u of PAGE_HASH.keys()) {
+    const rel = relFromUrl(u), parts = rel.split("/");
+    if (parts.length !== 3 || parts[0] !== section) continue;
+    const t = slugTokens(parts[2]);
+    const k = parts[1] + "|" + (t[0] || "");
+    if (!idx.has(k)) idx.set(k, []);
+    idx.get(k).push([rel, t]);
+  }
+  const homeFor = (folder) => [folder, ...(FOLDER_ALIAS[folder] || [])].map((f) => `${section}/${f}`).find(live) || section;
+  const match = (rel) => {
+    const parts = rel.split("/");
+    if (parts.length !== 3) return null;
+    const t = slugTokens(parts[2]);
+    if (!t.length) return null;
+    let best = null;
+    for (const f of [parts[1], ...(FOLDER_ALIAS[parts[1]] || [])]) {
+      for (const [cand, ct] of idx.get(f + "|" + t[0]) || []) {
+        const a = new Set(t), b = new Set(ct);
+        const inter = [...a].filter((x) => b.has(x)).length;
+        // "oaklawn" vs "oak-lawn": the same words with a dash moved count as a full match.
+        const score = t.join("") === ct.join("") ? 1 : inter / new Set([...a, ...b]).size;
+        if (score >= 0.6 && (!best || score > best[0])) best = [score, cand];
+      }
+    }
+    return best && best[1];
+  };
+  const old = new Set([...Object.keys(PREV_MOVED), ...Object.keys(PREV_LASTMOD)]);
+  const next = {};
+  let toStore = 0, toChain = 0;
+  for (const rel of [...old].sort()) {
+    if (!rel.startsWith(section + "/") || live(rel)) continue;   // still a real page: nothing to do
+    const prevTarget = PREV_MOVED[rel];
+    let target = prevTarget && live(prevTarget) && prevTarget.split("/").length === 3 ? prevTarget : match(rel);
+    if (target) toStore++; else { target = homeFor(rel.split("/")[1]); toChain++; }
+    next[rel] = target;
+  }
+  for (const [rel, target] of Object.entries(next)) {
+    const to = `${CONFIG.baseUrl}/${target}/`;
+    writeFile(path.join(rel, "index.html"), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>This page has moved — Bathroom Report</title>
+<link rel="canonical" href="${esc(to)}">
+<meta http-equiv="refresh" content="0; url=${esc(to)}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>location.replace(${scriptJson(to)});</script>
+</head><body><p>This page has moved: <a href="${esc(to)}">${esc(to)}</a></p></body></html>
+`);
+    STUBS.add(rel);
+  }
+  writeFile(path.join(section, "moved.json"), JSON.stringify(next, null, 0));
+  console.log(`  + ${Object.keys(next).length} moved-page forwards (${toStore} to the same store's new page, ${toChain} to a chain page)`);
+}
+const STUBS = new Set();
+/* What every page repeated, taken out before it is written (Dec 29 2026: 47,000 store pages were 627 of
+ * the site's 836 MB, against GitHub's 1 GB limit). Three things, about 2 KB a page:
+ *   - our own address in links and files on this site ("/guide/..." says the same). The canonical link,
+ *     share tags and structured data keep the full address.
+ *   - the analytics snippets and the computer-only "Best on your phone" box, now in guide.js.
+ *   - the full-size logo and icon (1.6 MB on a phone), swapped for 11 KB ones.
+ * The page is built whole first and its hash taken from that, so a change here never makes 47,000
+ * unchanged pages look new to search engines. The "s" on the version marks the slim guide.js. */
+function slim(html) {
+  const own = new RegExp(`(<(?!link rel="canonical")[^<>]*?\\s(?:href|src)=")${CONFIG.baseUrl.replace(/[.]/g, "\\.")}/`, "g");
+  return html.replace(analyticsSnippet() + "\n", "").replace(PHONE_ASIDE() + "\n", "").replace(PHONE_ASIDE(), "")
+    .replace(own, "$1/").replace('src="/logo.png"', 'src="/logo-sm.webp"').replace('rel="icon" href="/icon-512.png"', 'rel="icon" href="/icon-96.png"').split(`?v=${GUIDE_ASSET_VERSION}"`).join(`?v=${GUIDE_ASSET_VERSION}s"`);
+}
+function writePage(url, html) {
+  writeFile(path.join(relFromUrl(url), "index.html"), slim(html));
+  PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 12));
+}
+
+/* ============================================================
+ * COMMUNITY DATA  (public/pins — the app's map summary)
+ *
+ * The same one document the app reads for its score dots: every place with a rating or a
+ * community answer. It is public (firestore.rules), so this needs no key — a plain HTTPS GET.
+ * Kept current by the rating trigger, so a nightly run of this workflow puts each new rating
+ * on its guide page the next morning.
+ *
+ * Never fatal: if the fetch fails the pages build exactly as before, without ratings.
+ * ==========================================================*/
+const PINS_URL = process.env.PINS_URL ||
+  "https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/pins";
+function fsValue(v) {
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsValue);
+  if ("mapValue" in v) {
+    const o = {};
+    for (const [k, x] of Object.entries(v.mapValue.fields || {})) o[k] = fsValue(x);
+    return o;
+  }
+  return null;
+}
+async function fetchPins() {
+  try {
+    const res = await fetch(PINS_URL, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) { console.warn(`Community data: HTTP ${res.status} — building without ratings`); return {}; }
+    const doc = await res.json();
+    const l = fsValue((doc.fields || {}).l) || {};
+    console.log(`Community data: ${Object.keys(l).length} places with ratings or answers`);
+    return l;
+  } catch (e) {
+    console.warn(`Community data unavailable (${e.message}) — building without ratings`);
+    return {};
+  }
+}
+/* What visitors said, as amenity chips. Only answers that lead; the app needs three agreeing
+ * to call one "confirmed", and these chips say "reported", which is what they are. */
+const PIN_FACT_CHIPS = {
+  access: { open: "Walk right in", customers: "Customers only", key: "Ask for a key", code: "Door code (ask staff)" },
+  accessible: { yes: "Wheelchair accessible" },
+  changing: { yes: "Changing table" },
+};
+function mergePins(loc, pins) {
+  const p = pins[String(loc.id).replace(/\//g, "__")];
+  if (!p) return loc;
+  const out = { ...loc };
+  if (typeof p.c === "number" && p.c > 0 && typeof p.r === "number") {
+    out.rating = p.r;
+    out.ratingCount = p.c;
+    if (p.t) out.updated = new Date(p.t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+  }
+  if (p.f && typeof p.f === "object") {
+    const chips = [];
+    for (const [key, map] of Object.entries(PIN_FACT_CHIPS)) {
+      const lead = p.f[key];
+      if (Array.isArray(lead) && map[lead[0]]) chips.push(map[lead[0]]);
+    }
+    if (p.f.hasRestroom && p.f.hasRestroom[0] === "no") out.noRestroomReported = true;
+    if (Array.isArray(p.f.access) && PIN_FACT_CHIPS.access[p.f.access[0]]) out.entryReported = p.f.access[0];
+    if (Array.isArray(p.f.accessible) && p.f.accessible[0] === "yes" && !out.stepFree) out.stepFree = "reported";
+    out.amenities = [...new Set([...(out.amenities || []), ...chips])];
+  }
+  return out;
+}
+
+async function main() {
+  console.log("Reading *-locations.js files...");
+  const pins = await fetchPins();
+  const geoOk = readAllLocationFiles().map(normalize).map((l) => mergePins(l, pins))
+    .filter((l) => l.id && l.lat != null && l.lng != null);
+
+  // Hold back coords-only records so we don't publish thin pages.
+  const locations = assignLocationSlugs(geoOk.filter(hasLocationContext));
+  const held = geoOk.filter((l) => !hasLocationContext(l));
+  console.log(`\nUsable (has address/city): ${locations.length}`);
+  if (held.length) {
+    const byChainHeld = groupBy(held, (l) => l.chain);
+    console.log(`Held back (coords only, no address): ${held.length}`);
+    for (const c of Object.keys(byChainHeld).sort())
+      console.log(`   ${c}: ${byChainHeld[c].length} need addresses before they get pages`);
+  }
+  if (!locations.length) { console.error("\nNo indexable locations — all records lack an address. Enrich them first."); process.exit(1); }
+
+  // Clean ONLY our own section; never touch the rest of the repo.
+  // Read the page dates before the folder is cleared (see LASTMOD).
+  try { PREV_LASTMOD = JSON.parse(fs.readFileSync(path.join(CONFIG.outDir, CONFIG.sectionPath, "lastmod.json"), "utf8")); } catch (e) { PREV_LASTMOD = {}; }
+  try { PREV_MOVED = JSON.parse(fs.readFileSync(path.join(CONFIG.outDir, CONFIG.sectionPath, "moved.json"), "utf8")); } catch (e) { PREV_MOVED = {}; }
+  fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
+  buildNearbyGrid(locations);
+  buildPlaces(locations);
+  buildChainScores(locations);
+  buildHighways(locations, geoOk);
+
+  const urls = [];
+  for (const loc of locations) {
+    const { url, html } = locationPage(loc);
+    writePage(url, html);
+    urls.push(url);
+  }
+  const byChain = groupBy(locations, (l) => l.chainSlug || slugify(l.chain));
+  for (const chain of Object.keys(byChain)) {
+    const { url, html } = chainPage(chain, byChain[chain]);
+    writePage(url, html);
+    urls.push(url);
+  }
+  const placesUrls = [];   // own sitemap, so Search Console reports their indexing separately
+  let cityPages = 0;
+  for (const [st, cities] of PLACES) {
+    const sp = statePage(st, cities);
+    writePage(sp.url, sp.html);
+    placesUrls.push(sp.url);
+    for (const c of cities.values()) {
+      const cp = cityPage(st, c);
+      writePage(cp.url, cp.html);
+      placesUrls.push(cp.url);
+      cityPages++;
+    }
+  }
+  console.log(`Places: ${PLACES.size} state pages, ${cityPages} city pages`);
+  const hwyUrls = [];
+  for (const h of HWY.values()) {
+    const hp = highwayPage(h);
+    writePage(hp.url, hp.html);
+    hwyUrls.push(hp.url);
+  }
+  if (HWY.size) {
+    const hub = highwayHubPage();
+    writePage(hub.url, hub.html);
+    hwyUrls.unshift(hub.url);
+  }
+  console.log(`Highways: ${HWY.size} interstate-by-state pages`);
+  // slug -> {slug, name, count}, sorted by display name for the home page list
+  const counts = Object.entries(byChain)
+    .map(([slugKey, l]) => ({ slug: slugKey, name: l[0].chain, count: l.length, color: l[0].color }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const home = homePage(counts);
+  writePage(home.url, home.html);
+  urls.push(home.url);
+  writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
+  writeFile(path.join(CONFIG.sectionPath, "guide.js"), guideStartJs() + GUIDE_JS);
+  writeFile(path.join(CONFIG.sectionPath, "qr.svg"), fs.readFileSync(path.join(__dirname, "qr-guide.svg"), "utf8"));
+
+  /* SHARE INDEX — id -> page path, so the app's Share button can send a guide URL.
+   *
+   * A shared ?loc= link previews as the generic site card in Messages; a guide page previews
+   * with the place's own name, town and rating (its og: tags). The app can't work the slug out
+   * itself — collisions are resolved against the whole dataset (assignLocationSlugs) — so it is
+   * looked up here. Sharded by a tiny hash of the id so the app fetches ~1/64th (a few KB
+   * gzipped) when a place is opened, never the whole map. KEEP shareShard() IN STEP WITH
+   * guideShareShard() IN app.js. */
+  const SHARE_SHARDS = 64;
+  const shareShard = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SHARE_SHARDS; };
+  const shards = Array.from({ length: SHARE_SHARDS }, () => ({}));
+  for (const l of locations) shards[shareShard(l.id)][l.id] = `${chainSlug(l)}/${locSlug(l)}`;
+  shards.forEach((m, i) => writeFile(`${CONFIG.sectionPath}/share/${String(i).padStart(2, "0")}.json`, JSON.stringify(m)));
+
+  // The guide's own sitemap lives in its own file. We deliberately do NOT write
+  // the root sitemap.xml — the app already ships one (the homepage entry), and
+  // overwriting it would drop that. Instead we publish a sitemap INDEX that points
+  // at both, which is the supported way to combine them.
+  /* A sitemap file may hold at most 50,000 URLs. The guide passed 41k and keeps growing, so
+   * store and chain pages are written in chunks of SITEMAP_CHUNK (guide/sitemap.xml keeps its
+   * published name for the first), and the city/state hubs get guide/sitemap-places.xml of their
+   * own. Split this way, Search Console shows indexing for hubs and store pages separately —
+   * which is exactly the number that says whether the guide is working. */
+  const SITEMAP_CHUNK = 40000;
+  const today0 = new Date().toISOString().slice(0, 10);
+  const prevMod = PREV_LASTMOD;
+  const nextMod = {};
+  const lastmodFor = (u) => {
+    const k = relFromUrl(u), h = PAGE_HASH.get(u);
+    const prev = prevMod[k];
+    const date = prev && prev[0] === h ? prev[1] : today0;
+    nextMod[k] = [h, date];
+    return date;
+  };
+  const urlset = (list) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${list.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmodFor(u)}</lastmod></url>`).join("\n")}
+</urlset>`;
+  const sitemapFiles = [];
+  for (let i = 0; i * SITEMAP_CHUNK < urls.length; i++) {
+    const name = i === 0 ? "sitemap.xml" : `sitemap-${i + 1}.xml`;
+    writeFile(`${CONFIG.sectionPath}/${name}`, urlset(urls.slice(i * SITEMAP_CHUNK, (i + 1) * SITEMAP_CHUNK)));
+    sitemapFiles.push(name);
+  }
+  writeFile(`${CONFIG.sectionPath}/sitemap-places.xml`, urlset(placesUrls));
+  sitemapFiles.push("sitemap-places.xml");
+  if (hwyUrls.length) {
+    writeFile(`${CONFIG.sectionPath}/sitemap-highways.xml`, urlset(hwyUrls));
+    sitemapFiles.push("sitemap-highways.xml");
+  }
+
+  const today = today0;
+  writeFile(path.join(CONFIG.sectionPath, "lastmod.json"), JSON.stringify(nextMod));
+  writeMovedStubs();
+  writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>${esc(CONFIG.baseUrl)}/sitemap.xml</loc></sitemap>
+${sitemapFiles.map((f) => `  <sitemap><loc>${esc(S())}/${f}</loc><lastmod>${today}</lastmod></sitemap>`).join("\n")}
+</sitemapindex>`);
+
+  writeFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${CONFIG.baseUrl}/sitemap-index.xml\n`);
+
+  console.log(`Wrote ${urls.length} pages under /${CONFIG.sectionPath}/`);
+  console.log(`  + /${CONFIG.sectionPath}/sitemap.xml (guide URLs)`);
+  console.log(`  + /sitemap-index.xml (points at your existing sitemap.xml AND the guide one)`);
+  if (!checkSiteSize(CONFIG.outDir)) process.exitCode = 1;
+  console.log(`  Analytics on generated pages: ${[CONFIG.ga4Id && "GA4", CONFIG.clarityProjectId && "Clarity"].filter(Boolean).join(" + ") || "none"}`);
+  console.log(`  + /robots.txt`);
+  console.log(`  Your existing sitemap.xml was NOT modified.`);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

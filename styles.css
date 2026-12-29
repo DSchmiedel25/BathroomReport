@@ -1,0 +1,1615 @@
+:root{
+    --charcoal:#0b192a; --amber:var(--accent); --cream:#f5f7fa; --green:#2f6b3c;
+    --header-grad-top:#0d1f33; --muted:#93a5b8; --panel-bg:rgba(11,25,42,.92);
+    --panel-border:#2a4056; --placeholder:#7d90a3;
+    --font-display: 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Overpass', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Popup card colors — its own deep navy in dark mode, distinct from the app's main
+       background, so it reads as a floating "card" rather than blending in */
+    --popup-bg:#0f2235; --popup-text:#f5f7fa; --popup-muted:#93a5b8; --popup-border:#2a4056;
+    --popup-divider:#2a4056; --popup-report-bg:#3a2226; --popup-tip-input-bg:#0a1826;
+    --popup-star-empty:#3a5165;
+    /* Yes / No answer buttons in the "Help out" step. Tokenised rather than hardcoded so the
+       light theme can override them below — the same reason the popup card colors are here. */
+    --answer-yes-bg:rgba(47,107,60,.16); --answer-yes-border:rgba(76,175,80,.42); --answer-yes-text:#8fd694;
+    --answer-no-bg:rgba(229,57,53,.14); --answer-no-border:rgba(229,57,53,.42); --answer-no-text:#f08a86;
+}/* ============================================================
+   Light mode: give the app chrome (header, drawer, pills,
+   overlays) light values so they follow the theme toggle.
+   ============================================================ */
+html[data-theme="light"]{
+  --shell-bg:#f4f5f7;
+  --shell-chrome:#ffffff;
+  --shell-chrome2:#eceef1;
+  --shell-line:rgba(0,0,0,.10);
+  --shell-ink:#14161a;
+  --shell-muted:#5a6470;
+  --shell-shadow:0 12px 40px rgba(0,0,0,.18);
+  /* Same hues, but the tints have to sit on white and the text has to darken to stay legible —
+     the dark-mode #f08a86 washes out completely against a light card. */
+  --answer-yes-bg:rgba(47,107,60,.10); --answer-yes-border:rgba(47,107,60,.35); --answer-yes-text:#1f6b32;
+  --answer-no-bg:rgba(197,42,38,.09); --answer-no-border:rgba(197,42,38,.32); --answer-no-text:#b3251f;
+}
+/* Two spots hardcode dark-mode colors — give them readable light values */
+html[data-theme="light"] .hiw-body p{ color:#42505d;
+}
+html[data-theme="light"] #appDrawer .nav-pref-select{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2314161a' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");
+}
+
+  html[data-theme="light"]{
+    --charcoal:#eef3f5; --cream:#0b192a; --header-grad-top:#ffffff;
+    --muted:#5a6b7a; --panel-bg:rgba(255,255,255,.92); --panel-border:#cfd8de; --placeholder:#8a97a3;
+    --popup-bg:#ffffff; --popup-text:#0b192a; --popup-muted:#5a6b7a; --popup-border:#dfe6ea;
+    --popup-divider:#dfe6ea; --popup-report-bg:#fdecea; --popup-tip-input-bg:#ffffff;
+    --popup-star-empty:#d5dde1;
+}
+  *{box-sizing:border-box;
+}
+  html, body{margin:0;height:100%;font-family:var(--font-body);background:var(--charcoal);color:var(--cream);
+}
+  /* Form controls don't inherit the page font by default — opt them in so the whole UI matches. */
+  button, input, select, textarea{font-family:inherit;
+}
+  body{display:flex;flex-direction:column;
+}
+  #header{
+    flex:none;
+    position:relative;z-index:1;
+}
+  #headerTopRow{justify-content:space-between;align-items:center;flex-wrap:wrap;
+}
+  #headerBrand{display:flex;align-items:center;min-width:0;
+}
+  #headerActions{display:flex;gap:6px;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+}
+  #headerIcon{
+    flex:none;
+}
+  #header h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.2px;line-height:1.2;white-space:nowrap;
+}
+  #infoBtn{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;vertical-align:middle;padding:0 0 0 4px;
+}
+  #themeToggle{
+    flex:none;padding:7px 10px;cursor:pointer;
+}
+  #accountToggle{
+    flex:none;cursor:pointer;
+    white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;
+}
+  #statPillRow{ flex-wrap:wrap; justify-content:center; align-items:center;
+    gap:8px; margin-top:10px; min-height:0;
+}
+  .stat-pill{
+    font-size:12px;font-weight:600;color:var(--cream);white-space:nowrap;
+    background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.35);
+    padding:6px 11px;border-radius:20px;
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+  /* Empty pills collapse so they don't leave gaps */
+  .stat-pill:empty{ display:none;
+}
+  #mostRecentBadge{cursor:pointer;
+}
+  #mapWrap{position:relative;flex:1 1 auto;min-height:0;
+}
+  #map{position:absolute;inset:0;
+}
+  #map.dark-map-tiles .leaflet-tile-pane{
+    filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+  .leaflet-popup-content-wrapper{background:var(--popup-bg);border-radius:10px;
+}
+  .leaflet-popup-tip{background:var(--popup-bg);
+}
+  .leaflet-popup-close-button{color:var(--popup-muted) !important;
+}
+  .popup-inner{min-width:230px;font-size:14px;max-height:min(56vh, var(--popup-room, 56vh));overflow-y:auto;color:var(--popup-text);padding:2px 3px 4px;
+}
+  .chain-badge{
+  display:inline-block;
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:600;
+  line-height:1.1;
+  letter-spacing:.01em;
+  padding:7px 12px;
+  border-radius:8px;
+  margin-bottom:8px;
+}
+  .popup-inner h3{
+  margin:0 0 4px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.01em;
+  color:var(--popup-text);
+}
+  .popup-inner .addr{color:var(--popup-muted);font-size:11.5px;margin-bottom:8px;
+}
+  .hours-line{color:var(--popup-muted);font-size:12px;margin-bottom:10px;
+}
+  .accessible-badge{
+    background:rgba(56,184,187,.15);border:1px solid rgba(56,184,187,.45);color:var(--accent);
+    font-weight:700;font-size:12.5px;padding:6px 10px;border-radius:8px;margin-bottom:8px;
+}
+  /* Reusable button base — used by Directions, Share, Report toggle, and tip/report submit buttons */
+  .btn{
+    display:inline-block;border:none;text-decoration:none;cursor:pointer;
+    font-size:13px;font-weight:800;padding:7px 12px;border-radius:6px;
+}
+  .btn-primary{background:#0d47a1;color:#fff !important;
+}
+  .btn-primary:visited, .btn-primary:hover{color:#fff !important;
+}
+  .btn-secondary{background:#444;color:#fff;
+}
+  .btn-danger{background:#2b2b2b;color:#fff;border:2px solid #e53935;
+}
+  .btn-icon-only{padding:7px 11px;font-size:15px;
+}
+  /* Where the 🚩 button would be once this person already has a live report here. Deliberately
+     not a button: there is nothing to press, and a disabled button invites tapping to find out
+     why. Sized to match .btn-icon-only so the action row does not reflow when it swaps in. */
+  .report-pending{
+    display:inline-flex;align-items:center;padding:7px 11px;font-size:13px;font-weight:600;
+    border-radius:8px;background:#2b2b2b;color:var(--muted, #9aa3ad);
+    border:2px solid #3a3a3a;white-space:nowrap;
+}
+  .btn-amber{background:var(--amber);color:#1c1c1e;font-weight:700;flex:none;
+}
+  .popup-actions{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;
+}
+  .nav-change-btn{padding:7px 9px;flex:none;
+}
+  .nav-chooser{
+    display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding:8px;
+    background:#f0f0f0;border-radius:6px;
+}
+  .nav-chooser .nav-choice-btn{width:100%;text-align:center;
+}
+  .report-section{margin-bottom:10px;padding:8px;background:var(--popup-report-bg);border-radius:6px;
+}
+  .checkin-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;
+}
+  .checkin-count{font-size:12px;color:var(--popup-muted);
+}
+  .store-rating-toggle{
+    font-size:13px;font-weight:600;color:var(--popup-muted);cursor:pointer;
+    padding:6px 0;user-select:none;
+}
+  .store-rating-section.collapsed{display:none;
+}
+  .rating-row{margin:6px 0;
+}
+  .rating-label{font-weight:600;font-size:13px;color:var(--popup-text);display:block;margin-bottom:3px;
+}
+  .star-quip{font-size:11.5px;font-style:italic;color:var(--popup-muted);margin-top:2px;min-height:13px;
+}
+  .stars{font-size:24px;letter-spacing:3px;cursor:pointer;
+}
+  .stars span{cursor:pointer;color:var(--popup-star-empty);transition:color .1s;
+}
+  .stars span.filled{color:var(--amber);
+}
+  /* Rating without an account (anonRateHtml): real buttons, 44px targets. */
+  .anon-rate{margin:10px 0;padding:10px 10px 12px;background:var(--popup-tip-input-bg);border:1px solid var(--popup-divider);border-radius:10px;text-align:center;
+}
+  .anon-rate.is-here{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset;
+}
+  .anon-stars{display:flex;justify-content:center;gap:2px;
+}
+  .anon-stars button{min-width:44px;min-height:44px;border:0;background:none;font-size:30px;line-height:1;color:var(--popup-muted);opacity:.55;cursor:pointer;padding:0;
+}
+  .anon-stars button.on{color:var(--amber);opacity:1;
+}
+  .anon-stars button:focus-visible{outline:2px solid var(--amber);outline-offset:1px;border-radius:8px;
+}
+  .anon-stars button:disabled{cursor:progress;
+}
+  .anon-msg{font-size:12px;color:var(--popup-muted);margin-top:4px;min-height:16px;
+}
+  .anon-msg.err{color:#d9534f;
+}
+  .anon-keep{width:100%;margin-top:8px;min-height:44px;font-size:14px;
+}
+  /* .btn sets display, which beats the hidden attribute: without this the keep offer showed on
+   * every card to everyone (Dec 28). */
+  .anon-keep[hidden]{display:none;
+}
+  .dual-rating-row{display:flex;gap:10px;margin:10px 0;
+}
+  .rating-col{flex:1;min-width:0;padding:12px 10px;background:var(--popup-tip-input-bg);border:1px solid var(--popup-divider);border-radius:10px;text-align:center;
+}
+  .rating-col .rating-label{margin-bottom:3px;
+}
+  .rating-score-line{margin-bottom:6px;line-height:1.3;
+}
+  .rating-score{font-weight:800;font-size:14px;color:var(--popup-text);
+}
+  .rating-col .rating-confidence, .rating-col .early-score{font-size:10.5px;
+}
+  .rating-col .stars{font-size:20px;letter-spacing:2px;
+}
+  .rating-col .star-quip{min-height:auto;margin-top:4px;
+}
+  .save-note{font-size:12px;color:var(--green);margin-top:5px;height:16px;
+}
+  .tips-section{margin-top:10px;padding-top:8px;border-top:1px solid var(--popup-divider);
+}
+  .tips-list{list-style:none;margin:6px 0 8px;padding:0;max-height:110px;overflow-y:auto;
+}
+  .tips-list li{font-size:13px;color:var(--popup-text);padding:4px 0;border-bottom:1px dashed var(--popup-divider);
+}
+  /* Shared by the tips box, report box, and missing-location box */
+  .tip-input-row{display:flex;gap:8px;margin-bottom:4px;
+}
+  .tip-input{
+    flex:1;font-size:16px;padding:8px 10px;border:1px solid var(--popup-border);border-radius:6px;
+    min-width:0;background:var(--popup-tip-input-bg);color:var(--popup-text);
+}
+  #topLeftControls{
+    display:flex;flex-direction:column;align-items:flex-start;
+}
+  #legend, #chainFilter{font-size:12px;line-height:1.6;
+    max-width:min(200px, calc(100vw - 172px));
+}
+  #legendToggle, #chainFilterToggle, #metroFilterToggle{
+    cursor:pointer;font-weight:700;color:var(--cream);white-space:nowrap;
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+  #legendBody, #chainFilterBody, #metroFilterBody{margin-top:6px;
+}
+  #legendBody.collapsed, #chainFilterBody.collapsed, #metroFilterBody.collapsed{display:none;
+}
+  #legendToggle.collapsed-toggle #legendArrow,
+  #chainFilterToggle.collapsed-toggle #chainFilterArrow,
+  #metroFilterToggle.collapsed-toggle #metroFilterArrow{transform:rotate(-90deg);display:inline-block;
+}
+  .chain-filter-row{
+    display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;
+    color:var(--cream);white-space:nowrap;overflow:hidden;
+}
+  .chain-filter-row input{margin:0;cursor:pointer;
+}
+  /* Right-side map controls: one aligned stack with matching dimensions. */
+  #listViewToggle,
+  #whereAmIBtn{
+    position:absolute;right:10px;z-index:500;
+    width:148px;min-height:34px;box-sizing:border-box;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--panel-bg);color:var(--cream);border:1px solid var(--panel-border);
+    border-radius:8px;padding:6px 10px;
+    font-size:12px;font-weight:700;line-height:1.2;
+    box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;
+}
+  .map-control-icon{
+    width:17px;height:17px;flex:0 0 17px;margin-right:7px;
+    fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
+}
+
+  .user-location-dot{
+    position:relative;width:22px;height:22px;border-radius:50%;
+    background:rgba(33,150,243,.22);border:2px solid rgba(255,255,255,.9);
+    box-shadow:0 0 0 2px rgba(33,150,243,.35),0 2px 8px rgba(0,0,0,.55);
+}
+  .user-location-dot span{
+    position:absolute;inset:5px;border-radius:50%;background:#2196f3;
+}
+  .location-spinner{
+    width:15px;height:15px;margin-right:7px;border-radius:50%;
+    border:2px solid currentColor;border-right-color:transparent;
+    animation:location-spin .7s linear infinite;
+}
+  @keyframes location-spin{to{transform:rotate(360deg);
+}}
+
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;flex-shrink:0;
+}
+  #locateBtn{min-height:42px;box-sizing:border-box;
+    display:flex;align-items:center;justify-content:center;line-height:1.2;cursor:pointer;
+}
+  #nearestInfo{padding:8px 12px;font-size:13px;display:none;
+    cursor:pointer;line-height:1.4;
+}
+  #nearestInfo b{color:var(--amber);
+}
+  #missingBtn{
+    cursor:pointer;
+}
+  #missingPanel{ display:none; }
+  #missingPanel.show{display:block;
+}
+  #missingPanel .tip-input-row{display:flex;gap:6px;
+}
+  /* The old blue #1e88e5 rule lived here. It was an ID selector, so it beat the new .mp-primary
+     class no matter what order the file was in — the panel would have kept the exact button the
+     overhaul set out to remove. Styling now comes from .mp-primary alone. */
+  #onboardingOverlay{
+    position:fixed;
+    inset:0;
+    z-index:3000;
+    background:rgba(0,0,0,.72);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+  #onboardingOverlay.show{display:flex;
+}
+  #onboardingCard{
+    width:min(92vw, 430px);
+    max-height:min(78vh, 620px);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:#fffaf0;
+    color:#1c1c1e;
+    border-radius:18px;
+    box-shadow:0 14px 40px rgba(0,0,0,.55);
+}
+  #onboardingScroll{
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:18px 18px 12px;
+}
+  #onboardingCard h2{
+    margin:0 0 5px;
+    font-size:19px;
+    line-height:1.2;
+}
+  #onboardingCard p{
+    margin:0 0 8px;
+    color:#444;
+}
+  .onboardingTagline{
+    font-size:13px;
+    line-height:1.35;
+}
+  .onboardingGrid{
+    display:grid;
+    gap:8px;
+    margin:13px 0 12px;
+}
+  .onboardingTip{
+    display:grid;
+    grid-template-columns:28px 1fr;
+    gap:8px;
+    align-items:start;
+    padding:9px 10px;
+    background:rgba(255,255,255,.58);
+    border:1px solid rgba(0,0,0,.08);
+    border-radius:11px;
+}
+  .onboardingTip > span{
+    font-size:19px;
+    line-height:1.2;
+    text-align:center;
+}
+  .onboardingTip b{
+    display:block;
+    margin-bottom:1px;
+    font-size:13.5px;
+    line-height:1.25;
+}
+  .onboardingTip small{
+    display:block;
+    color:#555;
+    font-size:12px;
+    line-height:1.35;
+}
+  #onboardingMore{
+    border-top:1px solid rgba(0,0,0,.12);
+    padding-top:10px;
+}
+  #onboardingMore summary{
+    cursor:pointer;
+    color:#2b6466;
+    font-size:12.5px;
+    font-weight:800;
+}
+  .onboardingMoreBody{
+    padding-top:9px;
+}
+  .onboardingMoreBody p{
+    font-size:12px !important;
+    line-height:1.4;
+    margin-bottom:7px !important;
+}
+  .onboardingDisclaimer{
+    padding-top:8px;
+    border-top:1px solid rgba(0,0,0,.1);
+    color:#666 !important;
+}
+  .onboardingUpdated{
+    color:#888 !important;
+    margin-bottom:0 !important;
+}
+  #onboardingActions{
+    flex:none;
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+    background:#fffaf0;
+    border-top:1px solid rgba(0,0,0,.12);
+}
+  #onboardingClose{
+    display:block;
+    width:100%;
+    min-height:44px;
+    border-radius:11px;
+    font-size:15px;
+}
+  @media (max-width:480px){
+    #onboardingOverlay{
+      align-items:flex-end;
+      padding:10px 10px max(10px, env(safe-area-inset-bottom));
+}
+    #onboardingCard{
+      width:100%;
+      max-height:72vh;
+      border-radius:18px;
+}
+    #onboardingScroll{
+      padding:15px 15px 10px;
+}
+    #onboardingCard h2{font-size:18px;
+}
+    .onboardingGrid{gap:7px;margin-top:11px;
+}
+    .onboardingTip{padding:8px 9px;
+}
+    #onboardingActions{padding-left:15px;padding-right:15px;
+}
+  }
+  #listViewPanel{
+    position:absolute;inset:0;background:var(--charcoal);display:none;
+    flex-direction:column;
+}
+  #listViewPanel.show{display:flex;
+}
+  #listViewHeader, #accountHeader{
+    flex:none;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 16px;font-size:17px;font-weight:700;color:var(--cream);
+    border-bottom:2px solid var(--amber);
+}
+  #listViewClose{background:none;border:none;color:var(--cream);font-size:22px;cursor:pointer;
+}
+  #listViewItems{flex:1;overflow-y:auto;padding:8px 0;
+}
+  .list-item{
+    padding:10px 16px;border-bottom:1px solid #333;cursor:pointer;color:var(--cream);
+}
+  .list-item .list-item-name{font-weight:700;font-size:14.5px;
+}
+  .list-item .list-item-addr{font-size:12px;color:var(--muted);margin-top:2px;
+}
+  .list-item:active{background:rgba(255,255,255,.08);
+}
+  /* #accountPanel itself is defined once, in the account-sheet block at the end of this file.
+     The full-screen rule that used to live here contradicted it — same specificity, so only the
+     source order decided which won, and a later reorder or a minifier would have silently put
+     the panel back to full-screen. */
+  #accountClose{background:none;border:none;color:var(--cream);font-size:22px;cursor:pointer;
+}
+
+  /* Bathroom Passport + Achievements */
+  .account-section-title{
+    font-weight:800;font-size:15px;color:var(--cream);margin:22px 0 10px;
+    padding-top:14px;border-top:1px solid #333;
+}
+  #passportSection .account-section-title{border-top:none;margin-top:8px;
+}
+  .achievement-card{
+    display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #2a2a2a;
+}
+  .achievement-card:last-child{border-bottom:none;
+}
+  .achievement-card .achievement-icon{font-size:24px;flex:none;width:32px;text-align:center;
+}
+  .achievement-card.locked .achievement-icon{opacity:.35;filter:grayscale(1);
+}
+  .achievement-info{flex:1;min-width:0;
+}
+  .achievement-name{font-weight:700;font-size:14px;color:var(--cream);
+}
+  .achievement-card.locked .achievement-name{color:var(--muted);
+}
+  .achievement-desc{font-size:12px;color:var(--muted);margin-top:1px;
+}
+  .achievement-date{font-size:11.5px;color:var(--amber);margin-top:3px;font-weight:600;
+}
+  .achievement-progress{font-size:11.5px;color:var(--muted);margin-top:3px;
+}
+
+  /* Hidden trophies — masked "mystery" cards until unlocked (❓ in a dashed ring). */
+  .achievement-card.hidden-trophy .achievement-icon{
+    opacity:1; filter:none; font-size:16px; color:var(--muted);
+    width:32px; height:32px; line-height:30px; box-sizing:border-box;
+    border:1px dashed var(--muted); border-radius:50%;
+}
+  .achievement-card.hidden-trophy .achievement-name{
+    color:var(--muted); font-style:italic; font-weight:700;
+}
+  .achievement-card.hidden-trophy .achievement-desc{
+    color:var(--muted); opacity:.75; font-style:italic;
+}
+
+  /* Achievement unlock toast */
+  .achievement-toast{
+    position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);
+    background:var(--panel-bg);border:1px solid var(--amber);border-radius:12px;
+    padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:5000;
+    box-shadow:0 6px 20px rgba(0,0,0,.5);transition:transform .4s ease;max-width:90vw;
+}
+  .achievement-toast.show{transform:translate(-50%,0);
+}
+  .achievement-toast-icon{font-size:28px;flex:none;
+}
+  .achievement-toast-title{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+}
+  .achievement-toast-name{font-size:15px;font-weight:800;color:var(--cream);
+}
+  #installBanner{
+    position:fixed;left:0;right:0;bottom:0;z-index:2000;
+    background:var(--header-grad-top);border-top:2px solid var(--amber);
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    display:none;align-items:flex-start;gap:12px;
+    box-shadow:0 -4px 16px rgba(0,0,0,.5);
+}
+  #installBanner.show{display:flex;
+}
+  #installBanner .icon{font-size:26px;flex:none;
+}
+  #installBanner .msg{flex:1;font-size:14.5px;line-height:1.4;color:var(--cream);
+}
+  #installBanner .msg b{color:var(--amber);
+}
+  #installBanner .closeBtn{
+    flex:none;background:none;border:none;color:#999;font-size:20px;cursor:pointer;padding:0 4px;
+}
+
+
+/* Added feature controls */
+#listControls{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--panel-border);color:var(--cream);font-size:13px;
+}
+#listSort{flex:1;max-width:230px;background:var(--panel-bg);color:var(--cream);border:1px solid var(--panel-border);border-radius:7px;padding:8px;font-size:14px;
+}
+.list-item-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:11.5px;color:var(--muted);
+}
+.rating-confidence{font-size:11.5px;color:var(--popup-muted);font-weight:500;margin-left:3px;
+}
+.early-score{display:inline-block;background:rgba(245,166,35,.18);border:1px solid rgba(245,166,35,.5);color:var(--amber);padding:1px 5px;border-radius:9px;font-size:10px;font-weight:800;
+}
+.feature-summary,.condition-summary{margin:8px 0;padding:8px;border:1px solid var(--popup-divider);border-radius:7px;background:rgba(255,255,255,.035);
+}
+.feature-title{font-size:12.5px;font-weight:800;margin-bottom:6px;color:var(--popup-text);
+}
+.feature-badges{display:flex;gap:5px;flex-wrap:wrap;
+}
+.feature-badge{font-size:11px;padding:3px 6px;border-radius:10px;background:rgba(47,107,60,.18);border:1px solid rgba(76,175,80,.45);color:var(--popup-text);
+}
+.feature-badge.unconfirmed{background:transparent;border-color:var(--popup-divider);color:var(--popup-muted);
+}
+.amenities-editor{margin:8px 0;padding:8px;border:1px solid var(--popup-divider);border-radius:7px;
+}
+.amenity-progress{font-size:11px;color:var(--popup-muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px;
+}
+.amenity-question-label{font-size:14px;font-weight:700;color:var(--popup-text);margin-bottom:8px;
+}
+.amenity-answer-row{display:flex;flex-wrap:wrap;gap:6px;
+}
+.amenity-answer-btn{
+  font-size:12.5px;padding:8px 12px;border-radius:20px;cursor:pointer;
+  background:var(--popup-tip-input-bg);color:var(--popup-text);border:1px solid var(--popup-border);
+}
+/* Yes and No carry their own color so the answer is legible before the label is read. "Not sure"
+   and the multi-state answers stay neutral on purpose — coloring every button would flatten the
+   contrast that makes these two stand out. */
+.amenity-answer-btn.ans-yes{
+  background:var(--answer-yes-bg);border-color:var(--answer-yes-border);color:var(--answer-yes-text);
+}
+.amenity-answer-btn.ans-no{
+  background:var(--answer-no-bg);border-color:var(--answer-no-border);color:var(--answer-no-text);
+}
+/* The sprite icons inherit currentColor from the base .ico rule, so they tint with the button
+   automatically — no extra rule needed here. */
+.amenity-answer-btn:disabled{opacity:.5;cursor:default;
+}
+.amenity-complete{font-size:13.5px;color:var(--accent);font-weight:700;padding:4px 0;
+}
+.condition-buttons{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;
+}
+.condition-btn{font-size:11.5px;padding:6px;border:1px solid var(--popup-border);border-radius:6px;background:var(--popup-tip-input-bg);color:var(--popup-text);cursor:pointer;
+}
+.condition-btn:disabled{opacity:.6;cursor:default;
+}
+.bathroom-now-card{font-size:13px;line-height:1.45;position:relative;padding-right:22px;
+}
+.bathroom-now-card .now-title{font-weight:800;color:var(--amber);margin-bottom:3px;
+}
+.bathroom-now-card .now-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;
+}
+.bathroom-now-close{
+  position:absolute;top:-4px;right:-4px;background:rgba(255,255,255,.12);border:none;
+  color:var(--cream);font-size:15px;font-weight:700;cursor:pointer;line-height:1;
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+}
+.bathroom-now-close:active{background:rgba(255,255,255,.25);
+}
+@media(max-width:480px){}
+
+
+  /* Permanent support area in the Account panel */
+  #supportSection{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px solid var(--panel-border);
+}
+  #supportSection p{
+    margin:0 0 12px;
+    color:var(--muted);
+    font-size:12.5px;
+    line-height:1.45;
+}
+  .support-btn{
+    display:block;
+    width:100%;
+    text-align:center;
+    text-decoration:none;
+    background:linear-gradient(135deg,#00C244,#00a339);
+    color:#fff !important;
+    font-weight:800;
+    font-size:13px;
+    padding:11px 14px;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,194,68,.28);
+}
+
+  /* One-time thank-you prompt after five rated locations */
+  #supportPromptOverlay{
+    position:fixed;
+    inset:0;
+    z-index:3000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.68);
+}
+  #supportPromptOverlay.show{display:flex;
+}
+  #supportPromptCard{
+    width:min(92vw,390px);
+    background:var(--popup-bg);
+    color:var(--popup-text);
+    border:1px solid var(--popup-border);
+    border-radius:18px;
+    padding:22px;
+    text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.42);
+}
+  .support-prompt-icon{
+    font-size:34px;
+    line-height:1;
+    margin-bottom:8px;
+}
+  #supportPromptCard h2{
+    margin:0 0 9px;
+    font-size:20px;
+}
+  #supportPromptCard p{
+    margin:0 0 9px;
+    font-size:13.5px;
+    line-height:1.45;
+}
+  #supportPromptCard .support-prompt-secondary{
+    color:var(--popup-muted);
+    font-size:12.5px;
+    margin-bottom:15px;
+}
+  #supportPromptCard .support-btn{margin-bottom:9px;
+}
+  #supportPromptLater{width:100%;padding:10px 14px;
+}
+
+  @media (max-height:650px){
+    #supportPromptCard{
+      padding:17px;
+}
+    .support-prompt-icon{font-size:28px;
+}
+    #supportPromptCard h2{font-size:18px;
+}
+  }
+
+.popup-inner .addr.addr-title{ font-weight:700; font-size:15px; color:var(--popup-text); margin-top:6px;
+}
+
+  /* Leaderboard — Top Reviewers */
+  #leaderboardSection{margin-top:18px;
+}
+  .lb-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:rgba(255,255,255,.03);
+}
+  .lb-row.lb-mine{background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.3);
+}
+  .lb-rank{flex:none;width:34px;font-weight:800;font-size:14px;color:var(--amber);text-align:center;
+}
+  .lb-name{flex:1;font-weight:700;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+  .lb-count{flex:none;font-size:12.5px;color:var(--muted);font-weight:600;
+}
+  .lb-you{margin-top:6px;border-top:1px dashed rgba(255,255,255,.15);
+}
+  .lb-empty{padding:10px;color:var(--muted);font-size:13px;text-align:center;
+}
+
+/* Onboarding: road/foot travel-mode choice (shown only when a metro layer exists) */
+#onboardingMode{ margin-top:16px; text-align:center;
+}
+#onboardingMode .onboardingModeQ{ font-weight:700; margin-bottom:10px;
+}
+#onboardingMode .onboardingModeBtns{ display:flex; gap:10px;
+}
+#onboardingMode .onboardingModeBtn{ flex:1;
+}
+#onboardingMode .onboardingModeBtn.selected{ outline:2px solid var(--accent); outline-offset:2px;
+}
+#onboardingMode .onboardingModeHint{ display:block; margin-top:8px; opacity:.7;
+}
+
+/* Access badge — every popup, not just metro. Three states, and only the exceptions render:
+   public is the default for 88% of locations and carries no badge, because a badge everything
+   has tells you nothing. */
+.access-badge{ display:inline-block; font-weight:700; font-size:13px; padding:4px 10px;
+  border-radius:999px; margin:2px 0 4px;
+}
+.access-badge.access-customer{ background:#fff3e0; color:#b23c00;
+}
+.access-badge.access-public{ background:#e6f4ea; color:#1b7a3d;
+}
+.access-badge.access-unknown{ background:#eceff1; color:#455a64;
+}
+
+/* Collapsible Metros panel (mirrors Chains) */
+#metroFilterBody{margin-top:6px;
+}
+#metroFilterBody.collapsed{display:none;
+}
+#metroFilterToggle{cursor:pointer;
+}
+
+/* Unified drawer collapse — metro city rows */
+.metro-city{padding:0;
+}
+
+  /* ============================================================
+     Account panel — bottom sheet (v2.18)
+     ============================================================
+     Was position:absolute;inset:0 — a full-screen page whatever it held. Logged in that meant
+     one line of text and a button over ~1500px of empty navy, which reads as a broken screen
+     rather than a short one.
+
+     Now a sheet: it grows to its content and stops. The same element still serves Passport,
+     which is long, so the cap is what keeps that scrollable instead of running off-screen.
+
+     Colours come from the existing theme variables (--charcoal is already the navy) rather than
+     a parallel palette, so light mode keeps working without a second set of overrides. */
+  #accountPanel{
+    position:fixed; inset:auto 0 0 0; z-index:1500; display:none;
+    flex-direction:column;
+    /* Grows with content; the cap is what makes Passport scroll rather than overflow. */
+    max-height:min(88dvh, 900px);
+    background:var(--charcoal);
+    border-top:1px solid var(--panel-border);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -18px 48px rgba(0,0,0,.45);
+    /* Home indicator on iPhone, and the notch in landscape. */
+    padding-bottom:env(safe-area-inset-bottom);
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+}
+  #accountPanel.show{ display:flex; }
+  @media (prefers-reduced-motion: no-preference){
+    #accountPanel.show{ animation:acctSheetUp .22s cubic-bezier(.32,.72,0,1); }
+    @keyframes acctSheetUp{ from{ transform:translateY(12px); opacity:.6; } }
+}
+  /* Wide screens: a sheet pinned to the full width of a desktop browser looks like a mistake. */
+  @media (min-width:720px){
+    #accountPanel{
+      inset:auto 0 auto 50%; top:50%; transform:translate(-50%,-50%);
+      width:min(460px, 92vw); border-radius:18px; border:1px solid var(--panel-border);
+    }
+}
+
+  /* ---- Identity ---- */
+  .acct-id{ display:flex; align-items:center; gap:12px; padding:4px 0 16px; }
+  .acct-avatar{
+    width:46px; height:46px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--accent); color:#04211f;
+    font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:.01em;
+}
+  .acct-name{ font-family:var(--font-display); font-weight:600; font-size:19px; color:var(--cream); line-height:1.15; }
+  .acct-since{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* ---- Stats strip → Passport ---- */
+  .acct-stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+    width:100%; padding:0; margin:0 0 4px;
+    background:transparent; border:1px solid var(--panel-border); border-radius:12px;
+    overflow:hidden; cursor:pointer; text-align:left; color:inherit;
+    font:inherit; -webkit-tap-highlight-color:transparent;
+}
+  .acct-stats:hover{ border-color:var(--accent); }
+  .acct-stats:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .acct-stat{ padding:12px 8px; text-align:center; background:var(--panel-bg); }
+  .acct-stat b{
+    display:block; font-family:var(--font-display); font-weight:600;
+    font-size:22px; line-height:1.1; color:var(--cream);
+}
+  .acct-stat span{
+    display:block; margin-top:3px; font-size:9.5px; font-weight:800;
+    letter-spacing:.09em; text-transform:uppercase; color:var(--muted);
+}
+  .acct-stats-more{
+    display:block; text-align:right; font-size:12px; color:var(--accent);
+    margin:0 2px 18px; font-weight:700;
+}
+
+  /* ---- Enamel placard ----
+     The one deliberate flourish: section labels set like the engraved plate on a restroom door.
+     Small, letterspaced display type sitting on a teal keyline. Everything else in the sheet
+     stays plain so this is the thing that carries the character. */
+  .acct-plate{
+    display:flex; align-items:center; gap:10px;
+    margin:0 0 10px; padding-top:14px;
+    border-top:1px solid var(--panel-border);
+}
+  .acct-plate span{
+    font-family:var(--font-display); font-weight:600;
+    font-size:10.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); white-space:nowrap;
+}
+  .acct-plate i{ flex:1; height:1px; background:var(--accent); opacity:.28; }
+
+  /* ---- Rows ---- */
+  .acct-row{
+    display:flex; align-items:center; gap:10px; justify-content:space-between;
+    width:100%; min-height:44px; padding:9px 12px; margin-bottom:8px;
+    background:var(--panel-bg); border:1px solid var(--panel-border); border-radius:11px;
+    color:var(--cream); font:inherit; font-size:14px; text-align:left; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+}
+  .acct-row:hover{ border-color:var(--accent); }
+  .acct-row:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .acct-row-static{ cursor:default; }
+  .acct-row-static:hover{ border-color:var(--panel-border); }
+  .acct-row-main{ min-width:0; flex:1; }
+  .acct-row-label{ font-weight:600; }
+  .acct-row-sub{
+    font-size:12px; color:var(--muted); margin-top:2px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+  .acct-row-go{ color:var(--muted); flex:none; font-size:16px; }
+
+  /* Status chip. Never colour alone — the icon and the word each carry the state, so it still
+     reads on a mono display or to someone who cannot separate the two greens. */
+  .acct-chip{
+    flex:none; display:inline-flex; align-items:center; gap:4px;
+    padding:3px 9px; border-radius:999px;
+    font-size:11px; font-weight:800; letter-spacing:.03em; white-space:nowrap;
+}
+  .acct-chip.ok{ background:rgba(0,194,68,.14); color:#4ad07a; border:1px solid rgba(0,194,68,.35); }
+  .acct-chip.wait{ background:rgba(245,158,11,.14); color:#f0a93a; border:1px solid rgba(245,158,11,.38); }
+  .acct-chip.none{ background:rgba(229,57,53,.13); color:#f08a86; border:1px solid rgba(229,57,53,.35); }
+
+  /* ---- Theme toggle ---- */
+  .acct-seg{ display:flex; gap:4px; flex:none; background:rgba(255,255,255,.05); border-radius:9px; padding:3px; }
+  .acct-seg button{
+    min-height:32px; padding:5px 13px; border:0; border-radius:7px; background:transparent;
+    color:var(--muted); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+  .acct-seg button[aria-pressed="true"]{ background:var(--accent); color:#04211f; }
+  .acct-seg button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* ---- Auth mode switch (Sign Up | Log In) ----
+     Same control, but this one is a primary choice rather than a compact inline preference:
+     full width, and 44px so it clears the minimum tap target. The base track is a 5% white
+     wash, which is invisible on the light theme, so that gets its own value below. */
+  .acct-seg--auth{ width:100%; margin:0 0 12px; }
+  .acct-seg--auth button{ flex:1 1 0; min-height:44px; font-size:14px; }
+  html[data-theme="light"] .acct-seg--auth{ background:rgba(11,25,42,.07); }
+
+  /* ---- Log out ----
+     Deliberately quiet. It was a full-width red-outlined button, which made the loudest thing on
+     the screen the one action nobody opens this panel to perform. */
+  .acct-signout{
+    display:block; width:100%; min-height:44px; margin:18px 0 4px;
+    background:none; border:0; color:var(--muted);
+    font:inherit; font-size:14px; font-weight:700; cursor:pointer;
+}
+  .acct-signout:hover{ color:#f08a86; }
+  .acct-signout:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:8px; }
+
+  /* Inline feedback under a row — result of a resend, a password email, an error. */
+  .acct-note{ font-size:12px; margin:-2px 2px 12px; min-height:1em; }
+
+  /* The sheet's scroll container.
+     It used to carry flex:1, which stretched it to fill a panel that was itself full-screen —
+     the two together are why one button rendered over a screenful of empty navy. It now takes
+     its height from its content, and only scrolls once #accountPanel's max-height caps it, which
+     is what Passport needs and Account never reaches. */
+  .acct-body{ min-height:0; }
+
+  /* Header inside the sheet: the grab handle already reads as the top edge, so the heavy 2px
+     accent rule beneath it becomes a second competing divider. A hairline is enough. */
+  #accountPanel #accountHeader{
+    border-bottom:1px solid var(--panel-border);
+    padding:6px 16px 12px;
+    font-family:var(--font-display); font-weight:600; font-size:17px;
+}
+  #accountPanel #accountClose{ min-width:44px; min-height:44px; }
+  #accountPanel #accountClose:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:8px; }
+
+  /* ============================================================
+     Icons + placards — popup pass (v2.19)
+     ============================================================ */
+  /* One stroke set from the sprite in index.html. Colour is inherited, never set here, so an
+     icon always matches the text it sits beside and follows the theme without a second rule. */
+  .ico{
+    width:1em; height:1em; flex:none; vertical-align:-0.13em;
+    fill:none; stroke:currentColor; stroke-width:1.75;
+    stroke-linecap:round; stroke-linejoin:round;
+}
+  .ico-lg{ width:1.15em; height:1.15em; }
+  /* The community-confirmed mark is the one solid icon — filled reads as "settled", which is
+     exactly what it means, and it distinguishes it at a glance from the outlined set. */
+  .ico-fill{ fill:currentColor; stroke:none; }
+
+  /* Enamel placard — same device as the account sheet: small letterspaced display type on a teal
+     keyline, like the engraved plate on a restroom door. Replaces ten decorative emoji that were
+     each doing a heading's job with a picture. */
+  .plate{
+    display:flex; align-items:center; gap:9px;
+    margin:16px 0 9px; padding-top:12px;
+    border-top:1px solid var(--popup-divider);
+}
+  .plate span{
+    font-family:var(--font-display); font-weight:600;
+    font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); white-space:nowrap;
+}
+  .plate i{ flex:1; height:1px; background:var(--accent); opacity:.26; }
+
+  /* Open / closed / unknown. The dot is a second channel alongside the colour, and the word
+     carries it regardless — status is never colour alone. */
+  .status-line{ display:flex; align-items:center; gap:7px; font-size:14px; margin:8px 0 2px; }
+  .status-dot{ width:9px; height:9px; border-radius:50%; flex:none; }
+  .status-open  .status-dot{ background:var(--green); }
+  .status-shut  .status-dot{ background:#c62828; }
+  .status-maybe .status-dot{ background:var(--muted); }
+  .status-word{ font-weight:800; letter-spacing:.02em; white-space:nowrap; }
+  .status-open  .status-word{ color:var(--green); }
+  .status-shut  .status-word{ color:#c62828; }
+  .status-maybe .status-word{ color:var(--popup-muted); }
+  .status-hours{ color:var(--popup-muted); font-size:13px; }
+
+
+  /* Quiet secondary actions beneath the one primary button. Directions is what most people came
+     for; Share and Report were competing with it at equal weight. */
+  .popup-subactions{ display:flex; gap:6px; margin-top:6px; }
+  .popup-subactions button{
+    flex:1; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:none; border:1px solid var(--popup-border); border-radius:10px;
+    color:var(--popup-muted); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+  .popup-subactions button:hover{ border-color:var(--accent); color:var(--accent); }
+  .popup-subactions button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  .popup-subactions .report-pending{ flex:1; justify-content:center; }
+
+  /* Symbol legend in How it works. Built from the same sprite, so it cannot drift from the icons
+     it explains. A drawn accessibility mark with no key is a guess — the legend is what makes
+     replacing the emoji safe. */
+  .legend{ display:grid; grid-template-columns:auto 1fr; gap:9px 12px; align-items:center; margin:10px 0 4px; }
+  .legend .ico{ width:19px; height:19px; color:var(--accent); }
+  .legend b{ font-weight:600; font-size:13.5px; }
+
+  /* ============================================================
+     Popup corrections after seeing it on device (v2.19.2)
+     ============================================================ */
+  /* Directions is the one primary action and should read that way. .popup-actions is a flex row
+     built for three buttons; with one child left in it, the button shrank to its label instead of
+     filling the width — which made the loudest action on the card the smallest thing on it. */
+  .popup-actions > .directions-btn{ flex:1 1 100%; justify-content:center; gap:8px; }
+  .popup-actions .btn{ display:inline-flex; align-items:center; justify-content:center; }
+
+  /* Placards bring their own keyline, and several sections already had a border-top of their own.
+     Together they drew two rules with dead space between them — the empty band between the last
+     confirmed badge and TIPS. The placard's line wins; the section's is removed. */
+  .tips-section{ border-top:none; padding-top:0; }
+  .community-section + .tips-section{ margin-top:0; }
+  /* Same double-framing inside the rating card: it has a border and a radius of its own, and the
+     placard added a rule across the top of it. Inside a framed card the label alone is enough. */
+  .rating-col .plate{ border-top:none; padding-top:0; margin-top:2px; }
+
+  /* The accessibility mark stays as the standard ♿ rather than a drawing.
+     It is an international symbol people recognise instantly, and someone who needs step-free
+     access should not have to decode a house style to find it — recognition beats consistency on
+     this one. Sized to sit level with the drawn icons around it. */
+  .legend-emoji{ font-size:17px; line-height:1; text-align:center; }
+
+  /* Chain chip in the list.
+     Small and set above the name: the brand is what you scan for, but the location name is what
+     tells the two nearby Stewart's apart, so the chip leads and the name still carries the row.
+     Brand colour comes inline from CHAIN_REGISTRY, matching the popup's badge. */
+  .list-item-chain{
+    display:inline-block; margin-bottom:5px; padding:3px 10px; border-radius:999px;
+    font-family:var(--font-display); font-weight:600;
+    /* The brand leads and the address follows: you scan a list like this for a name you trust,
+       then check the street. The two were the wrong way round. */
+    font-size:15px; letter-spacing:.05em; text-transform:uppercase;
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+  /* ============================================================
+     Surface grain (v2.23)
+     ============================================================
+     Every panel was a flat fill, which reads as a swatch rather than a surface. This is the
+     material half of the enamel direction — the typography and palette were already there.
+
+     Applied as a BACKGROUND LAYER, not a ::before overlay. A pseudo-element with inset:0 paints
+     above the element's own background but also above any child that isn't positioned, so text
+     could end up under it; grain over glyphs reads as a rendering fault rather than a material.
+     Layering it into background-image sidesteps the whole question — it is always beneath content
+     and needs no z-index bookkeeping.
+
+     feColorMatrix desaturates the turbulence first: raw fractal noise is coloured, and coloured
+     speckle over navy looks like compression artefacts.
+
+     Intensity is baked into the SVG because opacity can't be set on a background layer. Pale
+     surfaces need MORE of it than dark ones to register the same — 4.5% on navy, 6% on the light
+     theme's near-white, which is the difference between "you can tell it's there" and "nothing
+     happened". */
+  :root{
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.045'/%3E%3C/svg%3E");
+}
+  html[data-theme="light"]{
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.06'/%3E%3C/svg%3E");
+}
+
+  /* Panels only. Not the map, which has its own tiles, and not buttons or chips, where a tile
+     smaller than the grain pattern shows the seam. */
+  #listViewPanel, #accountPanel{
+    background-image:var(--grain);
+    background-repeat:repeat;
+}
+  .leaflet-popup-content-wrapper{
+    background-image:var(--grain);
+    background-repeat:repeat;
+}
+  /* Respect a request for reduced data — the tile is tiny, but a preference is a preference. */
+  @media (prefers-reduced-data: reduce){
+    :root, html[data-theme="light"]{ --grain:none; }
+}
+
+  /* The address carries the row now that the duplicate name line is gone, so it takes the weight
+     the name had rather than staying a muted subtitle. */
+  .list-item .list-item-name{ font-size:13px; font-weight:600; line-height:1.35; color:var(--muted); }
+
+  /* ============================================================
+     Passport — data page and stamps (v2.24)
+     ============================================================ */
+  /* The inside cover of a travel document. Every field is data the app already has; the seal is
+     what turns a teal panel into something that reads as issued. */
+  .passport-datapage{
+    position:relative; overflow:hidden;
+    background:linear-gradient(160deg, var(--accent) 0%, var(--accent-deep, #26828a) 100%);
+    color:#04211f; border-radius:14px; padding:20px; margin-bottom:16px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 3px 12px rgba(0,0,0,.22);
+}
+  .passport-datapage .dp-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .passport-datapage .dp-id{ min-width:0; }
+  .passport-datapage .dp-kind{
+    font-family:var(--font-display); font-weight:600; font-size:10px;
+    letter-spacing:.18em; text-transform:uppercase; opacity:.72;
+}
+  .passport-datapage .dp-name{
+    font-family:var(--font-display); font-weight:600; font-size:32px; line-height:1.08; margin-top:4px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+  .passport-datapage .dp-fields{ display:flex; gap:26px; margin-top:18px; flex-wrap:wrap; }
+  .passport-datapage .dp-f b{
+    display:block; font-size:9px; letter-spacing:.13em; text-transform:uppercase;
+    opacity:.66; font-weight:800;
+}
+  .passport-datapage .dp-f span{ font-family:var(--font-display); font-weight:600; font-size:17px; }
+  .passport-datapage .dp-seal{
+    width:66px; height:66px; flex:none; border-radius:50%;
+    border:2px dashed rgba(4,33,31,.45);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-family:var(--font-display); font-weight:600; font-size:9px; letter-spacing:.08em;
+    line-height:1.2; opacity:.7; transform:rotate(-8deg);
+}
+
+  /* Stamps. The tilt is what makes them read as stamped rather than placed — it comes from the
+     achievement's key, not its position, so a stamp never changes angle because an earlier one
+     was earned. Real stamps land where they land. */
+  .stamp-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(94px, 1fr));
+    gap:10px; margin:4px 0 6px;
+}
+  /* A stamp turns over to say what it was for.
+     The criterion used to live in a title attribute — a hover tooltip, invisible on a phone —
+     so an earned stamp stopped explaining itself the moment you earned it. Now the front is the
+     trophy and the back is the reason. */
+  .stamp{
+    aspect-ratio:1; border-radius:10px; padding:0; border:0; background:none;
+    font-family:inherit; cursor:pointer; position:relative;
+    transform:rotate(var(--tilt, 0deg));
+    perspective:600px; -webkit-tap-highlight-color:transparent;
+}
+  /* Both faces share one grid cell, so the tile is sized by its content and neither face has to
+     be positioned absolutely against a guessed height. */
+  .stamp-face{
+    grid-area:1 / 1; border-radius:10px; padding:8px 6px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    border:2px solid var(--accent); color:var(--accent);
+    background:color-mix(in srgb, var(--accent) 7%, transparent);
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+}
+  .stamp{ display:grid; }
+  .stamp-front{ transform:rotateY(0deg); }
+  .stamp-back{ transform:rotateY(180deg); background:var(--accent); color:var(--charcoal, #14202b); }
+  .stamp[aria-pressed="true"] .stamp-front{ transform:rotateY(-180deg); }
+  .stamp[aria-pressed="true"] .stamp-back{ transform:rotateY(0deg); }
+
+  .stamp-ico{ font-size:22px; line-height:1; margin-bottom:5px; }
+  .stamp-name{
+    font-family:var(--font-display); font-weight:600; font-size:9.5px;
+    letter-spacing:.05em; text-transform:uppercase; line-height:1.15;
+}
+  .stamp-date{ font-size:8px; margin-top:3px; opacity:.75; font-weight:700; letter-spacing:.04em; }
+  .stamp-how{
+    font-family:var(--font-display); font-weight:600; font-size:10px; line-height:1.25;
+    letter-spacing:.02em;
+}
+  .stamp-tag{
+    font-size:7.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    margin-top:4px; opacity:.7;
+}
+  /* Retired: earned, dated, and no longer obtainable. Muted rather than removed — deleting the
+     definition would silently take the trophy off the passport of whoever holds it. */
+  .stamp-retired .stamp-face{ border-style:dashed; opacity:.72; }
+
+  .stamp:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; border-radius:12px; }
+
+  /* A tilted grid is decoration; straighten it when motion or visual noise is unwelcome, and
+     swap the turn for a cross-fade so the back is still reachable. */
+  @media (prefers-reduced-motion: reduce){
+    .stamp{ transform:none; perspective:none; }
+    .stamp-face{ transition:opacity .15s linear; backface-visibility:visible; }
+    .stamp-front, .stamp-back{ transform:none; }
+    .stamp-back{ opacity:0; }
+    .stamp[aria-pressed="true"] .stamp-front{ opacity:0; }
+    .stamp[aria-pressed="true"] .stamp-back{ opacity:1; }
+}
+
+  /* The "Still to earn" heading reuses the popup placard. That rule's keyline is var(--popup-divider),
+     which is only defined inside a popup — here it would fall back to nothing and draw no line. */
+  #achievementsList .plate{ border-top-color:var(--panel-border); margin-top:20px; }
+
+  /* ============================================================
+     Account + Passport — one panel, one flip card (v2.25)
+     ============================================================
+     The two panels were one element already, switched between as modes. They are now one view:
+     the passport data page faces out, account settings live on its back. The avatar/name block
+     and the three-number stats strip are gone — the front says both, in larger type.
+
+     Two heights, not one: the faces hold different amounts, so a shared height would mean either
+     dead space under the front or a cramped back. The container animates between them. */
+  /* The flip, rebuilt.
+     The old version measured each face in JS and wrote a pixel height onto the scene on every
+     open and every turn — which is why deleting that JS made the card collapse to nothing.
+
+     CSS grid removes the need entirely: both faces occupy the SAME grid cell, so the scene is
+     automatically as tall as the taller face, at any content length, with no measuring and no
+     resize listener. The card can now grow a row of stats without anyone updating a constant. */
+  :root{ --cardH-front:180px; }
+
+  .flip-scene{ perspective:1400px; margin-bottom:16px; }
+  .flip-card{
+    position:relative; width:100%; display:grid;
+    transform-style:preserve-3d; transition:transform .5s cubic-bezier(.4,0,.2,1);
+}
+  .flip-scene.flipped .flip-card{ transform:rotateY(180deg); }
+
+  /* Same cell, so the container sizes to whichever face is taller. The hidden one is made inert
+     by JS as well: backface-visibility hides it from the eye but leaves it in the tab order and
+     the accessibility tree, so a screen reader would otherwise read both sides of the card. */
+  .flip-face{
+    grid-area:1 / 1; min-width:0;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    border-radius:14px; overflow:hidden; position:relative;
+}
+  .flip-back{ transform:rotateY(180deg); }
+
+  #flipFront.passport-datapage{
+    margin-bottom:0; min-height:var(--cardH-front);
+    padding:20px 20px 54px;
+    display:flex; flex-direction:column; justify-content:space-between;
+}
+  #flipFront .dp-top, #flipFront .dp-fields{ flex:none; }
+
+  /* ---- the reverse: a record, not a settings drawer ---- */
+  .flip-back{
+    background:var(--panel-bg, rgba(255,255,255,.02));
+    border:1px solid var(--panel-border);
+    padding:18px 18px 54px;
+}
+  .pb-title{
+    font-family:var(--font-display); font-size:11px; font-weight:600; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:14px;
+}
+  .pb-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px 8px; }
+  .pb-stat{ min-width:0; }
+  .pb-stat b{
+    display:block; font-family:var(--font-display); font-size:22px; font-weight:700;
+    line-height:1; color:var(--accent); font-variant-numeric:tabular-nums;
+}
+  .pb-stat span{
+    display:block; font-size:10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--muted); margin-top:5px; line-height:1.25;
+}
+  .pb-line{ font-size:11.5px; color:var(--muted); margin-top:16px; line-height:1.45; min-height:16px; }
+
+  /* The invitation. A flip nobody knows about is a page nobody reads, so it is a full-width bar
+     that says what is on the other side rather than an icon in a corner. */
+  .flip-btn{
+    position:absolute; left:0; right:0; bottom:0;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    min-height:44px; padding:12px; border:0; cursor:pointer;
+    background:rgba(4,33,31,.15); color:#04211f;
+    font-family:var(--font-display); font-size:11px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase;
+}
+  .flip-back .flip-btn{ background:rgba(127,127,127,.10); color:var(--muted); }
+  .flip-btn:focus-visible{ outline:3px solid #04211f; outline-offset:-3px; }
+  .flip-back .flip-btn:focus-visible{ outline-color:var(--accent); }
+
+  /* Reduced motion gets the same two faces without the turn. */
+  @media (prefers-reduced-motion: reduce){
+    .flip-card{ transition:none; transform-style:flat; }
+    .flip-scene.flipped .flip-card{ transform:none; }
+    .flip-face{ backface-visibility:visible; transition:opacity .15s linear; }
+    .flip-back{ transform:none; opacity:0; }
+    .flip-scene.flipped #flipFront{ opacity:0; }
+    .flip-scene.flipped .flip-back{ opacity:1; }
+}
+
+  /* Progress as a seam on the card, sitting directly above the flip strip.
+     The block that used to sit below the card repeated STAMPS 4/35 from the card itself, and
+     carried "places visited · 0.0%" — the figure dropped from the headline for being
+     discouraging — back in as a footnote. Both halves are derived from ACHIEVEMENT_DEFS, so the
+     count and the width follow automatically when achievements are added. */
+  .dp-progress{
+    position:absolute; left:0; right:0; bottom:44px;
+    height:5px; background:rgba(4,33,31,.18); overflow:hidden;
+}
+  .dp-progress i{ display:block; height:100%; width:0; background:rgba(4,33,31,.45); transition:width .4s ease; }
+  @media (prefers-reduced-motion: reduce){ .dp-progress i{ transition:none; } }
+  /* The card's own bottom padding has to clear both the flip strip and the seam. */
+  #flipFront.passport-datapage{ padding-bottom:60px; }
+
+  /* ============================================================
+     Map chrome — layout B2, and the Add a place panel (v2.26)
+     ============================================================ */
+  /* #locateBtn's geometry and type live in shell.css, which sets them with !important — it was
+     already full-width there, so layout B was the shipped layout all along. A second rule here
+     without !important would lose and read as if it worked. */
+  /* Locate and List need no repositioning: shell.css already pins them top-right at 12px and
+     70px with !important, which is the B2 layout. A rule here without !important would lose
+     anyway — it was dead code that read as if it did something. */
+  #listViewToggle .ico{ width:20px; height:20px; }
+  #missingBtn .ico, #chainKeyPill .ico{ width:15px; height:15px; }
+  #missingBtn, #chainKeyPill{ display:inline-flex; align-items:center; gap:7px; }
+
+  /* ---- Add a place ----
+     Was a cream card with an amber heading and a blue button in a navy app — three palettes in
+     one panel, and the blue one was the SECONDARY action while being the loudest thing on it. */
+  #missingPanel{
+    background:var(--charcoal); background-image:var(--grain);
+    border:1px solid var(--panel-border); border-radius:16px; padding:16px;
+    box-shadow:0 -10px 34px rgba(0,0,0,.4); color:var(--cream);
+}
+  .mp-plate{ display:flex; align-items:center; gap:9px; margin:0 0 10px; }
+  .mp-plate span{
+    font-family:var(--font-display); font-weight:600; font-size:9.5px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--accent); white-space:nowrap;
+}
+  .mp-plate i{ flex:1; height:1px; background:var(--accent); opacity:.26; }
+  .mp-h{ font-family:var(--font-display); font-weight:600; font-size:18px; margin:0 0 4px; }
+  .mp-sub{ font-size:12.5px; color:var(--muted); line-height:1.45; margin:0 0 14px; }
+
+  /* Location is the primary: one tap, and it is what someone standing outside the place wants. */
+  .mp-primary{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:50px; border:0; border-radius:12px;
+    background:var(--accent); color:var(--accent-ink);
+    font:inherit; font-size:14px; font-weight:800; letter-spacing:.02em; cursor:pointer;
+}
+  .mp-or{ display:flex; align-items:center; gap:10px; margin:12px 0; }
+  .mp-or i{ flex:1; height:1px; background:var(--panel-border); }
+  .mp-or span{
+    color:var(--muted); font-size:10.5px; letter-spacing:.12em;
+    text-transform:uppercase; font-weight:800;
+}
+  .mp-field{
+    /* 16px is not a style choice. iOS Safari zooms the whole page when a focused input is under
+       16px, and there is no way back out — the map ends up scaled and the panel off-screen. The
+       rule this replaced set 16px for that reason; dropping to 14px brought the zoom back. */
+    width:100%; min-height:46px; padding:12px 14px; font:inherit; font-size:16px;
+    background:rgba(127,127,127,.08); color:var(--cream);
+    border:1px solid var(--panel-border); border-radius:12px;
+}
+  .mp-field::placeholder{ color:var(--muted); }
+  .mp-ghost{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:46px; margin-top:8px;
+    background:none; color:var(--cream);
+    border:1px solid var(--panel-border); border-radius:12px;
+    font:inherit; font-size:13.5px; font-weight:600; cursor:pointer;
+}
+  .mp-primary:focus-visible, .mp-ghost:focus-visible, .mp-field:focus-visible{
+    outline:3px solid var(--accent); outline-offset:2px;
+}
+  .mp-ghost:hover{ border-color:var(--accent); }
+
+  /* The recent pill goes somewhere; the weekly one does not. Only the tappable state gets the
+     arrow and the pointer, so the affordance is honest. */
+  #mostRecentBadge.is-tappable{ cursor:pointer; }
+  #mostRecentBadge .ico{ width:14px; height:14px; color:var(--accent); vertical-align:-.15em; }
+
+  /* Add a place needed a way out. It could only be dismissed by pressing the button that opened
+     it, which is not a close affordance — it is the same control doing two jobs. */
+  .mp-close{
+    position:absolute; right:12px; top:12px;
+    width:32px; height:32px; border:0; border-radius:50%;
+    background:rgba(127,127,127,.14); color:var(--muted);
+    font-size:14px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+}
+  .mp-close:hover{ color:var(--cream); }
+  .mp-close:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+  #missingPanel{ position:relative; }
+
+  /* ---------- Answer strip ----------
+     One pinned row under the name, carrying the facts that decide the stop. Everything that
+     answers "should I stop here" used to sit below the fold of a popup that gives no sign there
+     is anything to scroll to; this is the fix for that, not decoration.
+
+     Cells are equal-width and the row never wraps: it is meant to be read in one glance, and a
+     row that reflows between locations is harder to read than one that holds its shape. */
+  .answer-strip{
+    display:flex; margin:10px 0 12px;
+    background:var(--popup-tip-input-bg); border:1px solid var(--popup-divider);
+    border-radius:10px; overflow:hidden;
+  }
+  .as-cell{ flex:1; min-width:0; padding:9px 4px; text-align:center; position:relative; }
+  .as-cell + .as-cell::before{
+    content:''; position:absolute; left:0; top:8px; bottom:8px; width:1px;
+    background:var(--popup-divider);
+  }
+  .as-v{ display:block; font-size:15px; font-weight:800; line-height:1.15; color:var(--popup-text); }
+  .as-v.as-ok{ color:#8fd694; }
+  .as-v.as-bad{ color:#f08a86; }
+  /* The pale greens/reds above are for the dark card; on the white card they fall to ~1.7:1. */
+  html[data-theme="light"] .as-v.as-ok{ color:#1d7a35; }
+  html[data-theme="light"] .as-v.as-bad{ color:#b3261e; }
+  /* The label names the DIMENSION and carries the confidence mark. An earlier draft spent it on
+     recency, which left the value with nothing to attach to — "OK" with no clue what was OK. */
+  .as-k{
+    display:block; font-size:9px; font-weight:700; letter-spacing:.3px; text-transform:uppercase;
+    color:var(--popup-muted); margin-top:3px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  /* A cell whose fact is unknown keeps its place rather than vanishing — the gap is itself a
+     prompt, and a row that changes width between locations cannot be read at a glance. */
+  .as-blank{ background:repeating-linear-gradient(-45deg,transparent,transparent 5px,
+    rgba(127,127,127,.05) 5px,rgba(127,127,127,.05) 10px); }
+  .as-blank .as-v{ color:var(--popup-muted); }
+  /* Nothing known at all: the strip becomes the ask instead of three empty cells. This is most
+     of the map on day one, so it has to read as an invitation, not a broken row. */
+  .answer-strip.is-empty{ justify-content:center; padding:11px 10px; }
+  .answer-strip.is-empty span{ font-size:12px; font-weight:700; color:var(--accent); }
+
+  /* ---------- cycling rating control ---------- */
+  .rate-head{ display:flex; align-items:center; gap:10px; margin:2px 0 6px; }
+  /* Three dots, filled as each dimension is answered. Progress, not decoration: without it a
+     control that changes its question looks like it lost your answer. */
+  .rate-progress{ display:flex; gap:4px; }
+  .rate-progress i{ width:6px; height:6px; border-radius:50%; background:var(--popup-divider); display:block; }
+  .rate-progress i.on{ background:var(--accent); }
+  .rate-skip{ margin-left:auto; background:none; border:0; font-family:inherit; cursor:pointer;
+    font-size:12px; font-weight:700; color:var(--popup-muted); padding:4px 2px; }
+  .rate-skip:active{ color:var(--accent); }
+  .rating-score-none{ font-size:12px; color:var(--popup-muted); }
+
+  /* Dots are buttons now: the visible, discoverable form of the swipe. */
+  .rate-progress button{
+    width:7px; height:7px; border-radius:50%; padding:0; border:0; cursor:pointer;
+    background:var(--popup-divider); display:block; transition:background .15s, transform .15s;
+  }
+  /* Two states, and they mean different things: `on` is "you answered this", `here` is "you are
+     looking at this". A single style for both would make an answered question you had swiped
+     away from look like the one on screen. */
+  .rate-progress button.on{ background:var(--accent); opacity:.5; }
+  .rate-progress button.here{ background:var(--accent); opacity:1; transform:scale(1.35); }
+  .rate-progress button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  /* The stack owns horizontal gestures; the popup keeps vertical scrolling. */
+  .rate-stack{ touch-action:pan-y; }
+
+  /* ---------- Onboarding, rebuilt ----------
+     One screen, one job: ask for location. Overrides the rules above rather than replacing
+     them, because #onboardingCard and its media query are shared with the re-openable tour and
+     unpicking them by hand is how live CSS gets broken. */
+  #onboardingCard{ text-align:center; padding:28px 22px 22px; max-width:340px; }
+  .ob-mark{ color:var(--accent); margin:0 auto 14px; width:52px; height:52px; }
+  .ob-mark svg{ width:52px; height:52px; display:block; }
+  #onboardingCard h2{ font-size:22px; line-height:1.25; margin:0 0 8px; }
+  .ob-sub{ font-size:14.5px; line-height:1.5; margin:0 0 22px; opacity:.85; }
+  /* The primary action is the only filled thing on the card — there is exactly one thing to do. */
+  .ob-go{
+    display:block; width:100%; border:0; cursor:pointer; font-family:inherit;
+    background:var(--accent); color:var(--accent-ink);
+    font-size:16px; font-weight:800; padding:15px 16px; border-radius:12px;
+  }
+  .ob-go:disabled{ opacity:.65; cursor:default; }
+  /* After a denial the primary button becomes the way out, so it stops shouting. */
+  .ob-go-secondary{ background:transparent; color:var(--accent); box-shadow:inset 0 0 0 1.5px currentColor; }
+  .ob-skip{
+    display:block; width:100%; margin-top:10px; background:none; border:0; cursor:pointer;
+    font-family:inherit; font-size:13.5px; font-weight:600; padding:10px; opacity:.7;
+  }
+  .ob-fine{ font-size:12px; line-height:1.5; margin:18px 0 0; opacity:.75; }
+  /* QR-scan intro: what the site is, before it asks for anything. */
+  #onboardingCard.ob-qr .ob-sub{ margin-bottom:14px; }
+  .ob-points[hidden]{ display:none; }   /* display:inline-block below would otherwise beat the hidden attribute */
+  .ob-points{ list-style:none; margin:0 auto 20px; padding:0; text-align:left; display:inline-block; font-size:14px; line-height:1.45; }
+  .ob-points li{ position:relative; padding-left:24px; margin:0 0 6px; }
+  .ob-points li::before{ content:"\2713"; position:absolute; left:0; top:0; color:var(--accent); font-weight:800; }
+
+  /* ---------- Passport, grouped by verb ----------
+     FIND. RATE. SHARE. IMPROVE. — the lockup used as structure, matching the settings footer.
+     Thirty-seven stamps in one flat grid was a wall that told you nothing about what any of
+     them were for; grouped, the passport answers "which kind of contributor am I". */
+  /* The verb sections now sit under a "Still to earn" plate rather than starting the block, so
+     the first one needs less air above it than it did when it was the top of the page. */
+  .stamp-group{ margin-top:18px; }
+  .stamp-group:first-child{ margin-top:10px; }
+  .plate.stamp-todo{ margin-top:22px; }
+  .sg-head{ display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .sg-verb{
+    font-family:var(--font-display); font-weight:600; font-size:13px;
+    letter-spacing:.16em; text-transform:uppercase; color:var(--accent); flex:none;
+}
+  .sg-blurb{
+    font-size:11px; color:var(--muted); flex:1; min-width:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+  /* The count is the point of grouping — it says how far into each kind of contribution you are,
+     which the old flat list could not show at all. */
+  .sg-count{
+    font-family:var(--font-display); font-weight:600; font-size:11px;
+    color:var(--muted); flex:none; font-variant-numeric:tabular-nums;
+}
+  .sg-left{ margin-top:10px; }
+  /* Unearned rows inside a group sit tighter than they did as a full-width list — there are
+     four of these blocks now, not one. */
+  .sg-left .achievement-card{ padding:9px 10px; }
+
+  /* ---------- Reported, not yet confirmed ----------
+     One person's answer is worth showing — at a location with a single visitor it is the only
+     answer there will be for a long time — but it must not look like a community confirmation.
+     So: outlined rather than filled, no star, and the report count stated outright. The star is
+     what "confirmed" means everywhere else in this app, and it is not borrowed here. */
+  .feature-badge.reported{
+    background:transparent;
+    border:1px dashed var(--popup-divider);
+    color:var(--popup-muted);
+}
+  .feature-badge.reported em{
+    font-style:normal; font-size:10px; font-weight:700; opacity:.8;
+    margin-left:4px; letter-spacing:.02em;
+}
+  /* An unconfirmed negative reads as a warning, so it keeps a hint of the negative colour
+     without claiming the confidence a confirmed one has. */
+  .feature-badge.reported.reported-no{ border-color:rgba(240,138,134,.4); color:#d99b98; }
+
+  /* Layout answers carry a hint line, because "Multiple private restrooms" and "Multi-stall
+     restroom" are one word apart and mean opposite things. The button becomes two lines only
+     where a hint exists; yes/no amenities are untouched. */
+  .amenity-answer-btn.has-hint{
+    flex-direction:column; align-items:flex-start; gap:2px;
+    text-align:left; padding-top:8px; padding-bottom:8px;
+}
+  .amenity-answer-btn .aab-main{ display:flex; align-items:center; gap:6px; }
+  .amenity-answer-btn .aab-hint{
+    font-size:10.5px; font-weight:500; opacity:.7; line-height:1.3; padding-left:1px;
+}
+
+  /* ---------- Your own answers ----------
+     Answering an amenity used to be a one-way door: the question was filtered out for you
+     forever, and until three people agreed your answer was not shown either. A mistaken tap was
+     permanent AND invisible. This is the way back — and the way to see that your answer landed
+     at all, which matters most at a location where you are the only visitor. */
+  .my-answers{ margin-top:14px; }
+  .ma-head{
+    font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--popup-muted); margin-bottom:7px;
+}
+  .ma-rows{ display:flex; flex-wrap:wrap; gap:6px; }
+  /* Quieter than a community badge on purpose. This is what YOU said, not what the place is —
+     a confirmed badge has the weight of several people behind it and this has one. */
+  .my-answer{
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid var(--popup-divider); border-radius:20px;
+    padding:6px 10px; font-family:inherit; font-size:12px; color:var(--popup-text);
+    cursor:pointer;
+}
+  .my-answer:active{ background:var(--popup-tip-input-bg); }
+  .ma-what{ font-weight:700; }
+  .ma-change{
+    font-size:10.5px; font-weight:700; color:var(--accent); opacity:.9;
+    border-left:1px solid var(--popup-divider); padding-left:8px;
+}
+
+/* ---------- Bathroom facts ----------
+   One line under the hours (layout, who, getting in, changing table). Deliberately a line, not
+   a grid, so it never pushes rating and tips further down the card. */
+.bathroom-facts{ margin:4px 0 6px; font-size:12.5px; line-height:1.45; color:var(--popup-text); }
+.bathroom-facts > .ico{ width:13px; height:13px; vertical-align:-2px; color:var(--popup-muted); }
+.bf-item{ font-weight:700; }
+.bf-sep{ color:var(--popup-muted); }
+.bf-meta{ font-size:10.5px; font-weight:600; color:var(--popup-muted); white-space:nowrap; }
+.bf-meta .ico{ width:10px; height:10px; vertical-align:-1px; }
+.bf-bad{ color:#f08a86; }
+html[data-theme="light"] .bf-bad{ color:#b3261e; }
+.bathroom-facts:empty{ display:none; }
+.list-facts{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; font-size:11px; color:var(--muted); }
+.list-fact{ display:inline-flex; align-items:center; gap:3px; }
+.list-fact .ico{ width:11px; height:11px; }
+
+/* "Unconfirmed" beside hours that were assumed (rest areas taken as 24/7, chain-usual hours).
+   Text, not just colour, so it reads in greyscale. */
+.hours-unconfirmed{
+  display:inline-block; margin-left:4px; padding:1px 6px; border-radius:999px;
+  font-size:10.5px; font-weight:700; letter-spacing:.2px; vertical-align:1px;
+  color:var(--popup-muted); border:1px dashed currentColor; white-space:nowrap;
+}
+/* "per Michigan DOT" beside rest-area hours taken from the state's published rule. */
+.hours-source{ margin-left:4px; font-size:11px; font-weight:600; color:var(--popup-muted); text-decoration:underline; text-underline-offset:2px; }
+/* "Lately" rating line — text carries the meaning; colour only reinforces it. */
+.lately-line{ font-weight:600; }
+.lately-worse{ color:#f08a86; }
+.lately-better{ color:#8fd694; }
+html[data-theme="light"] .lately-worse{ color:#b3261e; }
+html[data-theme="light"] .lately-better{ color:#1d7a35; }
+
+/* Stamps inked on the passport card (newest first, up to seven, then +N). Tilted, ringed and a
+   little faded, like ink on a page; the full wall with dates stays below the card. */
+#flipFront .dp-stamps{ display:flex; flex-wrap:wrap; gap:6px 4px; margin-top:14px; flex:none; }
+#flipFront .dp-stamps[hidden]{ display:none; }
+.dp-stamp{
+  width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:19px; line-height:1; border-radius:50%;
+  border:2px dashed rgba(4,33,31,.55); background:rgba(255,255,255,.18);
+  transform:rotate(var(--tilt, 0deg)); margin-right:-2px;
+}
+.dp-stamp-more{ font-family:var(--font-display); font-size:12px; font-weight:700; color:#04211f; border-style:solid; }
+
+/* Gas-only station note on a store card (meta.noStore). Quiet, but read before the hours. */
+.no-store-note{ font-size:13px; line-height:1.35; margin:6px 0 2px; color:#f0c060; display:flex; gap:6px; align-items:flex-start; }
+.no-store-note .ico{ flex:none; width:15px; height:15px; margin-top:1px; }
+html[data-theme="light"] .no-store-note{ color:#8a5a00; }

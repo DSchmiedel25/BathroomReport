@@ -1,0 +1,178 @@
+
+:root{--accent:#2ea1aa;--accent-deep:#26828a;--accent-ink:#04211f;--accent-text:#1b6a71;
+--bg:#eef3f5;--card:#ffffff;--card2:#f6f9fa;--ink:#0b192a;--muted:#5a6b7a;--line:#dfe6ea;
+--dir:#0d47a1;--dir-ink:#ffffff;--good:#1f7a35;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
+--shadow:0 1px 2px rgba(11,25,42,.06),0 6px 20px rgba(11,25,42,.07);--radius:16px;
+--font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+--font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:light}
+html[data-theme="dark"]{--accent-text:#62c9d0;--bg:#0e0f12;--card:#141619;--card2:#1b1e23;--ink:#f6f8fa;
+--muted:#9aa3ad;--line:rgba(255,255,255,.09);--dir:#2f6fd6;--good:#6fcf7f;--bad:#f08a86;--warn:#f0c36a;--unk:#7d8893;
+--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;
+padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+body[data-pagetype="location"]{padding-bottom:calc(env(safe-area-inset-bottom) + 32px)}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+@media (min-width:900px){body:not([data-pagetype="location"]) .wrap{max-width:1080px}}
+
+/* Header — the app's: logo, BATHROOM REPORT wordmark, one teal pill */
+.bar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);
+padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);min-height:44px}
+.brand img{width:30px;height:30px;object-fit:contain}
+.brand b{font-family:var(--font-display);font-weight:700;font-size:clamp(15px,4.4vw,19px);letter-spacing:.02em;white-space:nowrap}
+.brand b i{font-style:normal;color:var(--accent)}
+.bar-pill{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--accent);border-radius:999px;
+color:var(--accent-text);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.bar-pill:hover{background:var(--accent);color:var(--accent-ink)}
+.brand{min-width:0}.brand b{overflow:hidden;text-overflow:clip}
+@media (max-width:359px){.brand img{width:26px;height:26px}.brand b{font-size:14px;letter-spacing:0}.bar-pill{padding:6px 11px;font-size:12px}}
+
+/* Breadcrumb + headings */
+.crumbs{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--accent-text);text-decoration:underline}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(1.55rem,6vw,2.1rem);line-height:1.12;margin:0 0 6px;letter-spacing:.005em}
+.lede{color:var(--muted);margin:0 0 16px;font-size:1rem}
+.section-label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+color:var(--accent-text);margin:30px 0 10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.section-label[id]{scroll-margin-top:72px}
+
+/* The place card — mirrors the app's popup */
+.place{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:14px}
+.place-title{margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:1rem}
+.chain-badge{display:inline-block;background:var(--c,#6b7280);color:var(--ct,#fff);font-family:var(--font-display);font-weight:600;
+font-size:clamp(18px,5.4vw,22px);letter-spacing:.01em;line-height:1.15;padding:7px 12px;border-radius:9px}
+.place-kicker{font-family:var(--font-body);font-weight:700;font-size:.95rem;color:var(--muted)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.strip>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px;min-height:58px}
+.strip>div+div{border-left:1px solid var(--line)}
+.strip .v{font-weight:800;font-size:1.05rem;line-height:1.15}
+.strip .k{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.strip .blank{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
+.strip .blank .v{color:var(--unk)}
+.v.good{color:var(--good)}.v.bad{color:var(--bad)}.v.warn{color:var(--warn)}
+.place-addr{font-weight:800;font-size:1.12rem;line-height:1.3;margin:14px 0 6px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:4px 0 8px;font-size:.95rem}
+.status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--unk);flex:none}
+.status .word{font-weight:800}
+.status .hrs{color:var(--muted)}
+.status.is-open::before{background:var(--good)}.status.is-open .word{color:var(--good)}
+.status.is-shut::before{background:var(--bad)}.status.is-shut .word{color:var(--bad)}
+.status.is-likely::before{background:var(--warn)}.status.is-likely .word{color:var(--warn)}
+.facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.facts li{display:flex;gap:8px;align-items:flex-start;font-size:.93rem;line-height:1.4}
+.facts li .i{flex:none;width:1.3em;text-align:center}
+.facts li.unknown{color:var(--muted)}
+.facts b{font-weight:700}
+.warnbox{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad);
+border-radius:10px;padding:8px 12px;font-weight:700;font-size:.9rem;margin:10px 0 0}
+.actions{display:grid;gap:10px;margin-top:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 16px;border-radius:12px;font-weight:800;
+font-size:1rem;text-decoration:none;cursor:pointer;border:0;font-family:inherit;line-height:1.1}
+.btn-dir{background:var(--dir);color:var(--dir-ink)}
+.btn-dir:hover{filter:brightness(1.1)}
+.btn-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:46px;font-size:.92rem;font-weight:700}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-text)}
+.note{color:var(--muted);font-size:.84rem;margin:12px 0 0}
+.rate-nudge{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:14px;
+background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.rate-nudge p{margin:0;font-size:.93rem;flex:1}.rate-nudge b{display:block;font-size:1rem}
+.rate-nudge a{flex:none;font-weight:800;color:var(--accent-text);text-decoration:none;padding:10px 4px;min-height:44px;display:flex;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.86rem;font-weight:700}
+
+/* Lists — the app's list view rows */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media (min-width:900px){body:not([data-pagetype="location"]) .rows{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+.rows li{display:flex}
+.row{flex:1;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:12px 14px;min-height:64px;color:var(--ink);text-decoration:none}
+.row:hover{border-color:var(--accent)}
+.rows li:has(.row-dir){gap:8px}
+.row-dir{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:56px;min-height:64px;
+border-radius:14px;background:var(--dir);color:var(--dir-ink);text-decoration:none;font-size:1.25rem;line-height:1}
+.row-dir small{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.row-dir:hover{filter:brightness(1.1)}
+.row-dir:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row-dot{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c,#6b7280);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#6b7280) 22%,transparent)}
+.row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.row-main b{font-weight:800;font-size:.98rem;line-height:1.25}
+.row-main small{color:var(--muted);font-size:.85rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.row-main .status{margin:2px 0 0;font-size:.82rem}
+.row-main .status::before{width:8px;height:8px}
+.row-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.row-side small{color:var(--muted);font-size:.8rem;font-weight:700}
+.pill{display:inline-block;font-weight:800;font-size:.82rem;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.pill.clean{background:color-mix(in srgb,var(--good) 14%,var(--card));border-color:color-mix(in srgb,var(--good) 40%,transparent);color:var(--good)}
+.pill.rough{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.pill.none{color:var(--muted);font-weight:700}
+.row-plain .row-main b{font-size:1rem}
+
+/* City/state hero tiles */
+.tiles{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tiles a{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+min-height:72px;color:var(--muted);text-decoration:none;font-size:.85rem;line-height:1.3}
+.tiles a:hover{border-color:var(--accent)}
+.tiles b{font-family:var(--font-display);font-size:1.7rem;font-weight:700;color:var(--accent-text);line-height:1}
+.sources{color:var(--muted);font-size:.8rem;margin:10px 0 0}
+
+/* Open now filter — the app's control */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
+.chip-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip-btn .n{font-weight:700;opacity:.8}
+.rows li[hidden]{display:none}
+.empty{color:var(--muted);font-size:.92rem;padding:10px 2px}
+
+/* The bar at the bottom — the app's #locateBtn */
+.now-bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;display:flex;align-items:center;
+justify-content:center;max-width:696px;margin:0 auto;background:var(--accent);color:var(--accent-ink);border-radius:18px;
+padding:19px 18px 15px;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;text-align:center;
+box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 45%,transparent)}
+.now-bar:hover,.now-bar:active{background:var(--accent-deep);color:#fff}
+
+/* Desktop "get it on your phone" */
+.phone-aside{display:none}
+@media (min-width:900px){.phone-aside{display:flex;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);
+border-radius:var(--radius);padding:18px 22px;margin-top:32px;box-shadow:var(--shadow)}
+.phone-aside img{flex:none;border-radius:8px;background:#fff;padding:4px}
+.phone-aside p{margin:0 0 6px}.phone-aside .phone-how{color:var(--muted);font-size:.86rem;margin:0}
+.phone-aside .section-label{margin:0 0 6px}.phone-aside .section-label::after{display:none}}
+
+.foot{margin:36px 0 0;padding:18px 0 8px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;line-height:1.7}
+.foot a{color:var(--muted)}.foot a:hover{color:var(--accent-text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Home-screen bar: after someone comes back from Directions (guide.js). Same snooze and limits as
+ * the app's install banner, sharing its saved keys. */
+.a2hs{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;display:flex;align-items:center;gap:12px;
+background:#0f2a2e;color:#fff;border:2px solid #f5b93b;border-radius:16px;padding:10px 6px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:.95rem;line-height:1.35}
+.a2hs[hidden]{display:none}
+.a2hs .a2hs-ico{font-size:1.7rem;flex:none}
+.a2hs .a2hs-msg{flex:1}
+.a2hs b{color:#f5b93b}
+.a2hs .a2hs-msg b+br+span b{color:#fff}
+.a2hs button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}
+.a2hs .a2hs-go{background:#f5b93b;color:#1a1a1a;padding:0 14px}
+.a2hs .a2hs-x{background:none;color:#bbb;font-size:1.3rem}
+.a2hs button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.has-a2hs .now-bar{display:none}
+@media (prefers-reduced-motion:no-preference){.a2hs{animation:a2hsIn .25s ease-out}@keyframes a2hsIn{from{transform:translateY(20px);opacity:0}}}
+.live-note{margin:10px 2px 0;font-size:.85rem;color:var(--muted);line-height:1.4}
+.share-trip{width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.a2hs .a2hs-go.share{padding:0 16px}
+/* Star row on store pages: each star opens the map with ?rate=N, where the nearby check runs. */
+.rate-row{margin-top:14px;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.rate-row .rate-q{margin:0 0 4px;font-size:.93rem}.rate-row .rate-q b{display:block;font-size:1.05rem}
+.rate-stars{display:flex;justify-content:center;gap:2px}
+.rate-stars a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#c9ced6;text-decoration:none;border-radius:10px}
+.rate-stars:hover a{color:#f5b93b}.rate-stars a:hover~a{color:#c9ced6}
+.rate-stars a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.rate-row .rate-note{margin:4px 0 0;font-size:.8rem;color:var(--muted)}

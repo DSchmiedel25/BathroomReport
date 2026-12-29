@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>FlushPanel — BathroomReport moderation</title>
+
+<!-- Bundled location data (free — plain JS, no Firestore reads). Used only to
+     pre-fill the Fix panel with a location's current values. The report list
+     itself renders from each report's own snapshot and needs none of this. -->
+<!-- All 40 location datasets. This block used to list 18, so 13,915 records — half the
+     map, including Speedway, Casey's and every metro/public chain — could not be loaded
+     for moderation at all. tools/audit-ui.js now fails the build if this drifts from
+     index.html again. -->
+<script src="stewarts-locations.js" defer></script>
+<script src="cumberland-farms-locations.js" defer></script>
+<script src="wawa-locations.js" defer></script>
+<script src="fastrac-locations.js" defer></script>
+<script src="alltownfresh-locations.js" defer></script>
+<script src="byrne-dairy-locations.js" defer></script>
+<script src="parkers-locations.js" defer></script>
+<script src="sheetz-locations.js" defer></script>
+<script src="racetrac-locations.js" defer></script>
+<script src="pilot-locations.js" defer></script>
+<script src="maverik-locations.js" defer></script>
+<script src="quiktrip-locations.js" defer></script>
+<script src="loves-locations.js" defer></script>
+<script src="bucees-locations.js" defer></script>
+<script src="caseys-locations.js" defer></script>
+<script src="kwiktrip-locations.js" defer></script>
+<script src="royalfarms-locations.js" defer></script>
+<script src="rutters-locations.js" defer></script>
+<script src="speedway-locations.js" defer></script>
+<script src="circle-k-locations.js" defer></script>
+<script src="travelcenters-locations.js" defer></script>
+<script src="holiday-locations.js" defer></script>
+<script src="jacksons-locations.js" defer></script>
+<script src="plaid-pantry-locations.js" defer></script>
+<script src="getgo-locations.js" defer></script>
+<script src="thorntons-locations.js" defer></script>
+<script src="kwikfill-locations.js" defer></script>
+<script src="hucks-locations.js" defer></script>
+<script src="familyexpress-locations.js" defer></script>
+<script src="allsupsyesway-locations.js" defer></script>
+<script src="mapco-locations.js" defer></script>
+<script src="wafflehouse-locations.js" defer></script>
+<script src="stinker-locations.js" defer></script>
+<script src="quickchek-locations.js" defer></script>
+<script src="town-pump-locations.js" defer></script>
+<script src="restarea-locations.js" defer></script>
+<script src="dunkin-locations.js" defer></script>
+<script src="starbucks-locations.js" defer></script>
+<script src="nyc-starbucks-locations.js" defer></script>
+<script src="nyc-gregorys-locations.js" defer></script>
+<script src="bos-tatte-locations.js" defer></script>
+<script src="bos-starbucks-locations.js" defer></script>
+<script src="bos-pavement-locations.js" defer></script>
+<script src="msp-dogwood-locations.js" defer></script>
+<script src="bos-flour-locations.js" defer></script>
+<script src="bos-nero-locations.js" defer></script>
+<script src="bos-public-locations.js" defer></script>
+<script src="nyc-public-locations.js" defer></script>
+<script src="ny-public-locations.js" defer></script>
+<script src="pilot-access.js" defer></script>
+<script src="access-checks.js" defer></script>
+
+<style>
+  :root{
+    --bg:#091322; --bg2:#0d1a2b; --surface:#111f32; --surface2:#16283e; --surface3:#1b3049;
+    --text:#f7fbff; --muted:#91a6bb; --accent:#43c6cb; --accent2:#2aa8b0;
+    --line:rgba(145,166,187,.16); --danger:#ef5b63; --success:#57c891; --warning:#f3bd63;
+    --shadow:0 20px 55px rgba(0,0,0,.28); --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #10233a 0%, var(--bg) 55%) fixed;
+    color:var(--text); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit; cursor:pointer}
+  input,select,textarea{font:inherit}
+  a{color:var(--accent)}
+  .hidden{display:none !important}
+
+  /* ---------- Login ---------- */
+  .login-wrap{min-height:100vh; display:grid; place-items:center; padding:24px}
+  .login-card{
+    width:100%; max-width:380px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:30px 26px; box-shadow:var(--shadow)
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:6px; font-weight:900; letter-spacing:-.02em; font-size:20px}
+  .brand .dot{width:11px; height:11px; border-radius:50%; background:var(--accent); box-shadow:0 0 14px var(--accent)}
+  .login-card p{color:var(--muted); margin:0 0 22px}
+  .field{display:block; margin-bottom:14px}
+  .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700}
+  .field input{
+    width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line);
+    background:var(--bg2); color:var(--text)
+  }
+  .field input:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  .btn{
+    border:1px solid var(--line); background:var(--surface2); color:var(--text);
+    border-radius:10px; padding:10px 14px; font-weight:800; font-size:13px
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent); color:#04121b; border-color:transparent}
+  .btn.primary:hover{background:var(--accent2)}
+  .btn.full{width:100%; justify-content:center}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+  .auth-msg{margin-top:14px; font-size:13px; min-height:18px}
+  .auth-msg.error{color:var(--danger)}
+
+  /* ---------- App shell ---------- */
+  .app{display:grid; grid-template-columns:220px 1fr; min-height:100vh}
+  .sidebar{
+    background:var(--bg2); border-right:1px solid var(--line); padding:20px 14px;
+    display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh
+  }
+  .sidebar .brand{font-size:17px; padding:0 6px 14px}
+  .side-label{font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:#5f7691; font-weight:800; padding:8px 8px 4px}
+  .nav-link{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:10px 12px; border:0; border-radius:10px; background:transparent; color:#b8c8d7; font-weight:700; font-size:13px
+  }
+  .nav-link:hover{background:rgba(67,198,203,.10); color:var(--accent)}
+  .nav-link.active{background:rgba(67,198,203,.14); color:var(--accent)}
+  .nav-badge{margin-left:auto; min-width:22px; height:20px; padding:0 6px; border-radius:999px;
+    background:rgba(67,198,203,.16); color:var(--accent); display:inline-grid; place-items:center; font-size:11px; font-weight:800}
+  .sidebar-foot{margin-top:auto; border-top:1px solid var(--line); padding-top:12px}
+  .who{font-size:11px; color:var(--muted); padding:0 8px 8px; word-break:break-all}
+
+  .main{padding:26px 28px 60px; max-width:1000px; width:100%}
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px}
+  .topbar h1{font-size:24px; letter-spacing:-.03em; margin:0}
+  .topbar .sub{color:var(--muted); font-size:13px; margin-top:3px}
+  .toolbar{display:flex; gap:8px}
+
+  .global-error{background:rgba(239,91,99,.12); border:1px solid rgba(239,91,99,.3); color:#ffb4b8;
+    padding:12px 14px; border-radius:12px; margin-bottom:18px; font-size:13px}
+
+  /* ---------- Tabs ---------- */
+  .filter-tabs{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px}
+  .filter-tab{border:1px solid var(--line); background:var(--surface); color:#9db0c1;
+    border-radius:999px; padding:7px 13px; font-size:12px; font-weight:800}
+  .filter-tab.active{background:var(--accent); border-color:transparent; color:#04121b}
+
+  /* ---------- Cards ---------- */
+  .page{display:none}
+  .page.active{display:block}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px}
+  .card-head{display:flex; justify-content:space-between; gap:12px; align-items:flex-start}
+  .card-title{font-size:15px; font-weight:800; margin:0}
+  .card-loc{font-size:12.5px; color:#c5d2de; margin-top:4px}
+  .chips{display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px; margin:10px 0 2px}
+  .chip{display:inline-flex; align-items:center; align-self:flex-start; flex:0 0 auto; gap:4px; padding:3px 9px; border-radius:999px;
+    background:#0c1929; border:1px solid #26384c; font-size:11px; font-weight:700; color:#c5d2de; text-decoration:none; white-space:nowrap}
+  .chip.mono{font-family:ui-monospace,SFMono-Regular,monospace}
+  .chip.link{color:#8fd3ff; border-color:rgba(143,211,255,.3)}
+  .chip.app{color:#7ee0ad; border-color:rgba(126,224,173,.3)}
+  .card-copy{margin:12px 0; color:#c7d5e2; font-size:13px; white-space:pre-wrap}
+  .card-note{background:var(--bg2); border-left:3px solid var(--accent); border-radius:6px;
+    padding:8px 10px; font-size:12.5px; color:#c7d5e2; margin:10px 0}
+  .card-foot{display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-top:6px}
+  .meta{color:#7f93a6; font-size:11.5px}
+  .actions{display:flex; gap:7px; flex-wrap:wrap}
+  .mini{border:1px solid var(--line); background:var(--surface2); color:#dce7ef; border-radius:9px; padding:7px 11px; font-size:11px; font-weight:800}
+  .mini:hover{filter:brightness(1.12)}
+  .mini.fix{background:rgba(67,198,203,.13); color:var(--accent); border-color:rgba(67,198,203,.3)}
+  .mini.resolve{background:rgba(87,200,145,.13); color:#7ee0ad; border-color:rgba(87,200,145,.28)}
+  .mini.dismiss{background:rgba(145,166,187,.1); color:#bac6d1}
+  /* Helpful / Spam. `.on` marks the active verdict — aria-pressed carries the same state, so it
+     is never colour alone. */
+  .mini.judge{background:rgba(145,166,187,.08); color:#bac6d1}
+  .mini.judge.on{background:rgba(87,200,145,.18); color:#7ee0ad; border-color:rgba(87,200,145,.4)}
+  .mini.judge.spam.on{background:rgba(229,57,53,.18); color:#ff9b98; border-color:rgba(229,57,53,.42)}
+
+  /* Who filed it. The handle reads first; the raw uid sits under it for identity, small enough
+     not to compete but selectable when you need to match it against a reporter record. */
+  .reporter{margin:8px 0 2px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.02)}
+  .reporter-name{font-size:13px; font-weight:700; color:#dce7ef}
+  .reporter-uid{font-size:11px; color:#8b98a5; margin-top:2px; word-break:break-all;
+    font-family:ui-monospace,SFMono-Regular,monospace; user-select:all}
+  .reporter-stats{font-size:11.5px; color:#a9b6c3; margin-top:5px}
+  .muted-name{color:#7d8894; font-style:italic; font-weight:400}
+  .spam-count{color:#ff9b98}
+  .muted-flag{color:#ffc46b}
+  .mini.reopen{background:rgba(243,189,99,.12); color:var(--warning)}
+  .mini.danger{background:rgba(239,91,99,.12); color:#ff8f95; border-color:rgba(239,91,99,.24)}
+  .btn.danger{background:rgba(239,91,99,.14); color:#ff8f95; border-color:rgba(239,91,99,.28)}
+  .mini:disabled{opacity:.5; cursor:not-allowed}
+
+  .pill{display:inline-flex; padding:4px 9px; border-radius:999px; font-size:10px; font-weight:850; text-transform:uppercase; letter-spacing:.05em}
+  .pill.pending{background:rgba(243,189,99,.14); color:var(--warning)}
+  .pill.resolved{background:rgba(87,200,145,.14); color:var(--success)}
+  .pill.dismissed{background:rgba(145,166,187,.12); color:#aab8c5}
+
+  .home-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:18px}
+  .home-tile{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; text-align:left;
+    color:inherit; font:inherit; cursor:pointer; min-height:44px}
+  .home-tile:hover{border-color:var(--accent)}
+  .home-tile:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .home-tile b{display:block; font-size:30px; line-height:1.1}
+  .home-tile span{color:var(--muted); font-size:13px}
+  .home-tile.hot b{color:#f59e0b}
+  .home-links{display:flex; flex-wrap:wrap; gap:8px}
+  .home-links a{display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border:1px solid var(--line);
+    border-radius:10px; color:inherit; text-decoration:none; background:var(--surface)}
+  .ooo-phase{font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:6px}
+  .ooo-phase.hard{background:rgba(239,68,68,.15); color:#f87171}
+  .ooo-phase.soft{background:rgba(245,158,11,.15); color:#fbbf24}
+  .empty{padding:40px 20px; text-align:center; color:var(--muted); background:var(--surface); border:1px dashed var(--line); border-radius:14px}
+  .loading{color:var(--muted); padding:30px; text-align:center}
+
+  /* ---------- Fix modal ---------- */
+  .modal-backdrop{position:fixed; inset:0; background:rgba(4,10,18,.7); display:grid; place-items:center; padding:20px; z-index:50}
+  .modal{background:var(--surface); border:1px solid var(--line); border-radius:18px; width:100%; max-width:560px;
+    max-height:90vh; overflow:auto; box-shadow:var(--shadow)}
+  .modal-head{position:sticky; top:0; background:var(--surface); border-bottom:1px solid var(--line);
+    padding:18px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px}
+  .modal-head h2{margin:0; font-size:17px}
+  .modal-head .sub{color:var(--muted); font-size:12px; margin-top:3px; font-family:ui-monospace,monospace}
+  .x{background:none; border:0; color:var(--muted); font-size:22px; line-height:1; padding:0 4px}
+  .modal-body{padding:18px 20px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .fld{margin-bottom:13px}
+  .fld label{display:block; font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:5px}
+  .fld input{width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--line); background:var(--bg2); color:var(--text)}
+  .fld input:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  .fld .hint{font-size:11px; color:#6f8398; margin-top:4px}
+  .fld input.dirty{border-color:var(--warning)}
+  details.advanced{margin:6px 0 4px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:var(--bg2)}
+  details.advanced summary{cursor:pointer; padding:11px 0; font-weight:800; font-size:12.5px; color:#c7d5e2}
+  .day-row{display:grid; grid-template-columns:52px 1fr; gap:8px; align-items:center; margin-bottom:7px}
+  .day-row span{font-size:12px; color:var(--muted); font-weight:700; text-transform:capitalize}
+  .day-row input{padding:7px 9px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--text)}
+  .modal-foot{position:sticky; bottom:0; background:var(--surface); border-top:1px solid var(--line);
+    padding:14px 20px; display:flex; gap:9px; justify-content:flex-end; flex-wrap:wrap}
+  .resolve-check{display:flex; align-items:center; gap:7px; margin-right:auto; font-size:12.5px; color:#c7d5e2}
+  .resolve-check input{width:16px; height:16px; accent-color:var(--accent)}
+
+  /* ---------- Toast ---------- */
+  #toast{position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface3); border:1px solid var(--line); color:var(--text); padding:12px 18px;
+    border-radius:12px; font-size:13px; font-weight:700; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.25s; z-index:80}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:rgba(239,91,99,.5)}
+
+  @media(max-width:760px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px}
+    .sidebar .brand{width:100%; padding-bottom:8px}
+    .side-label{display:none}
+    .sidebar-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; width:100%; margin-top:4px}
+    .sidebar-foot .who{flex:1 1 auto; min-width:0; overflow-wrap:anywhere}
+    .sidebar-foot .btn.full{width:auto; flex:none}
+    .sidebar-foot .panel-version{flex:1 0 100%; margin-top:0; font-size:12px; text-align:left}
+    .nav-link{width:auto}
+    .main{padding:18px 14px 50px}
+    .grid2{grid-template-columns:1fr}
+  }
+.tip-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.08); }
+.tip-row:first-of-type{ border-top:0; margin-top:4px; }
+.tip-text{ flex:1; font-size:14px; line-height:1.4; word-break:break-word; }
+.tip-acts{ display:flex; gap:6px; flex:none; }
+  .panel-version{ margin-top:10px; font-size:10.5px; color:#6c7f92; letter-spacing:.02em; text-align:center; }
+  /* Hard cap so chips/pills can never balloon into tall tubes (they're single-line labels). */
+  .chip, .pill{ display:inline-flex !important; align-items:center !important; align-self:flex-start !important;
+    flex:0 0 auto !important; height:auto !important; min-height:0 !important; max-height:28px !important;
+    line-height:1.25 !important; overflow:hidden !important; }
+  .add-select{ width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--line); background:var(--bg2); color:var(--text); font:inherit; }
+  .mini.primary-mini{ background:var(--accent); border-color:transparent; color:#04121b; }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="brand"><span class="dot"></span> FlushPanel</div>
+    <p>Report moderation for BathroomReport.</p>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="btn primary full" id="loginBtn">Sign in</button>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app hidden" id="appView">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span> FlushPanel</div>
+    <button class="nav-link active" data-page="home">🏠 Needs you <span class="nav-badge" id="badgeHome">0</span></button>
+    <div class="side-label">Moderation</div>
+    <button class="nav-link" data-page="ooo">⚠ Out of order <span class="nav-badge" id="badgeOoo">0</span></button>
+    <button class="nav-link" data-page="reports">⚑ Reports <span class="nav-badge" id="badgeReports">0</span></button>
+    <button class="nav-link" data-page="requests">＋ Location requests <span class="nav-badge" id="badgeRequests">0</span></button>
+    <button class="nav-link" data-page="tips">💬 Tips</button>
+    <button class="nav-link" data-page="reporters">👤 Reporters <span class="nav-badge" id="badgeReporters">0</span></button>
+    <button class="nav-link" data-page="addloc">➕ Add location</button>
+    <button class="nav-link" data-page="bakereview">🕐 Bake review</button>
+    <button class="nav-link" data-page="ovreview">📝 Override review</button>
+    <div class="side-label">Insight</div>
+    <button class="nav-link" data-page="activity">🕒 Activity</button>
+    <button class="nav-link" data-page="users">🔍 Users</button>
+    <button class="nav-link" data-page="pilot">✅ Access pilot</button>
+    <button class="nav-link" data-page="nofind">📍 Couldn't find</button>
+    <button class="nav-link" data-page="cleanup">🧹 Clean-up</button>
+    <button class="nav-link" data-page="nightly">🌙 Nightly update</button>
+    <div class="side-label">Money</div>
+    <button class="nav-link" data-page="supporters">Supporters</button>
+    <button class="nav-link" data-page="partners">Partners <span class="nav-badge" id="badgePartners">0</span></button>
+    <div class="sidebar-foot">
+      <div class="who" id="whoami"></div>
+      <button class="btn full" id="signoutBtn">Sign out</button>
+      <div class="panel-version">FlushPanel v2.8 · 2026-12-29</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Needs you</h1>
+        <div class="sub" id="pageSub">What is waiting, across every queue.</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="refreshBtn">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="global-error hidden" id="globalError"></div>
+
+    <!-- Needs you: one count per queue, each a way into it -->
+    <section class="page active" data-view="home">
+      <div class="home-grid" id="homeGrid"><div class="loading">Loading…</div></div>
+      <h3 class="card-title" style="margin:6px 0 10px">Other tools</h3>
+      <div class="home-links">
+        <a href="cardmap.html" target="_blank" rel="noopener">🗺 CardMap</a>
+        <a href="analytics.html" target="_blank" rel="noopener">📊 Analytics</a>
+        <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Abathroomreport.app" target="_blank" rel="noopener">🔎 Google Search Console</a>
+        <a href="https://www.bing.com/webmasters/searchperf?siteUrl=https://bathroomreport.app/" target="_blank" rel="noopener">🔎 Bing Webmaster</a>
+        <a href="https://github.com/DSchmiedel25/BathroomReport/actions" target="_blank" rel="noopener">⚙ GitHub Actions</a>
+      </div>
+    </section>
+
+    <!-- Activity: everything the community added recently, newest first -->
+    <section class="page" data-view="activity">
+      <div class="filter-tabs" id="actFilters">
+        <button class="filter-tab active" data-days="1">24 hours</button>
+        <button class="filter-tab" data-days="7">7 days</button>
+        <button class="filter-tab" data-days="30">30 days</button>
+      </div>
+      <div id="activityList"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Users: one person's ratings, tips and reports, and what to do about them -->
+    <section class="page" data-view="users">
+      <div class="card">
+        <div class="fld" style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="userQ" type="search" placeholder="Username (start of it is fine) or user ID" style="flex:1;min-width:220px;min-height:44px" autocomplete="off">
+          <button class="btn primary" id="userGo">Find</button>
+        </div>
+      </div>
+      <div id="userResults"></div>
+    </section>
+
+    <!-- Access pilot: in-person restroom checks in the Capital Region -->
+    <section class="page" data-view="pilot">
+      <div id="pilotView"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Couldn't find: where Bathroom Now came up empty -->
+    <section class="page" data-view="nofind">
+      <div id="nofindView"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Clean-up: likely duplicates, confirmed no-restroom pins, unconfirmed hours people use -->
+    <section class="page" data-view="cleanup">
+      <div class="filter-tabs" id="cleanFilters">
+        <button class="filter-tab active" data-kind="dupes">Likely duplicates</button>
+        <button class="filter-tab" data-kind="norestroom">No public restroom</button>
+        <button class="filter-tab" data-kind="hours">Hours unconfirmed, rated lately</button>
+      </div>
+      <div id="cleanupList"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Nightly update: did last night's jobs run? -->
+    <section class="page" data-view="nightly">
+      <div id="nightlyView"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Out of order: places the app currently treats as broken -->
+    <section class="page" data-view="ooo">
+      <div id="oooList"><div class="loading">Loading…</div></div>
+    </section>
+
+    <!-- Reports -->
+    <section class="page" data-view="reports">
+      <div class="filter-tabs" id="reportFilters">
+        <button class="filter-tab active" data-status="pending">Pending</button>
+        <button class="filter-tab" data-status="resolved">Resolved</button>
+        <button class="filter-tab" data-status="dismissed">Dismissed</button>
+        <button class="filter-tab" data-status="all">All</button>
+      </div>
+      <div id="reportsList"><div class="loading">Loading reports…</div></div>
+    </section>
+
+    <!-- Reporters (only people with a spam mark or an active mute) -->
+    <section class="page" data-view="reporters">
+      <div id="reportersList"><div class="loading">Loading…</div></div>
+    </section>
+
+    <!-- Requests -->
+    <section class="page" data-view="requests">
+      <div id="requestsList"><div class="loading">Loading requests…</div></div>
+    </section>
+
+    <!-- Tips -->
+    <section class="page" data-view="tips">
+      <div id="tipsList"><div class="loading">Open to load tips…</div></div>
+    </section>
+
+    <!-- Add location (static-record generator; no Firestore) -->
+    <section class="page" data-view="addloc">
+      <div class="global-error hidden" id="al_warn" style="display:none;background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#f6d59a"></div>
+      <div class="fld">
+        <label>Chain</label>
+        <select id="al_chain" class="add-select"></select>
+        <div class="hint" id="al_file"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>Unique id</label><input id="al_id" type="text"></div>
+        <div class="fld" style="flex:0 0 auto"><label>&nbsp;</label><button class="btn" id="al_regen" type="button">↻ New id</button></div>
+      </div>
+      <div class="hint">Must be unique in that file — ratings key on it, so never reuse one.</div>
+
+      <div class="fld"><label>Name <span style="opacity:.6">(optional — auto “Street, City”)</span></label><input id="al_n" type="text"></div>
+      <div class="fld"><label>Street address</label><input id="al_street" type="text" placeholder="123 Main Street"></div>
+      <div class="grid2">
+        <div class="fld"><label>City</label><input id="al_city" type="text"></div>
+        <div class="fld"><label>State</label><input id="al_state" type="text" maxlength="2" style="text-transform:uppercase"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>ZIP</label><input id="al_zip" type="text" inputmode="numeric"></div>
+        <div class="fld"><label>Phone (optional)</label><input id="al_phone" type="text" inputmode="tel"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>Latitude</label><input id="al_lat" type="text" inputmode="decimal" placeholder="42.652579"></div>
+        <div class="fld"><label>Longitude</label><input id="al_lng" type="text" inputmode="decimal" placeholder="-73.756232"></div>
+      </div>
+      <div class="fld"><label>Shop # (optional)</label><input id="al_num" type="text"></div>
+      <div class="fld"><label>OSM id (optional)</label><input id="al_osm_id" type="text" placeholder="way/582717369"></div>
+
+      <div class="fld">
+        <label>Hours</label>
+        <div class="filter-tabs" id="al_modes">
+          <button class="filter-tab" type="button" data-mode="24">24 hours</button>
+          <button class="filter-tab" type="button" data-mode="same">Same daily</button>
+          <button class="filter-tab" type="button" data-mode="byday">By day</button>
+          <button class="filter-tab active" type="button" data-mode="unknown">Unknown</button>
+        </div>
+        <div id="al_sameBox" style="display:none">
+          <div class="grid2">
+            <div class="fld"><label>Opens</label><input id="al_sameOpen" type="time"></div>
+            <div class="fld"><label>Closes</label><input id="al_sameClose" type="time"></div>
+          </div>
+          <div class="hint">Overnight is fine — opens 18:00, closes 02:00.</div>
+        </div>
+        <div id="al_bydayBox" style="display:none"></div>
+        <div class="hint" id="al_hoursNote">Leave “Unknown” if you don’t have verified times — the app shows that honestly.</div>
+      </div>
+
+      <div class="fld">
+        <label>Amenities (optional)</label>
+        <div id="al_amen">
+          <label class="resolve-check"><input type="checkbox" class="al_am" data-key="accessible"> ♿️ Wheelchair accessible</label>
+          <label class="resolve-check"><input type="checkbox" class="al_am" data-key="changing"> 🚼 Changing table</label>
+          <label class="resolve-check"><input type="checkbox" class="al_am" data-key="gas"> ⛽ Gas</label>
+          <label class="resolve-check"><input type="checkbox" class="al_am" data-key="evCharging"> ⚡ EV charging</label>
+        </div>
+        <div class="fld" style="margin-top:8px"><label>Restroom setup</label>
+          <select id="al_restroomType" class="add-select">
+            <option value="">Not sure</option>
+            <option value="single">Single</option>
+            <option value="multiple">Men's &amp; women's</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fld"><label>Record</label>
+        <pre id="al_out" style="background:#0b0c0e;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#cfe8ea;margin:0"></pre>
+      </div>
+      <div class="grid2">
+        <button class="btn primary" id="al_copy" type="button">Copy record</button>
+        <button class="btn" id="al_clear" type="button">Clear</button>
+      </div>
+      <div class="hint" style="margin-top:8px">Paste as a new entry inside the array in the file shown above (before the closing <code>]</code>), then bump <code>sw.js</code> on deploy.</div>
+    </section>
+
+    <!-- Weekly Bake Review (read-only) -->
+    <!-- Supporters: Ko-fi webhook token + money Ko-fi never sees -->
+    <section class="page" data-view="supporters">
+      <article class="card">
+        <h3 class="card-title">Ko-fi connection</h3>
+        <div class="sub" style="margin-bottom:12px">On Ko-fi: More &rsaquo; API &rsaquo; Webhooks. Paste the URL below into Ko-fi, then copy Ko-fi&rsquo;s verification token into the box and save. The token is stored where only the server can read it; this page can&rsquo;t show it again.</div>
+        <div class="fld"><label>Webhook URL (paste this into Ko-fi)</label>
+          <input id="kf_url" class="add-select" readonly value="https://us-central1-stewarts-map.cloudfunctions.net/kofiWebhook" onclick="this.select()"></div>
+        <div class="fld"><label>Ko-fi verification token</label>
+          <input id="kf_token" class="add-select" type="password" autocomplete="off" placeholder="Paste from Ko-fi"></div>
+        <button class="btn primary" id="kf_save">Save token</button>
+        <span class="sub" id="kf_msg" style="margin-left:10px"></span>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Money Ko-fi doesn&rsquo;t see</h3>
+        <div class="sub" style="margin-bottom:12px">Shirt profit, Cash App, anything else. This sets the extra amount added to <b id="mm_month"></b>&rsquo;s &ldquo;covered&rdquo; total (it replaces, not adds).</div>
+        <div class="fld"><label>Extra this month, in dollars</label>
+          <input id="mm_dollars" class="add-select" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+        <button class="btn primary" id="mm_save">Save</button>
+        <span class="sub" id="mm_msg" style="margin-left:10px"></span>
+        <div class="sub" id="mm_now" style="margin-top:10px"></div>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Thank-you list</h3>
+        <div class="sub" style="margin-bottom:12px">Members at $10+/month who didn&rsquo;t choose private on Ko-fi appear on the support page automatically, and drop off about 5 weeks after their last payment. Remove a name here if it shouldn&rsquo;t be shown.</div>
+        <div id="th_list" class="sub">Loading…</div>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Map dots &amp; leaderboard</h3>
+        <div class="sub" style="margin-bottom:12px">Both update by themselves on every rating. Rebuild only if they look wrong &mdash; it recounts every rating from scratch (a few seconds, a few thousand reads).</div>
+        <button class="btn" id="rd_go">Rebuild map dots &amp; leaderboard</button>
+        <span class="sub" id="rd_msg" style="margin-left:10px"></span>
+      </article>
+    </section>
+
+    <!-- Partners: claims from "Own or manage this place?" + the public partner list.
+         The app shows partners only with ?partners=preview until PARTNERS_LIVE is switched on. -->
+    <section class="page" data-view="partners">
+      <article class="card">
+        <h3 class="card-title">Claims</h3>
+        <div class="sub" style="margin-bottom:12px">People who tapped &ldquo;Own or manage this place?&rdquo;. Call the store&rsquo;s own public number to confirm before making anyone a partner. Contact details here are private.</div>
+        <div id="pc_list" class="sub">Loading&hellip;</div>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Partners</h3>
+        <div class="sub" style="margin-bottom:12px">What the app and guide pages show. The note appears on the place&rsquo;s card as &ldquo;From the business&rdquo;; keep it to one useful line.</div>
+        <div id="pp_list" class="sub" style="margin-bottom:14px">Loading&hellip;</div>
+        <div class="fld"><label>Place id (from a claim, or the end of the place&rsquo;s share link)</label><input id="pp_id" class="add-select" placeholder="albany-newkarner"></div>
+        <div class="fld"><label>Name (for this list only)</label><input id="pp_name" class="add-select" placeholder="Stewart's, New Karner Rd"></div>
+        <div class="fld"><label>Tier</label><select id="pp_tier" class="add-select"><option value="founding">Founding partner (free months)</option><option value="partner">Partner</option><option value="regional">Regional</option></select></div>
+        <div class="fld"><label>Note from the business (optional, 140 characters)</label><input id="pp_note" class="add-select" maxlength="140" placeholder="Ask at the register for the restroom code."></div>
+        <button class="btn" id="pp_save">Save partner</button>
+        <span class="sub" id="pp_msg" style="margin-left:10px"></span>
+        <div class="sub" style="margin-top:14px">Preview any place as a partner sees it: <code>bathroomreport.app/?partners=preview&amp;loc=PLACE_ID</code></div>
+      </article>
+    </section>
+
+    <section class="page" data-view="bakereview">
+      <div class="hint" style="margin-bottom:8px">Community-verified hours waiting to bake, conflicts to resolve, and active admin overrides. Read-only: after reviewing, run <code>node fetch-and-bake-hours.js</code> to bake pending hours into the static files, then push (bump <code>sw.js</code>).</div>
+      <div id="bakeReviewList"><div class="loading">Open to load…</div></div>
+    </section>
+
+    <!-- Override review (read-only preview of what bake-overrides.js will change) -->
+    <section class="page" data-view="ovreview">
+      <div class="hint" style="margin-bottom:8px">Every admin override, diffed against the record currently in the <code>*-locations.js</code> files. This is what <code>node bake-overrides.js overrides.json</code> would write. Read-only.</div>
+      <div id="ovReviewList"><div class="loading">Open to load…</div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Fix modal -->
+<div class="modal-backdrop hidden" id="fixModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="fixTitle">Fix location</h2>
+        <div class="sub" id="fixLocId"></div>
+      </div>
+      <button class="x" id="fixClose" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="fld">
+        <label>Display name</label>
+        <input data-field="locName" type="text">
+      </div>
+      <div class="fld">
+        <label>Address</label>
+        <input data-field="addr" type="text">
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>City</label><input data-field="city" type="text"></div>
+        <div class="fld"><label>State</label><input data-field="state" type="text"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>ZIP</label><input data-field="zipCode" type="text"></div>
+        <div class="fld"><label>Phone</label><input data-field="phone" type="text"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>Latitude</label><input data-field="lat" type="text" inputmode="decimal"></div>
+        <div class="fld"><label>Longitude</label><input data-field="lng" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="fld">
+        <label>Hours</label>
+        <input data-field="hrs" type="text" placeholder="0430-2400  ·  24  ·  closed">
+        <div class="hint">Single daily window. Use <b>0430-2400</b> style, <b>24</b> for 24h, <b>closed</b>, or blank to clear.</div>
+      </div>
+      <details class="advanced">
+        <summary>Per-day hours (optional — overrides the single window)</summary>
+        <div id="dayRows" style="padding:6px 0 12px"></div>
+        <div class="hint" style="padding-bottom:12px">Fill any day to set per-day hours. Leaving all blank keeps the single window above. Same value format per day.</div>
+      </details>
+    </div>
+    <div class="modal-foot">
+      <label class="resolve-check"><input type="checkbox" id="resolveOnSave" checked> Resolve this report on save</label>
+      <button class="btn danger" id="fixRemove">🗑 Remove pin</button>
+      <button class="btn" id="fixCancel">Cancel</button>
+      <button class="btn primary" id="fixSave">Save correction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add-store modal -->
+<div class="modal-backdrop hidden" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h2>Add as store</h2><div class="sub">Writes an override → next bake creates it in the chain's file.</div></div>
+      <button class="x" id="addClose" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="fld"><label>Chain</label><select id="addChain" class="add-select"></select></div>
+      <div class="fld"><label>Display name</label><input id="addName" type="text" placeholder="Crane Street, Schenectady"></div>
+      <div class="fld"><label>Address</label><input id="addAddr" type="text"></div>
+      <div class="grid2">
+        <div class="fld"><label>City</label><input id="addCity" type="text"></div>
+        <div class="fld"><label>State</label><input id="addState" type="text"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>ZIP</label><input id="addZip" type="text"></div>
+        <div class="fld"><label>Phone</label><input id="addPhone" type="text"></div>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label>Latitude</label><input id="addLat" type="text" inputmode="decimal"></div>
+        <div class="fld"><label>Longitude</label><input id="addLng" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="fld"><label>Hours</label><input id="addHrs" type="text" placeholder="0430-2400 · 24 · closed"><div class="hint">Blank = hours unknown (that's fine — the app shows &ldquo;hours unavailable&rdquo;).</div></div>
+      <div class="fld"><label>Store ID</label><input id="addId" type="text"><div class="hint">Auto-filled from the name. Must be unique — it becomes the location's permanent id.</div></div>
+    </div>
+    <div class="modal-foot">
+      <label class="resolve-check"><input type="checkbox" id="addRemove" checked> Remove the request after adding</label>
+      <button class="btn" id="addCancel">Cancel</button>
+      <button class="btn primary" id="addSave">Add store</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, collectionGroup, getDocs, getDoc, doc, addDoc, setDoc, updateDoc, deleteDoc, arrayRemove, arrayUnion, query, where, deleteField, FieldPath
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  initializeAppCheck, ReCaptchaV3Provider
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+
+// Same project as the public app (public client config — safe to ship).
+const firebaseConfig = {
+  apiKey: "AIzaSyDMu-9NYeqvBD4Mbp2jctoAF89raE7p8UM",
+  authDomain: "stewarts-map.firebaseapp.com",
+  projectId: "stewarts-map",
+  storageBucket: "stewarts-map.firebasestorage.app",
+  messagingSenderId: "1024042855550",
+  appId: "1:1024042855550:web:02120ef818d67c57e17c2f",
+  measurementId: "G-Q63YXL8XVY"
+};
+const app = initializeApp(firebaseConfig);
+
+/* App Check, matching firebase.js.
+ *
+ * This panel builds its own Firebase app rather than sharing the public one, so it needs its own
+ * App Check registration — without it, turning enforcement on in the console would reject every
+ * request FlushPanel makes and lock the only admin out of the moderation queue. The site key is
+ * bound to the domain and public by design; the secret key stays in the Firebase console.
+ *
+ * Must precede getFirestore/getAuth so every call carries a token. Wrapped so a reCAPTCHA
+ * failure degrades to unattested requests rather than a blank panel. */
+try{
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider('6LdaNnAtAAAAAAuYD76f2g40rfCcQNgYEm49xZQz'),
+    isTokenAutoRefreshEnabled: true
+  });
+}catch(e){
+  console.warn('App Check did not initialise; requests will be unattested', e && e.code);
+}
+
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+/* Firestore treats '/' as a path separator, so doc(db,'overrides','node/123') resolves to a
+ * three-segment path and THROWS. 6,595 location ids were OSM-derived and contained a slash, so
+ * every override and tip edit made from this panel silently failed for a quarter of the map.
+ * The data files now carry the safe form (original in meta.srcId), but reads still normalise so
+ * an override created earlier under a raw id keeps resolving.
+ *
+ * MUST live inside this module block. It was first added after the final closing script tag,
+ * where the browser rendered the comment as visible page text and left fsId undefined. Every
+ * override save then threw ReferenceError, was swallowed by its catch, and surfaced as
+ * "Could not save, check the overrides write rule". The rule was fine.
+ *
+ * (And do not write the closing script sequence literally in here, even in a comment: the HTML
+ * parser ends the block at it regardless of JS context, which is a faster way to break this
+ * panel than the bug it documents.) */
+/* Copy one override into public/overrides, the single document the app reads instead of the
+ * whole collection. Best-effort: if this fails the app still has the nightly rebuild
+ * (tools/sync-override-summary.js), and the override itself is already saved. FieldPath, not a
+ * dotted string, because store ids can contain dots. */
+async function syncOverrideSummary(rawId){
+  const id = fsId(rawId);   // idempotent — callers may pass an id that is already normalised
+  try{
+    const snap = await getDoc(doc(db, 'overrides', fsId(id)));
+    if(!snap.exists()) return;
+    const ref = doc(db, 'public', 'overrides');
+    try{
+      await updateDoc(ref, new FieldPath('l', id), snap.data(), 'updatedAt', Date.now());
+    }catch(e){
+      if(e && e.code === 'not-found') await setDoc(ref, { l: { [id]: snap.data() }, updatedAt: Date.now() });
+      else throw e;
+    }
+  }catch(e){ console.warn('override summary not updated (fixed by the nightly rebuild)', e && (e.code || e.message)); }
+}
+
+function fsId(id){
+  return String(id == null ? '' : id).replace(/\//g, '__');
+}
+
+// ---- Editable override fields (must match the public app's applyOverrideToLocation
+//      and bake-overrides.js FIELD_MAP). locName maps to the seed's `n`. ----
+const OVERRIDE_TEXT_FIELDS = ['locName','addr','city','state','zipCode','phone','hrs'];
+const HRS_DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
+
+// NOTE — amenities (e.g. wheelchair accessible) are deliberately NOT here yet.
+// The public app reads accessibility as a community vote, not a location field, so an
+// override amenity wouldn't surface on the map. When the public app + bake-overrides.js
+// are extended to read a location-level amenity, add its editor + save mapping here.
+
+// ---------- Seed index (bundled JS, no reads) ----------
+let locById = {};
+function buildSeedIndex(){
+  locById = {};
+  for(const key of Object.keys(window)){
+    const val = window[key];
+    if(Array.isArray(val) && /Locations$/.test(key)){
+      const ck = chainKeyForDataVar(key);
+      val.forEach(l => { if(l && l.id && !locById[l.id]){ locById[l.id] = l; if(!l._ck) l._ck = ck; } });
+    }
+  }
+}
+
+// ---------- State ----------
+let allReports = [];
+let allRequests = [];
+let reportFilter = 'pending';
+let currentFix = null; // { locId, effective }
+let currentUser = null;
+
+/* Reporter standing, keyed by uid. Only people who have been marked for spam or muted appear
+ * here, so this stays a handful of documents however large the user base gets — that is the
+ * whole reason it is a separate collection rather than a field on a per-user record. */
+let reporters = {};
+
+/* Resolved and dismissed reports live in reportHistory, not reports. Loaded lazily the first
+ * time one of those tabs is opened, so the default Pending view never pays for an archive that
+ * only grows. */
+let reportHistory = [];
+let historyLoaded = false;
+
+/* Auto-mute ladder, in days. Steps once per MUTE, not per spam mark: three spam marks earns the
+ * current tier, and the tier never resets. Past the end of the ladder nothing is applied
+ * automatically — a fifth offence is a decision about a person, so it is flagged for a human
+ * rather than escalated by a counter. */
+const MUTE_LADDER_DAYS = [3, 7, 14, 28];
+const SPAM_MARKS_PER_MUTE = 3;
+const DAY_MS = 86400000;
+
+function isMuted(rep){
+  if(!rep || rep.muted !== true) return false;
+  return !rep.mutedUntil || rep.mutedUntil > Date.now();
+}
+function muteLabel(rep){
+  if(!isMuted(rep)) return '';
+  return rep.mutedUntil ? 'muted until ' + new Date(rep.mutedUntil).toLocaleDateString() : 'muted indefinitely';
+}
+
+// ---------- Helpers ----------
+const $ = sel => document.querySelector(sel);
+/* Every value from the database goes through this before it is put in HTML, record ids included:
+ * a sender can choose the id of what they send. Quotes are escaped too, because most ids land
+ * inside data-…="" attributes, where an unescaped quote would end the attribute.
+ * tools/audit-ui.js fails the build if either half is undone. */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+const when = ts => ts ? new Date(ts).toLocaleString() : 'Unknown time';
+function toast(msg, isErr){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2600);
+}
+function statusOf(r){ return r.status || 'pending'; }
+
+// ================= AUTH =================
+$('#loginBtn').addEventListener('click', doLogin);
+$('#password').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+$('#email').addEventListener('keydown', e => { if(e.key === 'Enter') $('#password').focus(); });
+
+async function doLogin(){
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+  const msg = $('#authMsg');
+  msg.className = 'auth-msg'; msg.textContent = '';
+  if(!email || !password){ msg.className = 'auth-msg error'; msg.textContent = 'Enter your email and password.'; return; }
+  $('#loginBtn').disabled = true; $('#loginBtn').textContent = 'Signing in…';
+  try{
+    await signInWithEmailAndPassword(auth, email, password);
+    // onAuthStateChanged handles the rest.
+  }catch(e){
+    msg.className = 'auth-msg error';
+    msg.textContent = (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found')
+      ? 'Wrong email or password.' : 'Sign-in failed — try again.';
+    $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Sign in';
+  }
+}
+
+$('#signoutBtn').addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  if(!user){ showLogin(); return; }
+  // Verify admin before showing anything.
+  try{
+    const snap = await getDoc(doc(db, 'admins', user.uid));
+    if(!snap.exists() || snap.data().enabled === false){
+      await signOut(auth);
+      const msg = $('#authMsg'); msg.className = 'auth-msg error';
+      msg.textContent = 'That account isn’t an admin.';
+      showLogin(); return;
+    }
+  }catch(e){
+    await signOut(auth);
+    const msg = $('#authMsg'); msg.className = 'auth-msg error';
+    msg.textContent = 'Could not verify admin access.';
+    showLogin(); return;
+  }
+  currentUser = user;
+  $('#whoami').textContent = user.email || user.uid;
+  showApp();
+  buildSeedIndex();
+  loadAll();
+});
+
+function showLogin(){
+  currentUser = null;
+  $('#appView').classList.add('hidden');
+  $('#loginView').classList.remove('hidden');
+  $('#loginBtn').disabled = false; $('#loginBtn').textContent = 'Sign in';
+  $('#password').value = '';
+}
+function showApp(){
+  $('#loginView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  const msg = $('#authMsg'); msg.className = 'auth-msg'; msg.textContent = '';
+}
+
+// ================= NAV =================
+document.querySelectorAll('.nav-link').forEach(btn => btn.addEventListener('click', () => {
+  const page = btn.dataset.page;
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.toggle('active', n === btn));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.view === page));
+  const _titles = { home:'Needs you', ooo:'Out of order', activity:'Activity', users:'Users', pilot:'Access pilot', nofind:"Couldn't find", cleanup:'Clean-up', nightly:'Nightly update', reports:'Reports', reporters:'Reporters', requests:'Location requests', tips:'Tips', addloc:'Add location', bakereview:'Bake review', ovreview:'Override review', supporters:'Supporters' };
+  const _subs = { activity:'Ratings, tips and out-of-order reports, newest first. Bursts from one person are flagged.', users:'Everything one person has added, and what to do about it.', pilot:'Restroom access checked in person, Capital Region.', nofind:'Where people tapped Bathroom Now and got nothing usable.', cleanup:'Data worth a second look. Nothing here changes unless you act.', nightly:'The jobs that keep the data fresh, newest run of each.', home:'What is waiting, across every queue.', ooo:'Places reported out of order in the last 24 hours. Bathroom Now skips the red ones.', reports:'Flags on existing locations.', reporters:'People with a spam mark or an active mute. Empty is good.', requests:'Submissions for places that aren’t on the map yet.', tips:'Community tips — edit or remove.', addloc:'Generate a paste-ready record for a *-locations.js file — no Firestore.', bakereview:'Community-verified hours to review before the next bake.', ovreview:'What the next override bake would change.', supporters:'Ko-fi connection and this month’s meter.' };
+  $('#pageTitle').textContent = _titles[page] || 'Reports';
+  $('#pageSub').textContent = _subs[page] || '';
+  if(page === 'tips') loadTips();
+  if(page === 'activity') loadActivity();
+  if(page === 'pilot') loadPilot();
+  if(page === 'nofind') loadNoFind();
+  if(page === 'cleanup') loadCleanup();
+  if(page === 'nightly') loadNightly();
+  if(page === 'users') setTimeout(() => $('#userQ').focus(), 50);
+  if(page === 'bakereview') loadBakeReview();
+  if(page === 'ovreview') loadOverrideReview();
+  if(page === 'supporters'){ loadSupporterPanel(); loadThanksList(); }
+  if(page === 'partners'){ loadClaims(); loadPartnerList(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+
+// ================= SUPPORTERS =================
+// Writes go to config/kofi (server-only read) and supportStats/{month}.manualCents. Both are
+// admin-only in firestore.rules; the meter in the app reads supportStats.
+function supportMonthKey(){
+  try{ return new Date().toLocaleString('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit'}).slice(0,7); }
+  catch(e){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+}
+async function loadSupporterPanel(){
+  const key = supportMonthKey();
+  $('#mm_month').textContent = new Date(key+'-15T12:00:00').toLocaleString(undefined,{month:'long',year:'numeric'});
+  try{
+    const s = await getDoc(doc(db,'supportStats',key));
+    const d = s.exists() ? s.data() : {};
+    const k = Number(d.kofiCents)||0, m = Number(d.manualCents)||0;
+    $('#mm_dollars').value = m ? String(Math.round(m/100)) : '';
+    $('#mm_now').textContent = `So far: $${Math.round(k/100)} from Ko-fi (${Number(d.count)||0} payment${d.count===1?'':'s'}) + $${Math.round(m/100)} extra = $${Math.round((k+m)/100)} of $${Math.round((Number(d.goalCents)||3500)/100)}.`;
+  }catch(e){ $('#mm_now').textContent = 'Could not read this month yet.'; }
+}
+async function loadThanksList(){
+  const box = $('#th_list');
+  try{
+    const s = await getDoc(doc(db,'public','thanks'));
+    const names = (s.exists() && s.data().names) || {};
+    const now = Date.now();
+    const rows = Object.entries(names).filter(([k,v]) => v && v.until > now);
+    if(!rows.length){ box.textContent = 'Nobody yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(([k,v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)';
+      const label = document.createElement('span'); label.textContent = v.n;
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Remove';
+      btn.onclick = async () => {
+        if(!confirm('Take "' + v.n + '" off the thank-you list?')) return;
+        try{ await updateDoc(doc(db,'public','thanks'), { ['names.' + k]: deleteField() }); loadThanksList(); }
+        catch(e){ toast('Remove failed: ' + (e && e.code || e), true); }
+      };
+      row.append(label, btn); box.appendChild(row);
+    });
+  }catch(e){ box.textContent = 'Could not load the list.'; }
+}
+// ---- Partners ---------------------------------------------------------------
+const fsKey = (id) => String(id || '').trim().replace(/\//g, '__');
+async function loadClaims(){
+  const box = $('#pc_list');
+  try{
+    const snap = await getDocs(collection(db, 'partnerClaims'));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const open = rows.filter(r => r.status === 'new').length;
+    const badge = $('#badgePartners'); if(badge) badge.textContent = String(open);
+    if(!rows.length){ box.textContent = 'No claims yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(r => {
+      const card = document.createElement('div');
+      card.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--line);' + (r.status === 'new' ? '' : 'opacity:.55');
+      const contact = String(r.contact || '');
+      const link = contact.includes('@') ? `mailto:${encodeURIComponent(contact)}` : `tel:${contact.replace(/[^0-9+]/g, '')}`;
+      card.innerHTML = `<div><b>${esc(r.locName || r.locId)}</b> <span class="sub">(${esc(r.locId)})</span></div>
+        <div>${esc(r.name)} &middot; ${esc(r.role)} &middot; <a href="${link}">${esc(contact)}</a></div>
+        ${r.note ? `<div class="sub">&ldquo;${esc(r.note)}&rdquo;</div>` : ''}
+        <div class="sub">${new Date(r.createdAt || 0).toLocaleString()} &middot; ${r.status === 'new' ? 'New' : 'Handled'}</div>`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;margin-top:6px;flex-wrap:wrap';
+      const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = fn; btns.appendChild(b); };
+      mk('Make partner', () => {
+        $('#pp_id').value = r.locId || ''; $('#pp_name').value = r.locName || ''; $('#pp_note').value = '';
+        $('#pp_id').scrollIntoView({ block:'center' });
+      });
+      if(r.status === 'new') mk('Mark handled', async () => {
+        try{ await updateDoc(doc(db, 'partnerClaims', r.id), { status: 'done' }); loadClaims(); }
+        catch(e){ toast('Update failed: ' + (e && e.code || e), true); }
+      });
+      mk('Delete', async () => {
+        if(!confirm('Delete this claim? Their contact details go with it.')) return;
+        try{ await deleteDoc(doc(db, 'partnerClaims', r.id)); loadClaims(); }
+        catch(e){ toast('Delete failed: ' + (e && e.code || e), true); }
+      });
+      card.appendChild(btns); box.appendChild(card);
+    });
+  }catch(e){ box.textContent = 'Could not load claims (' + (e && e.code || e) + ').'; }
+}
+async function readPartners(){
+  const s = await getDoc(doc(db, 'public', 'partners'));
+  return (s.exists() && s.data().l) || {};
+}
+async function writePartners(l){
+  await setDoc(doc(db, 'public', 'partners'), { l, updatedAt: Date.now() });
+}
+async function loadPartnerList(){
+  const box = $('#pp_list');
+  try{
+    const l = await readPartners();
+    const rows = Object.entries(l).sort((a, b) => (b[1].since || 0) - (a[1].since || 0));
+    if(!rows.length){ box.textContent = 'No partners yet.'; return; }
+    box.innerHTML = '';
+    rows.forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--line)';
+      row.innerHTML = `<div><b>${esc(v.name || k)}</b> <span class="sub">(${esc(k.replace(/__/g, '/'))}) &middot; ${esc(v.tier || 'partner')} &middot; since ${new Date(v.since || 0).toLocaleDateString()}</span></div>
+        ${v.note ? `<div class="sub">&ldquo;${esc(v.note)}&rdquo;</div>` : ''}`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;margin-top:6px';
+      const edit = document.createElement('button'); edit.className = 'btn'; edit.textContent = 'Edit';
+      edit.onclick = () => { $('#pp_id').value = k.replace(/__/g, '/'); $('#pp_name').value = v.name || ''; $('#pp_tier').value = v.tier || 'partner'; $('#pp_note').value = v.note || ''; $('#pp_id').scrollIntoView({ block:'center' }); };
+      const rm = document.createElement('button'); rm.className = 'btn'; rm.textContent = 'Remove';
+      rm.onclick = async () => {
+        if(!confirm(`Remove ${v.name || k} as a partner? Its gold ring and note come off the map.`)) return;
+        try{ const cur = await readPartners(); delete cur[k]; await writePartners(cur); loadPartnerList(); }
+        catch(e){ toast('Remove failed: ' + (e && e.code || e), true); }
+      };
+      btns.append(edit, rm); row.appendChild(btns); box.appendChild(row);
+    });
+  }catch(e){ box.textContent = 'Could not load partners (' + (e && e.code || e) + ').'; }
+}
+$('#pp_save')?.addEventListener('click', async () => {
+  const id = $('#pp_id').value.trim(), msg = $('#pp_msg');
+  if(!id){ msg.textContent = 'Add the place id.'; return; }
+  const k = fsKey(id);
+  try{
+    const cur = await readPartners();
+    const prev = cur[k] || {};
+    cur[k] = { name: $('#pp_name').value.trim().slice(0, 120), tier: $('#pp_tier').value,
+               note: $('#pp_note').value.trim().slice(0, 140), since: prev.since || Date.now() };
+    await writePartners(cur);
+    msg.textContent = prev.since ? 'Updated.' : 'Added.';
+    loadPartnerList();
+  }catch(e){ msg.textContent = 'Save failed: ' + (e && e.code || e); }
+});
+
+$('#rd_go')?.addEventListener('click', async () => {
+  const btn = $('#rd_go'), msg = $('#rd_msg');
+  btn.disabled = true; msg.textContent = 'Rebuilding…';
+  try{
+    const r = await httpsCallable(getFunctions(app, 'us-central1'), 'rebuildDerived')({});
+    const d = (r && r.data) || {};
+    msg.textContent = `Done: ${d.places ?? '?'} places on the map summary, ${d.people ?? '?'} people on the leaderboard.`;
+  }catch(e){ msg.textContent = 'Failed: ' + ((e && (e.message || e.code)) || 'unknown error'); }
+  btn.disabled = false;
+});
+$('#kf_save')?.addEventListener('click', async () => {
+  const t = $('#kf_token').value.trim();
+  if(t.length < 8 || t.length > 200){ $('#kf_msg').textContent = 'That doesn’t look like a Ko-fi token.'; return; }
+  try{
+    await setDoc(doc(db,'config','kofi'), { token: t, updatedAt: Date.now() });
+    $('#kf_token').value = '';
+    $('#kf_msg').textContent = 'Saved ✓ — now press “Send test” on Ko-fi.';
+  }catch(e){ $('#kf_msg').textContent = 'Save failed: ' + (e && e.code || e); }
+});
+$('#mm_save')?.addEventListener('click', async () => {
+  const v = Math.max(0, Math.round((parseFloat($('#mm_dollars').value)||0)*100));
+  try{
+    await setDoc(doc(db,'supportStats',supportMonthKey()), { manualCents: v, updatedAt: Date.now() }, { merge:true });
+    $('#mm_msg').textContent = 'Saved ✓';
+    loadSupporterPanel();
+  }catch(e){ $('#mm_msg').textContent = 'Save failed: ' + (e && e.code || e); }
+});
+
+// ================= DATA LOAD =================
+// The entire session read budget lives here: both collections are small (they only
+// hold flagged/requested places), so a full read stays cheap no matter how many
+// locations BathroomReport ships. No aggregates / votes / tips are ever read.
+async function loadAll(){
+  $('#refreshBtn').disabled = true;
+  $('#globalError').classList.add('hidden');
+
+  /* allSettled, not all. These are three independent queues, and Promise.all meant a single
+   * rejection discarded the two that succeeded — so adding the reporters read gave every future
+   * permissions problem the power to blank the whole panel. The commonest cause is the most
+   * mundane one: rules deployed later than the code that depends on them. Each queue now fails
+   * on its own and says which one, while the rest still render. */
+  const [rep, req, rptr, ooo] = await Promise.allSettled([
+    getDocs(collection(db, 'reports')),
+    getDocs(collection(db, 'missingReports')),
+    getDocs(collection(db, 'reporters')),
+    // Only the last day can be live (OOO_TOTAL_MS); a single-field range needs no index.
+    getDocs(query(collection(db, 'outOfOrder'), where('ts', '>', Date.now() - OOO_TOTAL_MS)))
+  ]);
+
+  const failed = [];
+
+  if(rep.status === 'fulfilled'){
+    allReports = [];
+    rep.value.forEach(d => allReports.push({ id: d.id, ...d.data() }));
+    allReports.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  } else { console.error('reports load failed', rep.reason); failed.push('reports'); }
+
+  if(req.status === 'fulfilled'){
+    allRequests = [];
+    /* Handled requests are KEPT (status resolved/dismissed) so the person who sent one can see
+     * what happened to it in the app's "Your reports", and so a resolved one credits them —
+     * creditResolvedPlace fires on status 'resolved'. Only pending ones belong in this queue. */
+    req.value.forEach(d => { const r = d.data(); if(!r.status || r.status === 'pending') allRequests.push({ id: d.id, ...r }); });
+    allRequests.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  } else { console.error('requests load failed', req.reason); failed.push('location requests'); }
+
+  if(rptr.status === 'fulfilled'){
+    reporters = {};
+    rptr.value.forEach(d => { reporters[d.id] = { uid: d.id, ...d.data() }; });
+  } else { console.error('reporters load failed', rptr.reason); failed.push('reporters'); }
+
+  if(ooo.status === 'fulfilled'){
+    oooRows = [];
+    ooo.value.forEach(d => oooRows.push(d.data() || {}));
+  } else { console.error('out-of-order load failed', ooo.reason); failed.push('out of order'); oooRows = null; }
+
+  historyLoaded = false;   // a refresh should re-fetch the archive if a history tab is open
+  reportHistory = [];
+
+  // Always render, so a queue that loaded is visible even when another did not — and so the
+  // "Loading…" placeholder never sits there permanently after a failure.
+  renderReports();
+  renderRequests();
+  renderReporters();
+  renderOoo();
+  updateBadges();
+  loadTips().then(renderHome, renderHome);
+
+  if(failed.length){
+    const el = $('#globalError');
+    el.classList.remove('hidden');
+    const permission = [rep, req, rptr].some(r => r.status === 'rejected' && r.reason && r.reason.code === 'permission-denied');
+    el.textContent = `Could not load: ${failed.join(', ')}. `
+      + (permission
+          ? 'Firestore refused the read — the most likely cause is that firestore.rules has not been deployed yet (firebase deploy --only firestore:rules), or this account is not an enabled admin.'
+          : 'Check your connection and try Refresh.');
+  }
+  $('#refreshBtn').disabled = false;
+}
+$('#refreshBtn').addEventListener('click', loadAll);
+
+function updateBadges(){
+  const pendingReports = allReports.filter(r => statusOf(r) === 'pending').length;
+  $('#badgeReports').textContent = pendingReports;
+  $('#badgeRequests').textContent = allRequests.length;
+  const places = oooPlaces();
+  $('#badgeOoo').textContent = places.filter(p => p.phase === 'hard').length;
+  renderHome();
+}
+
+/* ================= OUT OF ORDER =================
+ * The same lifecycle the app derives (app.js: oooStatus / resolveOooReports). Copied, because
+ * this page does not load app.js; keep the two in step. A place is broken ('hard': Bathroom Now
+ * skips it, no rating) for 12 h after its newest live report, 24 h once two or more pile up,
+ * then 'soft' (just a note) until 24 h. "Working again" files an admin clear (adminClear:true,
+ * admin-only in the rules), which ends every report up to now for that place. */
+const OOO_HARD_MS = 12 * 3600 * 1000, OOO_HARD_MAX_MS = 24 * 3600 * 1000, OOO_TOTAL_MS = 24 * 3600 * 1000;
+let oooRows = [];
+function oooResolve(rows){
+  const notFuture = t => typeof t === 'number' && t <= Date.now() + 60000;
+  let adminClearTs = 0;
+  for(const r of rows){ if(r && r.cleared && r.adminClear === true && notFuture(r.ts) && r.ts > adminClearTs) adminClearTs = r.ts; }
+  const reportsBy = new Map(), clearsBy = new Map();
+  for(const r of rows){
+    if(!r || !notFuture(r.ts)) continue;
+    if(!r.cleared && r.ts <= adminClearTs) continue;
+    const who = typeof r.reporterId === 'string' && r.reporterId ? r.reporterId : '(anon)';
+    const bucket = r.cleared ? clearsBy : reportsBy;
+    if(!bucket.has(who) || r.ts > bucket.get(who)) bucket.set(who, r.ts);
+  }
+  const outstanding = [...reportsBy.keys()].filter(k => { const c = clearsBy.get(k); return !(c && c >= reportsBy.get(k)); }).length;
+  const live = [];
+  for(const [who, ts] of reportsBy){
+    const own = clearsBy.get(who);
+    if(own && own >= ts) continue;
+    const overrules = [...clearsBy.entries()].filter(([k, t]) => k !== who && t >= ts).length;
+    if(overrules >= outstanding) continue;
+    live.push(ts);
+  }
+  return live;
+}
+function oooPhase(live, now){
+  const active = live.filter(t => now - t < OOO_TOTAL_MS).sort((a, b) => b - a);
+  if(!active.length) return null;
+  const hardMs = active.length >= 2 ? OOO_HARD_MAX_MS : OOO_HARD_MS;
+  const age = now - active[0];
+  return { phase: age < hardMs ? 'hard' : 'soft', newest: active[0], count: active.length, until: active[0] + (age < hardMs ? hardMs : OOO_TOTAL_MS) };
+}
+function oooPlaces(){
+  if(!oooRows) return [];
+  const byLoc = {};
+  for(const r of oooRows){ if(r && typeof r.locId === 'string') (byLoc[r.locId] = byLoc[r.locId] || []).push(r); }
+  const now = Date.now(), out = [];
+  for(const [locId, rows] of Object.entries(byLoc)){
+    const st = oooPhase(oooResolve(rows), now);
+    if(!st) continue;
+    const named = rows.find(r => r.locName);
+    const loc = locById[locId];
+    out.push({ locId, rows, ...st,
+      name: (named && named.locName) || (loc && (loc.n || loc.name)) || locId,
+      addr: loc ? (loc.addr || loc.a || '') : '' });
+  }
+  return out.sort((a, b) => (a.phase === b.phase ? b.newest - a.newest : (a.phase === 'hard' ? -1 : 1)));
+}
+const hrsLeft = ms => { const h = Math.max(0, ms) / 3600000; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h'; };
+function renderOoo(){
+  const list = $('#oooList');
+  if(!oooRows){ list.innerHTML = '<div class="global-error">Could not load out-of-order reports.</div>'; return; }
+  const places = oooPlaces();
+  if(!places.length){ list.innerHTML = '<div class="empty">Nothing reported out of order in the last 24 hours.</div>'; return; }
+  const now = Date.now();
+  list.innerHTML = places.map(p => `<article class="card"><div class="card-head"><div>
+      <h3 class="card-title">${esc(p.name)}<span class="ooo-phase ${p.phase}">${p.phase === 'hard' ? 'Broken' : 'Note only'}</span></h3>
+      <div class="sub">${p.addr ? esc(p.addr) + ' · ' : ''}${p.count} ${p.count === 1 ? 'report' : 'reports'} · newest ${esc(new Date(p.newest).toLocaleString())} · ${p.phase === 'hard' ? 'ends on its own in ' : 'gone in '}${hrsLeft(p.until - now)}</div>
+    </div></div>
+    <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn" href="https://bathroomreport.app/?loc=${encodeURIComponent(p.locId)}" target="_blank" rel="noopener">Open on map</a>
+      <button class="btn primary" data-ooo-clear="${esc(p.locId)}">Working again</button>
+    </div></article>`).join('');
+}
+$('#oooList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-ooo-clear]');
+  if(!btn) return;
+  const locId = btn.getAttribute('data-ooo-clear');
+  const place = oooPlaces().find(p => p.locId === locId);
+  if(!place) return;
+  if(!confirm('Mark ' + place.name + ' as working again?\n\nThis ends all ' + place.count + ' report' + (place.count === 1 ? '' : 's') + ' there, so Bathroom Now sends people to it again. Anyone can report it again afterwards.')) return;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const row = { locId, reporterId: currentUser.uid, ts: Date.now(), cleared: true, adminClear: true };
+    await addDoc(collection(db, 'outOfOrder'), row);
+    oooRows.push(row);
+    renderOoo(); updateBadges();
+    toast('Marked working again.');
+  }catch(err){
+    console.error('admin clear failed', err && err.code);
+    btn.disabled = false; btn.textContent = 'Working again';
+    toast(err && err.code === 'permission-denied'
+      ? 'Refused: the rules that allow this may not be deployed yet.'
+      : 'Could not save. Try again.', true);
+  }
+});
+
+
+/* =====================================================================
+ * INSIGHT — activity feed, user lookup, access pilot, "couldn't find", clean-up, nightly.
+ * Everything here reads; the only writes are the explicit buttons (remove a rating or tip,
+ * mute, remove a pin), each behind a confirm.
+ * ===================================================================== */
+/* Records store coordinates as strings and their name as a short local label ("Erie Blvd,
+ * Schenectady"), with the chain coming from which data file they are in. */
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : NaN; };
+const chainName = (l) => (l && l._ck && window.FP_CHAIN_NAMES && window.FP_CHAIN_NAMES[l._ck]) || (l && l._ck ? l._ck.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()) : '');
+const locLabel = (l) => { if(!l) return ''; const c = chainName(l); return c ? c + (l.n && l.n !== c ? ', ' + l.n : '') : (l.n || l.name || l.id); };
+const placeName = (locId) => { const l = locById[locId]; return l ? locLabel(l) : locId; };
+const placeAddr = (locId) => { const l = locById[locId]; return (l && (l.addr || l.a)) || ''; };
+const mapLink = (locId) => `<a class="btn" href="https://bathroomreport.app/?loc=${encodeURIComponent(locId)}" target="_blank" rel="noopener">Open on map</a>`;
+const ago = (ts) => {
+  const m = Math.round((Date.now() - ts) / 60000);
+  if(m < 60) return Math.max(1, m) + ' min ago';
+  const h = Math.round(m / 60);
+  return h < 48 ? h + ' h ago' : Math.round(h / 24) + ' days ago';
+};
+const STARS = (n) => (typeof n === 'number' && n > 0) ? '★'.repeat(Math.round(n)) + '☆'.repeat(Math.max(0, 5 - Math.round(n))) : '';
+
+/* Remove one rating. Deleting the vote is enough: recomputeBathroomAggregate rewrites the place's
+ * totals and drops its activity entry. */
+async function removeVote(v){
+  await deleteDoc(doc(db, 'votes', fsId(v.id)));   // a doc id from a snapshot: fsId leaves it as is
+}
+/* Remove one tip, current shape only (the legacy shared array is handled in the Tips tab). */
+async function removeTipEntry(locId, entryId, text){
+  await deleteDoc(doc(db, 'tips', fsId(locId), 'entries', entryId));
+  try{
+    const acts = await getDocs(query(collection(db, 'activity'), where('locId', '==', locId)));
+    const doomed = []; acts.forEach(d => { const a = d.data() || {}; if(a.type === 'tip' && a.text === text) doomed.push(d.ref); });
+    await Promise.all(doomed.map(r => deleteDoc(r)));
+  }catch(e){ console.warn('activity cleanup for removed tip failed (non-fatal)', e); }
+  if(allTips && allTips[locId]) allTips[locId] = allTips[locId].filter(t => t.id !== entryId);
+}
+
+/* ---------------- Activity ---------------- */
+let actDays = 1;
+let actCache = {};   // days -> items
+document.querySelectorAll('#actFilters .filter-tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('#actFilters .filter-tab').forEach(x => x.classList.toggle('active', x === t));
+  actDays = Number(t.dataset.days); loadActivity();
+}));
+async function fetchActivity(days){
+  const since = Date.now() - days * DAY_MS;
+  const items = [];
+  const [votes, ooo] = await Promise.allSettled([
+    getDocs(query(collection(db, 'votes'), where('lastUpdated', '>', since))),
+    getDocs(query(collection(db, 'outOfOrder'), where('ts', '>', since))),
+  ]);
+  if(votes.status === 'fulfilled') votes.value.forEach(d => {
+    const v = d.data() || {};
+    const ratings = [v.bathroom ? 'Bathroom ' + STARS(v.bathroom) : '', v.store ? 'Store ' + STARS(v.store) : ''].filter(Boolean).join(' · ');
+    const answers = Object.keys(v.amenities || {}).length;
+    items.push({ kind: 'rating', id: d.id, ts: v.lastUpdated || v.ratedAt || 0, uid: v.clientId || '', user: v.username || '',
+      locId: v.locId, text: (ratings || 'Answers only') + (answers ? ` · ${answers} answer${answers === 1 ? '' : 's'}` : '') });
+  });
+  else console.error('activity: votes', votes.reason);
+  if(ooo.status === 'fulfilled') ooo.value.forEach(d => {
+    const r = d.data() || {};
+    items.push({ kind: 'ooo', id: d.id, ts: r.ts || 0, uid: r.reporterId || '', user: '', locId: r.locId,
+      text: r.adminClear ? 'Marked working again (admin)' : r.cleared ? 'Said it works again' : 'Reported out of order' });
+  });
+  else console.error('activity: outOfOrder', ooo.reason);
+  try{ await loadTips(); }catch(e){}
+  if(allTips) Object.entries(allTips).forEach(([locId, list]) => list.forEach(t => {
+    if(!t.legacy && t.ts > since) items.push({ kind: 'tip', id: t.id, ts: t.ts, uid: t.uid || '', user: '', locId, text: '“' + t.text + '”' });
+  }));
+  const failed = [votes, ooo].some(r => r.status === 'rejected');
+  return { items: items.sort((a, b) => b.ts - a.ts), failed };
+}
+/* A burst: one person doing 8+ things within an hour. Real visitors rate a stop or two a day. */
+function burstUsers(items){
+  const byUid = {};
+  items.forEach(i => { if(i.uid) (byUid[i.uid] = byUid[i.uid] || []).push(i.ts); });
+  const out = new Set();
+  for(const [uid, ts] of Object.entries(byUid)){
+    ts.sort((a, b) => a - b);
+    for(let i = 0, j = 0; j < ts.length; j++){ while(ts[j] - ts[i] > 3600000) i++; if(j - i + 1 >= 8){ out.add(uid); break; } }
+  }
+  return out;
+}
+async function loadActivity(){
+  const list = $('#activityList');
+  list.innerHTML = '<div class="loading">Loading…</div>';
+  if(!actCache[actDays]) actCache[actDays] = await fetchActivity(actDays);
+  const { items, failed } = actCache[actDays];
+  const bursts = burstUsers(items);
+  const names = {}; items.forEach(i => { if(i.uid && i.user) names[i.uid] = i.user; });
+  const who = (i) => i.uid ? (names[i.uid] || 'user ' + i.uid.slice(0, 6)) : 'unknown';
+  const icon = { rating: '★', tip: '💬', ooo: '⚠' };
+  list.innerHTML = (failed ? '<div class="global-error">Some of this could not load. Showing what did.</div>' : '')
+    + (bursts.size ? `<div class="card" style="border-color:#f59e0b"><b>⚡ Busy accounts:</b> ${[...bursts].map(u => `<button class="mini" data-user="${esc(u)}">${esc(names[u] || u.slice(0, 8))}</button>`).join(' ')} <span class="sub">8+ actions within an hour. Worth a look.</span></div>` : '')
+    + (items.length ? '' : '<div class="empty">Nothing new in this window.</div>')
+    + items.slice(0, 300).map(i => `<article class="card" style="padding:12px 16px"><div class="card-head"><div>
+        <div><b>${icon[i.kind]} ${esc(placeName(i.locId))}</b> <span class="sub">${esc(ago(i.ts))}</span></div>
+        <div>${esc(i.text)}</div>
+        <div class="sub">by <button class="mini" data-user="${esc(i.uid)}">${esc(who(i))}</button>${bursts.has(i.uid) ? ' <span class="spam-count">⚡ busy</span>' : ''}</div>
+      </div><div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${mapLink(i.locId)}
+        ${i.kind === 'rating' ? `<button class="btn" data-rm-vote="${esc(i.id)}">Remove rating</button>` : ''}
+        ${i.kind === 'tip' ? `<button class="btn" data-rm-tip="${esc(i.id)}" data-loc="${esc(i.locId)}">Remove tip</button>` : ''}
+        ${i.kind === 'ooo' && !i.text.startsWith('Marked') ? `<button class="btn" data-go-ooo="1">Out of order tab</button>` : ''}
+      </div></div></article>`).join('')
+    + (items.length > 300 ? `<div class="sub">Showing the newest 300 of ${items.length}.</div>` : '');
+}
+async function handleInsightClick(e){
+  const u = e.target.closest('[data-user]');
+  if(u && u.dataset.user){ openUser(u.dataset.user); return; }
+  if(e.target.closest('[data-go-ooo]')){ document.querySelector('.nav-link[data-page="ooo"]').click(); return; }
+  const rv = e.target.closest('[data-rm-vote]');
+  if(rv){
+    const id = rv.dataset.rmVote;
+    if(!confirm('Remove this rating? The place\u2019s totals update automatically. This cannot be undone.')) return;
+    rv.disabled = true;
+    try{ await removeVote({ id }); actCache = {}; userCache = {}; toast('Rating removed.'); rv.closest('.card').remove(); }
+    catch(err){ console.error(err); rv.disabled = false; toast(err && err.code === 'permission-denied' ? 'Refused: the rule that allows this may not be deployed yet.' : 'Could not remove.', true); }
+    return;
+  }
+  const rt = e.target.closest('[data-rm-tip]');
+  if(rt){
+    const locId = rt.dataset.loc, id = rt.dataset.rmTip;
+    const tip = (allTips && allTips[locId] || []).find(t => t.id === id);
+    if(!tip || !confirm('Remove this tip?\n\n' + tip.text)) return;
+    rt.disabled = true;
+    try{ await removeTipEntry(locId, id, tip.text); actCache = {}; userCache = {}; toast('Tip removed.'); rt.closest('.card').remove(); }
+    catch(err){ console.error(err); rt.disabled = false; toast('Could not remove tip.', true); }
+  }
+}
+$('#activityList').addEventListener('click', handleInsightClick);
+
+/* ---------------- Users ---------------- */
+let userCache = {};
+$('#userGo').addEventListener('click', findUsers);
+$('#userQ').addEventListener('keydown', e => { if(e.key === 'Enter') findUsers(); });
+async function findUsers(){
+  const q = $('#userQ').value.trim();
+  const box = $('#userResults');
+  if(!q){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="loading">Searching…</div>';
+  const found = {};
+  try{
+    // Usernames live on each vote. A range on one field needs no extra index.
+    const snap = await getDocs(query(collection(db, 'votes'), where('username', '>=', q), where('username', '<=', q + '\uf8ff')));
+    snap.forEach(d => { const v = d.data() || {}; if(v.clientId) found[v.clientId] = v.username || ''; });
+  }catch(e){ console.error('user search', e); }
+  if(/^[A-Za-z0-9]{20,}$/.test(q)) found[q] = found[q] || '';
+  const ids = Object.keys(found);
+  if(!ids.length){ box.innerHTML = '<div class="empty">No one by that name has rated anything. Paste a user ID to look one up directly.</div>'; return; }
+  if(ids.length === 1){ openUser(ids[0]); return; }
+  box.innerHTML = ids.map(u => `<button class="home-tile" data-user="${esc(u)}" style="margin:0 8px 8px 0"><b style="font-size:16px">${esc(found[u] || '(no name)')}</b><span>${esc(u)}</span></button>`).join('');
+}
+async function openUser(uid){
+  document.querySelector('.nav-link[data-page="users"]').click();
+  const box = $('#userResults');
+  box.innerHTML = '<div class="loading">Loading…</div>';
+  if(!userCache[uid]){
+    const [votes, ooo] = await Promise.allSettled([
+      getDocs(query(collection(db, 'votes'), where('clientId', '==', uid))),
+      getDocs(query(collection(db, 'outOfOrder'), where('reporterId', '==', uid))),
+    ]);
+    try{ await loadTips(); }catch(e){}
+    // Filtered again here, so a bulk remove can only ever touch this person's own records.
+    const v = []; if(votes.status === 'fulfilled') votes.value.forEach(d => { const x = d.data() || {}; if(x.clientId === uid) v.push({ id: d.id, ...x }); });
+    const o = []; if(ooo.status === 'fulfilled') ooo.value.forEach(d => { const x = d.data() || {}; if(x.reporterId === uid) o.push(x); });
+    const t = []; if(allTips) Object.entries(allTips).forEach(([locId, list]) => list.forEach(x => { if(x.uid === uid) t.push({ ...x, locId }); }));
+    const r = allReports.filter(x => x.reporterId === uid);
+    userCache[uid] = { votes: v.sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0)), ooo: o.sort((a, b) => b.ts - a.ts), tips: t.sort((a, b) => b.ts - a.ts), reports: r,
+      failed: [votes, ooo].some(x => x.status === 'rejected') };
+  }
+  renderUser(uid);
+}
+function renderUser(uid){
+  const d = userCache[uid], box = $('#userResults');
+  const name = (d.votes.find(v => v.username) || {}).username || '(no name)';
+  const rep = reporters[uid];
+  const muted = isMuted(rep);
+  box.innerHTML = `<div class="card">
+      <h3 class="card-title">${esc(name)}</h3>
+      <div class="sub">${esc(uid)}</div>
+      <div style="margin:8px 0">${d.votes.length} ratings · ${d.tips.length} tips · ${d.ooo.filter(x => !x.cleared).length} out-of-order reports · ${d.reports.length} open reports${rep && rep.spamCount ? ` · <span class="spam-count">${rep.spamCount} marked spam</span>` : ''}</div>
+      <div class="sub">${muted ? '🔇 ' + esc(muteLabel(rep)) + '. ' : ''}Muting stops this person filing reports. It does not block ratings or tips; remove those below.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        ${muted ? `<button class="btn" data-mute="0">Unmute</button>` : `<button class="btn" data-mute="7">Mute 7 days</button><button class="btn" data-mute="30">Mute 30 days</button><button class="btn" data-mute="-1">Mute indefinitely</button>`}
+        ${d.votes.length ? `<button class="btn" data-rm-all-votes="1">Remove all ${d.votes.length} ratings</button>` : ''}
+        ${d.tips.length ? `<button class="btn" data-rm-all-tips="1">Remove all ${d.tips.length} tips</button>` : ''}
+      </div>
+      ${d.failed ? '<div class="global-error" style="margin-top:10px">Some of this could not load.</div>' : ''}
+    </div>`
+    + d.votes.slice(0, 100).map(v => `<article class="card" style="padding:10px 16px"><div class="card-head"><div>
+        <b>★ ${esc(placeName(v.locId))}</b> <span class="sub">${esc(ago(v.lastUpdated || v.ratedAt || 0))}</span>
+        <div class="sub">${[v.bathroom ? 'Bathroom ' + STARS(v.bathroom) : '', v.store ? 'Store ' + STARS(v.store) : ''].filter(Boolean).join(' · ') || 'Answers only'}</div>
+      </div><div style="display:flex;gap:6px">${mapLink(v.locId)}<button class="btn" data-rm-vote="${esc(v.id)}">Remove</button></div></div></article>`).join('')
+    + d.tips.map(t => `<article class="card" style="padding:10px 16px"><div class="card-head"><div>
+        <b>💬 ${esc(placeName(t.locId))}</b> <span class="sub">${esc(ago(t.ts))}</span><div>“${esc(t.text)}”</div>
+      </div><div style="display:flex;gap:6px">${mapLink(t.locId)}<button class="btn" data-rm-tip="${esc(t.id)}" data-loc="${esc(t.locId)}">Remove</button></div></div></article>`).join('');
+  box.dataset.uid = uid;
+}
+$('#userResults').addEventListener('click', async e => {
+  const uid = $('#userResults').dataset.uid;
+  const m = e.target.closest('[data-mute]');
+  if(m && uid){
+    const days = Number(m.dataset.mute);
+    const rep = reporters[uid] || { uid, spamCount: 0, helpfulCount: 0, blockedAttempts: 0, muteTier: 0 };
+    const next = { ...rep, uid, muted: days !== 0, mutedUntil: days > 0 ? Date.now() + days * DAY_MS : 0 };
+    m.disabled = true;
+    try{ await setDoc(doc(db, 'reporters', uid), next, { merge: true }); reporters[uid] = next; renderReporters(); renderUser(uid); toast(days === 0 ? 'Unmuted.' : 'Muted.'); }
+    catch(err){ console.error(err); m.disabled = false; toast('Could not save.', true); }
+    return;
+  }
+  if(e.target.closest('[data-rm-all-votes]') && uid){
+    const d = userCache[uid];
+    if(!confirm(`Remove all ${d.votes.length} of this person's ratings? Totals update automatically. This cannot be undone.`)) return;
+    let ok = 0; for(const v of d.votes){ try{ await removeVote(v); ok++; }catch(err){ console.error(err); } }
+    toast(`Removed ${ok} of ${d.votes.length}.`, ok < d.votes.length); delete userCache[uid]; actCache = {}; openUser(uid); return;
+  }
+  if(e.target.closest('[data-rm-all-tips]') && uid){
+    const d = userCache[uid];
+    if(!confirm(`Remove all ${d.tips.length} of this person's tips?`)) return;
+    let ok = 0; for(const t of d.tips){ try{ await removeTipEntry(t.locId, t.id, t.text); ok++; }catch(err){ console.error(err); } }
+    toast(`Removed ${ok} of ${d.tips.length}.`, ok < d.tips.length); delete userCache[uid]; actCache = {}; openUser(uid); return;
+  }
+  handleInsightClick(e);
+});
+
+/* ---------------- Access pilot ---------------- */
+const ACCESS_WORDS = { open: 'Walk in', customers: 'Customers only', key: 'Ask for key', code: 'Door code' };
+async function loadPilot(){
+  const view = $('#pilotView');
+  view.innerHTML = '<div class="loading">Loading…</div>';
+  const area = (window.PILOT_ACCESS && window.PILOT_ACCESS.area) || { lat: 42.80, lng: -73.80, miles: 25 };
+  const baked = window.ACCESS_CHECKS || {};
+  const live = {};
+  try{
+    const snap = await getDocs(query(collection(db, 'amenityOverrides'), where('access', 'in', Object.keys(ACCESS_WORDS))));
+    snap.forEach(d => { live[d.id] = (d.data() || {}).access; });
+  }catch(e){ console.error('pilot: overrides', e); }
+  const mi = (a, b, c, d) => { const R = 3958.8, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+  const inArea = Object.values(locById).filter(l => Number.isFinite(num(l.lat)) && mi(area.lat, area.lng, num(l.lat), num(l.lng)) <= area.miles);
+  const town = (l) => { const parts = String(l.addr || '').split(',').map(x => x.trim()); const i = parts.findIndex(x => /^[A-Z]{2}(\s+\d{5})?/.test(x)); return i > 0 ? parts[i - 1] : (parts.length >= 2 ? parts[parts.length - 2] : 'Other'); };
+  const checked = inArea.filter(l => live[fsId(l.id)]);
+  const byTown = {};
+  inArea.forEach(l => { const t = town(l); const g = byTown[t] = byTown[t] || { t, total: 0, done: 0 }; g.total++; if(live[fsId(l.id)]) g.done++; });
+  const towns = Object.values(byTown).sort((a, b) => b.total - a.total).slice(0, 15);
+  const outside = Object.keys(live).filter(id => !inArea.some(l => fsId(l.id) === id));
+  view.innerHTML = `<div class="home-grid">
+      <div class="home-tile"><b>${checked.length}</b><span>checked in person</span></div>
+      <div class="home-tile"><b>${inArea.length - checked.length}</b><span>still unchecked in the area</span></div>
+      <div class="home-tile"><b>${inArea.length ? Math.round(checked.length / inArea.length * 100) : 0}%</b><span>of ${inArea.length} places</span></div>
+    </div>
+    <div class="card"><h3 class="card-title">Checked</h3>
+      ${checked.length ? checked.sort((a, b) => ((baked[fsId(b.id)] || {}).date || '').localeCompare((baked[fsId(a.id)] || {}).date || '')).map(l => {
+        const st = live[fsId(l.id)], b = baked[fsId(l.id)];
+        return `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span></span><span>${esc(ACCESS_WORDS[st] || st)}${b && b.date ? ' · ' + esc(b.date) : ' · today'}</span></div>`;
+      }).join('') : '<div class="sub">None yet. Answer "How do you get in?" on a place card while signed in as an admin.</div>'}
+      ${outside.length ? `<div class="sub" style="margin-top:8px">Plus ${outside.length} checked outside the pilot area.</div>` : ''}
+    </div>
+    <div class="card"><h3 class="card-title">By town</h3>
+      ${towns.map(g => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${esc(g.t)}</span><span>${g.done} / ${g.total}</span></div>`).join('')}
+    </div>`;
+}
+
+/* ---------------- Couldn't find ---------------- */
+async function loadNoFind(){
+  const view = $('#nofindView');
+  view.innerHTML = '<div class="loading">Loading…</div>';
+  let d = null;
+  try{ const r = await fetch('analytics-data.json', { cache: 'no-store' }); if(r.ok) d = await r.json(); }catch(e){}
+  const rows = d && d.ga4 && d.ga4.noneFound;
+  if(!Array.isArray(rows)){
+    view.innerHTML = `<div class="card"><p>This needs one setting in Google Analytics: register the <b>outcome</b> event parameter.</p>
+      <p class="sub">GA4 → Admin → Custom definitions → Create custom dimension → Dimension name <b>outcome</b>, Scope <b>Event</b>, Event parameter <b>outcome</b>. Numbers start from the day it is registered, and show here after the next nightly analytics pull.</p></div>`;
+    return;
+  }
+  if(!rows.length){ view.innerHTML = '<div class="empty">Nobody came up empty in the last 90 days.</div>'; return; }
+  const label = { none_found: 'Nothing nearby', all_out_of_order: 'All nearby out of order' };
+  view.innerHTML = `<div class="card"><p class="sub">City is where the visitor's network is, from Google Analytics, not their exact spot: the app sends no coordinates. Use it to pick areas to add places.</p>
+    ${rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.city || '(unknown)')}</b>${r.state ? ', ' + esc(r.state) : ''} <span class="sub">${esc(label[r.outcome] || r.outcome)}</span></span><span>${r.count}</span></div>`).join('')}</div>`;
+}
+
+/* ---------------- Clean-up ---------------- */
+let cleanKind = 'dupes';
+const cleanSkip = (() => { try{ return new Set(JSON.parse(localStorage.getItem('fpCleanSkip') || '[]')); }catch(e){ return new Set(); } })();
+const saveSkip = () => { try{ localStorage.setItem('fpCleanSkip', JSON.stringify([...cleanSkip])); }catch(e){} };
+document.querySelectorAll('#cleanFilters .filter-tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('#cleanFilters .filter-tab').forEach(x => x.classList.toggle('active', x === t));
+  cleanKind = t.dataset.kind; loadCleanup();
+}));
+let dupeCache = null;
+function findDupes(){
+  if(dupeCache) return dupeCache;
+  // Bucket by ~20 m cells and compare neighbours: every pair closer than 15 m.
+  const cell = 0.0002, grid = new Map(), out = [];
+  const locs = Object.values(locById).map(l => ({ l, la: num(l.lat), ln: num(l.lng) })).filter(x => Number.isFinite(x.la) && Number.isFinite(x.ln));
+  for(const x of locs){ const k = Math.floor(x.la / cell) + ':' + Math.floor(x.ln / cell); (grid.get(k) || grid.set(k, []).get(k)).push(x); }
+  const m = (a, b) => { const dy = (a.la - b.la) * 111320, dx = (a.ln - b.ln) * 111320 * Math.cos(a.la * Math.PI / 180); return Math.hypot(dx, dy); };
+  const streetNo = (l) => (String(l.addr || '').match(/^\s*(\d+)/) || [])[1] || '';
+  for(const x of locs){
+    const l = x.l;
+    const ci = Math.floor(x.la / cell), cj = Math.floor(x.ln / cell);
+    for(let di = -1; di <= 1; di++) for(let dj = -1; dj <= 1; dj++){
+      for(const y of (grid.get((ci + di) + ':' + (cj + dj)) || [])){
+        const o = y.l;
+        if(o.id <= l.id) continue;
+        const d = m(x, y);
+        if(d >= 15) continue;
+        const sameChain = !!(l._ck && l._ck === o._ck);
+        // Same street number (or both blank) reads as one store listed twice; different numbers
+        // at one spot means a coordinate is wrong, which is a fix, not a removal.
+        const sameAddr = streetNo(l) === streetNo(o);
+        out.push({ a: l, b: o, d, same: sameChain, sameAddr });
+      }
+    }
+  }
+  dupeCache = out.sort((x, y) => ((y.same && y.sameAddr) - (x.same && x.sameAddr)) || (y.same - x.same) || (x.d - y.d));
+  return dupeCache;
+}
+let recentVoteLocs = null;
+async function loadCleanup(){
+  const list = $('#cleanupList');
+  list.innerHTML = '<div class="loading">Working it out…</div>';
+  await new Promise(r => setTimeout(r, 30));
+  let rows = [];
+  if(cleanKind === 'dupes'){
+    rows = findDupes().filter(p => !cleanSkip.has('d:' + p.a.id + '|' + p.b.id)).slice(0, 150).map(p => ({
+      key: 'd:' + p.a.id + '|' + p.b.id,
+      html: `<b>${esc(locLabel(p.a))}</b> and <b>${esc(locLabel(p.b))}</b> <span class="sub">${p.d.toFixed(0)} m apart${p.same ? ' · same chain' : ''}</span>
+        <div class="sub">${esc(p.a.addr || p.a.id)}<br>${esc(p.b.addr || p.b.id)}</div>
+        ${p.sameAddr ? '' : '<div class="sub">Different addresses at one spot: one of them is probably on the wrong spot, not a duplicate.</div>'}`,
+      acts: `${mapLink(p.a.id)}${p.sameAddr ? `<button class="btn" data-rm-pin="${esc(p.b.id)}">Remove the second</button>` : mapLink(p.b.id)}` }));
+  } else if(cleanKind === 'norestroom'){
+    rows = Object.values(locById).filter(l => l.confNo && l.confNo.hasRestroom && !cleanSkip.has('n:' + l.id)).slice(0, 300).map(l => ({
+      key: 'n:' + l.id,
+      html: `<b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span><div class="sub">Visitors confirmed there's no public restroom. The app already hides it from Bathroom Now; removing the pin takes it off the map.</div>`,
+      acts: `${mapLink(l.id)}<button class="btn" data-rm-pin="${esc(l.id)}">Remove pin</button>` }));
+  } else {
+    if(!recentVoteLocs){
+      recentVoteLocs = {};
+      try{
+        const snap = await getDocs(query(collection(db, 'votes'), where('lastUpdated', '>', Date.now() - 30 * DAY_MS)));
+        snap.forEach(d => { const v = d.data() || {}; if(v.locId) recentVoteLocs[v.locId] = (recentVoteLocs[v.locId] || 0) + 1; });
+      }catch(e){ console.error('cleanup: votes', e); }
+    }
+    const assumed = l => { const m = l.meta || {}; return m.hrsSrc === 'assumed_24_7' || m.hours_source === 'chain_default' || (!l.hours && !l.hrs); };
+    rows = Object.entries(recentVoteLocs).map(([id, n]) => ({ l: locById[id], n })).filter(x => x.l && assumed(x.l) && !cleanSkip.has('h:' + x.l.id))
+      .sort((a, b) => b.n - a.n).map(({ l, n }) => ({
+        key: 'h:' + l.id,
+        html: `<b>${esc(locLabel(l))}</b> <span class="sub">${esc(l.addr || '')}</span><div class="sub">${n} rating${n === 1 ? '' : 's'} in 30 days, hours ${l.hours || l.hrs ? 'are the chain\u2019s usual, not this store\u2019s' : 'unknown'}. Check them in person or on the store's page.</div>`,
+        acts: mapLink(l.id) }));
+  }
+  list.innerHTML = rows.length ? rows.map(r => `<article class="card" style="padding:12px 16px"><div class="card-head"><div>${r.html}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${r.acts}<button class="btn" data-skip="${esc(r.key)}">Skip</button></div></div></article>`).join('')
+    : '<div class="empty">Nothing here. Good.</div>';
+}
+$('#cleanupList').addEventListener('click', async e => {
+  const sk = e.target.closest('[data-skip]');
+  if(sk){ cleanSkip.add(sk.dataset.skip); saveSkip(); sk.closest('.card').remove(); return; }
+  const rp = e.target.closest('[data-rm-pin]');
+  if(rp){
+    const id = rp.dataset.rmPin, l = locById[id] || {};
+    if(!confirm('Permanently remove this pin?\n\n' + (locLabel(l) || id) + '\n' + (l.addr || '') + '\n\nIt goes at the next nightly update and cannot be undone. Only for duplicates, closed stores, or places with no public restroom.')) return;
+    rp.disabled = true;
+    const payload = { remove: true, removedAt: Date.now(), removedByAdmin: currentUser.email || currentUser.uid };
+    if(l.chain) payload.chain = l.chain;
+    if(l.n) payload.locName = locLabel(l);
+    if(l._ck && !payload.chain) payload.chain = l._ck;
+    try{ await setDoc(doc(db, 'overrides', fsId(id)), payload, { merge: true }); syncOverrideSummary(fsId(id)); toast('Pin flagged for removal.'); rp.closest('.card').remove(); }
+    catch(err){ console.error(err); rp.disabled = false; toast('Could not flag for removal.', true); }
+  }
+});
+
+/* ---------------- Nightly update ---------------- */
+const JOBS = [
+  ['bake.yml', 'Nightly data update', 'Hours, amenities, access checks, answer patterns'],
+  ['seo-pages.yml', 'Guide pages', 'City, chain and store pages, sitemaps, Bing notice'],
+  ['analytics.yml', 'Analytics pull', 'Google Analytics and Clarity numbers for the dashboards'],
+  ['deploy-rules.yml', 'Database rules', 'Runs when the rules change'],
+  ['checks.yml', 'Checks', 'Tests on every change'],
+];
+async function loadNightly(){
+  const view = $('#nightlyView');
+  view.innerHTML = '<div class="loading">Asking GitHub…</div>';
+  const api = 'https://api.github.com/repos/DSchmiedel25/BathroomReport/actions';
+  const cards = await Promise.all(JOBS.map(async ([file, title, what]) => {
+    try{
+      const r = await fetch(`${api}/workflows/${file}/runs?branch=main&per_page=1`);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const run = ((await r.json()).workflow_runs || [])[0];
+      if(!run) return `<div class="card"><b>${esc(title)}</b><div class="sub">No runs yet.</div></div>`;
+      let failedSteps = [];
+      if(run.conclusion === 'failure'){
+        try{
+          const j = await (await fetch(`${api}/runs/${run.id}/jobs`)).json();
+          (j.jobs || []).forEach(job => (job.steps || []).forEach(st => { if(st.conclusion === 'failure') failedSteps.push(job.name + ': ' + st.name); }));
+        }catch(e){}
+      }
+      const ok = run.conclusion === 'success', running = run.status !== 'completed';
+      const badge = running ? '⏳ running' : ok ? '✅ ok' : run.conclusion === 'cancelled' ? '⏹ cancelled' : '❌ ' + (run.conclusion || 'failed');
+      return `<div class="card"><div class="card-head"><div><b>${esc(title)}</b> <span class="sub">${esc(what)}</span>
+          <div>${badge} · ${esc(ago(Date.parse(run.updated_at)))}${run.head_commit ? ' · <span class="sub">' + esc((run.head_commit.message || '').split('\n')[0].slice(0, 90)) + '</span>' : ''}</div>
+          ${failedSteps.length ? `<div class="spam-count">Failed: ${failedSteps.map(esc).join(', ')}</div>` : ''}
+        </div><a class="btn" href="${esc(run.html_url)}" target="_blank" rel="noopener">Open</a></div></div>`;
+    }catch(e){ return `<div class="card"><b>${esc(title)}</b><div class="sub">Could not ask GitHub (${esc(e.message)}). GitHub allows 60 checks an hour from one address.</div></div>`; }
+  }));
+  view.innerHTML = cards.join('');
+}
+
+/* ================= NEEDS YOU ================= */
+function renderHome(){
+  const grid = $('#homeGrid');
+  if(!grid) return;
+  const pending = allReports.filter(r => statusOf(r) === 'pending').length;
+  const places = oooPlaces();
+  const hard = places.filter(p => p.phase === 'hard').length;
+  const weekAgo = Date.now() - 7 * 86400000;
+  let newTips = null;
+  if(allTips) newTips = Object.values(allTips).reduce((n, list) => n + list.filter(t => (t.ts || 0) > weekAgo).length, 0);
+  const tiles = [
+    ['ooo', hard, hard === 1 ? 'place marked broken' : 'places marked broken', 'Bathroom Now skips these. Wrong ones send people elsewhere.'],
+    ['reports', pending, pending === 1 ? 'report to review' : 'reports to review', ''],
+    ['requests', allRequests.length, allRequests.length === 1 ? 'place request' : 'place requests', ''],
+    ['tips', newTips, 'new tips this week', newTips === null ? 'loading…' : ''],
+  ];
+  grid.innerHTML = tiles.map(([page, n, label, hint]) =>
+    `<button type="button" class="home-tile${n ? ' hot' : ''}" data-go="${page}"><b>${n === null ? '…' : n}</b><span>${esc(label)}${hint ? '<br>' + esc(hint) : ''}</span></button>`).join('');
+  const total = hard + pending + allRequests.length;
+  $('#badgeHome').textContent = total;
+}
+$('#homeGrid').addEventListener('click', e => {
+  const t = e.target.closest('[data-go]');
+  if(t) document.querySelector('.nav-link[data-page="' + t.dataset.go + '"]')?.click();
+});
+
+// ================= REPORTS =================
+document.querySelectorAll('#reportFilters .filter-tab').forEach(tab =>
+  tab.addEventListener('click', async () => {
+    document.querySelectorAll('#reportFilters .filter-tab').forEach(t => t.classList.toggle('active', t === tab));
+    reportFilter = tab.dataset.status;
+    // The archive is only read when a tab that needs it is opened, and only once per session —
+    // it grows without bound, so the default Pending view must never pay for it.
+    if(reportFilter !== 'pending' && !historyLoaded){
+      $('#reportsList').innerHTML = '<div class="loading">Loading archive…</div>';
+      try{
+        const snap = await getDocs(collection(db, 'reportHistory'));
+        reportHistory = [];
+        snap.forEach(d => reportHistory.push({ id: d.id, ...d.data() }));
+        reportHistory.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        historyLoaded = true;
+      }catch(e){
+        console.error('history load failed', e);
+        $('#reportsList').innerHTML = '<div class="empty">Could not load the archive.</div>';
+        return;
+      }
+    }
+    renderReports();
+  })
+);
+
+/* How many reports this person has on record, and how many were judged spam.
+ *
+ * Counted in memory from what is already loaded — no per-card reads. The report count spans the
+ * live queue and the archive when the archive happens to be loaded, so it reads as "at least
+ * this many"; the spam count comes off the reporter record and is always exact. */
+function reporterStats(uid){
+  if(!uid) return { reports: 0, spam: 0, helpful: 0, rep: null };
+  const rep = reporters[uid] || null;
+  const live = allReports.filter(r => r.reporterId === uid).length;
+  const past = reportHistory.filter(r => r.reporterId === uid).length;
+  return {
+    reports: live + past,
+    spam: (rep && rep.spamCount) || 0,
+    helpful: (rep && rep.helpfulCount) || 0,
+    rep
+  };
+}
+
+/* The reporter line: chosen handle, raw uid beneath it, and history where any exists.
+ * Reports written before reporterName shipped have no handle and simply show the uid. */
+function reporterBlockHtml(r){
+  const uid = r.reporterId || '';
+  if(!uid) return '';
+  const st = reporterStats(uid);
+  const name = r.reporterName ? esc(r.reporterName) : '<span class="muted-name">no handle on this report</span>';
+  const bits = [];
+  if(st.reports > 1) bits.push(`${st.reports} reports`);
+  if(st.spam > 0) bits.push(`<b class="spam-count">${st.spam} spam</b>`);
+  if(st.helpful > 0) bits.push(`${st.helpful} helpful`);
+  if(isMuted(st.rep)) bits.push(`<b class="muted-flag">${esc(muteLabel(st.rep))}</b>`);
+  if(st.rep && st.rep.blockedAttempts) bits.push(`${st.rep.blockedAttempts} blocked attempt${st.rep.blockedAttempts === 1 ? '' : 's'}`);
+  return `<div class="reporter">
+    <div class="reporter-name">👤 ${name}</div>
+    <div class="reporter-uid mono">${esc(uid)}</div>
+    ${bits.length ? `<div class="reporter-stats">${bits.join(' · ')}</div>` : ''}
+  </div>`;
+}
+
+function renderReports(){
+  const root = $('#reportsList');
+  // Resolved and dismissed now live in the archive; pending is the only live status.
+  const source = (reportFilter === 'resolved' || reportFilter === 'dismissed') ? reportHistory
+               : reportFilter === 'all' ? allReports.concat(reportHistory)
+               : allReports;
+  const rows = reportFilter === 'all' ? source : source.filter(r => statusOf(r) === reportFilter);
+  if(!rows.length){
+    root.innerHTML = `<div class="empty">No ${reportFilter === 'all' ? '' : reportFilter + ' '}reports.</div>`;
+    return;
+  }
+  root.innerHTML = rows.map(r => {
+    const st = statusOf(r);
+    const locId = r.locId || '';
+    const name = r.locName || 'BathroomReport';
+    const addr = r.addr || '';
+    const hasCoords = typeof r.lat === 'number' && typeof r.lng === 'number';
+    const mapsUrl = hasCoords ? `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}` : '';
+    const appUrl = locId ? `./index.html?loc=${encodeURIComponent(locId)}` : '';
+    const cityState = [r.city, r.state].filter(Boolean).join(', ');
+    const storeNum = (r.storeNumber != null && r.storeNumber !== '') ? r.storeNumber : '';
+    const chips = [
+      r.chain ? `<span class="chip">${esc(r.chain)}${storeNum ? ' #' + esc(storeNum) : ''}</span>` : '',
+      cityState ? `<span class="chip">${esc(cityState)}</span>` : '',
+      locId ? `<span class="chip mono">ID ${esc(locId)}</span>` : '',
+      hasCoords ? `<a class="chip link" href="${mapsUrl}" target="_blank" rel="noopener">📍 ${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}</a>` : '',
+      appUrl ? `<a class="chip app" href="${appUrl}" target="_blank" rel="noopener">Open in app ↗</a>` : ''
+    ].join('');
+    return `<article class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">${esc(r.reason || 'Report')}</h3>
+          <div class="card-loc">${esc(name)}${addr ? ' · ' + esc(addr) : ''}</div>
+        </div>
+        <span class="pill ${st}">${st}</span>
+      </div>
+      <div class="chips">${chips}</div>
+      ${reporterBlockHtml(r)}
+      ${r.moderatorNote ? `<div class="card-note"><b>Note:</b> ${esc(r.moderatorNote)}</div>` : ''}
+      <div class="card-foot">
+        <span class="meta">Submitted ${when(r.ts)}</span>
+        <div class="actions">
+          ${locId ? `<button class="mini fix" data-act="fix" data-id="${esc(r.id)}">✎ Fix location</button>` : ''}
+          <button class="mini" data-act="note" data-id="${esc(r.id)}">✐ Note</button>
+          ${r.reporterId ? `
+            <button class="mini judge ${r.judged === 'helpful' ? 'on' : ''}" data-act="judge" data-judge="helpful" data-id="${esc(r.id)}"
+              aria-pressed="${r.judged === 'helpful'}">👍 Helpful</button>
+            <button class="mini judge spam ${r.judged === 'spam' ? 'on' : ''}" data-act="judge" data-judge="spam" data-id="${esc(r.id)}"
+              aria-pressed="${r.judged === 'spam'}">🚩 Spam</button>` : ''}
+          ${st !== 'resolved' ? `<button class="mini resolve" data-act="status" data-status="resolved" data-id="${esc(r.id)}">Resolve</button>` : ''}
+          ${st !== 'dismissed' ? `<button class="mini dismiss" data-act="status" data-status="dismissed" data-id="${esc(r.id)}">Dismiss</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+// Report actions (event delegation)
+$('#reportsList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]'); if(!btn) return;
+  /* Cards on the Resolved and Dismissed tabs come from reportHistory, not the live queue, so a
+   * lookup against allReports alone found nothing and every button on an archived card silently
+   * did nothing. Which collection a report lives in also decides where its writes go. */
+  const report = allReports.find(r => r.id === btn.dataset.id)
+              || reportHistory.find(r => r.id === btn.dataset.id);
+  if(!report) return;
+  const archived = !allReports.some(r => r.id === report.id);
+
+  if(btn.dataset.act === 'fix'){ openFix(report); return; }
+
+  if(btn.dataset.act === 'note'){
+    const existing = report.moderatorNote || '';
+    const note = prompt('Moderator note (visible in FlushPanel only):', existing);
+    if(note === null) return;
+    btn.disabled = true;
+    try{
+      await updateDoc(doc(db, archived ? 'reportHistory' : 'reports', report.id), { moderatorNote: note });
+      report.moderatorNote = note; renderReports(); toast('Note saved.');
+    }catch(err){ console.error(err); toast('Could not save note.', true); btn.disabled = false; }
+    return;
+  }
+
+  if(btn.dataset.act === 'status'){
+    const status = btn.dataset.status;
+    btn.disabled = true;
+    // Already in the archive — just restate the outcome rather than re-running the move.
+    const ok = archived ? await setArchivedStatus(report, status)
+                        : await setReportStatus(report, status);
+    if(!ok){ toast('Could not update — try again.', true); btn.disabled = false; }
+  }
+
+  if(btn.dataset.act === 'judge'){
+    btn.disabled = true;
+    const ok = await judgeReport(report, btn.dataset.judge, archived);
+    if(!ok){ toast('Could not save that mark — try again.', true); btn.disabled = false; }
+  }
+});
+
+/* Changing the outcome of a report that is already archived. It stays archived either way — the
+ * live slot was released when it was first handled, and reopening it would silently re-block that
+ * person from reporting the location. Only the recorded outcome changes. */
+async function setArchivedStatus(report, status){
+  const patch = { status };
+  if(status === 'resolved'){ patch.resolvedAt = Date.now(); patch.resolvedBy = currentUser.email || currentUser.uid; }
+  if(status === 'dismissed'){ patch.dismissedAt = Date.now(); patch.dismissedBy = currentUser.email || currentUser.uid; }
+  try{
+    await updateDoc(doc(db, 'reportHistory', report.id), patch);
+    Object.assign(report, patch);
+    renderReports();
+    toast('Updated to ' + status + '.');
+    return true;
+  }catch(e){ console.error('archived status update failed', e); return false; }
+}
+
+/* Resolving or dismissing ARCHIVES the report: copy to reportHistory, then delete the live doc.
+ *
+ * Two things follow from the delete. It releases that person's one-live-report slot for the
+ * location, so somebody whose report has been dealt with can report the place again while
+ * somebody with an open report still cannot. And the live queue only ever holds pending items,
+ * so FlushPanel's load stays flat instead of growing with every report ever filed.
+ *
+ * Copy first, delete second. The reverse loses the report outright if the second write fails;
+ * this way the worst case is a duplicate in the archive, which is visible and harmless. */
+async function setReportStatus(report, status){
+  const patch = { status };
+  if(status === 'resolved'){ patch.resolvedAt = Date.now(); patch.resolvedBy = currentUser.email || currentUser.uid; }
+  if(status === 'dismissed'){ patch.dismissedAt = Date.now(); patch.dismissedBy = currentUser.email || currentUser.uid; }
+  try{
+    const archived = { ...report, ...patch, archivedAt: Date.now() };
+    delete archived.id;
+    await setDoc(doc(db, 'reportHistory', report.id), archived);
+    await deleteDoc(doc(db, 'reports', report.id));
+
+    allReports = allReports.filter(r => r.id !== report.id);
+    if(historyLoaded) reportHistory.unshift({ id: report.id, ...archived });
+
+    renderReports(); updateBadges();
+    toast(status.charAt(0).toUpperCase() + status.slice(1) + ' — archived.');
+    return true;
+  }catch(e){ console.error('status update failed', e); return false; }
+}
+
+/* Mark a report helpful or spam. Toggling off reverses the count, so a misclick is undoable —
+ * which matters because the third spam mark mutes somebody automatically.
+ *
+ * Helpful marks do NOT offset spam marks. They are there for your judgment; letting them cancel
+ * would mean somebody could bank goodwill to buy room for junk. */
+async function judgeReport(report, verdict, archived){
+  const uid = report.reporterId;
+  if(!uid) return false;
+  const was = report.judged || null;
+  const now = was === verdict ? null : verdict;   // clicking the active verdict clears it
+
+  const rep = reporters[uid] || { uid, spamCount: 0, helpfulCount: 0, blockedAttempts: 0, muted: false, mutedUntil: 0, muteTier: 0 };
+  const next = {
+    uid,
+    username: report.reporterName || rep.username || null,
+    spamCount:    (rep.spamCount || 0)    + (now === 'spam' ? 1 : 0)    - (was === 'spam' ? 1 : 0),
+    helpfulCount: (rep.helpfulCount || 0) + (now === 'helpful' ? 1 : 0) - (was === 'helpful' ? 1 : 0),
+    blockedAttempts: rep.blockedAttempts || 0,
+    muted: rep.muted === true,
+    mutedUntil: rep.mutedUntil || 0,
+    muteTier: rep.muteTier || 0,
+    lastSpamAt: now === 'spam' ? Date.now() : (rep.lastSpamAt || 0)
+  };
+  if(next.spamCount < 0) next.spamCount = 0;
+  if(next.helpfulCount < 0) next.helpfulCount = 0;
+
+  /* Auto-mute: every SPAM_MARKS_PER_MUTE spam marks earns the next rung of the ladder. The tier
+   * counts mutes, not marks, and never resets — so the second offence is longer than the first
+   * however much time passed. Past the end of the ladder nothing is applied: a fifth offence is
+   * a decision about a person, flagged for you rather than escalated by a counter. */
+  let autoMuted = false, needsDecision = false;
+  const earnedTier = Math.floor(next.spamCount / SPAM_MARKS_PER_MUTE);
+  if(now === 'spam' && earnedTier > (rep.muteTier || 0)){
+    if(earnedTier <= MUTE_LADDER_DAYS.length){
+      next.muteTier = earnedTier;
+      next.muted = true;
+      next.mutedUntil = Date.now() + MUTE_LADDER_DAYS[earnedTier - 1] * DAY_MS;
+      autoMuted = true;
+    } else {
+      next.muteTier = earnedTier;
+      next.needsDecision = true;
+      needsDecision = true;
+    }
+  }
+
+  try{
+    await setDoc(doc(db, 'reporters', uid), next, { merge: true });
+    await updateDoc(doc(db, archived ? 'reportHistory' : 'reports', report.id), { judged: now });
+    reporters[uid] = { ...rep, ...next };
+    report.judged = now;
+    renderReports(); renderReporters();
+    toast(needsDecision ? 'Past the ladder — mute or ban by hand in Reporters.'
+        : autoMuted ? `Auto-muted for ${MUTE_LADDER_DAYS[next.muteTier - 1]} days.`
+        : now ? `Marked ${now}.` : 'Mark cleared.');
+    return true;
+  }catch(e){ console.error('judge failed', e); return false; }
+}
+
+// ================= REPORTERS =================
+/* Only people who need watching: at least one spam mark, an active mute, a blocked attempt, or
+ * a decision waiting past the end of the ladder. Somebody whose spam marks were all undone drops
+ * off the list on the next load, which is the intended behaviour — the view is a worklist, not a
+ * permanent record. */
+function watchedReporters(){
+  return Object.values(reporters)
+    .filter(r => (r.spamCount || 0) > 0 || isMuted(r) || (r.blockedAttempts || 0) > 0 || r.needsDecision)
+    .sort((a, b) => (b.lastSpamAt || 0) - (a.lastSpamAt || 0));
+}
+
+function renderReporters(){
+  const root = $('#reportersList');
+  if(!root) return;
+  const rows = watchedReporters();
+  const badge = $('#badgeReporters');
+  if(badge) badge.textContent = rows.filter(r => isMuted(r) || r.needsDecision).length;
+
+  if(!rows.length){
+    root.innerHTML = '<div class="empty">Nobody flagged. Mark a report as spam to start tracking someone.</div>';
+    return;
+  }
+  root.innerHTML = rows.map(r => {
+    const muted = isMuted(r);
+    const bits = [
+      `${r.spamCount || 0} spam`,
+      `${r.helpfulCount || 0} helpful`,
+      r.blockedAttempts ? `${r.blockedAttempts} blocked attempt${r.blockedAttempts === 1 ? '' : 's'}` : '',
+      r.muteTier ? `tier ${r.muteTier}` : ''
+    ].filter(Boolean).join(' · ');
+    return `<article class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">${r.username ? esc(r.username) : 'No handle on record'}</h3>
+          <div class="card-loc mono">${esc(r.uid)}</div>
+        </div>
+        <span class="pill ${muted ? 'dismissed' : r.needsDecision ? 'pending' : 'resolved'}">${muted ? esc(muteLabel(r)) : r.needsDecision ? 'needs a decision' : 'active'}</span>
+      </div>
+      <div class="reporter-stats">${bits}</div>
+      ${r.needsDecision ? `<div class="card-note"><b>Past the ladder.</b> The automatic escalation has run out — mute indefinitely, or clear the marks if this was a false alarm.</div>` : ''}
+      <div class="card-foot">
+        <span class="meta">${r.lastSpamAt ? 'Last spam mark ' + when(r.lastSpamAt) : 'No spam marks'}</span>
+        <div class="actions">
+          ${MUTE_LADDER_DAYS.map(d => `<button class="mini" data-ract="mute" data-days="${d}" data-uid="${esc(r.uid)}">${d}d</button>`).join('')}
+          <button class="mini dismiss" data-ract="mute" data-days="0" data-uid="${esc(r.uid)}">Mute indefinitely</button>
+          ${muted ? `<button class="mini reopen" data-ract="unmute" data-uid="${esc(r.uid)}">Unmute</button>` : ''}
+          <button class="mini" data-ract="clear" data-uid="${esc(r.uid)}">Clear marks</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+$('#reportersList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-ract]'); if(!btn) return;
+  const uid = btn.dataset.uid;
+  const rep = reporters[uid]; if(!rep) return;
+  const act = btn.dataset.ract;
+
+  let patch = null, msg = '';
+  if(act === 'mute'){
+    const days = Number(btn.dataset.days);
+    // 0 days means indefinite: muted with no expiry, only liftable by hand.
+    patch = { muted: true, mutedUntil: days ? Date.now() + days * DAY_MS : 0, needsDecision: false };
+    msg = days ? `Muted for ${days} days.` : 'Muted indefinitely.';
+  } else if(act === 'unmute'){
+    // Clears the mute but KEEPS muteTier, so the next offence resumes the ladder where it left
+    // off rather than starting over at three days.
+    patch = { muted: false, mutedUntil: 0, needsDecision: false };
+    msg = 'Unmuted.';
+  } else if(act === 'clear'){
+    if(!window.confirm('Clear this person\'s spam and helpful marks? Their mute tier resets too, so the ladder starts again from 3 days.')) return;
+    patch = { spamCount: 0, helpfulCount: 0, muteTier: 0, needsDecision: false };
+    msg = 'Marks cleared.';
+  }
+  if(!patch) return;
+
+  btn.disabled = true;
+  try{
+    await setDoc(doc(db, 'reporters', uid), patch, { merge: true });
+    Object.assign(rep, patch);
+    renderReporters(); renderReports();
+    toast(msg);
+  }catch(e){
+    console.error('reporter update failed', e);
+    toast('Could not update — try again.', true);
+    btn.disabled = false;
+  }
+});
+
+// ================= FIX MODAL =================
+function effectiveValues(locId){
+  // Current values = seed ⊕ existing override. Returns the seed-key shape plus a
+  // normalized view for the form. (Override is fetched separately and merged in.)
+  const seed = locById[locId] || {};
+  return {
+    locName: seed.n || '',
+    addr: seed.addr || '',
+    city: seed.city || '',
+    state: seed.state || '',
+    zipCode: seed.zipCode || '',
+    phone: seed.phone || '',
+    hrs: seed.hrs || '',
+    hours: (seed.hours && typeof seed.hours === 'object') ? { ...seed.hours } : {},
+    lat: (seed.lat != null) ? Number(seed.lat) : null,
+    lng: (seed.lng != null) ? Number(seed.lng) : null
+  };
+}
+
+async function openFix(report){
+  const locId = report.locId;
+  const eff = effectiveValues(locId);
+
+  // Fall back to the report's own snapshot when the location isn't in bundled data.
+  if(!locById[locId]){
+    eff.locName = eff.locName || report.locName || '';
+    eff.addr = eff.addr || report.addr || '';
+    eff.city = eff.city || report.city || '';
+    eff.state = eff.state || report.state || '';
+    if(eff.lat == null && typeof report.lat === 'number') eff.lat = report.lat;
+    if(eff.lng == null && typeof report.lng === 'number') eff.lng = report.lng;
+  }
+
+  // Merge any existing override on top (one read).
+  try{
+    const ovSnap = await getDoc(doc(db, 'overrides', fsId(locId)));
+    if(ovSnap.exists()){
+      const ov = ovSnap.data();
+      OVERRIDE_TEXT_FIELDS.forEach(f => { if(ov[f] !== undefined) eff[f] = ov[f]; });
+      if(ov.hours !== undefined && ov.hours && typeof ov.hours === 'object') eff.hours = { ...ov.hours };
+      if(typeof ov.lat === 'number') eff.lat = ov.lat;
+      if(typeof ov.lng === 'number') eff.lng = ov.lng;
+    }
+  }catch(e){ console.error('override read failed', e); }
+
+  currentFix = { locId, eff };
+  $('#fixTitle').textContent = 'Fix: ' + (eff.locName || report.locName || locId);
+  $('#fixLocId').textContent = locId;
+  $('#resolveOnSave').checked = statusOf(report) === 'pending';
+  $('#resolveOnSave').closest('.resolve-check').style.display = statusOf(report) === 'pending' ? '' : 'none';
+
+  // Fill text/number fields
+  document.querySelectorAll('#fixModal input[data-field]').forEach(inp => {
+    const f = inp.dataset.field;
+    inp.value = (f === 'lat' || f === 'lng') ? (eff[f] == null ? '' : eff[f]) : (eff[f] || '');
+    inp.classList.remove('dirty');
+  });
+
+  // Build per-day hour rows
+  const dayLabels = { sun:'Sun', mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat' };
+  $('#dayRows').innerHTML = HRS_DAY_KEYS.map(k =>
+    `<div class="day-row"><span>${dayLabels[k]}</span>
+      <input data-day="${k}" type="text" placeholder="0430-2400 · 24 · closed" value="${esc(eff.hours[k] || '')}"></div>`
+  ).join('');
+
+  $('#fixModal').classList.remove('hidden');
+}
+
+function closeFix(){ $('#fixModal').classList.add('hidden'); currentFix = null; }
+$('#fixClose').addEventListener('click', closeFix);
+$('#fixCancel').addEventListener('click', closeFix);
+$('#fixModal').addEventListener('click', e => { if(e.target === $('#fixModal')) closeFix(); });
+
+// Mark changed fields
+$('#fixModal').addEventListener('input', e => {
+  const inp = e.target.closest('input[data-field]');
+  if(inp && currentFix){
+    const f = inp.dataset.field;
+    const orig = (f === 'lat' || f === 'lng') ? (currentFix.eff[f] == null ? '' : String(currentFix.eff[f])) : (currentFix.eff[f] || '');
+    inp.classList.toggle('dirty', inp.value.trim() !== String(orig).trim());
+  }
+});
+
+$('#fixSave').addEventListener('click', saveFix);
+$('#fixRemove').addEventListener('click', removePin);
+
+// Permanent removal: writes {remove:true} to the location's override. The next `node
+// bake-overrides.js` run deletes the record from its *-locations.js file for good (and the app
+// drops the marker if live overrides are enabled). Use for not-a-real-location / permanently
+// closed stores. Also resolves the report if the box is checked.
+async function removePin(){
+  if(!currentFix) return;
+  const { locId, eff } = currentFix;
+  const label = (eff && (eff.locName || eff.addr)) || locId;
+  if(!confirm('Permanently remove this pin?\n\n' + label + '\n\nIt will be deleted at the next data bake + deploy and cannot be undone. Use only for stores that are permanently closed or not a real location.')) return;
+  const _rpt = allReports.find(r => r.locId === locId);
+  const _chain = (locById[locId] && locById[locId].chain) || (_rpt && _rpt.chainKey) || null;
+  const payload = {
+    remove: true,
+    removedAt: Date.now(),
+    removedByAdmin: currentUser.email || currentUser.uid
+  };
+  if(_chain) payload.chain = _chain;
+  const _nm = (locById[locId] && locById[locId].n) || (_rpt && _rpt.locName) || null;
+  if(_nm) payload.locName = _nm;
+
+  $('#fixRemove').disabled = true;
+  try{
+    await setDoc(doc(db, 'overrides', fsId(locId)), payload, { merge: true });
+    syncOverrideSummary(fsId(locId));
+    // Resolve the report too if the checkbox is on (mirrors saveFix's resolve behavior).
+    if($('#resolveOnSave') && $('#resolveOnSave').checked && _rpt){
+      try{
+        await updateDoc(doc(db, 'reports', _rpt.id), { status: 'resolved', moderatorNote: 'Pin removed (permanent)', resolvedAt: Date.now() });
+        _rpt.status = 'resolved'; _rpt.moderatorNote = 'Pin removed (permanent)';
+      }catch(e){}
+    }
+    toast('Pin flagged for removal — gone at next bake + deploy.');
+    closeFix();
+    renderReports();
+    if(typeof updateBadges === 'function') updateBadges();
+  }catch(e){
+    console.error('removePin failed', e);
+    toast('Could not flag for removal — check the overrides write rule.', true);
+    $('#fixRemove').disabled = false;
+  }
+}
+
+async function saveFix(){
+  if(!currentFix) return;
+  const { locId, eff } = currentFix;
+  const patch = {};   // only changed fields → keeps overrides minimal for baking
+
+  // Validate coordinates first so we never write a bad pin.
+  for(const f of ['lat','lng']){
+    const inp = document.querySelector(`#fixModal input[data-field="${f}"]`);
+    const raw = inp.value.trim();
+    const origStr = eff[f] == null ? '' : String(eff[f]);
+    if(raw !== origStr){
+      const num = Number(raw);
+      if(raw === '' || Number.isNaN(num)){
+        toast(`${f === 'lat' ? 'Latitude' : 'Longitude'} must be a number.`, true);
+        inp.focus(); return;
+      }
+      patch[f] = num;
+    }
+  }
+
+  // Text fields
+  OVERRIDE_TEXT_FIELDS.forEach(f => {
+    const inp = document.querySelector(`#fixModal input[data-field="${f}"]`);
+    const val = inp.value.trim();
+    const orig = (eff[f] || '').trim();
+    if(val !== orig) patch[f] = val;   // '' is a valid clear (matches app + bake convention)
+  });
+
+  // Per-day hours → build map only if any changed
+  const newHours = {};
+  let anyDay = false, daysChanged = false;
+  document.querySelectorAll('#dayRows input[data-day]').forEach(inp => {
+    const k = inp.dataset.day; const v = inp.value.trim();
+    if(v){ newHours[k] = v; anyDay = true; }
+    if((eff.hours[k] || '') !== v) daysChanged = true;
+  });
+  if(daysChanged) patch.hours = anyDay ? newHours : {};   // {} clears per-day hours
+
+  if(Object.keys(patch).length === 0){ toast('No changes to save.'); return; }
+
+  // Stamp identity so the override is self-describing + bakeable: chain routes a NEW store
+  // to the right *-locations.js file; locName becomes the baked record's display name.
+  const _rpt = allReports.find(r => r.locId === locId);
+  const _chain = (locById[locId] && locById[locId].chain) || (_rpt && _rpt.chainKey) || null;
+  if(_chain && patch.chain === undefined) patch.chain = _chain;
+  if(patch.locName === undefined){
+    const _nm = (locById[locId] && locById[locId].n) || (_rpt && _rpt.locName) || null;
+    if(_nm) patch.locName = _nm;
+  }
+  patch.updatedAt = Date.now();
+  patch.updatedByAdmin = currentUser.email || currentUser.uid;
+
+  $('#fixSave').disabled = true;
+  try{
+    // merge:true so we only touch the changed fields and keep any prior override data.
+    await setDoc(doc(db, 'overrides', fsId(locId)), patch, { merge: true });
+    syncOverrideSummary(fsId(locId));
+
+    // Keep the bundled seed index in sync so re-opening shows the new values.
+    if(!locById[locId]) locById[locId] = { id: locId };
+    const seed = locById[locId];
+    if(patch.locName !== undefined) seed.n = patch.locName;
+    ['addr','city','state','zipCode','phone','hrs'].forEach(f => { if(patch[f] !== undefined) seed[f] = patch[f]; });
+    if(patch.hours !== undefined) seed.hours = patch.hours;
+    if(patch.lat !== undefined) seed.lat = patch.lat;
+    if(patch.lng !== undefined) seed.lng = patch.lng;
+
+    // Optionally resolve the report.
+    const report = allReports.find(r => r.locId === locId && statusOf(r) === 'pending');
+    if($('#resolveOnSave').checked && report){
+      await setReportStatus(report, 'resolved');
+    }
+    toast('Correction saved.');
+    closeFix();
+  }catch(e){
+    console.error('override save failed', e);
+    toast('Could not save — check the overrides write rule.', true);
+    $('#fixSave').disabled = false;
+    return;
+  }
+  $('#fixSave').disabled = false;
+}
+
+// ================= REQUESTS =================
+function renderRequests(){
+  const root = $('#requestsList');
+  if(!allRequests.length){ root.innerHTML = `<div class="empty">No location requests right now.</div>`; return; }
+  root.innerHTML = allRequests.map(m => {
+    const hasCoords = typeof m.lat === 'number' && typeof m.lng === 'number';
+    const mapsUrl = hasCoords ? `https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}` : '';
+    return `<article class="card">
+      <div class="card-head">
+        <div><h3 class="card-title">${esc(m.description || 'Missing location')}</h3></div>
+      </div>
+      <div class="chips">
+        ${hasCoords ? `<a class="chip link" href="${mapsUrl}" target="_blank" rel="noopener">📍 ${m.lat.toFixed(5)}, ${m.lng.toFixed(5)}</a>` : '<span class="chip">No pin</span>'}
+      </div>
+      <div class="card-foot">
+        <span class="meta">Submitted ${when(m.ts)}</span>
+        <div class="actions">
+          <button class="mini primary-mini" data-act="addstore" data-id="${esc(m.id)}">➕ Add as store</button>
+          <button class="mini resolve" data-act="added" data-id="${esc(m.id)}">✓ Added — remove</button>
+          <button class="mini danger" data-act="dismiss" data-id="${esc(m.id)}">✕ Dismiss — remove</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+$('#requestsList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]'); if(!btn) return;
+  const req = allRequests.find(m => m.id === btn.dataset.id); if(!req) return;
+  if(btn.dataset.act === 'addstore'){ openAddStore(req); return; }
+  const isAdded = btn.dataset.act === 'added';
+  const label = req.description ? `“${req.description}”` : 'this request';
+  const verb = isAdded ? 'Mark as added' : 'Dismiss';
+  if(!confirm(`${verb} ${label}?`)) return;
+  btn.disabled = true;
+  try{
+    /* Was deleteDoc. Deleting meant the request never reached status 'resolved', so
+     * creditResolvedPlace never credited anyone — "added" suggestions earned nothing — and the
+     * sender could never see the outcome. Now it is marked, and drops out of this queue. */
+    await updateDoc(doc(db, 'missingReports', req.id), { status: isAdded ? 'resolved' : 'dismissed' });
+    allRequests = allRequests.filter(m => m.id !== req.id);
+    renderRequests(); updateBadges();
+    toast(isAdded ? 'Marked added.' : 'Dismissed.');
+  }catch(err){
+    console.error('request delete failed', err);
+    toast('Could not remove — try again.', true);
+    btn.disabled = false;
+  }
+});
+
+// ================= TIPS (loaded on demand — keeps the default view cheap) =================
+let allTips = null; // { locId: [tip,...] } built once per session when Tips is first opened
+// ================= BAKE REVIEW (read-only) =================
+// Reads hourStatus (public) and shows what the next bake would touch: community-verified hours
+// not yet baked, conflicts needing a human, and active admin overrides. No writes here —
+// hourStatus is function-only-write, so write-actions (override/clear/recompute) are a separate
+// backend step (see notes). This is the glance-before-bake checkpoint.
+async function loadBakeReview(){
+  const el = document.getElementById('bakeReviewList');
+  el.innerHTML = '<div class="loading">Loading hour status…</div>';
+  try{
+    const snap = await getDocs(collection(db, 'hourStatus'));
+    const rows = [];
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    const pending   = rows.filter(r => r.verified && r.revision !== r.bakedRevision);
+    const conflicts = rows.filter(r => r.state === 'conflict');
+    /* Overrides are permanent, but a BAKED one is not a to-do. Same revision check the
+     * pending list uses, so this page means "something needs doing" rather than being a
+     * permanent inventory — an override drops off once fetch-and-bake-hours.js has stamped
+     * bakedRevision for it. (That script stamps admin_override rows as well as verified
+     * ones; if it ever stops, these would stick here forever again.) */
+    const overrides = rows.filter(r => r.state === 'admin_override'
+                                    && r.revision !== r.bakedRevision);
+    /* Only a verified doc has a live `value`. An unverified one keeps its history in prevValue,
+     * so show that explicitly as "was" rather than printing it where a current value goes —
+     * conflict rows used to render the previously-verified hours as though they were the hours
+     * in dispute. */
+    const fmtOne = (v) => (v == null) ? null
+      : (typeof v === 'object' ? Object.entries(v).map(([d,x]) => d + ' ' + x).join(', ') : String(v));
+    const fmtVal = (r) => {
+      const live = fmtOne(r.value);
+      if(live) return live;
+      const prev = fmtOne(r.prevValue);
+      return prev ? 'was ' + prev : '—';
+    };
+    const fmtWhen = (t) => t ? new Date(t).toLocaleDateString() : '';
+    const block = (title, list, meta) => {
+      if(!list.length) return '<div class="hint" style="margin:10px 0">' + title + ': none.</div>';
+      return '<h3 style="margin:14px 0 6px">' + title + ' (' + list.length + ')</h3>' +
+        list.map(r =>
+          '<div style="padding:10px;margin:6px 0;border:1px solid #1b1e23;border-radius:8px">' +
+            '<div style="font-weight:600;word-break:break-all">' + esc(r.id) + '</div>' +
+            '<div>🕐 ' + esc(fmtVal(r)) + (r.kind === 'perday' ? ' <span style="opacity:.6">(by day)</span>' : '') + '</div>' +
+            '<div style="opacity:.7;font-size:13px">' + esc(meta(r)) + '</div>' +
+          '</div>').join('');
+    };
+    const html =
+      block('✅ Pending confirmed — will bake', pending, r => 'agree ' + (r.agreeCount || 0) + ' · confirmed ' + fmtWhen(r.lastConfirmedAt)) +
+      block('⚠️ Conflicts — need a human', conflicts, r => 'tie at agree ' + (r.agreeCount || 0)
+             + (r.prevConfirmedAt ? ' · last confirmed ' + fmtWhen(r.prevConfirmedAt) : '')) +
+      block('🔒 Admin overrides — not yet baked', overrides, r => 'override set, waiting on the next bake');
+    el.innerHTML = (pending.length || conflicts.length || overrides.length)
+      ? html
+      : '<div class="hint">Nothing to review — everything verified or overridden has been baked into the static files.</div>';
+  }catch(e){
+    console.error('bake review load failed', e);
+    el.innerHTML = '<div class="global-error">Could not load hour status. Check your connection and admin access.</div>';
+  }
+}
+
+// ================= OVERRIDE REVIEW (read-only preview of the next bake) =================
+/* Mirrors bake-overrides.js. That script is the authority on what actually lands in the
+ * static files, so the map, the comparison and the clear-on-empty rule are copied from it
+ * rather than reimplemented. Changing FIELD_MAP in one place means changing it in both.
+ *
+ * Deliberately NOT merged into the Bake review page: that one reads hourStatus, which is
+ * server-derived hours consensus. This reads the overrides collection, which is admin
+ * corrections to any field. Two different sources, two different review questions. */
+const OV_FIELD_MAP = {
+  hrs:'hrs', hours:'hours', addr:'addr', city:'city', state:'state',
+  zipCode:'zipCode', phone:'phone', lat:'lat', lng:'lng', locName:'n'
+};
+
+function ovFmt(v){
+  if(v === undefined) return '\u2014';
+  if(v === '') return '(empty)';
+  if(v && typeof v === 'object') return Object.entries(v).map(([k,x]) => k + ' ' + x).join(', ');
+  return String(v);
+}
+
+async function loadOverrideReview(){
+  const el = $('#ovReviewList');
+  el.innerHTML = '<div class="loading">Loading overrides\u2026</div>';
+  try{
+    const snap = await getDocs(collection(db, 'overrides'));
+    const removes = [], edits = [], creates = [], orphans = [], noops = [];
+
+    snap.forEach(d => {
+      const ov = d.data() || {};
+      const id = d.id;
+      /* Override ids were written under the raw location id before slashes were escaped, so
+       * resolve both forms - the same normalisation the save path does via fsId(). */
+      const seed = locById[id] || locById[fsId(id)] || null;
+
+      if(ov.remove === true){
+        (seed ? removes : orphans).push({ id, ov, seed, why: seed ? '' : 'remove flag, but no matching record - nothing to delete' });
+        return;
+      }
+
+      if(!seed){
+        // bake-overrides.js can CREATE a record, but only with a chain and valid coords.
+        const okCoord = v => v !== '' && v != null && !Number.isNaN(parseFloat(v));
+        if(ov.chain && okCoord(ov.lat) && okCoord(ov.lng)) creates.push({ id, ov });
+        else orphans.push({ id, ov, seed:null,
+          why: !ov.chain ? 'no chain field - bake will skip it'
+                         : 'missing or invalid lat/lng - bake will skip it' });
+        return;
+      }
+
+      const changes = [];
+      for(const [ovKey, recKey] of Object.entries(OV_FIELD_MAP)){
+        if(!(ovKey in ov)) continue;
+        const val = ov[ovKey];
+        // Empty single-window string / empty per-day map means "unknown": the bake DELETES it.
+        if((ovKey === 'hrs' && val === '') ||
+           (ovKey === 'hours' && val && Object.keys(val).length === 0)){
+          if(recKey in seed) changes.push({ field: recKey, from: seed[recKey], to: undefined, cleared: true });
+          continue;
+        }
+        if(JSON.stringify(seed[recKey]) !== JSON.stringify(val)){
+          changes.push({ field: recKey, from: seed[recKey], to: val });
+        }
+      }
+      (changes.length ? edits : noops).push({ id, ov, seed, changes });
+    });
+
+    const card = (title, body, sub) =>
+      '<article class="card"><div class="card-head"><div>' +
+        '<h3 class="card-title">' + title + '</h3>' +
+        (sub ? '<div class="sub">' + sub + '</div>' : '') +
+      '</div></div>' + body + '</article>';
+
+    const rowsFor = (changes) => changes.map(c =>
+      '<div class="tip-row"><span class="tip-text"><strong>' + esc(c.field) + '</strong> ' +
+      (c.cleared
+        ? '<span style="opacity:.7">cleared</span> <span style="opacity:.5">(was ' + esc(ovFmt(c.from)) + ')</span>'
+        : esc(ovFmt(c.from)) + ' <span style="opacity:.5">\u2192</span> ' + esc(ovFmt(c.to))) +
+      '</span></div>').join('');
+
+    const section = (heading, list, render) => {
+      if(!list.length) return '<div class="hint" style="margin:10px 0">' + heading + ': none.</div>';
+      return '<h3 style="margin:16px 0 6px">' + heading + ' (' + list.length + ')</h3>' +
+        list.map(render).join('');
+    };
+
+    let html = '';
+
+    html += section('\u270f\ufe0f Field changes - will bake', edits, e =>
+      card(esc((e.seed && e.seed.n) || e.id), rowsFor(e.changes), esc(e.id)));
+
+    html += section('\u2795 New locations - will be created', creates, c =>
+      card(esc(c.ov.locName || c.ov.n || c.id),
+        '<div class="tip-row"><span class="tip-text">' +
+          esc(ovFmt(c.ov.addr)) + ' \u00b7 ' + esc(c.ov.lat) + ', ' + esc(c.ov.lng) +
+        '</span></div>',
+        esc(c.id) + ' \u2192 chain ' + esc(c.ov.chain)));
+
+    html += section('\ud83d\uddd1\ufe0f Removals - record will be deleted', removes, r =>
+      card(esc((r.seed && r.seed.n) || r.id),
+        '<div class="tip-row"><span class="tip-text" style="color:#f6a6a6">Permanently removed from its locations file.</span></div>',
+        esc(r.id)));
+
+    html += section('\u26a0\ufe0f Skipped by the bake - needs attention', orphans, o =>
+      card(esc(o.ov.locName || o.id),
+        '<div class="tip-row"><span class="tip-text">' + esc(o.why) + '</span></div>',
+        esc(o.id)));
+
+    if(noops.length){
+      html += '<div class="hint" style="margin:16px 0 0">' + noops.length +
+        ' override(s) already match the static files \u2014 nothing to bake for them.</div>';
+    }
+
+    const any = edits.length || creates.length || removes.length || orphans.length;
+    el.innerHTML = any ? html
+      : '<div class="hint">Nothing pending \u2014 every override is already baked into the static files.</div>';
+  }catch(e){
+    console.error('override review load failed', e);
+    el.innerHTML = '<div class="global-error">Could not load overrides. Check your connection and admin access.</div>';
+  }
+}
+
+async function loadTips(){
+  if(allTips){ renderTips(); return; }
+  const list = $('#tipsList');
+  list.innerHTML = '<div class="loading">Loading tips…</div>';
+  try{
+    /* Two shapes. The legacy shared array (tips/{locId}.tips) is now admin-write-only and can
+     * only shrink; new tips are one document each under tips/{locId}/entries. A collectionGroup
+     * query gets every entry across all locations in one read, and the parent location id comes
+     * off the reference. Unordered on purpose — ordering server-side would need a composite
+     * index, and the volume here is small enough to sort in the browser. */
+    allTips = {};
+    const legacy = await getDocs(collection(db, 'tips'));
+    legacy.forEach(d => {
+      const t = (d.data() && d.data().tips) || [];
+      if(t.length) allTips[d.id] = t.map(text => ({ text, legacy: true }));
+    });
+    try{
+      const entries = await getDocs(collectionGroup(db, 'entries'));
+      entries.forEach(d => {
+        const parent = d.ref.parent.parent;
+        if(!parent) return;
+        const r = d.data() || {};
+        if(typeof r.text !== 'string' || !r.text) return;
+        (allTips[parent.id] = allTips[parent.id] || []).push({ text: r.text, id: d.id, ts: r.ts || 0, uid: r.uid || '' });
+      });
+    }catch(err){ console.error('tip entries load failed', err); }
+    Object.keys(allTips).forEach(k => allTips[k].sort((a,b) => (a.ts||0) - (b.ts||0)));
+    renderTips();
+  }catch(e){
+    console.error('tips load failed', e);
+    list.innerHTML = '<div class="global-error">Could not load tips. Check admin access.</div>';
+  }
+}
+function renderTips(){
+  const list = $('#tipsList');
+  const ids = Object.keys(allTips || {});
+  if(!ids.length){ list.innerHTML = '<div class="empty">No tips to moderate.</div>'; return; }
+  ids.sort((a,b) => { const na=(locById[a]&&locById[a].n)||a, nb=(locById[b]&&locById[b].n)||b; return String(na).localeCompare(String(nb)); });
+  list.innerHTML = ids.map(locId => {
+    const seed = locById[locId];
+    const name = (seed && seed.n) || locId;
+    const rows = allTips[locId].map((t,i) =>
+      `<div class="tip-row"><span class="tip-text">${esc(t.text)}${t.legacy ? ' <em style="opacity:.6">(legacy)</em>' : ''}</span>` +
+      `<span class="tip-acts">` +
+      `<button class="mini" data-act="edit-tip" data-loc="${esc(locId)}" data-i="${i}">✎ Edit</button>` +
+      `<button class="mini danger" data-act="del-tip" data-loc="${esc(locId)}" data-i="${i}">✕ Remove</button>` +
+      `</span></div>`).join('');
+    return `<article class="card"><div class="card-head"><div><h3 class="card-title">${esc(name)}</h3><div class="sub">${esc(locId)}</div></div></div>${rows}</article>`;
+  }).join('');
+}
+$('#tipsList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]'); if(!btn) return;
+  const locId = btn.dataset.loc, i = parseInt(btn.dataset.i, 10);
+  const tips = allTips && allTips[locId];
+  if(!tips || tips[i] === undefined) return;
+  const entry = tips[i];
+  const oldText = entry.text;
+  /* Two storage shapes, so two removal paths. A legacy tip lives in the shared array and comes
+   * out with arrayRemove; a current one is its own document and is simply deleted. Entries are
+   * immutable by rule, so an "edit" is a delete plus a fresh entry — which also means the edited
+   * tip is attributed to the admin doing the editing, not the original author. */
+  if(btn.dataset.act === 'del-tip'){
+    if(!confirm('Remove this tip permanently?\n\n"' + oldText + '"')) return;
+    btn.disabled = true;
+    try{
+      if(entry.legacy) await updateDoc(doc(db, 'tips', fsId(locId)), { tips: arrayRemove(oldText) });
+      else await deleteDoc(doc(db, 'tips', fsId(locId), 'entries', entry.id));
+      /* Remove the activity entry this tip produced.
+       *
+       * The weekly recap used to verify every entry by re-reading the tip behind it — one
+       * document read PER ENTRY, which is what got the feature disabled. It now trusts the log,
+       * so the log has to be kept honest at the point of deletion. Same contract as votes, where
+       * recomputeBathroomAggregate does this server-side.
+       *
+       * Best-effort: a stale recap count is cosmetic, and failing the removal over it would
+       * leave a tip on the map that an admin has decided should go. */
+      try{
+        /* Single-field query, then filter in JS. Three equality filters would need a composite
+         * index on type+locId+text, which Firestore only tells you about by failing the first
+         * time someone uses it — and this runs from a moderation action, so the first person to
+         * hit it would be you, mid-task. A location has a handful of activity entries at most. */
+        const stale = await getDocs(query(collection(db, 'activity'), where('locId', '==', locId)));
+        const doomed = stale.docs.filter(d => {
+          const a = d.data() || {};
+          return a.type === 'tip' && a.text === oldText;
+        });
+        await Promise.all(doomed.map(d => deleteDoc(d.ref)));
+      }catch(actErr){ console.warn('activity cleanup for removed tip failed (non-fatal)', actErr); }
+      tips.splice(i, 1); if(!tips.length) delete allTips[locId];
+      renderTips(); toast('Tip removed.');
+    }catch(err){ console.error(err); toast('Could not remove tip.', true); btn.disabled = false; }
+  } else if(btn.dataset.act === 'edit-tip'){
+    const next = prompt('Edit tip (max 50 characters):', oldText);
+    if(next === null) return;
+    const trimmed = next.trim().slice(0, 50);
+    if(!trimmed){ toast('Tip cannot be empty.', true); return; }
+    if(trimmed === oldText) return;
+    try{
+      if(entry.legacy){
+        await updateDoc(doc(db, 'tips', fsId(locId)), { tips: arrayRemove(oldText) });
+        await updateDoc(doc(db, 'tips', fsId(locId)), { tips: arrayUnion(trimmed) });
+        entry.text = trimmed;
+      } else {
+        await deleteDoc(doc(db, 'tips', fsId(locId), 'entries', entry.id));
+        const ref = await addDoc(collection(db, 'tips', fsId(locId), 'entries'),
+          { text: trimmed, uid: (currentUser && currentUser.uid) || '', ts: Date.now() });
+        entry.text = trimmed; entry.id = ref.id;
+      }
+      renderTips(); toast('Tip updated.');
+    }catch(err){ console.error(err); toast('Could not update tip.', true); }
+  }
+});
+
+
+// ===== Add a brand-new store from a location request =====
+/* Registry keys are NOT derivable from the global name: pilotLocations belongs to the registry
+ * key 'pilotFlyingJ', not 'pilot'. Stripping the suffix wrote new stores with a chain key the
+ * app does not know, so they never rendered. This table is the authority; it mirrors
+ * CHAIN_REGISTRY's dataVar mapping in app.js. tools/audit-ui.js fails the build if the two
+ * disagree. */
+const DATAVAR_TO_CHAIN_KEY = {
+  // The only current mismatch: pilotLocations belongs to registry key 'pilotFlyingJ'.
+  // Every other dataVar strips cleanly. Kept as a table rather than a special case so the next
+  // divergence is a one-line addition, and audit-ui.js fails the build if one appears untabled.
+  pilotLocations: 'pilotFlyingJ',
+  waffleHouseLocations: 'wafflehouse'
+};
+function chainKeyForDataVar(varName){
+  if(DATAVAR_TO_CHAIN_KEY[varName]) return DATAVAR_TO_CHAIN_KEY[varName];
+  return varName.replace(/Locations$/, '');
+}
+function chainOptions(){
+  const out = [];
+  for(const key of Object.keys(window)){
+    if(Array.isArray(window[key]) && /Locations$/.test(key)){
+      const ck = chainKeyForDataVar(key);
+      const label = ck.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).trim();
+      out.push({ key: ck, label });
+    }
+  }
+  out.sort((a,b) => a.label.localeCompare(b.label));
+  return out;
+}
+function slugify(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60); }
+let currentAdd = null;
+function openAddStore(req){
+  currentAdd = { reqId: req.id };
+  $('#addChain').innerHTML = '<option value="">— choose chain —</option>' +
+    chainOptions().map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+  $('#addName').value = req.description || '';
+  $('#addAddr').value = '';
+  $('#addCity').value = ''; $('#addState').value = 'NY';
+  $('#addZip').value = ''; $('#addPhone').value = '';
+  $('#addLat').value = (typeof req.lat === 'number') ? req.lat : '';
+  $('#addLng').value = (typeof req.lng === 'number') ? req.lng : '';
+  $('#addHrs').value = '';
+  const idEl = $('#addId'); idEl.value = ''; delete idEl.dataset.touched;
+  $('#addRemove').checked = true;
+  suggestAddId();
+  $('#addModal').classList.remove('hidden');
+}
+function closeAddStore(){ $('#addModal').classList.add('hidden'); currentAdd = null; }
+function suggestAddId(){
+  const idEl = $('#addId');
+  if(idEl.dataset.touched) return;
+  idEl.value = slugify(($('#addName').value||'') + '-' + ($('#addCity').value||''));
+}
+$('#addClose').addEventListener('click', closeAddStore);
+$('#addCancel').addEventListener('click', closeAddStore);
+$('#addModal').addEventListener('click', e => { if(e.target === $('#addModal')) closeAddStore(); });
+$('#addName').addEventListener('input', suggestAddId);
+$('#addCity').addEventListener('input', suggestAddId);
+$('#addId').addEventListener('input', () => { $('#addId').dataset.touched = '1'; });
+
+async function saveAddStore(){
+  if(!currentAdd) return;
+  const chain = $('#addChain').value.trim();
+  const name = $('#addName').value.trim();
+  const latRaw = $('#addLat').value.trim(), lngRaw = $('#addLng').value.trim();
+  const id = slugify($('#addId').value.trim() || (name + '-' + $('#addCity').value.trim()));
+  if(!chain){ toast('Pick a chain.', true); return; }
+  if(!name){ toast('Enter a display name.', true); $('#addName').focus(); return; }
+  const lat = Number(latRaw), lng = Number(lngRaw);
+  if(latRaw==='' || Number.isNaN(lat) || lngRaw==='' || Number.isNaN(lng)){ toast('Latitude and longitude must be numbers.', true); return; }
+  if(!id){ toast('Enter a store ID.', true); $('#addId').focus(); return; }
+  if(locById[id]){ toast('That ID already exists — change it.', true); $('#addId').focus(); return; }
+
+  const patch = { chain, locName: name, addr: $('#addAddr').value.trim(), lat, lng,
+    updatedAt: Date.now(), updatedByAdmin: currentUser.email || currentUser.uid };
+  const city = $('#addCity').value.trim(); if(city) patch.city = city;
+  const st = $('#addState').value.trim(); if(st) patch.state = st;
+  const zip = $('#addZip').value.trim(); if(zip) patch.zipCode = zip;
+  const ph = $('#addPhone').value.trim(); if(ph) patch.phone = ph;
+  const hrs = $('#addHrs').value.trim(); if(hrs) patch.hrs = hrs;
+
+  $('#addSave').disabled = true;
+  try{
+    await setDoc(doc(db, 'overrides', fsId(id)), patch, { merge: true });
+    syncOverrideSummary(fsId(id));
+    locById[id] = { id, n: name, chain, lat, lng, addr: patch.addr };  // so a second add can't reuse the id
+    if($('#addRemove').checked){
+      // Mark it added (credits the sender — see the requests list above) rather than deleting it.
+      await updateDoc(doc(db, 'missingReports', currentAdd.reqId), { status: 'resolved' });
+      allRequests = allRequests.filter(m => m.id !== currentAdd.reqId);
+      renderRequests(); updateBadges();
+    }
+    toast('Store queued — run a bake to publish it.');
+    closeAddStore();
+  }catch(e){
+    console.error('add store failed', e);
+    toast('Could not save — check the overrides write rule.', true);
+  }
+  $('#addSave').disabled = false;
+}
+$('#addSave').addEventListener('click', saveAddStore);
+
+</script>
+<script>
+// ===== Add location — static-record generator (self-contained, no Firestore) =====
+(function(){
+  var q = function(id){ return document.getElementById(id); };
+  /* ONE table: display name, CHAIN_REGISTRY key, filename.
+   *
+   * This replaced three hand-kept lists that had each drifted independently — a CHAINS array
+   * missing most chains, a FILE map that derived filenames from the key by a camel-to-kebab rule
+   * that was wrong for five of them (pilotFlyingJ -> "pilot-flying-j-locations.js", which does not
+   * exist), and seven manual patches layered on top to cover some but not all of the failures.
+   *
+   * Keys here are CHAIN_REGISTRY keys, not suffix-stripped globals: the app knows Pilot as
+   * 'pilotFlyingJ'. Generated from index.html's script order plus the registry, and verified
+   * against both by tools/audit-ui.js. */
+  var CHAIN_TABLE = [
+    ["Stewart's Shops","stewarts","stewarts-locations.js"],
+    ["Cumberland Farms","cumberlandFarms","cumberland-farms-locations.js"],
+    ["Wawa","wawa","wawa-locations.js"],
+    ["Fastrac","fastrac","fastrac-locations.js"],
+    ["Alltown Fresh","alltownFresh","alltownfresh-locations.js"],
+    ["Byrne Dairy","byrneDairy","byrne-dairy-locations.js"],
+    ["Parker's","parkers","parkers-locations.js"],
+    ["Sheetz","sheetz","sheetz-locations.js"],
+    ["RaceTrac","racetrac","racetrac-locations.js"],
+    ["Pilot Flying J","pilotFlyingJ","pilot-locations.js"],
+    ["Maverik","maverik","maverik-locations.js"],
+    ["QuikTrip","quiktrip","quiktrip-locations.js"],
+    ["Love's","loves","loves-locations.js"],
+    ["Buc-ee's","bucees","bucees-locations.js"],
+    ["Casey's","caseys","caseys-locations.js"],
+    ["Kwik Trip","kwiktrip","kwiktrip-locations.js"],
+    ["Royal Farms","royalFarms","royalfarms-locations.js"],
+    ["Rutter's","rutters","rutters-locations.js"],
+    ["Speedway","speedway","speedway-locations.js"],
+    ["Circle K","circleK","circle-k-locations.js"],
+    ["TravelCenters of America","travelCentersOfAmerica","travelcenters-locations.js"],
+    ["Holiday","holiday","holiday-locations.js"],
+    ["Jacksons","jacksons","jacksons-locations.js"],
+    ["Plaid Pantry","plaidPantry","plaid-pantry-locations.js"],
+    ["GetGo","getgo","getgo-locations.js"],
+    ["QuickChek","quickChek","quickchek-locations.js"],
+    ["Town Pump","townPump","town-pump-locations.js"],
+    ["Thorntons","thorntons","thorntons-locations.js"],
+    ["Kwik Fill","kwikfill","kwikfill-locations.js"],
+    ["Huck's","hucks","hucks-locations.js"],
+    ["Family Express","familyexpress","familyexpress-locations.js"],
+    ["Allsup's / Yesway","allsupsyesway","allsupsyesway-locations.js"],
+    ["MAPCO","mapco","mapco-locations.js"],
+    ["Waffle House","wafflehouse","wafflehouse-locations.js"],
+    ["Stinker","stinker","stinker-locations.js"],
+    ["Rest Area","restarea","restarea-locations.js"],
+    ["Dunkin'","dunkin","dunkin-locations.js"],
+    ["Starbucks","starbucks","starbucks-locations.js"],
+    ["Starbucks","nycStarbucks","nyc-starbucks-locations.js"],
+    ["Gregorys Coffee","nycGregorys","nyc-gregorys-locations.js"],
+    ["Tatte Bakery","bosTatte","bos-tatte-locations.js"],
+    ["Starbucks","bosStarbucks","bos-starbucks-locations.js"],
+    ["Pavement Coffeehouse","bosPavement","bos-pavement-locations.js"],
+    ["Dogwood Coffee","mspDogwood","msp-dogwood-locations.js"],
+    ["Flour Bakery","bosFlour","bos-flour-locations.js"],
+    ["Caffè Nero","bosNero","bos-nero-locations.js"],
+    ["Public restroom","bosPublic","bos-public-locations.js"],
+    ["Public restroom","nycPublic","nyc-public-locations.js"],
+    ["Public restroom","nyPublic","ny-public-locations.js"],
+  ];
+  var CHAINS = CHAIN_TABLE.map(function(r){ return [r[0], r[1]]; });
+  // Chain display names for the module script (Insight tabs): chain key -> "Stewart's Shops".
+  window.FP_CHAIN_NAMES = {}; CHAIN_TABLE.forEach(function(r){ window.FP_CHAIN_NAMES[r[1]] = r[0]; });
+  var FILE = {}; CHAIN_TABLE.forEach(function(r){ FILE[r[1]] = r[2]; });
+  var DAYS = [["sun","Sun"],["mon","Mon"],["tue","Tue"],["wed","Wed"],["thu","Thu"],["fri","Fri"],["sat","Sat"]];
+  var mode = 'unknown';
+  var dayState = {};
+
+  if(!q('al_chain')) return; // panel not present
+  CHAINS.forEach(function(c){ var o=document.createElement('option'); o.value=c[1]; o.textContent=c[0]; q('al_chain').appendChild(o); });
+
+  function slugify(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,''); }
+  function bareStreet(){ return q('al_street').value.trim().replace(/^\d+[-\s]*/,'').trim(); } // drop leading house number
+  function autoName(){ var st=bareStreet(), city=q('al_city').value.trim(); return (st&&city)?(st+', '+city):(st||city||''); }
+  function suggestId(){ var city=slugify(q('al_city').value), st=slugify(bareStreet());
+    if(city||st) return [city,st].filter(Boolean).join('-');
+    return (q('al_chain').value||'loc')+'-add-'+Date.now().toString(36); }
+  var idTouched=false;
+  function strNum(v){ v=String(v).trim(); return (v!=='' && isFinite(parseFloat(v))) ? v : null; }
+  function hm(v){ return v ? v.replace(':','') : ''; }
+  function windowStr(o,c){ o=hm(o); c=hm(c); if(!o||!c) return null; return (o==='0000'&&c==='0000')?'24':o+'-'+(c==='0000'?'2400':c); }
+  function num6(v){ var n=parseFloat(v); return isFinite(n) ? Math.round(n*1e6)/1e6 : null; }
+  function esc(s){ return String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"'); }
+
+  // by-day rows
+  DAYS.forEach(function(d){
+    dayState[d[0]]={mode:'window',open:'',close:''};
+    var row=document.createElement('div'); row.className='grid2'; row.style.alignItems='center'; row.style.marginBottom='6px';
+    row.innerHTML='<div style="min-width:38px;color:#9db0c1;font-size:13px">'+d[1]+'</div>'+
+      '<div style="display:flex;gap:6px"><input type="time" data-d="'+d[0]+'" data-t="open"><input type="time" data-d="'+d[0]+'" data-t="close">'+
+      '<button type="button" class="btn al_chip" data-d="'+d[0]+'" data-set="24">24h</button>'+
+      '<button type="button" class="btn al_chip" data-d="'+d[0]+'" data-set="closed">Closed</button></div>';
+    q('al_bydayBox').appendChild(row);
+  });
+  function syncChips(d){ Array.prototype.forEach.call(document.querySelectorAll('.al_chip[data-d="'+d+'"]'), function(c){
+    c.classList.toggle('primary', dayState[d].mode===c.dataset.set); }); }
+  q('al_bydayBox').addEventListener('input', function(e){ var i=e.target.closest('input[data-d]'); if(!i) return;
+    var s=dayState[i.dataset.d]; s.mode='window'; s[i.dataset.t]=i.value; syncChips(i.dataset.d); render(); });
+  q('al_bydayBox').addEventListener('click', function(e){ var c=e.target.closest('.al_chip'); if(!c) return;
+    var s=dayState[c.dataset.d]; s.mode=(s.mode===c.dataset.set)?'window':c.dataset.set; syncChips(c.dataset.d); render(); });
+
+  // hours mode tabs
+  q('al_modes').addEventListener('click', function(e){ var b=e.target.closest('button[data-mode]'); if(!b) return;
+    mode=b.dataset.mode;
+    Array.prototype.forEach.call(q('al_modes').children, function(x){ x.classList.toggle('active', x===b); });
+    q('al_sameBox').style.display = mode==='same'?'':'none';
+    q('al_bydayBox').style.display = mode==='byday'?'':'none';
+    render();
+  });
+
+  function buildRecord(){
+    var street=q('al_street').value.trim(), city=q('al_city').value.trim(),
+        state=q('al_state').value.trim().toUpperCase(), zip=q('al_zip').value.trim();
+    var addr=[street, city, [state,zip].filter(Boolean).join(' ')].filter(function(x){return x&&x.trim();}).join(', ');
+    var rec={};
+    rec.n = q('al_n').value.trim() || autoName() || (CHAINS.filter(function(c){return c[1]===q('al_chain').value;})[0]||['Location'])[0];
+    var la=strNum(q('al_lat').value), ln=strNum(q('al_lng').value);
+    rec.lat = la===null?'':la; rec.lng = ln===null?'':ln;   // strings, exact as typed
+    if(addr) rec.addr=addr;
+    rec.id = q('al_id').value.trim() || suggestId();
+    if(mode==='24') rec.hrs='24';
+    else if(mode==='unknown') rec.hrs='';
+    else if(mode==='same') rec.hrs = windowStr(q('al_sameOpen').value,q('al_sameClose').value) || '';
+    else if(mode==='byday'){ var h={}; DAYS.forEach(function(d){ var s=dayState[d[0]];
+      if(s.mode==='24') h[d[0]]='24'; else if(s.mode==='closed') h[d[0]]='closed';
+      else { var w=windowStr(s.open,s.close); if(w) h[d[0]]=w; } });
+      if(Object.keys(h).length) rec.hours=h; else rec.hrs=''; }
+    var ph=q('al_phone').value.trim(); if(ph) rec.phone=ph;
+    var numv=q('al_num').value.trim(); if(numv) rec.num=numv;
+    var oid=q('al_osm_id').value.trim(); if(oid) rec.osm_id=oid;
+    var osm={}; Array.prototype.forEach.call(document.querySelectorAll('.al_am:checked'), function(cb){ osm[cb.dataset.key]=1; });
+    var rt=q('al_restroomType').value; if(rt) osm.restroomType=rt;
+    if(Object.keys(osm).length) rec.osm=osm;
+    return rec;   // no chain / meta — the merge stamps chain, and this matches the file format
+  }
+  function toJS(rec){ return '  ' + JSON.stringify(rec, null, 2).replace(/\n/g, '\n  ') + ','; }
+  function idExists(key,id){ var arr=window[key+'Locations']; return Array.isArray(arr) && arr.some(function(r){ return r && r.id===id; }); }
+  function validate(rec){
+    var key=q('al_chain').value;
+    var miss=[]; if(!rec.n) miss.push('name');
+    if(strNum(q('al_lat').value)===null) miss.push('latitude');
+    if(strNum(q('al_lng').value)===null) miss.push('longitude');
+    if(!rec.id) miss.push('id');
+    var notes=[]; if(miss.length) notes.push('Missing: '+miss.join(', ')+'.');
+    var la=parseFloat(rec.lat), ln=parseFloat(rec.lng);
+    if((la&&(la<-90||la>90))||(ln&&(ln<-180||ln>180))) notes.push('Coordinates out of range.');
+    else if(la&&ln&&(la<15||la>72||ln>-50)) notes.push('Coordinates look off for the US — check they aren’t reversed.');
+    if(rec.id && idExists(key, rec.id)) notes.push('That id already exists in '+FILE[key]+' — change it.');
+    if(!rec.addr) notes.push('No address entered (optional, recommended).');
+    return notes;
+  }
+  function render(){
+    q('al_file').innerHTML = 'Paste into → <b>'+(FILE[q('al_chain').value]||q('al_chain').value+'-locations.js')+'</b> (window.'+q('al_chain').value+'Locations)';
+    if(!idTouched) q('al_id').value = suggestId();       // id tracks the address until you edit it
+    q('al_n').placeholder = autoName() || 'Street, City';
+    var rec=buildRecord();
+    q('al_out').textContent = toJS(rec);
+    var notes=validate(rec), w=q('al_warn');
+    if(notes.length){ w.style.display='block'; w.classList.remove('hidden'); w.textContent='⚠️ '+notes.join('  '); }
+    else { w.style.display='none'; }
+  }
+
+  q('al_id').addEventListener('input', function(){ idTouched=true; });
+  q('al_regen').addEventListener('click', function(){ idTouched=false; q('al_id').value=suggestId(); render(); });
+  q('al_chain').addEventListener('change', function(){ render(); });
+  document.querySelector('[data-view="addloc"]').addEventListener('input', render);
+  q('al_copy').addEventListener('click', function(){
+    var t=q('al_out').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ q('al_copy').textContent='✓ Copied'; }, function(){
+      var r=document.createRange(); r.selectNode(q('al_out')); getSelection().removeAllRanges(); getSelection().addRange(r);
+      try{ document.execCommand('copy'); q('al_copy').textContent='✓ Copied'; }catch(_){ q('al_copy').textContent='Copy failed'; }
+    });
+    setTimeout(function(){ q('al_copy').textContent='Copy record'; }, 1400);
+  });
+  q('al_clear').addEventListener('click', function(){
+    ['al_n','al_street','al_city','al_state','al_zip','al_phone','al_lat','al_lng','al_num','al_osm_id','al_sameOpen','al_sameClose'].forEach(function(id){ q(id).value=''; });
+    q('al_restroomType').value='';
+    Array.prototype.forEach.call(document.querySelectorAll('.al_am'), function(c){ c.checked=false; });
+    DAYS.forEach(function(d){ dayState[d[0]]={mode:'window',open:'',close:''}; syncChips(d[0]); });
+    q('al_bydayBox').querySelectorAll('input[type=time]').forEach(function(i){ i.value=''; });
+    idTouched=false; q('al_id').value=suggestId(); render();
+  });
+
+  q('al_id').value=suggestId();
+  render();
+})();
+</script>
+</body>
+</html>

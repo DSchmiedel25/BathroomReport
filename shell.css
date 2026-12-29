@@ -1,0 +1,2119 @@
+/* ---------- Typography ----------
+   Overpass is the body face (it descends from the U.S. highway sign alphabet, which suits a
+   road-trip tool); Fredoka stays for the wordmark and drawer brand. Declared here rather than
+   in styles.css because shell.css loads last — this wins without editing the base stylesheet.
+   Form controls don't inherit page fonts by default, so they're opted in explicitly. */
+:root{ --font-body:'Overpass', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+html, body{ font-family:var(--font-body); }
+button, input, select, textarea{ font-family:inherit; }
+
+/* ============================================================
+   shell.css — Bathroom Report UI overhaul, Stage 1 (chrome only)
+   Loaded AFTER styles.css so it overrides the old chrome.
+   Targets existing element IDs; no app.js behavior is changed.
+   ============================================================ */
+
+:root{
+  --accent:#2ea1aa;                 /* logo teal — supersedes the old #38b8bb */
+  --accent-deep:#26828a;
+  --accent-ink:#04211f;
+  --shell-bg:#0e0f12;
+  --shell-chrome:#141619;
+  --shell-chrome2:#1b1e23;
+  --shell-line:rgba(255,255,255,.08);
+  --shell-ink:#f6f8fa;
+  --shell-muted:#9aa3ad;
+  --shell-shadow:0 12px 40px rgba(0,0,0,.45);
+}
+
+/* ---------- Elements the redesign drops (kept in DOM for app.js) ---------- */
+#chainBadge,
+#installBanner .icon{ display:none !important; }
+
+/* ---------- Header: compact dark bar ---------- */
+#header{
+  background:var(--shell-chrome) !important;
+  border-bottom:1px solid var(--shell-line) !important;
+  padding:calc(env(safe-area-inset-top) + 8px) 12px 8px !important;
+  box-shadow:none !important;
+}
+#headerTopRow{
+  display:grid !important;
+  grid-template-columns:44px 1fr auto;
+  align-items:center; gap:8px; margin:0 !important;
+}
+#menuBtn{
+  width:44px; height:44px; border:0; background:transparent; color:var(--shell-ink);
+  font-size:22px; border-radius:12px; display:grid; place-items:center; cursor:pointer;
+}
+#menuBtn:active{ background:var(--shell-chrome2); }
+
+#headerBrand{
+  justify-self:center; display:flex; align-items:center; gap:9px; min-width:0;
+}
+#headerIcon{
+  width:40px !important; height:40px !important; border-radius:0 !important;
+  box-shadow:none !important; object-fit:contain;
+}
+#headerBrand h1{
+  font-size:clamp(15px, 4.4vw, 20px) !important; font-weight:700 !important; letter-spacing:.02em !important;
+  margin:0 !important; white-space:nowrap; color:var(--shell-ink) !important; line-height:1;
+  font-family:var(--font-display);
+}
+#headerBrand h1 .wm-accent{ color:var(--accent); }
+
+#headerActions{ display:flex; align-items:center; gap:6px; }
+#accountToggle{
+  padding:4px 14px !important; border-radius:999px !important;
+  border:1px solid var(--accent) !important; background:transparent !important;
+  color:var(--accent) !important; font-weight:800 !important; font-size:13px !important;
+  white-space:nowrap;
+}
+#accountToggle:active{ background:color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+#themeToggle{
+  width:40px; height:40px; border-radius:12px !important; background:transparent !important;
+  border:0 !important; font-size:18px !important; color:var(--shell-ink) !important;
+}
+
+/* tagline under the wordmark (repurposed subtitle) */
+
+/* ---------- Address search: icon toggle in the header actions rail ---------- */
+#addressSearchToggle{
+  width:40px; height:40px; border-radius:12px !important; background:transparent !important;
+  border:0 !important; color:var(--shell-ink) !important; padding:0 !important;
+  display:grid; place-items:center; cursor:pointer;
+}
+#addressSearchToggle:active{ background:var(--shell-chrome2) !important; }
+#addressSearchToggle[aria-expanded="true"]{ background:var(--shell-chrome2) !important; color:var(--accent) !important; }
+#addressSearchToggle .ico{ width:19px; height:19px; }
+#addressSearchToggle:focus-visible{ outline:2px solid var(--accent) !important; outline-offset:2px; }
+
+/* ---------- Address search: collapsed by default, expands under the header on toggle ---------- */
+#addressSearchForm{
+  display:flex !important; align-items:center; gap:8px;
+  margin:0 12px !important; padding:0;
+  max-height:0; opacity:0; overflow:hidden; pointer-events:none;
+  transition:max-height .22s ease, opacity .18s ease, margin-top .22s ease;
+}
+#addressSearchForm.open{
+  max-height:56px; opacity:1; pointer-events:auto; margin-top:10px !important;
+}
+@media (prefers-reduced-motion: reduce){
+  #addressSearchForm{ transition:none; }
+}
+#addressSearchField{
+  flex:1; min-width:0; display:flex; align-items:center; gap:8px;
+  background:var(--shell-chrome2) !important; border:1px solid var(--shell-line) !important;
+  border-radius:12px !important; padding:0 12px; height:44px; box-sizing:border-box;
+}
+#addressSearchField .ico{ width:18px; height:18px; flex:none; color:var(--shell-muted); }
+#addressSearchInput{
+  flex:1; min-width:0; border:0; background:transparent; color:var(--shell-ink);
+  /* 16px or iOS Safari zooms the viewport on focus and never zooms back. */
+  font-size:16px; height:100%; padding:0;
+}
+#addressSearchInput::placeholder{ color:var(--shell-muted); }
+#addressSearchInput:focus{ outline:0; }
+#addressSearchClear{
+  flex:none; width:28px; height:28px; border:0; background:transparent;
+  color:var(--shell-muted); font-size:15px; border-radius:50%; padding:0;
+  display:grid; place-items:center; cursor:pointer;
+}
+#addressSearchClear[hidden]{ display:none !important; }
+#addressSearchClear:active{ background:var(--shell-line); }
+#addressSearchSubmit{
+  flex:none; height:44px; padding:0 16px; border-radius:12px !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important;
+  border:0 !important; font-weight:800 !important; font-size:14px !important;
+  letter-spacing:.02em; cursor:pointer;
+}
+#addressSearchSubmit:active{ background:var(--accent-deep) !important; }
+#addressSearchSubmit:disabled{ opacity:.6; cursor:default; }
+#addressSearchField:focus-within{ border-color:var(--accent) !important; }
+#addressSearchSubmit:focus-visible,
+#addressSearchClear:focus-visible,
+#addressSearchInput:focus-visible{
+  outline:2px solid var(--accent) !important; outline-offset:2px;
+}
+#addressSearchStatus{ display:none !important; }
+#addressSearchForm.open ~ #addressSearchStatus:not([hidden]){
+  display:block !important; margin:6px 12px 0 !important; font-size:12.5px; color:var(--shell-muted);
+}
+#addressSearchStatus.err{ color:#ff8a7a; }
+
+/* Pin dropped for a searched address — distinct from the blue "you are here" dot so the two
+   are never mistaken for each other; teal matches the app's accent. */
+.address-search-pin{
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+}
+.address-search-pin svg{ width:26px; height:26px; fill:var(--accent); stroke:var(--shell-chrome); stroke-width:1; }
+
+/* ---------- Map fills the space ---------- */
+#mapWrap{ position:relative; }
+#map{ background:#20242a; }
+
+/* ---------- Open Now pill dropped — map is open-by-default now ---------- */
+/* "Open now" filter — left pill under Chains, matching the other shell pills.
+   .active = filtering to open (confirmed-closed hidden); inactive = showing all. */
+/* Hide-closed moved into the drawer's Preferences as a switch. styles.css still positions
+   #openNowToggle absolutely (it was one of the original map controls: position:absolute;
+   right:10px; top:10px; width:148px). Without this reset it tears out of the drawer's flow
+   and floats over the brand header — keep it, even though it looks redundant. */
+#appDrawer #openNowToggle{
+  position:static !important; top:auto !important; right:auto !important; left:auto !important;
+  width:100% !important; min-height:0 !important; z-index:auto !important;
+}
+
+/* ---------- Admin: card drop capture ----------
+   Third slot on the right rail. 12 / 70 / 128 keeps the 58px pitch the two above already use,
+   so the stack stays even instead of the new one landing wherever it fit. */
+#cardDropBtn{
+  position:absolute !important; right:12px !important; top:128px !important;
+  left:auto !important; bottom:auto !important; z-index:600 !important;
+  width:46px !important; height:46px !important; border-radius:14px !important;
+  background:var(--shell-chrome) !important; border:1px solid var(--shell-line) !important;
+  color:var(--shell-ink) !important; box-shadow:var(--shell-shadow) !important;
+  display:grid !important; place-items:center !important; padding:0 !important;
+}
+#cardDropBtn[hidden]{ display:none !important; }
+/* margin:0 matters — the base .map-control-icon carries margin-right:7px for the buttons that
+   pair an icon with a text label, and inside a 46px square that shoves the glyph off centre.
+   #whereAmIBtn zeroes it for the same reason. */
+#cardDropBtn .map-control-icon{ display:block !important; width:22px !important; height:22px !important; margin:0 !important; stroke:currentColor; fill:none; stroke-width:2; stroke-linejoin:round; }
+#cardDropBtn:disabled{ opacity:.55 !important; }
+
+#cardDropScrim{ position:fixed; inset:0; background:rgba(4,10,18,.55); z-index:900; }
+#cardDropScrim[hidden]{ display:none; }
+#cardDropPrompt{
+  position:fixed; z-index:910; left:50%; transform:translateX(-50%);
+  /* Anchored to the top rather than centred: the keyboard takes the bottom half of the screen
+     the moment the textarea is focused, and a centred dialog gets shoved off-screen. */
+  top:calc(env(safe-area-inset-top) + 64px);
+  width:min(420px, calc(100vw - 32px));
+  background:var(--shell-chrome); border:1px solid var(--shell-line); border-radius:16px;
+  box-shadow:var(--shell-shadow); color:var(--shell-ink); padding:16px;
+  max-height:calc(100vh - 96px); overflow-y:auto;
+}
+#cardDropPrompt[hidden]{ display:none; }
+#cardDropPrompt h2{ margin:0 0 4px; font-size:17px; }
+/* Real theme tokens only. These used to name --shell-ink-dim / --shell-surface, which are never
+   defined, so the dark-mode fallbacks applied in light mode too: black ink on a #1b1e23 field. */
+#cardDropWhere{ margin:0 0 12px; font-size:12.5px; color:var(--shell-muted); }
+#cardDropPrompt textarea{
+  width:100%; box-sizing:border-box; margin-top:4px; padding:10px 12px; border-radius:10px;
+  border:1px solid var(--shell-line); background:var(--shell-chrome2);
+  color:var(--shell-ink); line-height:1.45;
+  /* 16px or iOS Safari zooms the viewport on focus and never zooms back. */
+  font-size:16px; resize:vertical;
+}
+#cardDropActions{ display:flex; gap:8px; margin-top:14px; }
+#cardDropActions .btn{ flex:1; min-height:44px; }
+
+/* ---------- Right rail: Where Am I? (icon-only) + List ---------- */
+#whereAmIBtn{
+  position:absolute !important; right:12px !important; top:12px !important;
+  left:auto !important; bottom:auto !important; z-index:600 !important;
+  width:46px !important; height:46px !important; border-radius:14px !important;
+  background:var(--shell-chrome) !important; border:1px solid var(--shell-line) !important;
+  color:var(--shell-ink) !important; box-shadow:var(--shell-shadow) !important;
+  display:flex !important; align-items:center !important; justify-content:center !important; padding:0 !important;
+}
+#whereAmIBtn span{ display:none !important; }          /* icon-only */
+#whereAmIBtn .map-control-icon{ display:block !important; width:22px !important; height:22px !important; margin:0 !important; stroke:currentColor; fill:none; }
+
+#listViewToggle{
+  position:absolute !important; right:12px !important; top:70px !important;
+  left:auto !important; bottom:auto !important; z-index:600 !important;
+  width:46px !important; height:46px !important; border-radius:14px !important;
+  background:var(--shell-chrome) !important; border:1px solid var(--shell-line) !important;
+  color:var(--shell-ink) !important; box-shadow:var(--shell-shadow) !important;
+  padding:0 !important; display:grid !important; place-items:center !important;
+}
+/* The clipboard was drawn by a ::before with the button at font-size:0. With a real <svg> inside,
+   that would have kept rendering the emoji at 20px while the icon sat in a zero-size box — the
+   old mark and the new one at once. */
+#listViewToggle .ico{ width:20px !important; height:20px !important; }
+
+/* ---------- Legend + Chains: bottom-left stack ---------- */
+#topLeftControls{
+  position:absolute !important; left:12px !important; top:54px !important; bottom:auto !important;
+  z-index:600 !important; display:flex; flex-direction:column; gap:10px; max-width:60%;
+}
+#legend, #chainFilter{
+  background:var(--shell-chrome) !important; border:1px solid var(--shell-line) !important;
+  border-radius:14px !important; box-shadow:var(--shell-shadow) !important; color:var(--shell-ink) !important;
+}
+#legendToggle, #chainFilterToggle{ color:var(--shell-ink) !important; font-weight:800 !important; font-size:14px !important; }
+#legendBody .dot{ border:1.5px solid #fff; }
+
+/* ---------- Bathroom Now: big teal bottom bar ---------- */
+#locateBtn{
+  position:fixed !important; left:12px !important; right:12px !important;
+  bottom:calc(env(safe-area-inset-bottom) + 18px) !important; top:auto !important;
+  z-index:650 !important; width:auto !important;
+  background:var(--accent) !important; color:var(--accent-ink) !important;
+  border:0 !important; border-radius:18px !important;
+  /* Overpass 800, 15px, caps, centred.
+   *
+   * Three things were fighting here. letter-spacing was declared twice — the second (-.01em)
+   * won and pulled the capitals TIGHTER than the default, the opposite of what caps need. And
+   * text-align:left sat inside a centred flex box, so the label rendered left of centre.
+   *
+   * The uneven padding is deliberate, not a typo. Capitals have no descenders, so the space a
+   * font reserves below the baseline stays empty and a mathematically centred line reads high.
+   *
+   * The extra goes on TOP, which is counter-intuitive: align-items:center centres the text in the
+   * CONTENT box, and content box = button minus padding. Padding added at the bottom shrinks that
+   * box from below and pushes the text UP. This shipped the wrong way round once — 3px more on
+   * top is what actually lowers the line. */
+  padding:20px 18px 16px !important; font-size:16px !important; font-weight:800 !important;
+  letter-spacing:.06em !important; text-transform:uppercase !important; text-align:center !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  box-shadow:0 8px 26px color-mix(in srgb, var(--accent) 45%, transparent) !important;
+}
+#locateBtn:active{ background:var(--accent-deep) !important; }
+
+/* Bathroom Now result readout sits just above the bar */
+#nearestInfo{
+  position:fixed !important; left:12px !important; right:12px !important;
+  top:auto !important;                    /* release the old styles.css top:224px so the card hugs its content */
+  bottom:calc(env(safe-area-inset-bottom) + 26px + var(--locate-h, 56px)) !important; z-index:640 !important;
+  max-width:none !important;              /* override old styles.css max-width:220px */
+  background:var(--shell-chrome) !important; color:var(--shell-ink) !important;
+  border:1px solid var(--shell-line) !important; border-radius:14px !important;
+  box-shadow:var(--shell-shadow) !important;
+}
+
+/* The answer card (bathroomNowCard, app.js). While it shows, the big button is out of the way. */
+body.now-open #locateBtn, body.now-open #communityBanner{ display:none !important; }
+body.now-open #nearestInfo{
+  bottom:calc(env(safe-area-inset-bottom) + 18px) !important; padding:14px 16px 16px !important;
+  max-height:calc(100vh - 150px); max-height:calc(100dvh - 150px); overflow-y:auto; cursor:default;
+}
+#nearestInfo .bathroom-now-card{ padding:0; font-size:15px; line-height:1.4; color:var(--shell-ink); outline:none; }
+#nearestInfo .bathroom-now-card b{ color:inherit; }
+#nearestInfo .now-title{ margin:0 44px 8px 0; font-size:14px; font-weight:800; color:var(--shell-muted); }
+#nearestInfo .bathroom-now-close{
+  top:-10px; right:-10px; width:44px; height:44px; border-radius:12px;
+  background:transparent; color:var(--shell-ink); font-size:18px;
+}
+#nearestInfo .now-status{ font-size:17px; line-height:1.35; }
+#nearestInfo .now-status .now-more{ font-size:15px; color:var(--shell-muted); }
+#nearestInfo .now-place{ width:100%; margin:6px 0 2px; padding:4px 0; }
+#nearestInfo .now-place .now-chain-badge{ margin:0 0 4px; }
+#nearestInfo .now-name{ display:block; font-size:18px; font-weight:800; line-height:1.3; }
+#nearestInfo .now-addr{ display:block; font-size:15px; color:var(--shell-muted); }
+#nearestInfo .now-dist{ font-size:16px; font-weight:700; }
+#nearestInfo .now-access{ display:flex; gap:7px; align-items:flex-start; margin-top:4px; }
+#nearestInfo .now-access .ico{ flex:none; width:16px; height:16px; margin-top:3px; }
+#nearestInfo .now-ask{ display:block; border:0; background:none; min-height:44px; padding:0 0 0 23px; margin:0 0 -8px; font:inherit; font-weight:700; color:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+#nearestInfo .now-rating{ margin-top:4px; }
+#nearestInfo .now-again{ border:0; background:none; padding:6px 4px; margin:-6px 0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
+#nearestInfo .now-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+#nearestInfo .now-actions .btn{ flex:1 1 0; min-height:48px; margin:0; font-size:15px; border-radius:12px; }
+#nearestInfo .now-actions .btn-primary{ flex:1 0 100%; font-size:17px; }
+
+/* Fallback callout: shown when nothing in the selected chains is nearby */
+#nearestInfo .nearest-alert{
+  display:flex; gap:8px; align-items:flex-start;
+  margin:0 0 10px; padding:9px 11px;
+  background:color-mix(in srgb, var(--accent) 15%, transparent);
+  border-left:3px solid var(--accent);
+  border-radius:8px;
+  font-size:12.5px; font-weight:700; line-height:1.35; color:var(--shell-ink);
+}
+#nearestInfo .nearest-alert::before{ content:"ℹ️"; flex:none; }
+/* Filters that were on when Bathroom Now answered, and the same filters named above the list. */
+#nearestInfo .now-needs{ margin:0 0 10px; font-size:13px; font-weight:700; line-height:1.35; color:var(--shell-ink); }
+#nearestInfo .now-needs small{ display:block; font-weight:500; }
+.list-filter-note{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; font-size:14px; font-weight:700; color:var(--shell-ink); border-bottom:1px solid var(--shell-line, #ccc); }
+.list-filter-note button{ min-height:44px; padding:0 16px; border:1px solid currentColor; border-radius:10px; background:none; color:inherit; font:inherit; cursor:pointer; }
+
+/* ---------- "Missing a location?" : slim pill, top-left ---------- */
+#missingBtn{
+  position:absolute !important; left:12px !important; right:auto !important;
+  top:12px !important; bottom:auto !important;
+  z-index:600 !important;
+  background:var(--shell-chrome) !important; color:var(--shell-muted) !important;
+  border:1px solid var(--shell-line) !important; border-radius:999px !important;
+  padding:8px 16px !important; font-size:14px !important; font-weight:700 !important;
+  box-shadow:var(--shell-shadow) !important; width:auto !important;
+}
+
+/* ---------- Community banner (Stage 1: static markup added in HTML) ---------- */
+#communityBanner{
+  position:fixed; left:12px; right:12px;
+  bottom:calc(env(safe-area-inset-bottom) + 26px + var(--locate-h, 56px)); z-index:630;
+  display:flex; align-items:center; gap:10px;
+  background:var(--shell-chrome); border:1px solid var(--shell-line);
+  border-radius:14px; padding:10px 13px; box-shadow:var(--shell-shadow);
+}
+#communityBanner .cb-txt{ flex:1; min-width:0; font-size:12px; }
+#communityBanner .cb-txt b{ display:block; font-weight:800; color:var(--shell-ink); }
+#communityBanner .cb-txt small{ color:var(--shell-muted); }
+#communityBanner a{ color:var(--accent); font-weight:800; font-size:12.5px; text-decoration:none; white-space:nowrap; }
+#communityBanner .cb-close{ background:none; border:0; color:var(--shell-muted); font-size:18px; padding:0 4px; }
+
+/* ---------- Menu drawer ---------- */
+#drawerScrim{
+  position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:900;
+  opacity:0; pointer-events:none; transition:.22s;
+}
+#drawerScrim.open{ opacity:1; pointer-events:auto; }
+#appDrawer{
+  position:fixed; top:0; bottom:0; left:0; width:min(82%,340px); z-index:950;
+  background:var(--shell-chrome); border-right:1px solid var(--shell-line);
+  transform:translateX(-102%); transition:transform .24s cubic-bezier(.4,0,.2,1);
+  display:flex; flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 16px) 0 calc(env(safe-area-inset-bottom) + 16px);
+}
+#appDrawer.open{ transform:none; }
+#appDrawer .d-brand{ display:flex; align-items:center; gap:10px; padding:2px 18px 16px; border-bottom:1px solid var(--shell-line); }
+#appDrawer .d-brand img{ width:40px; height:40px; object-fit:contain; }
+#appDrawer .d-brand b{ font-size:16px; font-weight:900; letter-spacing:.02em; color:var(--shell-ink); font-family:var(--font-display); }
+#appDrawer .d-brand b .wm-accent{ color:var(--accent); }
+#appDrawer .d-items{ display:flex; flex-direction:column; padding:8px 0; flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+/* All drawer rows share one left-aligned layout so icons + labels line up */
+#appDrawer .d-items button{
+  position:static !important; width:100% !important; display:flex !important; align-items:center;
+  gap:10px; background:transparent !important; border:0 !important; box-shadow:none !important;
+  color:var(--shell-ink) !important; font-size:15px !important; font-weight:700 !important;
+  padding:15px 20px !important; border-radius:0 !important; text-align:left !important;
+}
+#appDrawer .d-items button:active{ background:var(--shell-chrome2) !important; }
+/* Signed-out hiding for drawer entries (Passport). Needs !important to beat the
+   `display:flex !important` above — an inline style.display can't. */
+#appDrawer .d-items button.is-hidden{ display:none !important; }
+/* Fixed-width icon slot. Emoji have different advance widths — 🎫 is wider than ❓, which is
+   wider than ⚙️ — so an inline "emoji label" starts its text at a different x on every row.
+   Reserving one column makes every label line up no matter which glyph is used. Sized in ch so
+   it tracks the font rather than a magic pixel value. */
+#appDrawer .d-ico{
+  flex:0 0 1.6em; display:inline-flex; align-items:center; justify-content:center;
+  font-size:1.05em; line-height:1;
+}
+
+/* The Gift shop row is an <a>, so the `.d-items button` rule never reached it: it had 16px
+   side padding against everyone else's 20px, and weight 600 against 700. Match it exactly. */
+#appDrawer .d-shop-link{
+  display:flex !important; align-items:center; gap:10px;
+  padding:14px 20px !important; font-weight:700 !important; border-radius:0 !important;
+  color:var(--shell-ink) !important; box-sizing:border-box;
+}
+#appDrawer .d-shop-link:active{ background:var(--shell-chrome2); }
+
+/* Toggle rows (Show all locations, Appearance): switch pinned to the right */
+#appDrawer .d-toggle .d-switch{
+  margin-left:auto; width:42px; height:25px; border-radius:999px; background:var(--shell-chrome2);
+  border:1px solid var(--shell-line); position:relative; flex:none;
+}
+#appDrawer .d-toggle .d-switch b{ position:absolute; top:2px; left:2px; width:19px; height:19px;
+  border-radius:50%; background:var(--shell-muted); transition:.16s; }
+#appDrawer .d-toggle.on .d-switch{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
+#appDrawer .d-toggle.on .d-switch b{ left:19px; background:var(--accent); }
+/* State caption under a toggle label */
+#appDrawer .d-sub{ display:block; font-size:12px; font-weight:500; color:var(--shell-muted); margin-top:3px; }
+#appDrawer .d-foot{ padding:14px 20px 0; border-top:1px solid var(--shell-line); color:var(--shell-muted); font-size:11px; }
+
+@media (prefers-reduced-motion: reduce){
+  #drawerScrim, #appDrawer{ transition:none; }
+}
+
+
+/* ---------- Leaflet zoom control: move to the right rail (clear of the bottom banner) + theme dark ---------- */
+
+/* All three rail controls compute to the exact same 46px box so their edges line up. */
+#whereAmIBtn, #listViewToggle { box-sizing:border-box !important; }
+
+/* ---------- How Bathroom Report works (info page = About = Learn More) ---------- */
+#howItWorks.hiw-overlay{ position:fixed; inset:0; z-index:1000; display:none; background:rgba(4,10,18,.72); }
+#howItWorks.hiw-overlay.show{ display:flex; align-items:flex-end; }
+@media(min-width:640px){ #howItWorks.hiw-overlay.show{ align-items:center; justify-content:center; } }
+.hiw-card{ background:var(--shell-chrome); color:var(--shell-ink); width:100%; max-width:600px; max-height:92vh;
+  display:flex; flex-direction:column; border-radius:22px 22px 0 0; box-shadow:var(--shell-shadow); }
+@media(min-width:640px){ .hiw-card{ border-radius:20px; } }
+.hiw-head{ position:sticky; top:0; background:var(--shell-chrome); border-bottom:1px solid var(--shell-line);
+  padding:calc(env(safe-area-inset-top) + 16px) 18px 14px; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; border-radius:22px 22px 0 0; }
+.hiw-head h2{ margin:0; font-size:19px; font-weight:900; letter-spacing:-.01em; }
+#howItWorksClose{ background:var(--shell-chrome2); border:0; color:var(--shell-ink); width:34px; height:34px; border-radius:10px; font-size:16px; }
+.hiw-body{ overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 18px calc(env(safe-area-inset-bottom) + 24px); }
+.hiw-body section{ padding:15px 0; border-bottom:1px solid var(--shell-line); }
+.hiw-body section:last-of-type{ border-bottom:0; }
+.hiw-body h3{ margin:0 0 6px; font-size:14px; font-weight:800; color:var(--accent); }
+.hiw-body p{ margin:0 0 8px; font-size:13.5px; line-height:1.5; color:#d7dee6; }
+.hiw-body p:last-child{ margin-bottom:0; }
+.hiw-body a{ color:var(--accent); }
+.hiw-faq p{ margin-bottom:11px; }
+.hiw-faq b{ color:var(--shell-ink); }
+.hiw-support{ background:var(--shell-chrome2); border-radius:14px; padding:15px !important; border:0 !important; margin:8px 0; }
+.hiw-btn{ display:inline-flex; align-items:center; gap:9px; margin-top:10px; background:var(--accent); color:var(--accent-ink) !important;
+  font-weight:800; font-size:14px; padding:11px 18px; border-radius:12px; text-decoration:none; }
+.hiw-updated{ color:var(--shell-muted) !important; font-size:11.5px !important; text-align:center; margin-top:16px !important; }
+.hiw-support-note {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hiw-support-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.hiw-support-actions .hiw-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hiw-btn-donate {
+  background: #59b4bf;
+  color: #0a2024;
+}
+
+.hiw-btn-shop {
+  background: #f6f8fa;
+  color: #102528;
+  border: 1px solid rgba(46, 161, 170, 0.45);
+}
+
+.hiw-btn-donate:hover,
+.hiw-btn-shop:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.hiw-btn-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+}
+
+.hiw-shop-icon {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.hiw-store-caption {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Stack the buttons on narrow phones */
+@media (max-width: 430px) {
+  .hiw-support-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .hiw-support-actions .hiw-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Key merged into Chains (the filter already shows color swatches) ---------- */
+#legend{ display:none !important; }
+
+
+/* ---------- Fixes: light-mode chain names, and List panel above the floating chips ---------- */
+/* The Chains panel is always dark, so force its text light in BOTH themes (was invisible in light mode). */
+#chainFilter, #chainFilter .chain-filter-row, #chainFilterBody, #legend, #legendBody { color:var(--shell-ink) !important; }
+
+/* The List panel must sit above the fixed right-rail chips... */
+#listViewPanel { z-index:900 !important; }
+/* ...and while it's open, hide the floating map controls entirely so nothing overlaps it. */
+body.list-open #whereAmIBtn,
+body.list-open #listViewToggle,
+body.list-open #missingBtn,
+body.list-open #topLeftControls,
+body.list-open #locateBtn,
+body.list-open #communityBanner { display:none !important; }
+/* Same while a place card is open: the rail buttons sat on the card's top-right corner and the
+   bottom button covered the pin. The inline display:none set on popupopen loses to the
+   !important rules above, so the hide has to live here. */
+body.popup-open #whereAmIBtn,
+body.popup-open #listViewToggle,
+body.popup-open #cardDropBtn,
+body.popup-open #missingBtn,
+body.popup-open #locateBtn,
+body.popup-open #communityBanner { display:none !important; }
+
+/* ---------- "We Missed One?" form: drop it right under its button (top-left), not the bottom ---------- */
+#missingPanel{
+  position:absolute !important; left:12px !important; top:56px !important;
+  right:auto !important; bottom:auto !important;
+  z-index:700 !important; width:min(82vw, 300px) !important;
+}
+
+/* ---------- Uniform vertical padding across the top pills ---------- */
+/* Chains/Key now match "We Missed One?" (#missingBtn) and "Log In" (#accountToggle) at 9px. */
+#chainFilter, #legend { padding:4px 13px !important; }
+#chainFilterToggle, #legendToggle { padding:0 !important; }
+
+/* Missing form: don't reserve empty space for the (blank) status note */
+#missingNote:empty { display:none !important; }
+
+
+/* ---------- Theme toggle relocated into the drawer (signed-in only) ---------- */
+/* Light/dark is a signed-in feature — hide the whole Appearance row when logged out. */
+body:not(.logged-in) #appDrawer #themeToggle{ display:none !important; }
+
+
+/* ---------- X + Cash App icon row in the FAQ / How-it-works page ---------- */
+.hiw-social-row{ display:flex; gap:14px; align-items:center; margin-top:6px; }
+.hiw-social-row a{ display:inline-flex; }
+.hiw-social-row img{ width:46px; height:46px; border-radius:12px; display:block; border:1px solid rgba(255,255,255,.12); }
+.hiw-social-row a:active{ opacity:.8; }
+
+
+.hiw-btn-icon{ width:22px; height:22px; border-radius:5px; display:block; }
+
+#appDrawer .d-count{ display:block; margin-top:10px; font-size:12px; font-weight:600; color:var(--shell-muted); opacity:1; letter-spacing:.02em; }
+#appDrawer .d-count:empty{ display:none; }
+#appDrawer .d-version{ display:block; margin-top:8px; font-size:11px; color:var(--shell-muted); opacity:.75; letter-spacing:.02em; }
+
+/* ---------- Rating flash overlay ---------- */
+/* Transient status/error is drawn OVER the stars so the rating card height never
+   changes; it fades back to the stars after a few seconds. */
+.rate-stack{ position:relative; }
+.rate-flash{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  text-align:center; padding:0 10px; border-radius:8px;
+  background:var(--popup-bg, #ffffff); color:var(--shell-ink, #333);
+  font-weight:600; font-size:13px; line-height:1.3;
+  opacity:0; pointer-events:none; transition:opacity .3s ease;
+}
+.rate-flash.show{ opacity:1; pointer-events:auto; }
+.rate-flash.err{ color:#c62828; }
+@media (prefers-reduced-motion: reduce){ .rate-flash{ transition:none; } }
+
+/* ---------- Chains filter relocated into the hamburger drawer (signed-in only) ---------- */
+/* The chain filter used to be a floating map pill; it now lives inside #appDrawer as a
+   section. These rules strip the pill chrome and restyle it to match the drawer's rows.
+   Visibility is driven by app.js (syncChainFilterToAuth); this CSS also hard-hides it when
+   logged out so it never flashes before the auth state resolves. */
+body:not(.logged-in) #appDrawer #chainFilter{ display:none !important; }
+
+#appDrawer #chainFilter{
+  background:transparent !important; border:0 !important; border-top:1px solid var(--shell-line) !important;
+  border-radius:0 !important; box-shadow:none !important;
+  width:100% !important; max-width:none !important; margin:0 !important; padding:6px 0 !important;
+}
+#appDrawer #chainFilterToggle,
+/* (Collapse-head rhythm is defined ONCE, further down with the other drawer rhythm rules —
+   a second conflicting copy here was the cause of the uneven section spacing.) */
+#appDrawer .d-collapse-arrow{ margin-left:auto; transition:transform .16s; }
+#appDrawer .d-collapse-head:active{ background:var(--shell-chrome2); }
+#appDrawer #chainFilterToggle #chainFilterArrow{ margin-left:auto; transition:transform .16s; }
+#appDrawer #chainFilterToggle:active{ background:var(--shell-chrome2); }
+
+#appDrawer #chainFilterBody{ margin:0 !important; padding:0 0 8px !important; }
+#appDrawer .chain-filter-row{
+  padding:11px 20px 11px 46px !important;     /* indent past the header's emoji so names line up */
+  gap:10px !important; font-size:15px !important; font-weight:600; white-space:normal;
+  color:var(--shell-ink) !important;
+}
+#appDrawer .chain-filter-row:active{ background:var(--shell-chrome2); }
+#appDrawer .chain-filter-row input{ width:18px; height:18px; flex:none; }
+#appDrawer .chain-filter-row .dot{ width:12px; height:12px; border-radius:50%; flex:none; border:1.5px solid #fff; }
+
+/* ---------- Directions-app preference (drawer, signed-in only) ---------- */
+/* Logged-out users get the device default automatically (Apple Maps on Apple, Google elsewhere),
+   so the manual picker is a signed-in feature — mirror the Chains section's hard-hide. */
+body:not(.logged-in) #appDrawer #navAppPref{ display:none !important; }
+
+#appDrawer #navAppPref{
+  border-top:1px solid var(--shell-line); padding:12px 20px 14px;
+}
+#appDrawer .d-section-label{
+  font-size:15px; font-weight:700; color:var(--shell-ink); margin-bottom:10px;
+}
+/* Directions-app dropdown, themed to match the drawer (native select, styled control) */
+#appDrawer .nav-pref-select{
+  width:100%; padding:11px 12px; border-radius:12px; cursor:pointer;
+  background:var(--shell-chrome2); color:var(--shell-ink);
+  /* 16px, not 15. iOS zooms the page for a focused SELECT exactly as it does for an input, and
+     the drawer's two dropdowns were one pixel under the threshold. */
+  border:1px solid var(--shell-line); font-size:16px; font-weight:700;
+  -webkit-appearance:none; appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f6f8fa' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat; background-position:right 12px center;
+}
+#appDrawer .nav-pref-select:focus{ outline:none; border-color:var(--accent); }
+/* "Select all chains" trigger at the top of the Chains list */
+#appDrawer .chain-all-btn{
+  display:block; width:calc(100% - 40px); margin:2px 20px 8px; padding:9px 12px;
+  border-radius:10px; cursor:pointer; text-align:center;
+  background:color-mix(in srgb, var(--accent) 16%, transparent);
+  color:var(--accent); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  font-size:13.5px; font-weight:800;
+}
+#appDrawer .chain-all-btn:active{ opacity:.85; }
+#appDrawer .chain-all-btn:disabled{
+  background:transparent; color:var(--shell-muted);
+  border-color:var(--shell-line); cursor:default; font-weight:700;
+}
+
+/* ---------- Chain badge in the Bathroom Now card (below the callout, above the name) ---------- */
+#nearestInfo .now-chain-badge{
+  display:inline-block; margin:2px 0 6px; padding:3px 10px;
+  border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.01em;
+  line-height:1.4; white-space:nowrap;
+}
+
+/* ---------- OSM-verified feature badges (distinct from community-confirmed) ---------- */
+/* Community-confirmed badges are green (styles.css). Verified-from-OpenStreetMap badges use
+   the accent/teal so the two sources read differently at a glance. */
+.feature-badge.verified{
+  background:color-mix(in srgb, var(--accent, #2ea1aa) 16%, transparent) !important;
+  border:1px solid color-mix(in srgb, var(--accent, #2ea1aa) 55%, transparent) !important;
+  color:var(--popup-text) !important;
+}
+
+/* ---------- Gas pump indicator beside the chain badge in the pin popup ---------- */
+.popup-head-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.gas-indicator{ font-size:15px; line-height:1; }
+
+/* ---------- Accessibility indicator in the pin popup head row ---------- */
+.access-indicator{ font-size:15px; line-height:1; }
+/* Store features as head-row icons (replaces the old "Store amenities" section). */
+.store-icons{ display:inline-flex; align-items:center; gap:5px; }
+.store-icon{ font-size:15px; line-height:1; opacity:.9; }
+/* Provenance by colour, now that the mark is drawn and inherits currentColor.
+   These were `filter:none` (which did nothing — there was no base filter to cancel) and a 15%
+   opacity shift, so the three tiers were effectively indistinguishable. Colour is never the only
+   channel: every one of these carries a title and an aria-label spelling the tier out. */
+/* ♿ is an emoji again — a deliberate exception, since it is an international symbol people
+   recognise instantly and someone who needs step-free access should not have to decode a house
+   style to find it. That means colour cannot carry the tier here: an emoji ignores currentColor.
+   The title and aria-label already spell each tier out, which is what actually conveys it; the
+   opacity step is a faint secondary hint, not the message. */
+.access-indicator.community{ opacity:1; }      /* confirmed by visitors */
+.access-indicator.verified{ opacity:.85; }     /* verified from OSM data */
+.access-indicator.limited{ opacity:.7; }       /* step-free but tight — not the same as yes */
+
+/* ---------- Drawer close (X) button ---------- */
+#appDrawer .d-close{
+  margin-left:auto; align-self:flex-start;
+  background:transparent; border:none; color:var(--shell-ink);
+  font-size:22px; line-height:1; padding:2px 4px; cursor:pointer;
+  opacity:.7;
+}
+#appDrawer .d-close:hover{ opacity:1; }
+
+/* ---------- Store section (quieter, below the bathroom-first content) ---------- */
+.store-section{ margin-top:14px; padding-top:12px; border-top:1px solid var(--popup-divider, rgba(0,0,0,.12)); }
+.store-section-head{ font-size:13px; font-weight:800; opacity:.65; margin-bottom:6px; }
+/* When the store summary has nothing confirmed/verified, hide the whole section (JS adds .is-empty). */
+.store-section.is-empty{ display:none; }
+
+/* ---------- Community-confirmed feature badges (⭐) ----------
+   Colour carries the ANSWER; the trailing star carries the SOURCE.
+
+   These were amber for yes, on the theory that colour marked provenance — teal for
+   OSM-verified, amber for the better visitor-confirmed tier. That broke the moment a confirmed
+   NO needed a badge: red is a valence colour, and next to it amber stopped reading as "best
+   source" and started reading as "yes" by contrast alone. One axis had to give.
+
+   So valence moved to colour and provenance moved to the star, which was already doing that job
+   unambiguously — every visitor-confirmed badge carries one and no OSM badge does. Teal without
+   a star still means verified from OpenStreetMap. */
+.feature-badge.community{
+  background:color-mix(in srgb, #4caf50 16%, transparent) !important;
+  border:1px solid color-mix(in srgb, #4caf50 50%, transparent) !important;
+  color:var(--popup-text) !important;
+  font-weight:700;
+}
+
+/* A confirmed absence is the same class of fact as a confirmed presence — same star, same
+   weight, same opacity — so it keeps the badge shape and swaps only the hue. It was set to
+   opacity:.9, which was wrong: a dimmed badge reads as tentative, and "we are not sure" is
+   precisely what this is not. It took three people agreeing to get here.
+   Colour is not the only channel: the circle-slash mark and the trailing "No" both carry it,
+   which matters for the ~8% of men who cannot separate this red from the green above. */
+.feature-badge.community-no{
+  background:color-mix(in srgb, #e53935 16%, transparent) !important;
+  border:1px solid color-mix(in srgb, #e53935 50%, transparent) !important;
+  color:var(--popup-text) !important;
+  font-weight:700;
+}
+
+/* ---------- Unified "Confirmed by visitors" block (bathroom + store together, up top) ---------- */
+.community-section{ margin:10px 0; }
+.community-section.is-empty{ display:none; }
+.community-section .feature-title{ margin-bottom:6px; }
+.osm-bathroom-section.is-empty{ display:none; }
+
+/* ---------- Out of order ---------- */
+.ooo-report-link{
+  display:inline-block; margin-top:8px; background:none; border:none; padding:2px 0;
+  color:var(--shell-muted, #9aa); font-size:12px; font-weight:600; text-decoration:underline;
+  cursor:pointer; opacity:.75;
+}
+.ooo-report-link:hover{ opacity:1; color:#c62828; }
+.ooo-soft-note{ margin-top:8px; font-size:12px; color:#b26a00; font-weight:600; }
+.ooo-hard{ padding:6px 0; text-align:center; }
+.ooo-hard-title{ font-size:15px; font-weight:800; color:#c62828; }
+.ooo-hard-sub{ font-size:12px; color:var(--popup-muted, #888); margin:4px 0 10px; }
+.ooo-working-btn{ width:100%; }
+.ooo-hard .ooo-report-link{ display:block; margin:8px auto 0; }
+
+/* ---------- Structured report categories ---------- */
+.report-heading{ font-size:13px; font-weight:800; margin-bottom:8px; }
+.report-cats{ display:flex; flex-direction:column; gap:6px; }
+.report-cat-btn{
+  text-align:left; background:var(--shell-chrome, #f4f4f5); border:1px solid var(--shell-line, #ddd);
+  border-radius:10px; padding:9px 12px; font-size:13px; font-weight:600;
+  color:var(--shell-ink, #222); cursor:pointer;
+}
+.report-cat-btn:hover{ border-color:#c62828; }
+.report-other-row{ display:flex; gap:6px; margin-top:8px; }
+.report-other-row .tip-input{ flex:1; }
+
+/* Metro city labels in the drawer's city-detail list */
+#appDrawer .metro-city-name{ font-weight:600; font-size:.82rem; opacity:.7; margin:8px 0 2px; }
+
+/* Header ℹ️ button — re-opens the onboarding tour; mirrors #menuBtn */
+#onboardingInfoBtn{
+  width:44px; height:44px; border:0; background:transparent; color:var(--shell-ink);
+  font-size:20px; border-radius:12px; display:grid; place-items:center; cursor:pointer;
+}
+#onboardingInfoBtn:active{ background:var(--shell-chrome2); }
+
+/* Coverage note under the Getting around selector */
+
+/* Location-count breakdown under the drawer footer total */
+#appDrawer .d-count-breakdown{ display:block; font-weight:400; font-size:.78rem; opacity:.75; margin-top:3px; line-height:1.5; }
+
+/* Tap-to-jump city pills in the coverage note */
+
+/* Selected city pill */
+
+/* ===================================================================
+   UNIFIED DRAWER VERTICAL RHYTHM — one spacing system for every row.
+   Every top-level row (buttons, collapse heads, section labels) shares
+   the same 13px vertical padding and 20px gutter; sections carry no extra
+   padding of their own and are separated by a single consistent divider.
+   =================================================================== */
+#appDrawer .d-items{ padding:4px 0 8px !important; }
+
+/* All interactive rows + collapse heads: identical padding, so Pit Stops,
+   Metros, Passport, FAQ, and the toggles all sit on the same rhythm. */
+#appDrawer .d-items button,
+#appDrawer #chainFilterToggle,
+#appDrawer .d-collapse-head{
+  padding:14px 20px !important;              /* same rhythm as .d-section-label */
+  min-height:0 !important; margin:0 !important;
+  display:flex !important; align-items:center; gap:10px;
+  font-size:15px !important; font-weight:700 !important; color:var(--shell-ink) !important;
+  cursor:pointer;
+}
+/* Both collapse arrows pinned to the far right, identically (fixes Metros
+   sitting inline while Pit Stops was far-right). */
+#appDrawer .d-collapse-arrow,
+#appDrawer #chainFilterArrow{ margin-left:auto !important; transition:transform .16s; }
+
+/* Sections: no padding of their own — children provide it — with a single
+   divider before each group. First group (after Passport/FAQ) divides too. */
+#appDrawer .d-section{ padding:0 !important; margin:0 !important; border-top:1px solid var(--shell-line) !important; }
+#appDrawer .d-section + .d-section{ border-top:1px solid var(--shell-line) !important; }
+
+/* Section label = header row on the same rhythm, hugging the control below it. */
+#appDrawer .d-section-label{
+  padding:14px 20px 8px !important; margin:0 !important;
+  font-size:15px; font-weight:700; color:var(--shell-ink);
+  /* Must be flex with the same gap as the button rows, otherwise .d-ico has no flex context:
+     flex-basis is ignored and gap does nothing, so the label loses its 10px and starts ~38px
+     left of every other row. */
+  display:flex !important; align-items:center; gap:10px;
+}
+/* Toggles grouped inside a section (Preferences) don't add their own divider. */
+#appDrawer .d-section .d-toggle{ border-top:none !important; }
+
+/* Dropdowns (Getting around, Directions app): aligned to the 20px gutter with
+   uniform bottom breathing room — kills the stray gap under "Getting around". */
+#appDrawer .nav-pref-select{
+  margin:0 20px 13px !important; width:calc(100% - 40px) !important;
+}
+/* Collapse bodies + rows flush and evenly indented. */
+#appDrawer #chainFilterBody{ margin:0 !important; padding:0 0 6px !important; }
+
+/* ---------- Below-header stat strip (most-recent + this-week, centered) ---------- */
+#appShell #statPillRow, #statPillRow{
+  display:flex !important; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:8px; margin:8px 12px 0 !important; padding:0;
+}
+#statPillRow .stat-pill{
+  position:static !important; opacity:1 !important;
+  font-size:12px; font-weight:600; color:var(--shell-ink);
+  background:var(--shell-chrome2); border:1px solid var(--shell-line);
+  padding:6px 12px; border-radius:20px; white-space:nowrap;
+  max-width:100%; overflow:hidden; text-overflow:ellipsis;
+}
+/* Only the two live pills participate; the unbuilt placeholders never show */
+#openNowBadge, #totalCoverageBadge, #mostReviewedBadge, #highestRatedBadge,
+#nearestBathroomBadge, #topRatedNearbyBadge, #closingSoonBadge,
+#accessibleNearbyBadge, #myProgressBadge{ display:none !important; }
+#statPillRow .stat-pill:empty{ display:none !important; }
+
+/* One pill at a time.
+ *
+ * refreshStatTicker() has always added and removed .ticker-active every few seconds, and nothing
+ * styled it — so every non-empty pill stacked and the header grew a line per stat. The rotation
+ * was written in JS and the CSS half never existed.
+ *
+ * Gated on .ticking, which the script adds once it takes over. If JS is slow or fails, every pill
+ * stays visible exactly as before rather than the whole row vanishing. */
+#statPillRow.ticking .stat-pill{ display:none; }
+#statPillRow.ticking .stat-pill.ticker-active{ display:inline-flex; }
+#statPillRow.ticking .stat-pill:empty{ display:none !important; }
+#mostRecentBadge{ cursor:pointer; }
+.d-shop-link {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: background .2s ease;
+    box-sizing: border-box;
+}
+
+.d-shop-link:hover {
+    background: rgba(46,161,170,.12);
+}
+
+/* ---------- Chain key: the map key IS the chain filter ---------- */
+#chainKey{ position:relative; }
+#chainKeyPill{
+  display:inline-flex; align-items:center; gap:6px; min-height:34px;
+  background:var(--shell-chrome); color:var(--shell-ink);
+  border:1px solid var(--shell-line); border-radius:14px;
+  padding:6px 14px; font-size:14px; font-weight:800;
+  box-shadow:var(--shell-shadow); white-space:nowrap; cursor:pointer;
+}
+#chainKeyCount{ color:var(--shell-muted); font-weight:800; }
+#chainKeyPanel{
+  display:none; margin-top:8px;
+  background:var(--shell-chrome); border:1px solid var(--shell-line);
+  border-radius:14px; box-shadow:var(--shell-shadow); overflow:hidden;
+  width:min(238px, calc(100vw - 24px));
+  flex-direction:column;
+  max-height:min(62vh, calc(100dvh - 210px));
+}
+#chainKeyPanel.open{ display:flex; }
+.ck-head{
+  font-size:11px; color:var(--shell-muted); padding:8px 12px 2px;
+  text-transform:uppercase; letter-spacing:.05em; font-weight:800;
+}
+/* Scroll affordance: cap the in-area list at 4.5 rows so a half-cut row shows there's more,
+   and fade the bottom edge — but only when it actually overflows (see updateChainKeyScrollHint). */
+.ck-scrollwrap{ position:relative; flex:1 1 auto; min-height:0; display:flex; }
+#chainKeyAreaList{
+  overflow-y:auto; flex:1 1 auto; min-height:0; max-height:calc(4.5 * 44px);
+  -webkit-overflow-scrolling:touch;
+}
+.ck-scrollwrap.has-more::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:26px; pointer-events:none;
+  background:linear-gradient(to bottom, transparent, var(--shell-chrome));
+}
+.ck-row{
+  display:flex; align-items:center; gap:9px; width:100%; min-height:44px;
+  padding:9px 12px; background:transparent; border:0; color:var(--shell-ink);
+  font-size:13px; font-weight:600; cursor:pointer; text-align:left;
+}
+.ck-row:active{ background:var(--shell-chrome2); }
+.ck-dot{
+  width:13px; height:13px; border-radius:50%; flex:0 0 13px;
+  border:2px solid #fff; box-shadow:0 0 2px rgba(0,0,0,.5);
+}
+.ck-name{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ck-mark{ color:#00C244; font-weight:800; }
+.ck-off{ opacity:.45; }
+.ck-off .ck-name{ text-decoration:line-through; }
+.ck-off .ck-mark{ visibility:hidden; }
+.ck-empty{ padding:10px 12px 12px; font-size:12px; color:var(--shell-muted); line-height:1.5; }
+/* Signed-out: rows are a legend, not controls — no checkmark, no press state, no pointer. */
+.ck-row.ck-legend{ cursor:default; }
+.ck-row.ck-legend:active{ background:transparent; }
+.ck-signin-note{
+  padding:10px 12px 12px; font-size:12px; color:var(--shell-muted);
+  border-top:1px solid var(--shell-line); line-height:1.4;
+}
+
+/* ---------- All chains (drawer): four collapsible groups ---------- */
+#chainKeyAllList{ overflow:hidden; }
+#chainKeyAllList.collapsed{ display:none; }
+#chainKeyAllList .ck-row{ padding-left:32px; padding-right:20px; }
+/* Drawer group rows. Same row anatomy as a place row in the map key, so the two lists read
+   as one system, but no colour swatch — a group has no single brand colour. */
+/* Drawer group rows: the drawer's own switch, matching Hide-closed and Appearance above. */
+#appDrawer .ck-grouprow{ width:100% !important; }
+#appDrawer .ck-grouprow > span:first-child{ margin-right:auto; }
+
+/* ---------- Preferences: collapsible + signed-out gate ---------- */
+#prefsBody.collapsed{ display:none; }
+#appDrawer .d-toggle.d-gated{ opacity:.45; cursor:default; }
+.d-gate-note{ padding:2px 20px 14px; font-size:12px; color:var(--shell-muted); }
+
+/* ---------- Tagline: FIND. RATE. SHARE. IMPROVE. ---------- */
+#appDrawer .d-brand-text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+#appDrawer .d-tagline{
+  font-family:var(--font-body); font-size:clamp(9px, 2.5vw, 10px); font-weight:800;
+  letter-spacing:.1em; color:var(--shell-muted);
+  /* No nowrap: beside the logo and ✕ on a small phone the full line can exceed the space.
+     Wrapping to a second line is fine; clipping isn't. */
+}
+#appDrawer .d-tagline i{ font-style:normal; color:var(--accent); }
+.tag-verb{ font-weight:800; letter-spacing:.08em; color:var(--accent); }
+
+/* One-tap Install button in the A2HS banner (only visible when the browser has
+   offered beforeinstallprompt — i.e. installing will actually work). */
+#installBanner #installNow{
+  flex:0 0 auto; min-height:36px; padding:7px 16px; margin-left:8px;
+  background:var(--accent); color:#fff; border:0; border-radius:10px;
+  font-size:14px; font-weight:800; cursor:pointer;
+}
+#installBanner #installNow:active{ filter:brightness(.9); }
+
+/* OSM wheelchair=limited — partial step-free access. Visually distinct from a full
+   accessible confirmation so it can never be mistaken for one. */
+.access-indicator.limited{ opacity:.6; }
+.accessible-badge.access-limited{ opacity:.85; font-style:italic; }
+
+/* Seasonal caveat — a warning, not a status. Never styled like open/closed. */
+.hours-line.seasonal-note{ color:var(--shell-muted); font-size:12px; }
+
+/* "Is there a public restroom?" caveat — a question, not a status. Never styled like open/closed. */
+.hours-line.restroom-doubt{ color:var(--shell-muted); font-size:12px; }
+
+/* ---------- Drawer grouping (v2.21) ----------
+   The items were a flat list of seven: Passport, FAQ, Gift shop, Getting around, All places,
+   Preferences, Directions app. Nothing said which were navigation, which were map settings and
+   which was the shop, so they all carried the same weight and the drawer read as a pile.
+   Same placards as the popups — the heading does the work an icon was being asked to do. */
+.d-plate{
+  display:flex; align-items:center; gap:9px;
+  margin:20px 0 8px; padding-top:2px;
+}
+.d-plate:first-of-type{ margin-top:14px; }
+.d-plate span{
+  font-family:var(--font-display); font-weight:600;
+  font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent); white-space:nowrap;
+}
+.d-plate i{ flex:1; height:1px; background:var(--accent); opacity:.26; }
+
+/* No .d-ico rules for drawn icons: the drawer rows are text-only. Every label — Passport, All
+   places, Appearance, How it works — already says what it is, so a picture beside each was
+   decoration, and a column of eleven is what made the menu look busy in the first place. The
+   .d-ico class itself stays defined elsewhere; the chain-key group rows still use it. */
+
+/* All places is a real button now, not a div with a click handler — it is operable by keyboard
+   and announces its expanded state. */
+#allChainsToggle{
+  width:100%; background:none; border:0; font:inherit; color:inherit;
+  text-align:left; cursor:pointer;
+}
+#allChainsToggle:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; border-radius:8px; }
+
+/* Flattened preferences sit directly under the SETTINGS placard, so the gate note needs its own
+   spacing rather than inheriting the removed box's. */
+.d-gate-note{ margin:2px 0 6px; }
+
+/* Group headings sit on the same left margin as the rows they head.
+   .d-items has no horizontal padding — every row supplies its own 20px — so a placard added
+   without it started hard against the drawer edge and read as clipped. */
+#appDrawer .d-plate{ padding-left:20px; padding-right:20px; }
+
+/* Gift shop lives in the footer, which doesn't scroll.
+   At the end of the items list it fell below the fold whenever the chain list was expanded — and
+   a shop link is a supporting link like the copyright rather than a feature competing with the
+   settings above it. Styled to be findable without shouting: it reads first in the footer, then
+   the small print. */
+/* Enamel badge. A plain outlined box read as one more disabled-looking row in a column of
+   controls; filled, with the plaque lettering the placards use, it reads as an object. This is
+   the only decorative element in the drawer and that is the point — spend the boldness in one
+   place and keep everything around it quiet. */
+#appDrawer .d-shop-foot{
+  display:grid; grid-template-columns:auto 1fr; align-items:center;
+  column-gap:11px; row-gap:2px;
+  margin:0 0 14px; padding:12px 16px; min-height:44px;
+  background:var(--accent); color:var(--accent-ink) !important;
+  border:0; border-radius:12px; text-decoration:none;
+  /* A hairline highlight along the top edge — the sheen on a porcelain plaque. Subtle enough to
+     read as material rather than as a gradient. */
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 2px 8px rgba(0,0,0,.14);
+}
+#appDrawer .d-shop-foot .ico{ grid-row:1 / span 2; width:22px; height:22px; }
+#appDrawer .d-shop-label{
+  font-family:var(--font-display); font-weight:600;
+  font-size:14px; letter-spacing:.09em; text-transform:uppercase; line-height:1.1;
+}
+#appDrawer .d-shop-sub{
+  font-family:var(--font-body); font-weight:600;
+  font-size:10.5px; line-height:1.3; opacity:.72;
+}
+#appDrawer .d-shop-foot:hover{ filter:brightness(1.06); }
+#appDrawer .d-shop-foot:active{ transform:translateY(1px); }
+#appDrawer .d-shop-foot:focus-visible{ outline:3px solid var(--shell-ink); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){
+  #appDrawer .d-shop-foot:active{ transform:none; }
+}
+
+/* Donate / Shop the Store — centre the LABEL, not the icon-plus-label group.
+   justify-content:center was already centring the pair, so the icon's width pushed the words
+   right of the button's middle. Reading a row of two buttons, the eye tracks the words and they
+   looked off. The icon is now taken out of the flow and pinned left; the label centres on the
+   full width, so the two labels line up with each other. */
+.hiw-support-actions .hiw-btn{
+  position:relative; justify-content:center; gap:0;
+  /* Symmetric horizontal padding would let a long label slide under the pinned icon; the extra
+     left inset reserves its lane. Vertical padding still comes from the rule above. */
+  padding-left:44px; padding-right:44px;
+}
+.hiw-support-actions .hiw-btn > span{ display:block; text-align:center; }
+.hiw-support-actions .hiw-btn-icon,
+.hiw-support-actions .hiw-shop-icon{
+  position:absolute; left:14px; top:50%; transform:translateY(-50%);
+}
+.hiw-support-actions .hiw-shop-icon{ width:19px; height:19px; }
+
+/* ---------- Drawer row rhythm (v2.21.6) ----------
+   Every drawer row carries the same padding:15px 20px, yet the chain-group rows rendered about
+   twice the height of the SETTINGS switches. The cause is flexbox, not the padding:
+
+   .d-items is a flex column, so its DIRECT children default to flex-shrink:1 and get squeezed
+   once the content overflows. The three settings switches are direct children and were being
+   compressed; the group rows live inside #chainKeyAllList, a plain block, so they kept their
+   natural height. Identical rules, two different results, and rows clipped mid-glyph where the
+   list met the footer.
+
+   flex:none on every child restores natural heights and lets the container scroll, which is what
+   overflow-y:auto was there to do all along. */
+#appDrawer .d-items > *{ flex:0 0 auto; }
+
+/* Breathing room at the end of the scroll so the last row doesn't sit flush against the footer's
+   border and read as cut off. */
+#appDrawer .d-items{ padding-bottom:10px; }
+
+/* One rhythm for the group headings: equal space above, tight to what they head. Previously each
+   inherited whatever the section before it happened to leave behind. */
+#appDrawer .d-plate{ margin:18px 0 6px; }
+#appDrawer .d-plate:first-of-type{ margin-top:10px; }
+/* A divider immediately under a heading draws two lines a few pixels apart. */
+#appDrawer .d-plate + .d-section{ border-top:none !important; }
+
+/* Drawer surface: same grain layer, same reasoning as styles.css. The variable is defined there
+   and inherits, so the recipe lives in exactly one place. */
+#appDrawer{
+  background-image:var(--grain);
+  background-repeat:repeat;
+}
+
+/* The 86 #appDrawer rules above are now dead — the drawer markup is gone. They are LEFT IN
+   deliberately: an automated purge in this audit matched rules by their preceding comment and
+   silently deleted live ones, which is exactly the class of regression this pass exists to
+   prevent. Dead CSS costs ~19KB uncompressed and nothing at runtime, since none of it can
+   match. Removing it is a separate, individually-reviewed change. */
+
+/* ============================================================
+   SETTINGS — full-screen, card-grouped
+   Replaces the bottom sheet. Two scales and nothing outside them: spacing is 4px x n, and every
+   surface is one measured step up from the one below.
+
+   The accent marks exactly two things — a switch that is ON, and a value you have chosen.
+   Row icons are ink, not accent: twelve teal tiles competing with teal headings meant the accent
+   marked nothing at all.
+   ============================================================ */
+:root{
+  --ss-s1:4px; --ss-s2:8px; --ss-s3:12px; --ss-s4:16px; --ss-s5:20px; --ss-s6:24px; --ss-s8:32px;
+  --ss-nudge:2px;                         /* caption under a label — a hairline, not a step */
+  --ss-bg:#0a1520; --ss-card:#111e2b; --ss-card2:#16242f; --ss-line:rgba(255,255,255,.06);
+  --ss-ink:#eef3f7; --ss-ink2:#9fb0bf; --ss-ink3:#6b7f90;
+  --ss-tile-bg:rgba(255,255,255,.05);
+  --ss-t-title:32px; --ss-t-brand:19px; --ss-t-lead:16px; --ss-t-body:14px;
+  --ss-t-cap:12px; --ss-t-eyebrow:11px; --ss-t-micro:10px;
+  /* Row geometry declared once; the divider inset is DERIVED so it cannot drift out of line
+     with the labels it sits under. */
+  --ss-pad:var(--ss-s4); --ss-tile:34px; --ss-gap:var(--ss-s3);
+  --ss-divider:calc(var(--ss-pad) + var(--ss-tile) + var(--ss-gap));
+}
+html[data-theme="light"]{
+  --ss-bg:#f1f4f6; --ss-card:#ffffff; --ss-card2:#f4f7f9; --ss-line:rgba(0,0,0,.08);
+  --ss-ink:#0b192a; --ss-ink2:#54677a; --ss-ink3:#7c8c9c;
+  --ss-tile-bg:rgba(0,0,0,.045);
+}
+
+/* Slides in from the LEFT, where the hamburger is. A panel opened by a control in the top-left
+   that arrives from the bottom edge has no relationship to the thing that summoned it — and the
+   sub-screens already push from the right, so a bottom-up parent left the stack moving on two
+   axes at once. Left in, right for anything deeper: one consistent grammar. */
+.ss{position:fixed;inset:0;z-index:1200;background:var(--ss-bg);
+  transform:translateX(-100%);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.ss[hidden]{display:none}
+.ss.ss-in{transform:none}
+.ss.ss-drag{transition:none}
+@media (prefers-reduced-motion:reduce){ .ss{transition:none} }
+/* Full-screen now, so the scrim has nothing to dim — kept in the DOM because app.js binds a
+   close handler to it, but given no size rather than deleted, which would break that binding. */
+.ss-scrim{display:none}
+.ss-panel{height:100%;display:flex;flex-direction:column}
+/* The grabber went with the bottom sheet: a horizontal bar saying "push me down" on a panel
+   that arrives from the left is pointing at the wrong edge. Kept in the DOM because the drag
+   handler binds to it, but given no size. */
+.ss-grab{display:none}
+
+.ss-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:0 var(--ss-s4) calc(env(safe-area-inset-bottom) + var(--ss-s8))}
+
+.ss-head{display:flex;align-items:flex-start;gap:var(--ss-s3);padding:var(--ss-s3) 0 0}
+.ss-brand{display:flex;align-items:center;gap:var(--ss-s3);flex:1;min-width:0}
+.ss-brand img{width:44px;height:44px;flex:none}
+.ss-brand b{display:block;font-family:var(--font-display);font-size:var(--ss-t-brand);font-weight:700;line-height:1.1}
+.ss-brand b i{font-style:normal;color:var(--accent)}
+.ss-brand small{display:block;font-family:var(--font-display);font-size:var(--ss-t-micro);font-weight:600;
+  letter-spacing:.14em;color:var(--ss-ink3);margin-top:var(--ss-s1)}
+.ss-x{background:none;border:0;color:var(--ss-ink3);font-size:18px;cursor:pointer;
+  padding:var(--ss-s2);flex:none;font-family:inherit;line-height:1}
+.ss-title{font-family:var(--font-display);font-size:var(--ss-t-title);font-weight:600;
+  letter-spacing:-.01em;margin:var(--ss-s5) 0 var(--ss-s4);color:var(--ss-ink)}
+
+.ss-sec{font-family:var(--font-display);font-size:var(--ss-t-eyebrow);font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ss-ink3);
+  padding:var(--ss-s6) var(--ss-s1) var(--ss-s2)}
+.ss-sec[hidden]{display:none !important}
+
+.ss-card{background:var(--ss-card);border-radius:14px;overflow:hidden}
+/* Explicit, like .ss-sec[hidden] and .ss-row[hidden] above. .ss-card sets no display of its own
+   so the UA default for [hidden] would win today, but every other row shape in this sheet needed
+   saying out loud, and an admin-only card silently appearing is the wrong way to find out. */
+.ss-card[hidden]{display:none !important}
+
+/* Every row shape shares one geometry: the account block, the standard rows, the toggles that
+   came from the drawer, and the two select sections. */
+.ss-row, .ss-body .d-toggle, .ss-screen .d-toggle, .ss-body .d-collapse-head, .ss-screen .d-collapse-head, .ss-body .d-section-label, .ss-screen .d-section-label{
+  display:flex !important;align-items:center;gap:var(--ss-gap);width:100% !important;
+  padding:var(--ss-s3) var(--ss-pad) !important;min-height:56px;margin:0 !important;
+  background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;
+  font-family:inherit;text-align:left !important;color:var(--ss-ink) !important;cursor:pointer;
+  position:relative;text-transform:none;letter-spacing:0;font-size:var(--ss-t-lead);font-weight:600;
+}
+.ss-row:active, .ss-body .d-toggle:active, .ss-screen .d-toggle:active, .ss-body .d-collapse-head:active, .ss-screen .d-collapse-head:active{background:var(--ss-card2) !important}
+.ss-row[hidden]{display:none !important}
+.ss-row.is-hidden{display:none !important}
+/* Dividers inset to the label, never to the card edge. */
+.ss-row + .ss-row::before,.ss-acct + .ss-row::before,
+.ss-body .d-toggle + .d-toggle::before,
+.ss-screen .d-toggle + .d-toggle::before,
+.ss-body .d-section + .d-section::before, .ss-screen .d-section + .d-section::before{
+  content:'';position:absolute;top:0;left:var(--ss-divider);right:0;height:1px;background:var(--ss-line)}
+.ss-body .d-section, .ss-screen .d-section{padding:0 !important;margin:0 !important;border:0 !important;position:relative}
+.ss-body .d-toggle.d-gated, .ss-screen .d-toggle.d-gated{opacity:.45;cursor:default}
+
+.ss-tile{width:var(--ss-tile);height:var(--ss-tile);border-radius:9px;background:var(--ss-tile-bg);
+  display:grid;place-items:center;flex:none;color:var(--ss-ink2)}
+.ss-tile svg{width:18px;height:18px;stroke:currentColor}
+.ss-main{flex:1;min-width:0}
+.ss-lab{flex:1;min-width:0;font-size:var(--ss-t-lead);font-weight:600;color:var(--ss-ink)}
+.ss-main .ss-lab{display:block;flex:none}
+.ss-desc{display:block;font-size:var(--ss-t-cap);font-weight:400;color:var(--ss-ink2);
+  margin-top:var(--ss-nudge);line-height:1.35}
+.ss-val{font-size:var(--ss-t-body);color:var(--ss-ink2);flex:none}
+.ss-val[hidden]{display:none}
+.ss-chev{width:7px;height:12px;flex:none;color:var(--ss-ink3)}
+.ss-danger{color:#f08a86}
+.ss-shop{text-decoration:none}
+/* Shop row: three overlapping shirt thumbnails stand in for the icon tile. */
+.ss-merch-imgs{display:flex;flex:none;padding-left:2px}
+.ss-merch-imgs img{width:40px;height:43px;object-fit:cover;border-radius:8px;background:#fff;
+  border:2px solid var(--ss-card);margin-left:-14px;display:block}
+.ss-merch-imgs img:first-child{margin-left:0}
+
+.ss-acct{display:flex;align-items:center;gap:var(--ss-s4);padding:var(--ss-s4);width:100%;
+  background:none;border:0;font-family:inherit;text-align:left;color:var(--ss-ink);cursor:pointer}
+.ss-avatar{width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-family:var(--font-display);font-weight:600;
+  font-size:var(--ss-t-brand);flex:none}
+.ss-who{flex:1;min-width:0}
+.ss-name{display:block;font-family:var(--font-display);font-size:var(--ss-t-brand);font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-sub{display:block;font-size:var(--ss-t-body);color:var(--ss-ink2);margin-top:var(--ss-nudge);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* iOS-style switch, replacing the drawer's smaller one. Same markup, same .on class. */
+.ss-body .d-toggle .d-switch, .ss-screen .d-toggle .d-switch{margin-left:auto;width:50px;height:30px;border-radius:999px;
+  background:#26333f;border:0;position:relative;flex:none;transition:background .18s}
+.ss-body .d-toggle .d-switch b, .ss-screen .d-toggle .d-switch b{position:absolute;top:3px;left:3px;width:24px;height:24px;
+  border-radius:50%;background:#fff;transition:transform .18s}
+.ss-body .d-toggle.on .d-switch, .ss-screen .d-toggle.on .d-switch{background:var(--accent)}
+.ss-body .d-toggle.on .d-switch b, .ss-screen .d-toggle.on .d-switch b{transform:translateX(20px)}
+html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
+
+/* Selects keep their element and their handlers; only the dressing changes. They become
+   sub-screens in the next step. */
+.ss-body .nav-pref-select, .ss-screen .nav-pref-select{
+  margin:0 var(--ss-pad) var(--ss-s3) !important;width:calc(100% - var(--ss-pad) * 2) !important;
+  appearance:none;-webkit-appearance:none;background:var(--ss-card2);color:var(--ss-ink);
+  border:1px solid var(--ss-line);border-radius:9px;
+  padding:var(--ss-s3) 34px var(--ss-s3) var(--ss-s3);font-family:inherit;
+  font-size:var(--ss-t-body);font-weight:600;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ss-ink3) 50%),
+                   linear-gradient(135deg,var(--ss-ink3) 50%,transparent 50%);
+  background-position:calc(100% - 18px) calc(50% + 2px), calc(100% - 13px) calc(50% + 2px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.ss-body .nav-pref-select:focus, .ss-screen .nav-pref-select:focus{outline:none;border-color:var(--accent)}
+
+.ss-body .d-collapse-arrow, .ss-screen .d-collapse-arrow{margin-left:auto !important;transition:transform .16s;color:var(--ss-ink3)}
+.ss-body #chainKeyAllList, .ss-screen #chainKeyAllList{overflow:hidden;background:transparent}
+.ss-body #chainKeyAllList.collapsed, .ss-screen #chainKeyAllList.collapsed{display:none}
+.ss-body #chainKeyAllList .ck-row, .ss-screen #chainKeyAllList .ck-row{padding-left:var(--ss-divider);padding-right:var(--ss-pad)}
+.ss-body .ck-grouprow, .ss-screen .ck-grouprow{width:100% !important}
+.ss-body .ck-grouprow > span:first-child, .ss-screen .ck-grouprow > span:first-child{margin-right:auto}
+
+.ss-body .acct-note, .ss-screen .acct-note{font-size:var(--ss-t-cap);color:var(--ss-ink2);padding:0 var(--ss-pad) var(--ss-s3)}
+.ss-body .acct-note:empty, .ss-screen .acct-note:empty{display:none}
+.ss-body .acct-chip, .ss-screen .acct-chip{font-size:var(--ss-t-micro);font-weight:800;padding:var(--ss-s1) var(--ss-s2);
+  border-radius:20px;flex:none;background:rgba(46,161,170,.15);border:1px solid rgba(46,161,170,.45);color:#7fd4da}
+.ss-body .acct-chip.none, .ss-screen .acct-chip.none{background:rgba(229,57,53,.13);border-color:rgba(229,57,53,.35);color:#f08a86}
+.ss-body .d-gate-note, .ss-screen .d-gate-note{font-size:var(--ss-t-cap);color:var(--ss-ink3);padding:0 var(--ss-pad) var(--ss-s3)}
+.ss-body .d-gate-note[hidden], .ss-screen .d-gate-note[hidden]{display:none}
+
+/* FIND. RATE. SHARE. IMPROVE. — the tagline as the labels for the numbers already in the footer. */
+.ss-creed{display:flex;background:var(--ss-card);border-radius:14px;margin-top:var(--ss-s6);overflow:hidden}
+.ss-creed-item{flex:1;padding:var(--ss-s4) var(--ss-s2);text-align:center;position:relative;min-width:0}
+.ss-creed-item + .ss-creed-item::before{content:'';position:absolute;left:0;top:var(--ss-s4);
+  bottom:var(--ss-s4);width:1px;background:var(--ss-line)}
+.ss-creed-item b{display:block;font-family:var(--font-display);font-size:var(--ss-t-brand);
+  font-weight:600;line-height:1;font-variant-numeric:tabular-nums;color:var(--ss-ink)}
+.ss-creed-item span{display:block;font-family:var(--font-display);font-size:var(--ss-t-micro);
+  font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:var(--ss-s2)}
+.ss-creed-item em{display:block;font-style:normal;font-size:var(--ss-t-micro);color:var(--ss-ink3);
+  margin-top:var(--ss-s1);line-height:1.3}
+
+.ss-foot{text-align:center;font-size:var(--ss-t-micro);color:var(--ss-ink3);
+  line-height:1.7;padding:var(--ss-s5) var(--ss-s3) 0}
+/* The guide link: a real <a> so crawlers reach /guide/ from the home page. Padded to a 44px tap row. */
+.ss-foot a[href="/guide/"]{display:inline-block;padding:12px 4px;color:var(--ss-ink2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ss-foot .d-count{display:block;color:var(--ss-ink2);font-weight:700;margin-bottom:var(--ss-s1)}
+.ss-foot .d-count-breakdown{display:block;font-weight:400;margin-top:var(--ss-s1)}
+@media (min-width:560px){ .ss-body{max-width:460px;margin:0 auto;width:100%} }
+
+/* ---------- settings sub-screens ---------- */
+.ss-screen{position:absolute;inset:0;background:var(--ss-bg);z-index:2;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:0 var(--ss-s4) calc(env(safe-area-inset-bottom) + var(--ss-s8));
+  transform:translateX(100%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.ss-screen[hidden]{display:none}
+.ss-screen.in{transform:none}
+@media (prefers-reduced-motion:reduce){ .ss-screen{transition:none} }
+.ss-nav{display:flex;align-items:center;gap:var(--ss-s2);padding:var(--ss-s5) 0 var(--ss-s3);
+  position:sticky;top:0;background:var(--ss-bg);z-index:2}
+.ss-back{display:flex;align-items:center;gap:var(--ss-s1);background:none;border:0;font-family:inherit;
+  color:var(--accent);font-size:var(--ss-t-lead);font-weight:600;cursor:pointer;
+  padding:var(--ss-s2) var(--ss-s2) var(--ss-s2) 0}
+.ss-back svg{width:9px;height:15px}
+.ss-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.ss-nav-title{font-family:var(--font-display);font-size:20px;font-weight:600;margin:0;color:var(--ss-ink)}
+.ss-hint{font-size:var(--ss-t-cap);color:var(--ss-ink3);line-height:1.5;padding:var(--ss-s1) var(--ss-s1) var(--ss-s3);margin:0}
+
+/* A tick, not a radio: these are settings, not a form to submit. */
+.ss-tick{width:20px;height:20px;flex:none;color:var(--accent);opacity:0;transition:opacity .12s}
+.ss-opt.sel .ss-tick{opacity:1}
+
+/* Screen-reader-only wrapper for the two real <select> elements, which stay in the DOM as the
+   single source of truth. Not display:none — a hidden select can still be read and set, and
+   keeping it focusable-but-offscreen means nothing about the existing handlers changes. */
+.ss-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Inside Places the list is always open — the screen IS the disclosure. */
+.ss-screen #chainKeyAllList{display:block !important}
+.ss-screen #chainKeyAllList .ck-row{padding-left:var(--ss-pad);padding-right:var(--ss-pad)}
+
+/* ---------- Location card screen ---------- */
+.ss-preview-card{padding:var(--ss-s4);margin-bottom:var(--ss-s2)}
+.ss-preview-cap{font-family:var(--font-display);font-size:var(--ss-t-micro);font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ss-ink3);margin-bottom:var(--ss-s3)}
+.ss-ord{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-family:var(--font-display);font-size:var(--ss-t-micro);
+  font-weight:600;flex:none}
+.ss-grip{width:32px;height:32px;border-radius:8px;background:none;border:0;color:var(--ss-ink3);
+  flex:none;display:grid;place-items:center;cursor:grab;touch-action:none;padding:0}
+.ss-grip:active{cursor:grabbing}
+.ss-grip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ss-grip svg{width:16px;height:16px}
+.ss-rm,.ss-add{width:28px;height:28px;border-radius:8px;border:0;flex:none;cursor:pointer;
+  display:grid;place-items:center;font-family:inherit;font-size:16px;line-height:1;
+  background:var(--ss-tile-bg);color:var(--ss-ink2)}
+.ss-add{background:rgba(46,161,170,.16);color:var(--accent)}
+.ss-muted{color:var(--ss-ink3)}
+/* The dragged row lifts; the others slide. Transitions are disabled on the dragged row alone so
+   it tracks the finger exactly while its neighbours still animate. */
+#ssLayoutPicked .ss-drag-row{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+#ssLayoutPicked.is-dragging .ss-drag-row.is-drag{transition:none;background:var(--ss-card2);
+  border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:3}
+#ssLayoutPicked .ss-drag-row.is-drag::before{display:none}
+
+/* ---------- Places screen: the chain-group rows ----------
+   These are rendered by renderChainKey into #chainKeyAllList, which also feeds the map key —
+   so the map-key pill styling reaches them and has to be overridden here rather than changed
+   at source. Inside settings they are ordinary rows with a switch. */
+.ss-screen .ck-grouprow{
+  display:flex !important; align-items:center; gap:var(--ss-gap);
+  width:100% !important; padding:var(--ss-s3) var(--ss-pad) !important; min-height:56px;
+  margin:0 !important; background:none !important; border:0 !important; border-radius:0 !important;
+  box-shadow:none !important; text-align:left !important; cursor:pointer;
+  font-family:inherit; font-size:var(--ss-t-lead); font-weight:600; color:var(--ss-ink) !important;
+  position:relative; white-space:normal;
+}
+.ss-screen .ck-grouprow + .ck-grouprow::before{
+  content:''; position:absolute; top:0; left:var(--ss-pad); right:0; height:1px; background:var(--ss-line);
+}
+.ss-screen .ck-grouprow:active{background:var(--ss-card2) !important}
+.ss-screen .ck-grouprow .ss-main{flex:1;min-width:0}
+.ss-screen .ck-grouprow.d-gated{opacity:.45;cursor:default}
+/* The per-chain rows are not shown on this screen — Places is about the four TYPES. The map
+   key still lists individual chains, which is where per-place control belongs. */
+.ss-screen #chainKeyAllList .ck-row{display:none}
+
+/* ---------- group row: navigate + toggle in one row ---------- */
+.ss-screen .ck-grouprow{padding:0 !important;gap:0}
+.ss-screen .ck-groupopen{
+  flex:1;min-width:0;display:flex;align-items:center;gap:var(--ss-gap);
+  padding:var(--ss-s3) var(--ss-s2) var(--ss-s3) var(--ss-pad);
+  background:none;border:0;font-family:inherit;text-align:left;color:var(--ss-ink);cursor:pointer;
+}
+.ss-screen .ck-groupopen:active{background:var(--ss-card2)}
+/* The switch gets its own generous target — 44px minimum, and padded away from the chevron so
+   a thumb aiming at one cannot land on the other. */
+.ss-screen .ck-groupsw{
+  background:none;border:0;padding:var(--ss-s3) var(--ss-pad) var(--ss-s3) var(--ss-s2);
+  cursor:pointer;flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;
+}
+.ss-screen .ck-groupsw:active{background:var(--ss-card2)}
+.ss-screen .ck-groupsw .d-switch{margin-left:0}
+.ss-screen .ck-grouprow .ss-chev{margin-left:auto}
+
+/* ---------- per-chain rows inside a group ---------- */
+.ss-screen #ssChainsList .ck-row{
+  display:flex !important;align-items:center;gap:var(--ss-gap);width:100% !important;
+  padding:var(--ss-s3) var(--ss-pad) !important;min-height:52px;margin:0 !important;
+  background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;
+  font-family:inherit;font-size:var(--ss-t-lead);font-weight:600;color:var(--ss-ink) !important;
+  text-align:left !important;cursor:pointer;position:relative;
+}
+.ss-screen #ssChainsList .ck-row + .ck-row::before{
+  content:'';position:absolute;top:0;left:var(--ss-pad);right:0;height:1px;background:var(--ss-line);
+}
+.ss-screen #ssChainsList .ck-row:active{background:var(--ss-card2) !important}
+.ss-screen #ssChainsList .ck-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.ss-screen #ssChainsList .ck-name{flex:1;min-width:0}
+/* A tick, shown only when the chain is on. The map key uses the same mark, so the two screens
+   agree about what "on" looks like. */
+.ss-screen #ssChainsList .ck-mark{color:var(--accent);font-size:16px;flex:none}
+.ss-screen #ssChainsList .ck-off .ck-mark{opacity:0}
+.ss-screen #ssChainsList .ck-off .ck-name{color:var(--ss-ink3)}
+.ss-screen #ssChainsList .ck-legend{cursor:default}
+
+/* An .acct-note with no text still has vertical padding, so two empty ones sat between the
+   Account card and the About heading as a gap nobody could explain. :empty only matches when
+   there is no whitespace either, which is why the rule has to be paired with the fact that
+   these are populated by textContent rather than by markup. */
+.ss-body .acct-note:empty,
+.ss-screen .acct-note:empty{display:none !important;padding:0 !important}
+
+/* Used by controls kept for their handlers but removed from the layout. */
+.ss-offscreen{position:absolute !important;width:1px !important;height:1px !important;
+  padding:0 !important;margin:-1px !important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Hidden outright, not dimmed. Used for map controls that only work signed in — a disabled
+   button still takes up the corner of a map and still asks to be understood. !important because
+   the popupopen/popupclose handlers write inline display on these same elements, and an inline
+   style beats a class without it. */
+.is-gone{display:none !important}
+
+/* Offline status bar. Sits under the header, above the map controls — in the flow rather than
+   floating over the map, so it never covers a pin someone is trying to tap. */
+#offlineBar{
+  display:flex; align-items:center; gap:9px;
+  margin:0 10px 8px; padding:9px 12px; border-radius:10px;
+  background:rgba(232,163,61,.13); border:1px solid rgba(232,163,61,.4);
+  font-size:12.5px; line-height:1.4; color:#e8c99a;
+}
+#offlineBar[hidden]{display:none !important}
+/* Amber, not red. Being offline is a condition to work around, not an error to fix — and this
+   app is used in places where no signal is the normal state rather than a fault. */
+#offlineBar .ob-dot{
+  width:8px; height:8px; border-radius:50%; background:#e8a33d; flex:none;
+}
+
+/* ============================================================
+   Pin hours state (v2.50.0). Colour and shape stay the chain's; these only add a treatment.
+   Set by makeIcon() via pinOpenState(): open = untouched, unknown = faded + dashed ring,
+   closed = dimmed + slash. Shape, not colour alone, carries the meaning.
+   ============================================================ */
+.br-pin{ position:relative; box-sizing:border-box; }
+/* ✓ on places you've rated: a small white badge on the pin's bottom-right edge, so the chain
+   colour stays visible. Sibling of the pin, so it ignores the diamond rotation and the faded
+   hours states, and pointer-events are off so taps still land on the pin. */
+.br-tick{
+  position:absolute; right:-5px; bottom:-5px; width:14px; height:14px; box-sizing:border-box;
+  border-radius:50%; background:#fff; color:#0b192a; border:1.5px solid #0b192a;
+  font:800 9px/11px -apple-system, BlinkMacSystemFont, sans-serif; text-align:center;
+  pointer-events:none; z-index:2; box-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+.br-pin--unknown{ opacity:.45; border-style:dashed !important; }
+.br-pin--closed{ opacity:.55; }
+.br-pin--closed::after{
+  content:""; position:absolute; left:-3px; right:-3px; top:50%; height:3px; margin-top:-1.5px;
+  background:#fff; box-shadow:0 0 2px rgba(0,0,0,.6); transform:rotate(-45deg); pointer-events:none;
+}
+/* The diamond pin is a square rotated 45deg, so its slash turns a further 45 to read the same. */
+.br-pin--diamond.br-pin--closed::after{ transform:rotate(-90deg); }
+/* Legend swatches in How it works: a neutral pin, since the colour is the chain's. */
+.br-pin--legend{
+  display:inline-block; width:18px; height:18px; border-radius:50%;
+  background:#6b7280; border:2px solid #fff; box-shadow:0 0 3px rgba(0,0,0,.6); justify-self:center;
+}
+
+/* ============================================================
+   Hide this spot (v2.51.0)
+   ============================================================ */
+/* Third button in the card's quiet row (Share · Report · Hide). Inherits the row's look. */
+.popup-subactions .hide-spot-btn .ico{ width:16px; height:16px; }
+
+/* The "Hidden from your map · Undo" bar. Sits where the community banner does, above Bathroom
+   Now, and never covers it. */
+#hideToast{
+  position:fixed; left:12px; right:12px; z-index:700;
+  bottom:calc(env(safe-area-inset-bottom) + 82px);
+  max-width:420px; margin:0 auto;
+  display:flex; align-items:center; gap:12px;
+  background:var(--shell-chrome); color:var(--shell-ink); border:1px solid var(--shell-line);
+  border-radius:14px; padding:6px 6px 6px 16px; box-shadow:var(--shell-shadow);
+  font-size:14px; font-weight:700;
+  opacity:0; transform:translateY(8px); pointer-events:none;
+  transition:opacity .18s ease, transform .18s ease;
+}
+#hideToast.show{ opacity:1; transform:none; pointer-events:auto; }
+#hideToast .ht-text{ flex:1; min-width:0; padding:8px 0; }
+#hideToast .ht-undo{
+  flex:none; min-height:44px; min-width:64px; padding:0 14px; border:0; border-radius:10px;
+  background:transparent; color:var(--accent); font:inherit; font-weight:800; cursor:pointer;
+}
+#hideToast .ht-undo:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce){ #hideToast{ transition:none; } }
+
+/* Settings -> Places -> Hidden spots */
+.ss-hidden-row{ cursor:default !important; }
+.ss-unhide{
+  flex:none; min-height:44px; padding:0 14px; border:1px solid var(--ss-line); border-radius:10px;
+  background:none; color:var(--accent); font:inherit; font-size:var(--ss-t-body); font-weight:700; cursor:pointer;
+}
+.ss-unhide:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ---------- Header fit (v2.52.1) ----------
+   The wordmark is nowrap and lived in a 1fr column sized to its content, so when the right-hand
+   column grew (a username instead of "Log In", or Android's text-size setting) the centred
+   brand overflowed BOTH ways — over the ☰ on the left and the search icon on the right.
+   Now the brand column is a size container and the wordmark scales to whatever width it gets. */
+#headerBrand{
+  justify-self:stretch !important; justify-content:center; overflow:hidden;
+  container-type:inline-size;
+}
+#headerBrand h1{
+  /* 10.6 = wordmark width ÷ font-size (Overpass 700 + its letter-spacing); 49px = icon + gap */
+  font-size:clamp(9px, calc((100cqw - 49px) / 10.6), 20px) !important;
+  overflow:hidden; text-overflow:clip; min-width:0;
+  -webkit-text-size-adjust:none; text-size-adjust:none;
+}
+/* Tight column (long name, small phone, or Android text size turned up): drop the logo so
+   the wordmark gets the room instead of shrinking to unreadable. */
+@container (max-width: 210px){
+  #headerIcon{ display:none !important; }
+  #headerBrand h1{ font-size:clamp(9px, calc(100cqw / 10.6), 20px) !important; }
+}
+#accountToggle{ max-width:112px; overflow:hidden; text-overflow:ellipsis; }
+
+/* Looks, inside Settings ▸ App preferences. Collapsible; the chevron turns when open. */
+#looksToggle{border-top:1px solid var(--ss-line)}
+#looksToggle .ss-chev{transition:transform .18s}
+#looksToggle[aria-expanded="true"] .ss-chev{transform:rotate(90deg)}
+.looks.looks-in-settings{margin:0;background:var(--ss-card2)}
+.looks.looks-in-settings[hidden]{display:none}
+.looks-in-settings .look-row{padding-left:calc(var(--ss-s4, 16px) + 12px)}
+
+/* ===== Support ask (app.js ▸ SUPPORT) =====================================================
+   A card above the bottom button, not a full-screen overlay: it asks, it does not block. Uses
+   the popup tokens so every look and both modes theme it without their own rules. */
+#supportAsk, #visitCheck, #rateLater, #rateSignin, #joinAsk{
+  position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 96px);
+  max-width:420px; margin:0 auto; z-index:2600;
+  background:var(--popup-bg); color:var(--popup-text);
+  border:1px solid var(--popup-border); border-radius:18px;
+  padding:16px 16px 12px; box-shadow:0 18px 48px rgba(0,0,0,.42);
+  transform:translateY(16px); opacity:0; visibility:hidden; pointer-events:none;
+  transition:transform .25s ease, opacity .25s ease, visibility 0s linear .25s;
+}
+#supportAsk.show, #visitCheck.show, #rateLater.show, #rateSignin.show, #joinAsk.show{ transform:none; opacity:1; visibility:visible; pointer-events:auto; transition:transform .25s ease, opacity .25s ease; }
+#supportAsk .sa-x, #visitCheck .sa-x, #rateLater .sa-x, #rateSignin .sa-x, #joinAsk .sa-x{
+  position:absolute; top:6px; right:8px; width:36px; height:36px; border:0; background:none;
+  color:var(--popup-muted); font-size:24px; line-height:1; cursor:pointer;
+}
+#supportAsk .sa-title, #visitCheck .sa-title, #rateLater .sa-title, #rateSignin .sa-title, #joinAsk .sa-title{ font-weight:800; font-size:17px; margin:0 32px 6px 0; }
+#supportAsk .sa-body, #rateLater .sa-body, #rateSignin .sa-body, #joinAsk .sa-body{ margin:0 0 10px; font-size:13.5px; line-height:1.45; color:var(--popup-muted); }
+#supportAsk .sa-meter{ margin:0 0 12px; }
+#supportAsk .sa-meter[hidden]{ display:none; }
+#supportAsk .sa-bar{ height:8px; border-radius:99px; background:rgba(127,127,127,.22); overflow:hidden; }
+#supportAsk .sa-fill{ height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg, #00c244, #7be0a0); transition:width .6s ease; }
+#supportAsk .sa-meter-text{ margin-top:5px; font-size:12.5px; font-weight:700; }
+#supportAsk .sa-go, #rateLater .sa-go, #rateSignin .sa-go, #joinAsk .sa-go{
+  display:block; text-align:center; text-decoration:none; font-weight:800; font-size:15px;
+  padding:12px 14px; border-radius:12px; background:#00c244; color:#fff;
+}
+#supportAsk .sa-off, #visitCheck .sa-off, #rateLater .sa-off, #rateSignin .sa-off, #joinAsk .sa-off{
+  display:block; width:100%; margin-top:6px; padding:8px; border:0; background:none;
+  color:var(--popup-muted); font-size:12.5px; cursor:pointer;
+}
+@media (prefers-reduced-motion: reduce){ #supportAsk, #supportAsk.show, #visitCheck, #visitCheck.show, #rateLater, #rateLater.show, #rateSignin, #rateSignin.show{ transition:none; } }
+
+/* Supporter badge: a small heart beside a supporter's name. */
+.sup-badge{
+  /* A tiny round seal, letter-sized, beside a supporter's name. The full SUPPORTER stamp lives on
+     the passport only (.dp-seal-supporter below); next to a name in a list it was too loud. */
+  --stamp:#0f7a56;
+  display:inline-flex; width:1em; height:1em; margin-left:0.3em; vertical-align:-0.14em;
+  color:var(--stamp); transform:rotate(-10deg);
+}
+.sup-badge svg{ width:100%; height:100%; display:block; }
+html[data-theme="dark"] .sup-badge, html:not([data-theme]) .sup-badge{ --stamp:#5fdcae; }
+html[data-theme="light"] .sup-badge{ --stamp:#0f7a56; }
+/* Passport: the data page's round seal is replaced by the rectangular SUPPORTER stamp — the
+   original inked-outline stamp, tilted, at full size here because the passport is where stamps go. */
+.passport-datapage .dp-seal.dp-seal-supporter{
+  width:auto; height:auto; border-radius:4px; border:2.5px solid rgba(4,33,31,.85);
+  padding:5px 9px 3px; font-family:var(--font-display); font-size:14px; font-weight:700;
+  letter-spacing:.1em; text-transform:uppercase; line-height:1; color:#04211f;
+  opacity:.9; transform:rotate(-8deg); align-self:center;
+}
+.passport-datapage .dp-seal.dp-seal-supporter b{ display:inline-block; font-size:8.5px; letter-spacing:.02em; margin:1px 0 0; }
+#mostRecentBadge .sup-badge{ --stamp:currentColor; }
+
+/* Supporter / Creator stamp icons (the golden roll, the star) — sized like the emoji icons. */
+.stamp-supporter .stamp-ico svg{ width:24px; height:24px; display:block; margin:0 auto; }
+.stamp-supporter .stamp-face{ border-color:#c98a17; color:#8a5a06; background:color-mix(in srgb, #EF9F27 12%, transparent); }
+html[data-theme="dark"] .stamp-supporter .stamp-face{ color:#f3c066; border-color:#e0a43a; }
+.stamp-supporter .stamp-back,
+html[data-theme="dark"] .stamp-supporter .stamp-back{ background:#EF9F27; color:#3b2503; border-color:#c98a17; }
+/* Creator: same shapes as the supporter marks, in red ink so the two never read alike. */
+html .sup-badge.creator-badge, html[data-theme="light"] .sup-badge.creator-badge{ --stamp:#b3261e; }
+html[data-theme="dark"] .sup-badge.creator-badge, html:not([data-theme]) .sup-badge.creator-badge{ --stamp:#ff8a80; }
+html #mostRecentBadge .sup-badge.creator-badge, html[data-theme] #mostRecentBadge .sup-badge.creator-badge{ --stamp:currentColor; }
+.passport-datapage .dp-seal.dp-seal-supporter.dp-seal-creator{ border-color:rgba(130,18,12,.9); color:#7d140d; }
+html .stamp-supporter.stamp-creator .stamp-face{ border-color:#b3261e; color:#8f1d16; background:color-mix(in srgb, #b3261e 8%, transparent); }
+html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-face{ border-color:#ff8a80; color:#ffb4ab; }
+html .stamp-supporter.stamp-creator .stamp-back,
+html[data-theme="dark"] .stamp-supporter.stamp-creator .stamp-back{ background:#b3261e; color:#fff; border-color:#7d140d; }
+
+/* "Did you get in?" card — shares the support ask's shell above. */
+#visitCheck .vc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+#visitCheck .vc-btn{
+  display:flex; align-items:center; gap:7px; min-height:46px; padding:8px 10px; border-radius:12px;
+  border:1px solid var(--popup-border); background:transparent; color:var(--popup-text);
+  font:inherit; font-size:13.5px; font-weight:700; text-align:left; cursor:pointer;
+}
+#visitCheck .vc-btn .ico{ width:18px; height:18px; flex:none; }
+#visitCheck .vc-btn.vc-good{ border-color:#00c244; }
+#visitCheck .vc-btn.vc-good .ico{ color:#00c244; }
+#visitCheck .vc-btn.vc-bad .ico{ color:#e0533d; }
+#visitCheck .vc-btn:disabled{ opacity:.5; }
+/* Quick rating, step 2 of the visit check. Five 44px targets; filled ones in the app's teal. */
+#visitCheck .vc-rate[hidden], #visitCheck .vc-grid[hidden]{ display:none; }
+#visitCheck .vc-rate{ margin-top:12px; }
+#visitCheck .vc-rate-q{ font-weight:800; font-size:15px; margin-bottom:6px; }
+#visitCheck .vc-stars{ display:flex; gap:6px; }
+#visitCheck .vc-stars button{
+  flex:1; min-height:48px; border-radius:12px; border:1px solid rgba(127,127,127,.35);
+  background:transparent; color:rgba(127,127,127,.55); font-size:26px; line-height:1; cursor:pointer;
+}
+#visitCheck .vc-stars button.on{ color:#2ea1aa; border-color:#2ea1aa; }
+#visitCheck .vc-stars button:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+#visitCheck .vc-stars button:disabled{ opacity:.6; }
+/* The same five-star row on the signed-out card (#rateSignin). */
+#rateSignin .vc-stars{ display:flex; gap:6px; margin:4px 0 6px; }
+#rateSignin .vc-stars[hidden], #rateSignin .sa-go[hidden]{ display:none; }
+#rateSignin .vc-stars button{
+  flex:1; min-height:48px; border-radius:12px; border:1px solid rgba(127,127,127,.35);
+  background:transparent; color:rgba(127,127,127,.55); font-size:26px; line-height:1; cursor:pointer;
+}
+#rateSignin .vc-stars button.on{ color:#2ea1aa; border-color:#2ea1aa; }
+#rateSignin .vc-stars button:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+#rateSignin .vc-stars button:disabled{ opacity:.6; }
+#rateSignin .vc-msg{ min-height:1.2em; font-size:13px; margin-bottom:8px; }
+#rateSignin .vc-msg.err{ color:#e0533d; }
+#visitCheck .vc-msg{ min-height:1.2em; margin-top:8px; font-size:13px; font-weight:600; color:var(--popup-muted); }
+#visitCheck .vc-msg.err{ color:#e0533d; }
+
+/* ===== Rate it later (app.js ▸ Rate it later) ============================================= */
+#rateLater .sa-go{ width:100%; border:0; cursor:pointer; font-family:inherit; }
+#recentStops{ margin:4px 0 14px; padding:12px; border-radius:14px; border:1px dashed var(--popup-border, rgba(127,127,127,.4)); }
+#recentStops[hidden]{ display:none; }
+#recentStops .rs-title{ font-weight:800; font-size:14px; margin:0 0 8px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+#recentStops .rs-title span{ font-weight:600; font-size:11.5px; opacity:.7; }
+#recentStops .rs-row{
+  display:flex; align-items:center; gap:8px; width:100%; text-align:left; cursor:pointer;
+  padding:9px 10px; margin:0 0 6px; border-radius:10px; border:1px solid rgba(127,127,127,.3);
+  background:rgba(127,127,127,.08); color:inherit; font:inherit; font-size:13.5px;
+}
+#recentStops .rs-row:last-child{ margin-bottom:0; }
+#recentStops .rs-name{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+#recentStops .rs-name b, #recentStops .rs-name small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#recentStops .rs-name small{ font-size:12px; opacity:.7; }
+#recentStops .rs-go{ font-size:12px; font-weight:800; padding:4px 10px; border-radius:99px; background:#00c244; color:#fff; }
+
+/* ===== Your reports (app.js ▸ Your reports) =============================================== */
+#myReportsSection[hidden]{ display:none; }
+#myReportsSection .lb-plate{ margin-top:16px; }
+#myReportsSection{ margin-bottom:6px; }
+.mr-row{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:44px; text-align:left;
+  padding:8px 4px; border:0; border-bottom:1px solid var(--panel-border, rgba(127,127,127,.2));
+  background:transparent; color:inherit; font:inherit; font-size:14px;
+}
+button.mr-row{ cursor:pointer; }
+button.mr-row:focus-visible{ outline:2px solid var(--accent, #2ea1aa); outline-offset:2px; border-radius:8px; }
+.mr-name{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.mr-name b, .mr-name small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mr-name small{ font-size:12px; opacity:.7; }
+/* Status is always written out, never colour alone. */
+.mr-status{ flex:none; font-size:12px; font-weight:800; padding:4px 10px; border-radius:99px; border:1px solid transparent; }
+.mr-wait{ border-color:currentColor; opacity:.8; }
+.mr-fixed{ background:#00a03a; color:#fff; }
+.mr-seen{ background:rgba(127,127,127,.18); }
+.mr-empty, .mr-note{ font-size:12px; opacity:.7; padding:8px 4px 0; }
+
+/* ===== Score dots and Must-have filters (app.js ▸ Map summary / Must have) ================ */
+.br-score{
+  position:absolute; right:-4px; top:-4px; width:11px; height:11px; box-sizing:border-box;
+  border-radius:50%; border:2px solid #fff; box-shadow:0 1px 2px rgba(0,0,0,.5);
+  pointer-events:none; z-index:2;
+}
+.br-score--good{ background:#00c244; }
+.br-score--ok{ background:#f5b301; }
+.br-score--poor{ background:#e0533d; }
+.br-score--stale{ opacity:.5; }
+/* The diamond's dot sits inside the rotated square in the legend, so un-rotate it there. */
+.br-pin--legend .br-score{ right:-5px; top:-5px; }
+.ck-must{ display:flex; flex-wrap:wrap; gap:6px; padding:6px 10px 8px; }
+.mh-chip{
+  border:1px solid var(--shell-line); background:transparent; color:var(--shell-ink);
+  border-radius:99px; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  min-height:32px;
+}
+.mh-chip.on{ background:#00c244; border-color:#00c244; color:#fff; }
+.ck-dots-key{
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:0 12px 8px;
+  font-size:11px; color:var(--shell-muted); font-weight:700;
+}
+.ck-dots-key .br-score{ position:static; display:inline-block; width:10px; height:10px; box-shadow:0 0 2px rgba(0,0,0,.5); }
+.ck-dots-key span{ flex-basis:100%; font-weight:600; }
+#mustBadge{
+  display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 5px;
+  border-radius:99px; background:#00c244; color:#fff; font-size:11.5px; font-weight:800;
+}
+#mustBadge[hidden]{ display:none; }
+#mustBar{
+  display:flex; align-items:center; gap:6px; margin-top:6px; max-width:min(260px, calc(100vw - 24px));
+  background:#00c244; color:#fff; border-radius:12px; padding:4px 4px 4px 10px;
+  font-size:12px; font-weight:800; box-shadow:var(--shell-shadow);
+}
+#mustBar[hidden], #chainKeyPill[aria-expanded="true"] ~ #mustBar{ display:none; }
+#mustBar .mb-text{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#mustBarClear{ border:0; background:rgba(255,255,255,.22); color:#fff; width:26px; height:26px; border-radius:50%; font-size:17px; line-height:1; cursor:pointer; flex:none; }
+
+/* ===== Saved places (app.js ▸ Saved places) ============================================== */
+.popup-subactions .save-spot-btn .ico{ width:16px; height:16px; }
+.popup-subactions .save-spot-btn.on{ color:#c98a00; border-color:#f5b301; }
+.popup-subactions .save-spot-btn.on .ico{ fill:#f5b301; color:#f5b301; }
+#listTabs{ display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--shell-line, rgba(127,127,127,.25)); }
+#listTabs[hidden]{ display:none; }
+#listTabs button{
+  flex:1; min-height:36px; border-radius:10px; border:1px solid var(--shell-line, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+}
+#listTabs button.on{ background:#00c244; border-color:#00c244; color:#fff; }
+#listSavedCount:empty{ display:none; }
+#listSavedCount{ display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:99px; background:rgba(127,127,127,.25); font-size:11.5px; }
+#listTabs button.on #listSavedCount{ background:rgba(255,255,255,.28); }
+/* List distance (app.js ▸ List distance). Same family as the tabs above, lighter weight so the
+   two rows don't compete: the tabs pick WHAT, this picks HOW FAR. */
+#listRange{ display:flex; gap:6px; padding:8px 12px; border-bottom:1px solid var(--shell-line, rgba(127,127,127,.25)); }
+#listRange[hidden]{ display:none; }
+#listRange button{
+  flex:1; min-height:44px; border-radius:10px; border:1px solid var(--shell-line, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+#listRange button[aria-checked="true"]{ border-color:var(--accent, #2ea1aa); background:rgba(46,161,170,.14); font-weight:800; }
+#listRange button:focus-visible{ outline:2px solid var(--accent, #2ea1aa); outline-offset:2px; }
+.list-empty button.list-widen{
+  margin-top:10px; min-height:44px; padding:0 16px; border-radius:99px; border:0; cursor:pointer;
+  background:var(--accent, #2ea1aa); color:#fff; font:inherit; font-weight:800;
+}
+.list-empty{ padding:20px 18px; color:var(--muted); line-height:1.5; font-size:13.5px; text-align:center; }
+.list-empty .ico{ width:14px; height:14px; vertical-align:-2px; }
+.list-saved{ color:#c98a00; font-weight:800; }
+.list-saved .ico{ width:12px; height:12px; vertical-align:-1px; fill:#f5b301; }
+/* Four sub-actions (Save, Share, Report, Hide — signed in) do not fit one row on a phone card;
+   "Hide" was cut off. Two by two instead. Signed out there are two, and they stay in one row. */
+.popup-subactions:has(> :nth-child(4)){ display:grid; grid-template-columns:1fr 1fr; }
+
+/* ===== Top raters (app.js ▸ Leaderboard) ================================================== */
+#leaderboardSection[hidden]{ display:none; }
+#leaderboardSection .lb-plate{ margin-top:16px; }
+#leaderboardSection{ margin-bottom:6px; }
+.lb-tabs{ display:flex; gap:6px; margin:6px 0 8px; }
+.lb-tabs button{
+  flex:1; min-height:34px; border-radius:10px; border:1px solid var(--panel-border, rgba(127,127,127,.35));
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:800; cursor:pointer;
+}
+.lb-tabs button.on{ background:var(--accent, #2ea1aa); border-color:var(--accent, #2ea1aa); color:#fff; }
+.lb-row{ display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--panel-border, rgba(127,127,127,.2)); font-size:14px; }
+.lb-rank, .lb-medal{ flex:none; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:800; font-size:12.5px; }
+.lb-rank{ opacity:.65; }
+.lb-medal-1{ background:#f5b301; color:#3a2a00; }
+.lb-medal-2{ background:#c9ced6; color:#2a2f36; }
+.lb-medal-3{ background:#d08a4e; color:#3a1f08; }
+.lb-name{ flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lb-count{ flex:none; font-size:12.5px; opacity:.75; font-weight:700; }
+.lb-mine{ background:rgba(0,194,68,.12); border-radius:10px; }
+.lb-you{ margin-top:8px; border-bottom:0; }
+.lb-empty, .lb-hint{ padding:10px 4px; font-size:13px; opacity:.75; line-height:1.45; }
+.lb-hint{ padding-top:4px; }
+
+/* ===== Trip: bathrooms along your route (app.js ▸ Trip) =================================== */
+#listTabs button[hidden]{ display:none; }
+.trip-form{ display:flex; gap:8px; padding:12px 12px 4px; }
+.trip-form input{
+  flex:1; min-width:0; font:inherit; font-size:16px; padding:10px 12px; border-radius:10px;
+  border:1px solid var(--shell-line, rgba(127,127,127,.35)); background:var(--shell-chrome, #fff); color:inherit;
+}
+.trip-form .btn{ flex:none; min-width:64px; }
+.trip-status{ min-height:1.2em; padding:2px 14px 4px; font-size:13px; font-weight:600; color:var(--muted); }
+.trip-status.err{ color:#e0533d; }
+.trip-summary{ padding:4px 14px 8px; font-size:13.5px; line-height:1.45; }
+.trip-kids{ display:flex; gap:8px; align-items:flex-start; padding:4px 14px 10px; font-size:13px; line-height:1.35; }
+.trip-kids input{ width:18px; height:18px; flex:none; margin-top:1px; accent-color:#00c244; }
+.trip-head{ padding:10px 14px 4px; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.trip-item{ position:relative; }
+.trip-num{
+  float:right; width:24px; height:24px; border-radius:50%; background:#2ea1aa; color:#fff;
+  display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; margin-left:8px;
+}
+.trip-open{ color:#00a83a; font-weight:700; }
+.trip-shut{ color:#e0533d; font-weight:700; }
+.trip-score{ font-weight:800; }
+.trip-score--good{ color:#00a83a; } .trip-score--ok{ color:#c98a00; } .trip-score--poor{ color:#e0533d; }
+.trip-all-btn, .trip-clear{
+  display:block; width:calc(100% - 24px); margin:10px 12px; min-height:40px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--shell-line, rgba(127,127,127,.35)); background:transparent; color:inherit; font:inherit; font-size:13.5px; font-weight:800;
+}
+.trip-clear{ color:#e0533d; border-color:rgba(224,83,61,.5); margin-bottom:18px; }
+.trip-foot{ padding:6px 14px; font-size:11.5px; color:var(--muted); line-height:1.4; }
+.trip-pick-pin{
+  width:24px; height:24px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:#2ea1aa;
+  border:2px solid #fff; box-shadow:0 2px 4px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center;
+  color:#fff; font:800 12px/1 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.trip-pick-pin{ text-indent:0; }
+.trip-pick-pin::before{ content:none; }
+
+/* ===== Still to earn: folded (app.js ▸ renderBathroomPassport) ============================ */
+.stamp-todo-wrap > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; -webkit-tap-highlight-color:transparent; min-height:40px; }
+.stamp-todo-wrap > summary::-webkit-details-marker{ display:none; }
+.stamp-todo-wrap .todo-count{ display:inline-block; min-width:18px; padding:0 6px; margin-left:4px; border-radius:99px; background:rgba(127,127,127,.2); font-size:11px; letter-spacing:0; }
+.stamp-todo-wrap .todo-chev{ width:12px; height:8px; flex:none; opacity:.7; transition:transform .2s ease; }
+.stamp-todo-wrap[open] .todo-chev{ transform:rotate(180deg); }
+
+/* ===== Search: Find a place | Plan a trip (app.js ▸ setSearchMode) ======================= */
+#searchModes{ display:none; gap:6px; margin:8px 12px 0; }
+#addressSearchForm.open ~ #searchModes{ display:flex; }
+#searchModes button{
+  flex:1; min-height:34px; border-radius:99px; cursor:pointer; font:inherit; font-size:13px; font-weight:800;
+  border:1px solid var(--shell-line); background:var(--shell-chrome2); color:var(--shell-ink);
+}
+#searchModes button.on{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink, #fff); }
+html[data-skin="vice"] #searchModes button.on{ background:var(--vc-sunset); border-color:transparent; }
+html[data-skin="highway"] #searchModes button.on{ background:var(--hw-yellow); border-color:var(--hw-yellow); color:var(--accent-ink); }
+html:is([data-skin="diner"],[data-skin="truckstop"],[data-skin="frost"]) #searchModes button.on{ background:var(--sk-accent); border-color:var(--sk-accent); color:var(--sk-accent-ink); }
+
+/* ===== Trip bar on the map ================================================================= */
+#tripBar{
+  position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 88px);
+  max-width:440px; margin:0 auto; z-index:900;
+  display:flex; align-items:center; gap:6px; padding:6px 6px 6px 4px;
+  background:var(--shell-chrome); color:var(--shell-ink); border:1px solid var(--shell-line);
+  border-left:5px solid #2ea1aa; border-radius:14px; box-shadow:var(--shell-shadow);
+}
+#tripBar[hidden]{ display:none; }
+body.list-open #tripBar{ display:none; }
+#tripBar .tb-info{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:1px; background:none; border:0; color:inherit; font:inherit; text-align:left; padding:4px 6px; cursor:pointer; }
+#tripBar .tb-main{ font-weight:800; font-size:13.5px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tripBar .tb-sub{ font-size:12px; color:var(--shell-muted); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tripBar .tb-go{ flex:none; min-height:38px; padding:0 14px; border-radius:10px; border:0; background:#2ea1aa; color:#fff; font:inherit; font-weight:800; font-size:13.5px; cursor:pointer; }
+#tripBar .tb-x{ flex:none; width:34px; height:34px; border-radius:50%; border:0; background:transparent; color:var(--shell-muted); font-size:22px; line-height:1; cursor:pointer; }
+/* Diner's header is the accent red itself, so an accent-filled pill vanishes into it. White
+   pill, red type, on that one look. */
+html[data-skin="diner"] #searchModes button{ background:transparent; color:#fff; border-color:rgba(255,255,255,.55); }
+html[data-skin="diner"] #searchModes button.on{ background:#fff; border-color:#fff; color:var(--sk-accent); }
+.mh-chip[hidden]{ display:none; }
+
+/* ===== "Still right?" hours check (app.js ▸ Still right) ================================= */
+.still-right{ margin:8px 0; padding:10px 12px; border-radius:12px; border:1px solid rgba(46,161,170,.45); background:rgba(46,161,170,.1); }
+.still-right .sr-q{ font-weight:700; font-size:13.5px; line-height:1.35; display:flex; gap:6px; align-items:flex-start; }
+.still-right .sr-q .ico{ width:16px; height:16px; flex:none; margin-top:1px; }
+.still-right .sr-btns{ display:flex; gap:8px; margin-top:8px; }
+.still-right .sr-btns[hidden]{ display:none; }
+.still-right .sr-btns button{ flex:1; min-height:38px; border-radius:10px; border:1px solid rgba(46,161,170,.6); background:transparent; color:inherit; font:inherit; font-weight:800; font-size:13.5px; cursor:pointer; }
+.still-right .sr-btns button[data-sr="yes"]{ background:#2ea1aa; border-color:#2ea1aa; color:#fff; }
+.still-right .sr-note{ font-size:12.5px; margin-top:6px; font-weight:600; }
+.still-right .sr-note:empty{ display:none; }
+.still-right .sr-note.err{ color:#e0533d; }
+
+/* ===== Partners (app.js ▸ Partners) — preview only until PARTNERS_LIVE ===================== */
+.br-partner-ring{ position:absolute; inset:-5px; border-radius:50%; border:3px solid #f5b301; box-shadow:0 0 0 1px rgba(0,0,0,.35); pointer-events:none; }
+.partner-row{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 2px; }
+.clean-seal{
+  display:inline-flex; align-items:center; gap:5px; border:0; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:800; padding:5px 10px; border-radius:99px; background:#00a83a; color:#fff;
+}
+.clean-seal .ico{ width:14px; height:14px; }
+.partner-tag{ font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:99px; border:2px solid #f5b301; color:inherit; }
+.seal-info{ font-size:12.5px; line-height:1.45; margin:6px 0; padding:8px 10px; border-radius:10px; background:rgba(0,168,58,.1); }
+.seal-info[hidden]{ display:none; }
+.partner-note{ font-size:13px; line-height:1.4; margin:6px 0 2px; }
+.partner-disclosure{ font-size:11.5px; opacity:.7; margin:2px 0 6px; }
+.partner-demo{ font-size:11.5px; font-weight:700; color:#c98a00; margin:0 0 6px; }
+.claim-link{ display:block; margin:10px auto 2px; border:0; background:none; font:inherit; font-size:12.5px; font-weight:700; text-decoration:underline; opacity:.75; cursor:pointer; color:inherit; }
+.claim-overlay{ position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; }
+.claim-overlay.show{ display:flex; }
+.claim-card{
+  position:relative; width:100%; max-width:440px; max-height:92vh; overflow:auto; box-sizing:border-box;
+  background:var(--shell-chrome); color:var(--shell-ink); border-radius:18px 18px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width:600px){ .claim-overlay{ align-items:center; } .claim-card{ border-radius:18px; } }
+.claim-card h2{ margin:0 30px 4px 0; font-size:19px; }
+.claim-place{ margin:0 0 10px; font-weight:700; color:var(--shell-muted); font-size:13.5px; }
+.claim-lead, .claim-fine{ font-size:13px; line-height:1.45; margin:0 0 10px; }
+.claim-fine{ opacity:.7; margin-top:10px; }
+.claim-card label{ display:block; font-size:13px; font-weight:800; margin:0 0 10px; }
+.claim-card label span{ font-weight:600; opacity:.7; }
+.claim-card input, .claim-card select, .claim-card textarea{
+  display:block; width:100%; box-sizing:border-box; margin-top:4px; font:inherit; font-size:16px; padding:10px 12px;
+  border-radius:10px; border:1px solid var(--shell-line); background:var(--shell-chrome2); color:var(--shell-ink);
+}
+.claim-card .btn{ width:100%; min-height:44px; }
+.claim-msg{ font-size:13px; font-weight:700; min-height:1em; margin:0 0 8px; }
+.claim-msg.err{ color:#e0533d; }
+.claim-x{ position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:0; background:transparent; color:var(--shell-muted); font-size:24px; cursor:pointer; }
+
+/* Chain scores (app.js ▸ Chain scores): the chain's average on an unrated place. Muted and
+   worded as the chain's, so it never reads as this location's own score. */
+.chain-score-line{ margin:2px 0 6px; font-size:12.5px; color:var(--popup-muted, #777); line-height:1.4; }
+.chain-score-line b{ color:inherit; font-weight:800; }
+.chain-score-line span{ white-space:normal; }
+
+/* Can't wait card (app.js ▸ Can't wait card). Built to be read by someone ELSE across a counter:
+   black on white whatever the app theme, very large type, nothing else on screen. */
+#cantWait{ position:fixed; inset:0; z-index:6000; display:none; background:#fff; color:#111;
+  padding:max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); overflow:auto; }
+#cantWait.show{ display:flex; align-items:center; justify-content:center; }
+#cantWait .cw-card{ max-width:560px; width:100%; }
+#cantWait .cw-big{ font-size:clamp(34px, 9vw, 52px); line-height:1.1; font-weight:900; margin:0 0 18px; }
+#cantWait .cw-text{ font-size:clamp(24px, 6.4vw, 34px); line-height:1.25; font-weight:700; margin:0 0 18px; }
+#cantWait .cw-thanks{ font-size:clamp(20px, 5vw, 26px); margin:0 0 28px; }
+#cantWait .cw-tools{ display:flex; gap:10px; margin-bottom:14px; }
+#cantWait .cw-tools button{ flex:1; min-height:52px; border-radius:14px; font:inherit; font-size:17px; font-weight:800; cursor:pointer; }
+#cantWait .cw-lang{ background:#fff; color:#111; border:2px solid #111; }
+#cantWait .cw-close{ background:#111; color:#fff; border:2px solid #111; }
+#cantWait .cw-tools button:focus-visible{ outline:3px solid #2ea1aa; outline-offset:3px; }
+#cantWait .cw-note{ font-size:13px; line-height:1.45; color:#555; margin:0; }
+
+/* Where is it inside? (app.js ▸ WHERE_INSIDE) — quick tips above the free-text box. */
+.where-inside[hidden]{ display:none; }
+.where-inside{ margin:6px 0 10px; }
+.where-q{ font-size:13px; font-weight:800; margin-bottom:6px; }
+.where-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.where-chip{ min-height:44px; padding:0 12px; border-radius:99px; border:1px solid rgba(127,127,127,.4);
+  background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.where-chip:focus-visible{ outline:2px solid #2ea1aa; outline-offset:2px; }
+.where-chip:disabled{ opacity:.5; }
+/* Bathroom Now night note */
+.now-night{ margin-top:6px; font-size:12px; line-height:1.35; opacity:.85; }
+
+/* Signed out, the screen is the map and Bathroom Now: no activity pills above the map. */
+body:not(.logged-in) #appShell #statPillRow, body:not(.logged-in) #statPillRow{ display:none !important; }
+
+/* "Why sign in" — top of the signed-out account panel. */
+.why-signin{ margin:0 0 14px; color:var(--cream); }
+/* Continue with Google, and the username step a new Google account takes next. */
+.auth-google{ width:100%; min-height:46px; background:#fff; color:#1f1f1f; border:1px solid #c7c7c7; font-weight:700; }
+.auth-google:hover{ background:#f3f3f3; }
+.auth-google:disabled{ opacity:.6; cursor:progress; }
+.auth-google-note{ font-size:12.5px; line-height:1.4; color:#f5c26b; margin:8px 0 0; }
+.auth-google-note[hidden]{ display:none; }
+.auth-or{ display:flex; align-items:center; gap:10px; margin:14px 0 12px; font-size:12px; opacity:.7; color:var(--cream); }
+.auth-or::before, .auth-or::after{ content:""; flex:1; height:1px; background:currentColor; opacity:.35; }
+.g-reviews{ margin-top:8px; font-size:13px; line-height:1.4; color:var(--popup-muted); }
+.g-reviews a{ display:inline-block; padding:8px 0; color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+.auth-name-hint{ margin:0 0 12px; font-size:13px; line-height:1.4; color:var(--cream); opacity:.85; }
+.pick-name{ margin:0 0 14px; padding:14px; border-radius:12px; border:1px solid #2ea1aa; background:rgba(46,161,170,.12); color:var(--cream); }
+.pick-name[hidden]{ display:none; }
+.pick-name .pn-h{ font-weight:800; font-size:16px; margin:0 0 4px; }
+.pick-name .pn-sub{ font-size:13px; line-height:1.4; opacity:.85; margin:0 0 10px; }
+.pick-name input{ width:100%; margin-bottom:8px; background:#fff; color:#1c1c1e; font-size:16px; padding:8px 10px; border:1px solid #ccc; border-radius:6px; }
+.pick-name .btn{ width:100%; }
+.why-signin .ws-lead{ font-size:13px; margin:0 0 8px; }
+.why-signin ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.why-signin li{ font-size:13.5px; line-height:1.35; padding-left:22px; position:relative; }
+.why-signin li::before{ content:"\2713"; position:absolute; left:2px; top:0; color:#2ea1aa; font-weight:800; }
+.why-signin .ws-keep{ margin:10px 0 0; padding:8px 10px; border-radius:10px; background:rgba(46,161,170,.14); font-size:13px; line-height:1.4; }
+.why-signin .ws-board{ margin-top:12px; }
+.why-signin .ws-board-h{ font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; opacity:.75; margin:0 0 2px; }
+.why-signin .ws-board-note{ font-size:12.5px; opacity:.8; margin:6px 0 0; }
+
+/* Guest city/ZIP search (app.js openGuestSearch): the ✕ shows while the box is open, and the
+   Find a place / Plan a trip switch stays hidden — trip planning is signed-in. */
+body.guest-search header #addressSearchToggle.is-gone,
+body.guest-search #addressSearchToggle.is-gone{ display:grid !important; }
+body.guest-search #searchModes{ display:none !important; }
+#onboardingSearch{ margin-top:4px; }
+
+/* Unknowns on restroom cards (app.js factsUnknownHtml): muted, plainly worded, never a badge. */
+.fact-unknowns{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.fact-unknowns .fact-known-no{ color:var(--shell-ink, inherit); font-weight:700; }
+
+/* Report categories select, then Send (app.js attachReportHandler). */
+.report-cat-btn.on{ border-color:#c62828; background:rgba(198,40,40,.08); color:#c62828; font-weight:800; }
+.report-detail{ flex-wrap:wrap; gap:8px; }
+.report-detail .report-hours-input{ flex:1 1 100%; }
+
+/* Bathroom Now card: the place name and chain badge are a button that opens details (app.js). */
+.now-place{ display:block; background:none; border:0; padding:0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer; min-height:44px; }
+.now-place b{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.now-place:focus-visible{ outline:2px solid currentColor; outline-offset:2px; border-radius:6px; }
+
+/* Guest sign-up ask (app.js JOIN ASK): the green button is a <button>, so it needs the width and border reset. */
+#joinAsk .sa-go{ width:100%; border:0; cursor:pointer; font-family:inherit; }
+@media (prefers-reduced-motion: reduce){ #joinAsk, #joinAsk.show{ transition:none; } }
+
+/* "You were just here — how did you get in?" on the place card (app.js gotInHtml). */
+.got-in .gi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+.got-in .gi-grid button{ min-height:44px; padding:8px; border-radius:10px; border:1px solid var(--popup-border, rgba(127,127,127,.35)); background:var(--popup-bg, #fff); color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.got-in .gi-grid button:disabled{ opacity:.55; }
+.got-in .gi-skip{ display:block; width:100%; margin-top:4px; padding:8px; border:0; background:none; color:var(--popup-muted, #666); font:inherit; font-size:12.5px; cursor:pointer; }
+.got-in .sr-note.err{ color:#c62828; }
+
+/* ============================================================
+   DESKTOP LAYOUT (body.desktop, set by app.js from one media query so the CSS and the JS
+   behaviour always agree). The list becomes a fixed left panel beside the map; place cards
+   still open on the map next to their pin.
+   ============================================================ */
+:root{ --side:clamp(340px, 28vw, 400px); }
+#getPhoneBtn{ display:none; }
+body.desktop #getPhoneBtn{
+  display:inline-flex; align-items:center; min-height:32px; padding:4px 14px; border-radius:999px;
+  border:0; background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:13px;
+  white-space:nowrap; cursor:pointer; margin-right:4px;
+}
+body.desktop #getPhoneBtn:hover{ background:var(--accent-deep); color:#fff; }
+body.desktop #getPhoneBtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+body.desktop #listViewPanel{
+  display:flex !important; position:absolute; inset:0 auto 0 0; width:var(--side); z-index:640 !important;
+  border-right:1px solid var(--shell-line);
+}
+body.desktop #listViewClose,
+body.desktop #listViewToggle{ display:none !important; }
+body.desktop #map{ left:var(--side) !important; }
+body.desktop #topLeftControls{ left:calc(var(--side) + 12px) !important; }
+body.desktop #missingBtn,
+body.desktop #missingPanel{ left:calc(var(--side) + 12px) !important; }
+/* The big button and its readout: centred over the map, not stretched across a wide screen. */
+body.desktop #locateBtn,
+body.desktop #nearestInfo{
+  left:calc(var(--side) + (100vw - var(--side)) / 2 - min(220px, (100vw - var(--side)) / 2 - 12px)) !important;
+  right:auto !important; width:min(440px, calc(100vw - var(--side) - 24px)) !important;
+}
+body.desktop .list-item:hover{ background:rgba(255,255,255,.06); }
+body.desktop .list-item:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.list-map-note{ padding:8px 16px 0; font-size:12px; color:var(--muted); }
+
+/* ---------- Get it on your phone (desktop dialog) ---------- */
+#phoneCard{
+  position:fixed; inset:0; z-index:3100; background:rgba(0,0,0,.6);
+  display:flex; align-items:center; justify-content:center; padding:16px;
+}
+#phoneCard .phone-box{
+  position:relative; width:min(560px, 100%); max-height:calc(100vh - 32px); overflow-y:auto;
+  background:#fffaf0; color:#1c1c1e; border-radius:18px; padding:26px 28px 24px;
+  box-shadow:0 14px 40px rgba(0,0,0,.55);
+}
+#phoneCard .phone-x{
+  position:absolute; top:10px; right:10px; width:44px; height:44px; border:0; border-radius:12px;
+  background:transparent; color:#555; font-size:18px; cursor:pointer;
+}
+#phoneCard .phone-x:hover{ background:rgba(0,0,0,.06); }
+#phoneCard .phone-kicker{ margin:0 0 4px; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-deep); }
+#phoneCard .phone-pitch{ margin:0 0 18px; font-size:16px; line-height:1.45; padding-right:30px; }
+#phoneCard h2{ margin:0 0 12px; font-size:20px; padding-right:30px; }
+#phoneCard .phone-row{ display:flex; gap:20px; align-items:flex-start; }
+#phoneCard .phone-row img{ flex:none; width:168px; height:168px; border-radius:10px; border:1px solid #e4dccb; background:#fff; }
+#phoneCard .phone-steps p{ margin:0 0 10px; font-size:14.5px; line-height:1.45; }
+#phoneCard .phone-actions{ display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+#phoneCard .phone-actions .btn{ flex:1 1 180px; min-height:44px; }
+#phoneCard.phone-only .phone-intro,
+#phoneCard.phone-only .phone-actions{ display:none; }
+@media (max-width:520px){ #phoneCard .phone-row{ flex-direction:column; align-items:center; } }
+
+/* ---------- Menu on a computer: a drawer from the left, not the full screen ----------
+   Full screen suits a phone; on a wide screen it left a narrow column floating in an empty page.
+   The panel slides in (the close code listens for its transitionend) over a dimmed map. */
+body.desktop .ss{ background:transparent; transform:none; transition:none; }
+body.desktop .ss-scrim{ display:block; position:absolute; inset:0; background:rgba(0,0,0,.45);
+  opacity:0; transition:opacity .3s ease; }
+body.desktop .ss.ss-in .ss-scrim{ opacity:1; }
+body.desktop .ss-panel{ position:relative; z-index:1; width:min(440px, 100vw); background:var(--ss-bg);
+  box-shadow:12px 0 40px rgba(0,0,0,.35); overflow:hidden;
+  transform:translateX(-100%); transition:transform .3s cubic-bezier(.22,1,.36,1); }
+body.desktop .ss.ss-in .ss-panel{ transform:none; }
+body.desktop .ss-body{ max-width:none; margin:0; }
+@media (prefers-reduced-motion:reduce){ body.desktop .ss-panel, body.desktop .ss-scrim{ transition:none; } }
+
+/* Search on a computer: the magnifier is there for everyone. Signed out it searches a city or
+   ZIP (the guest search); address search and trip planning stay signed-in. */
+body.desktop #addressSearchToggle.is-gone{ display:grid !important; }
+body.desktop #addressSearchForm{ max-width:640px; margin-left:auto !important; margin-right:auto !important; }
+
+/* Store hours are not restroom access (app.js: likelyOpenOnly / verifiedAccess). */
+.status-sub{ margin:-2px 0 6px 18px; font-size:12.5px; color:var(--popup-muted, #6b7785); }
+.access-unverified{ font-weight:600; }
+.access-verified{ margin:4px 0 6px; font-size:13px; font-weight:700; color:#2f7d46; display:flex; align-items:center; gap:6px; }
+.access-verified .ico{ width:14px; height:14px; }
+.now-preferred{ margin-top:6px; font-size:12.5px; color:var(--shell-muted, #6b7785); }
