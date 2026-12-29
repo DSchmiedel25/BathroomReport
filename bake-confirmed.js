@@ -50,20 +50,13 @@ function confirmedNoSet(group) {
 }
 
 let totalConf = 0, totalLocsTouched = 0;
-// A file matching *-locations.js is not necessarily DATA — compact-locations.js is a maintenance
-// script. Slicing between the first [ and last ] of a script yields garbage that either throws or,
-// worse, parses into nonsense. Verify shape first, and skip anything that isn't a data file.
-function looksLikeDataFile(src) {
-  if (/^\s*#!/.test(src)) return false;
-  return /^\s*window\.[A-Za-z_$][\w$]*\s*=\s*\[/m.test(src);
-}
+// Reads and writes both kinds of location file, the same way for all the bake scripts.
+const { load, serialize } = require('./tools/location-files.js');
 
 for (const locPath of locPaths) {
-  const src = fs.readFileSync(locPath, 'utf8');
-  if (!looksLikeDataFile(src)) { console.log(`  skipped ${locPath} (not a data file)`); continue; }
-  const s = src.indexOf('['), e = src.lastIndexOf(']');
-  const header = src.slice(0, s);
-  const arr = JSON.parse(src.slice(s, e + 1));
+  const data = load(locPath);
+  if (!data) { console.log(`  skipped ${locPath} (not a data file)`); continue; }
+  const arr = data.records;
 
   let touched = 0, confCount = 0;
   for (const loc of arr) {
@@ -76,8 +69,8 @@ for (const locPath of locPaths) {
     if (Object.keys(confNo).length)  loc.confNo = confNo;
     else if (loc.confNo) delete loc.confNo;
   }
-  // One record per line — same format as the other two bake writers (readable git diffs).
-  fs.writeFileSync(locPath, header + '[\n' + arr.map(r => JSON.stringify(r)).join(',\n') + '\n];\n');
+  const out = serialize(data);
+  if (out !== fs.readFileSync(locPath, 'utf8')) fs.writeFileSync(locPath, out);
   totalConf += confCount; totalLocsTouched += touched;
   console.log(`${locPath}: ${touched} locations with confirmed features (${confCount} confirmations)`);
 }

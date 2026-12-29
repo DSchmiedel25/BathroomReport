@@ -16,6 +16,9 @@
  * location, and has — two Casey's records in Billings MT came back under new ids during a
  * rebuild because nothing remembered they had been rejected.
  *
+ * Fixes to the nationwide public restrooms (public-*-locations.js) are kept too: those files are
+ * rebuilt whole from OpenStreetMap, and the override is the only memory of the fix.
+ *
  * Orphans (no matching record) are reported but NOT touched by default. An override with no
  * record could be a pending create that the bake skipped for a fixable reason, and deleting it
  * throws the correction away. Pass --include-orphans once you have read the list.
@@ -57,20 +60,7 @@ const FIELD_MAP = {
   zipCode: 'zipCode', phone: 'phone', lat: 'lat', lng: 'lng', locName: 'n'
 };
 
-function looksLikeDataFile(src) {
-  if (/^\s*#!/.test(src)) return false;
-  return /^\s*window\.[A-Za-z_$][\w$]*\s*=\s*\[/m.test(src);
-}
-
-function loadLocationsFile(file) {
-  const src = fs.readFileSync(file, 'utf8');
-  if (!looksLikeDataFile(src)) return null;
-  const sandbox = { window: {} };
-  // eslint-disable-next-line no-new-func
-  new Function('window', src)(sandbox.window);
-  const varName = Object.keys(sandbox.window)[0];
-  return { varName, records: sandbox.window[varName] };
-}
+const { load: loadLocationsFile } = require('./tools/location-files.js');
 
 /** Mirrors applyOverride() in bake-overrides.js, but reports instead of mutating.
  *  Returns the list of fields the bake WOULD still change. Empty === fully applied. */
@@ -99,11 +89,12 @@ async function main() {
   // index every record exactly the way bake-overrides.js does
   const files = fs.readdirSync(__dirname).filter(f => /-locations\.js$/.test(f));
   const byId = {};
+  const rebuilt = new Set();   // ids in the public-*-locations.js files
   let recCount = 0;
   for (const f of files) {
     const parsed = loadLocationsFile(path.join(__dirname, f));
     if (!parsed) continue;
-    parsed.records.forEach(r => { if (r && r.id) { byId[r.id] = r; recCount++; } });
+    parsed.records.forEach(r => { if (r && r.id) { byId[r.id] = r; recCount++; if (parsed.append) rebuilt.add(r.id); } });
   }
   console.log(`Indexed ${recCount} records across ${files.length} file(s).`);
 
@@ -118,7 +109,7 @@ async function main() {
   }
 
   const cutoff = Date.now() - AGE_DAYS * 86400000;
-  const retire = [], keepRemove = [], tooNew = [], notApplied = [], orphans = [];
+  const retire = [], keepRemove = [], tooNew = [], keepPublic = [], notApplied = [], orphans = [];
 
   snap.forEach(d => {
     const ov = d.data() || {};
@@ -134,6 +125,7 @@ async function main() {
 
     const changes = pendingChanges(rec, ov);
     if (changes.length) { entry.changes = changes; notApplied.push(entry); }
+    else if (rebuilt.has(d.id)) keepPublic.push(entry);
     else retire.push(entry);
   });
 
@@ -142,6 +134,7 @@ async function main() {
   console.log(`${'='.repeat(58)}`);
   console.log(`  fully baked, eligible to retire : ${retire.length}`);
   console.log(`  remove:true — kept forever      : ${keepRemove.length}`);
+  console.log(`  public restrooms — kept         : ${keepPublic.length}`);
   console.log(`  newer than ${AGE_DAYS}d — left alone     : ${tooNew.length}`);
   console.log(`  NOT yet applied by the bake     : ${notApplied.length}`);
   console.log(`  orphans (no matching record)    : ${orphans.length}`);
