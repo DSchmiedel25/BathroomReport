@@ -320,7 +320,7 @@
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.8 · 2026-12-29</div>
+      <div class="panel-version">FlushPanel v2.9 · 2026-12-29</div>
     </div>
   </aside>
 
@@ -1134,17 +1134,17 @@ function updateBadges(){
   $('#badgeReports').textContent = pendingReports;
   $('#badgeRequests').textContent = allRequests.length;
   const places = oooPlaces();
-  $('#badgeOoo').textContent = places.filter(p => p.phase === 'hard').length;
+  $('#badgeOoo').textContent = places.length;   // one report counts here: you may want to check it
   renderHome();
 }
 
 /* ================= OUT OF ORDER =================
  * The same lifecycle the app derives (app.js: oooStatus / resolveOooReports). Copied, because
  * this page does not load app.js; keep the two in step. A place is broken ('hard': Bathroom Now
- * skips it, no rating) for 12 h after its newest live report, 24 h once two or more pile up,
- * then 'soft' (just a note) until 24 h. "Working again" files an admin clear (adminClear:true,
+ * skips it, no rating) once OOO_CONFIRM people have reported it, until 24 h after the newest.
+ * One report is 'soft': visitors see a note and can still be sent there. "Working again" files an admin clear (adminClear:true,
  * admin-only in the rules), which ends every report up to now for that place. */
-const OOO_HARD_MS = 12 * 3600 * 1000, OOO_HARD_MAX_MS = 24 * 3600 * 1000, OOO_TOTAL_MS = 24 * 3600 * 1000;
+const OOO_CONFIRM = 2, OOO_TOTAL_MS = 24 * 3600 * 1000;
 let oooRows = [];
 function oooResolve(rows){
   const notFuture = t => typeof t === 'number' && t <= Date.now() + 60000;
@@ -1172,9 +1172,7 @@ function oooResolve(rows){
 function oooPhase(live, now){
   const active = live.filter(t => now - t < OOO_TOTAL_MS).sort((a, b) => b - a);
   if(!active.length) return null;
-  const hardMs = active.length >= 2 ? OOO_HARD_MAX_MS : OOO_HARD_MS;
-  const age = now - active[0];
-  return { phase: age < hardMs ? 'hard' : 'soft', newest: active[0], count: active.length, until: active[0] + (age < hardMs ? hardMs : OOO_TOTAL_MS) };
+  return { phase: active.length >= OOO_CONFIRM ? 'hard' : 'soft', newest: active[0], count: active.length, until: active[0] + OOO_TOTAL_MS };
 }
 function oooPlaces(){
   if(!oooRows) return [];
@@ -1200,7 +1198,7 @@ function renderOoo(){
   if(!places.length){ list.innerHTML = '<div class="empty">Nothing reported out of order in the last 24 hours.</div>'; return; }
   const now = Date.now();
   list.innerHTML = places.map(p => `<article class="card"><div class="card-head"><div>
-      <h3 class="card-title">${esc(p.name)}<span class="ooo-phase ${p.phase}">${p.phase === 'hard' ? 'Broken' : 'Note only'}</span></h3>
+      <h3 class="card-title">${esc(p.name)}<span class="ooo-phase ${p.phase}">${p.phase === 'hard' ? 'Broken' : 'One report'}</span></h3>
       <div class="sub">${p.addr ? esc(p.addr) + ' · ' : ''}${p.count} ${p.count === 1 ? 'report' : 'reports'} · newest ${esc(new Date(p.newest).toLocaleString())} · ${p.phase === 'hard' ? 'ends on its own in ' : 'gone in '}${hrsLeft(p.until - now)}</div>
     </div></div>
     <div class="card-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -1651,14 +1649,14 @@ function renderHome(){
   let newTips = null;
   if(allTips) newTips = Object.values(allTips).reduce((n, list) => n + list.filter(t => (t.ts || 0) > weekAgo).length, 0);
   const tiles = [
-    ['ooo', hard, hard === 1 ? 'place marked broken' : 'places marked broken', 'Bathroom Now skips these. Wrong ones send people elsewhere.'],
+    ['ooo', places.length, places.length === 1 ? 'place reported out of order' : 'places reported out of order', `${hard} skipped by the app (2 people reported). The rest show visitors a note.`],
     ['reports', pending, pending === 1 ? 'report to review' : 'reports to review', ''],
     ['requests', allRequests.length, allRequests.length === 1 ? 'place request' : 'place requests', ''],
     ['tips', newTips, 'new tips this week', newTips === null ? 'loading…' : ''],
   ];
   grid.innerHTML = tiles.map(([page, n, label, hint]) =>
     `<button type="button" class="home-tile${n ? ' hot' : ''}" data-go="${page}"><b>${n === null ? '…' : n}</b><span>${esc(label)}${hint ? '<br>' + esc(hint) : ''}</span></button>`).join('');
-  const total = hard + pending + allRequests.length;
+  const total = places.length + pending + allRequests.length;
   $('#badgeHome').textContent = total;
 }
 $('#homeGrid').addEventListener('click', e => {

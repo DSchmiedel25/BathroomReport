@@ -3580,7 +3580,10 @@ function ratingSectionInnerHtml(loc, agg, myVote){
     return oooHardHtml(loc, status);
   }
   const softNote = status.phase === 'soft'
-    ? `<div class="ooo-soft-note">${ico('warning')} Reported out of order ${relativeTimeFromNow(status.since)} — might be working now.</div>`
+    ? `<div class="ooo-soft">
+        <div class="ooo-soft-note">${ico('warning')} Someone reported this out of order ${relativeTimeFromNow(status.since)}. If you're here, which is it?</div>
+        <div class="ooo-soft-btns"><button type="button" class="btn" id="ooo-working-${loc.id}">✓ It's working</button><button type="button" class="btn" id="ooo-stillbroken-${loc.id}">Still broken</button></div>
+      </div>`
     : '';
   const dim = ratingDimFor(loc, myVote);
   const k = dim.key;
@@ -3637,8 +3640,7 @@ function ratingSectionInnerHtml(loc, agg, myVote){
         <div class="rate-flash" id="flash-${k}-${loc.id}" aria-live="polite"></div>
       </div>
       <div class="save-note" id="note-${k}-${loc.id}"></div>
-      ${softNote}
-      <button type="button" class="ooo-report-link" id="ooo-report-${loc.id}">${ico('warning')} Report out of order</button>`;
+      ${softNote || `<button type="button" class="ooo-report-link" id="ooo-report-${loc.id}">${ico('warning')} Report out of order</button>`}`;
 }
 
 // The hard-phase readout: no stars, a clear notice, and an "It's working now" clear button. A
@@ -3646,7 +3648,7 @@ function ratingSectionInnerHtml(loc, agg, myVote){
 function oooHardHtml(loc, status){
   return `<div class="ooo-hard">
       <div class="ooo-hard-title">${ico('warning')} Reported out of order</div>
-      <div class="ooo-hard-sub">Reported ${relativeTimeFromNow(status.since)}. Rating hidden until it's confirmed working.</div>
+      <div class="ooo-hard-sub">${status.reportCount} people, latest ${relativeTimeFromNow(status.since)}. Rating hidden until it's confirmed working.</div>
       <button type="button" class="btn btn-primary ooo-working-btn" id="ooo-working-${loc.id}">✓ It's working now</button>
       <button type="button" class="ooo-report-link" id="ooo-stillbroken-${loc.id}">Still broken — report again</button>
       <div class="save-note" id="ooo-note-${loc.id}"></div>
@@ -4491,7 +4493,7 @@ function metroPopupHtml(loc, agg, myVote){
   const hoursReport = hoursReportBlockHtml(loc, shown || raw);
   const recency = agg ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
-  const seasonalLine = seasonalNoteHtml(loc) + holidayNoteHtml();
+  const seasonalLine = seasonalNoteHtml(loc) + holidayNoteHtml() + oooTopHtml(loc);
   // A doubted store shows the caveat until the community settles it either way.
   // The access badge above now carries this — one statement per fact, not two lines saying the
   // same thing in different words.
@@ -4568,7 +4570,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.92.4';
+const BUILD = 'v2.93.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4842,7 +4844,7 @@ function popupHtml(loc, agg, myVote){
   }
   const recency = relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated);
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
-  hoursLine += seasonalNoteHtml(loc) + holidayNoteHtml();
+  hoursLine += seasonalNoteHtml(loc) + holidayNoteHtml() + oooTopHtml(loc);
   if(restroomDoubted(loc) && !(loc.conf && loc.conf.hasRestroom)
      && !isConfirmedYes((amenityCache[loc.id]||{}).hasRestroom)){
     hoursLine += `<div class="hours-line restroom-doubt">${ico('help')} Not listed as having a public restroom — can you confirm?</div>`;
@@ -5787,7 +5789,7 @@ function wireOoo(loc){
 
   const reportBtn = document.getElementById('ooo-report-' + loc.id);
   if(reportBtn) reportBtn.addEventListener('click', () =>
-    gatedWrite(() => reportOutOfOrder(loc), 'Report this bathroom as out of order? This hides its rating and warns other visitors.'));
+    gatedWrite(() => reportOutOfOrder(loc), 'Report this bathroom as out of order? Other visitors will see a warning. If a second person reports it too, the app stops sending people here.'));
 
   const stillBtn = document.getElementById('ooo-stillbroken-' + loc.id);
   if(stillBtn) stillBtn.addEventListener('click', () =>
@@ -7035,16 +7037,16 @@ function verifyRadiusMiles(accuracyMetres){
 // ---------- Out of order — two-phase lifecycle (v2.6) ----------
 // State is DERIVED from the out-of-order report timestamps for a location, so it decays on its own
 // with no server cron. Given the list of report timestamps (ms) within the current cycle:
-//   • Hard phase: rating suppressed, ⚠️ marker, Bathroom Now skips. Lasts 12h from the newest
-//     report — but 24h once 2+ reports pile up in the active window (persistently broken).
-//   • Soft phase: everything normal again, just an FYI note. From end-of-hard until 24h.
+//   • Soft phase (one person): a note on both cards. Rating stays, Bathroom Now still offers it.
+//   • Hard phase (OOO_CONFIRM people): rating suppressed, ⚠️ marker, Bathroom Now skips.
 //   • Cleared: past 24h from the newest report.
-// 24h hard is the cap (a 3rd+ report only resets the clock, never extends beyond 24h).
-const OOO_HARD_MS      = 12 * 3600 * 1000;
-const OOO_HARD_MAX_MS  = 24 * 3600 * 1000;
-const OOO_TOTAL_MS     = 24 * 3600 * 1000;
+// One report used to be enough to hide a place for 12 hours, so a single mistaken tap, or one
+// account going down a street, could steer everyone away from restrooms that work (Dec 29 2026).
+// resolveOooReports returns one entry per person, so reporting twice never confirms yourself.
+const OOO_CONFIRM  = 2;
+const OOO_TOTAL_MS = 24 * 3600 * 1000;
 
-// reports: array of {ts} (or ms numbers). Returns {phase:'hard'|'soft'|'none', since, reportCount, hardMs}.
+// reports: one entry per person, {ts} or ms numbers. Returns {phase:'hard'|'soft'|'none', since, reportCount}.
 function oooStatus(reports, now){
   now = now || Date.now();
   const ts = (reports || []).map(r => (typeof r === 'number' ? r : r.ts)).filter(Boolean);
@@ -7052,13 +7054,7 @@ function oooStatus(reports, now){
   // Only reports within the total window count toward the current cycle.
   const active = ts.filter(t => now - t < OOO_TOTAL_MS).sort((a, b) => b - a);
   if(!active.length) return { phase: 'none', reportCount: 0 };
-  const newest = active[0];
-  const age = now - newest;
-  const hardMs = active.length >= 2 ? OOO_HARD_MAX_MS : OOO_HARD_MS;   // escalation
-  let phase = 'soft';
-  if(age < hardMs) phase = 'hard';
-  else if(age >= OOO_TOTAL_MS) phase = 'none';
-  return { phase, since: newest, reportCount: active.length, hardMs };
+  return { phase: active.length >= OOO_CONFIRM ? 'hard' : 'soft', since: active[0], reportCount: active.length };
 }
 
 // Lazy per-popup read of a location's out-of-order reports (mirrors the aggregate read pattern —
@@ -7129,6 +7125,7 @@ async function loadOoo(locId){
     // so the popup and Bathroom Now cannot drift apart again.
     const live = resolveOooReports(Array.from(snap.docs, d => d.data() || {}));
     oooCache[locId] = live;
+    refreshOooTop({ id: locId });
     return live;
   }catch(e){ console.error('loadOoo failed', e); return []; }
 }
@@ -12621,7 +12618,7 @@ function bathroomNowCard(result,fallback=false){
     `<button type="button" class="bathroom-now-close" id="bathroom-now-close" aria-label="Close">✕</button>` +
     `<div class="now-title" id="bathroom-now-title">${title}</div>` +
     searchOriginNote + (first ? oooNoteHtml() : '') + needsNoteHtml(loc) + chainNote + hiddenNote + partial +
-    `<div class="now-status">${nowStatusHtml(loc, open)}</div>` + holidayNoteHtml('now-access') +
+    `<div class="now-status">${nowStatusHtml(loc, open)}</div>` + oooOneNoteHtml(loc, !!next && !last) + holidayNoteHtml('now-access') +
     `<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(loc.n)}">${nowPlaceHtml(loc)}</button>` +
     `<div class="now-dist">${distance}</div>` +
     nowAccessHtml(loc, open) + noStoreNoteHtml(loc) + rating + (first ? preferredNoteHtml() + nightNoteHtml(loc, open) : '') +
@@ -12629,8 +12626,8 @@ function bathroomNowCard(result,fallback=false){
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *
- * Every place Bathroom Now could recommend is checked for a HARD out-of-order report (soft-phase
- * ones are fine: "might be working now"). This used to check only the 4 closest, and when all 4
+ * Every place Bathroom Now could recommend is checked for a HARD out-of-order state: two people
+ * reported it. One report does not skip a place; the card shows it instead (oooOneNoteHtml). This used to check only the 4 closest, and when all 4
  * were flagged it put those same 4 back, so the answer could be a bathroom people had just said
  * was broken.
  *
@@ -12651,7 +12648,8 @@ async function oooHardIds(ids){
   const hard = new Set();
   for(const id of ids){
     // Same authority rule as the popup (resolveOooReports), so the two cannot drift apart.
-    if(oooStatus(resolveOooReports(byLoc[id] || [])).phase === 'hard') hard.add(id);
+    oooCache[id] = resolveOooReports(byLoc[id] || []);      // kept for the note on the answer card
+    if(oooStatus(oooCache[id]).phase === 'hard') hard.add(id);
   }
   return hard;
 }
@@ -12687,6 +12685,20 @@ function oooNoteHtml(){
   if(_bnOoo.skipped)
     return `<div class="nearest-alert">${ico('warning')} Skipped ${_bnOoo.skipped === 1 ? '1 closer place' : _bnOoo.skipped + ' closer places'} reported out of order.</div>`;
   return '';
+}
+/* The same warning at the top of the place card, by the hours: the rating section that carries the
+ * buttons is below the fold. Reports load after the card opens, so loadOoo fills this in. */
+function oooTopInner(loc){
+  const st = oooStatus(oooCache[loc.id]);
+  return st.phase === 'none' ? '' : `${ico('warning')} <span>${st.phase === 'hard' ? st.reportCount + ' people' : 'Someone'} reported this out of order ${relativeTimeFromNow(st.since)}.</span>`;
+}
+function oooTopHtml(loc){ return `<div class="hours-line ooo-top" data-ooo-top="${escapeHtml(loc.id)}" role="status">${oooTopInner(loc)}</div>`; }
+function refreshOooTop(loc){ document.querySelectorAll('.ooo-top').forEach(el => { if(el.dataset.oooTop === loc.id) el.innerHTML = oooTopInner(loc); }); }
+/* One person says it's broken: still an answer, but say so before anyone drives there. */
+function oooOneNoteHtml(loc, hasNext){
+  const st = oooStatus(oooCache[loc.id]);
+  if(st.phase !== 'soft') return '';
+  return `<div class="now-access now-ooo">${ico('warning')} <span>Someone reported this out of order ${relativeTimeFromNow(st.since)}.${hasNext ? ' Not sure? Tap Next option.' : ''}</span></div>`;
 }
 function needsNoteHtml(loc){
   if(!_bnNeeds) return '';

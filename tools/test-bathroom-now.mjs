@@ -85,6 +85,7 @@ await page.waitForFunction(() => typeof runBathroomNowFor === 'function' && type
 
 await page.evaluate(() => {
   window.isNightNow = () => false;
+  window.__realOooIds = window.oooHardIds;
   window.__realRoute = window.getRoutedOptions;
   window.getRoutedOptions = async () => { throw new Error('routing off in test'); };
   window.noteVisitCheck = () => {};
@@ -138,6 +139,44 @@ check(/Couldn.t check for out-of-order reports/.test(rt.card), 'and says it coul
 const t0 = Date.now();
 const rh = await run('hang');
 check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 8000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
+
+console.log('out of order: two people to skip a place');
+const two = await page.evaluate(async () => {
+  const now = Date.now(), H = 3600000, realFb = window.fb, realIds = window.__realOooIds;
+  const rows = {}; const rep = (who, h, cleared) => ({ reporterId: who, ts: now - h * H, cleared: !!cleared });
+  // The app's own lookup, over a pretend outOfOrder collection.
+  window.fb = async () => ({ db: 0, collection: () => 0, where: (f, op, v) => v, query: (c, v) => v,
+    getDocs: async v => { const ids = Array.isArray(v) ? v : [v], docs = ids.flatMap(id => (rows[id] || []).map(r => ({ data: () => ({ ...r, locId: id }) }))); return { docs, forEach: f => docs.forEach(f) }; } });
+  window.oooHardIds = realIds;
+  const u = { lat: 42.6526, lng: -73.7562 }, go = async () => { window.__picked = null; await runBathroomNowFor(u); return { id: window.__picked, card: document.getElementById('nearestInfo').innerText, next: !!document.getElementById('bathroom-now-next') }; };
+  const base = await go(), id = base.id;
+  rows[id] = [rep('a', 2)]; const one = await go();
+  rows[id] = [rep('a', 2), rep('a', 1), rep('a', 0.1)]; const sameMan = await go();
+  rows[id] = [rep('a', 2), rep('b', 1)]; const both = await go();
+  rows[id] = [rep('a', 20), rep('b', 18)]; const both18 = await go();
+  rows[id] = [rep('a', 30), rep('b', 1)]; const stale = await go();
+  rows[id] = [rep('a', 2), rep('b', 1), rep('b', 0.5, true)]; const took = await go();
+  rows[id] = [rep('a', 2), rep('c', 1, true)]; const works = await go();
+  const loc = locationsById[id];
+  const popup = r => { oooCache[id] = resolveOooReports(r); const h = ratingSectionInnerHtml(loc, emptyAgg(), emptyVote()); return { stars: /rate-stack/.test(h), still: h.includes('ooo-stillbroken-'), works: h.includes('ooo-working-'), text: h.replace(/<[^>]+>/g, ' ') }; };
+  const top = r => { oooCache[id] = resolveOooReports(r); const h = popupHtml(loc, emptyAgg(), emptyVote()); return (h.match(/data-ooo-top[^>]*>(.*?)<\/div>/s) || [])[1].replace(/<[^>]+>/g, '').trim(); };
+  const t = [top([]), top([rep('a', 2)]), top([rep('a', 2), rep('b', 1)])];
+  const p0 = popup([]), p1 = popup([rep('a', 2)]), p2 = popup([rep('a', 2), rep('b', 1)]);
+  delete oooCache[id]; window.fb = realFb; window.oooHardIds = async () => new Set();
+  return { id, base, one, sameMan, both, both18, stale, took, works, p0, p1, p2, t };
+});
+const NOTE = /Someone reported this out of order/;
+check(!NOTE.test(two.base.card) && two.base.next, 'no reports: no note');
+check(two.one.id === two.id && /Someone reported this out of order 2 hours ago\. Not sure\? Tap Next option\./.test(two.one.card) && !/Skipped/.test(two.one.card), 'one report: still the answer, with a note');
+check(two.sameMan.id === two.id && NOTE.test(two.sameMan.card), 'one person reporting three times is still one report');
+check(two.both.id !== two.id && /Skipped 1 closer place reported out of order/.test(two.both.card), 'two people: skipped');
+check(two.both18.id !== two.id, 'and it stays skipped all day');
+check(two.stale.id === two.id && NOTE.test(two.stale.card), 'a report from yesterday does not count toward two');
+check(two.took.id === two.id && !NOTE.test(two.took.card), 'one of the two later says it works: that ends it');
+check(two.works.id === two.id && !NOTE.test(two.works.card), "someone says it's working: the note goes");
+check(two.p1.stars && two.p1.still && two.p1.works && !/Report out of order/.test(two.p1.text), 'place card, one report: stars stay, with Working and Still broken');
+check(two.t[0] === '' && /^Someone reported this out of order 2 hours ago\.$/.test(two.t[1]) && /^2 people reported/.test(two.t[2]), 'place card says so at the top, by the hours');
+check(!two.p2.stars && /2 people/.test(two.p2.text) && two.p0.stars && /Report out of order/.test(two.p0.text), 'place card, two people: rating hidden; none: the usual link');
 
 console.log('bathroom now: checked restroom access');
 const pv = await page.evaluate(async () => {

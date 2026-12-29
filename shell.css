@@ -766,7 +766,13 @@ body:not(.logged-in) #appDrawer #navAppPref{ display:none !important; }
   cursor:pointer; opacity:.75;
 }
 .ooo-report-link:hover{ opacity:1; color:#c62828; }
-.ooo-soft-note{ margin-top:8px; font-size:12px; color:#b26a00; font-weight:600; }
+.ooo-soft-note{ margin-top:8px; font-size:13px; color:#8a5200; font-weight:600; }
+[data-theme="dark"] .ooo-soft-note{ color:#ffb74d; }
+.hours-line.ooo-top{ color:#8a5200; font-weight:600; }
+[data-theme="dark"] .hours-line.ooo-top{ color:#ffb74d; }
+.hours-line.ooo-top:empty{ display:none; }
+.ooo-soft-btns{ display:flex; gap:8px; margin-top:8px; }
+.ooo-soft-btns .btn{ flex:1; min-height:44px; }
 .ooo-hard{ padding:6px 0; text-align:center; }
 .ooo-hard-title{ font-size:15px; font-weight:800; color:#c62828; }
 .ooo-hard-sub{ font-size:12px; color:var(--popup-muted, #888); margin:4px 0 10px; }
