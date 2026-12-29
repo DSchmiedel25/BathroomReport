@@ -792,6 +792,12 @@ if (fs.existsSync('generate-static-pages.js')) {
   // the pages (slim), and a rebuild that would pass GitHub's size limit must fail before it commits.
   if (!/writeFile\(path\.join\(relFromUrl\(url\), "index\.html"\), slim\(html\)\)/.test(gen) || !/checkSiteSize\(CONFIG\.outDir\)\) process\.exitCode = 1/.test(gen)) fail('guide pages: must be written through slim(), and the build must stop at the size limit');
   else pass('guide pages are slimmed and the build watches the site size');
+  // City pages list public restrooms: the "not for the public" rule is the app's own.
+  const rx = (src, name) => (src.match(new RegExp('const ' + name + ' = (/.*/[a-z]*);')) || [])[1];
+  if (!rx(gen, 'SITE_RESTRICTED') || rx(gen, 'SITE_RESTRICTED') !== rx(fs.readFileSync('app.js', 'utf8'), 'ACCESS_RESTRICTED')) fail('guide city pages: SITE_RESTRICTED must match ACCESS_RESTRICTED in app.js');
+  else pass('guide and app agree on which restrooms are not public');
+  if (!/noindex: isThin\(loc\)/.test(gen) || !/isThin\(loc\) \? thinUrls : urls/.test(gen)) fail('guide pages: a noindex page must also stay out of the sitemap');
+  else pass('empty store pages: noindex and out of the sitemap together');
   // The nightly rebuild must refuse to run without ratings, or one failed request strips them all.
   if (!/REQUIRE_RATINGS: "1"/.test(fs.existsSync('.github/workflows/seo-pages.yml') ? fs.readFileSync('.github/workflows/seo-pages.yml', 'utf8') : 'REQUIRE_RATINGS: "1"') || !/REQUIRE_RATINGS === "1"[\s\S]{0,260}process\.exit\(1\)/.test(gen)) fail('guide pages: a rebuild without ratings must stop');
   else pass('guide pages: no ratings, no rebuild');
