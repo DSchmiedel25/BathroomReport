@@ -47,9 +47,9 @@ WARNINGS LEARNED THE HARD WAY:
     the Circle K endpoint was found.
 
 REFRESH OF DECEMBER 29 2026 (35 chain files; runs of Dec 5, 12 and 19):
-  1,198 stores got hours, 3,346 got new hours, 1,058 "usually 24/7" stores were confirmed,
-  64 got a missing address, 666 stores were added, 62 pins removed (25 Starbucks that closed,
-  37 doubles), 23 wrong addresses fixed, 596 Speedways marked "not on the store list".
+  1,276 stores got hours, 3,342 got new hours, 1,058 "usually 24/7" stores were confirmed,
+  64 got a missing address, 555 stores were added, 73 pins removed (25 Starbucks that closed,
+  48 doubles), 149 pins moved to the right spot, 23 wrong addresses fixed, 596 Speedways marked "not on the store list".
   Hours and addresses that had come from Google Places were matched to the chains' own lists:
   where the list agrees the record now names that source, and where it differs the list wins.
   TRAPS, all met that day:
@@ -62,7 +62,10 @@ REFRESH OF DECEMBER 29 2026 (35 chain files; runs of Dec 5, 12 and 19):
     140 of its stores sit on our Holiday pins.
   * royal_farms hours are still corrupt. speedway_us per-day hours are shifted (--no-days).
   * Some coordinates are only the town, or wrong by miles. New stores were checked against the
-    US Census address lookup; 44 whose pin and address disagreed were left out.
+    US Census address lookup.
+  * A "new" store may be one we have at a wrong spot: 50 Dunkin' and 55 Circle K were. Compare
+    store numbers and addresses, not just distance (atp-add-missing.js now does). Where the two
+    spots differed, OpenStreetMap backed the chain's newer one nearly every time.
   * caffe_nero says toilets=yes/no per store. Cafes marked "no" were not added.
 
 RESULTS BY SPIDER (this session):

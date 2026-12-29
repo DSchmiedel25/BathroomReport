@@ -84,6 +84,19 @@ const onMap = (lat, lng, street) => {
   return false;
 };
 
+/* The same store at another spot: a chain that corrects a store's position looks like a new store to
+ * the distance tests above (Dec 29 2026: 50 Dunkin' and 55 Circle K were added twice). Same store
+ * number on the same street, or same street address in the same town, is one store however far apart. */
+const town = (addr) => { const p = String(addr || '').split(',').map((x) => x.trim()).filter(Boolean); return (p.length > 2 ? p[p.length - 2] : p[1] || '').toLowerCase(); };
+const whole = (street) => words(String(street || '').split(',')[0]).filter((w) => w !== 'us').join(' ');
+const elsewhere = new Map();
+for (const r of ours) {
+  const m = r.meta || {}, num = String(m.store_ref || m.storeNumber || '');
+  if (num) elsewhere.set('#' + num, r.id);
+  if (/\d/.test(whole(r.addr)) && town(r.addr)) elsewhere.set(whole(r.addr) + '|' + town(r.addr), r.id);
+}
+const movedStores = [];
+
 /* ---- the file's conventions -------------------------------------------- */
 const share = (fn) => { const c = new Map(); for (const r of ours) { const v = fn(r); if (v === undefined) continue; const k = JSON.stringify(v); c.set(k, (c.get(k) || 0) + 1); }
   let best = null; for (const [k, n] of c) if (!best || n > best[1]) best = [k, n]; return best && best[1] / ours.length >= 0.9 ? JSON.parse(best[0]) : undefined; };
@@ -119,7 +132,7 @@ const routeCaps = (t) => t && t.replace(/\b(Pa|Il|Ny|Oh|In|Ky|Tn|Fl|Us|Sr|Nj|Md|
 const STATE = /^[A-Z]{2}$/;
 const add = [], seen = new Set(), diag = [];
 const quarantined = [];
-const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0, fuelOnly: 0 };
+const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0, fuelOnly: 0, moved: 0 };
 for (const f of feats) {
   const p = f.properties || {}, c = (f.geometry || {}).coordinates;
   if (!Array.isArray(c)) continue;
@@ -139,6 +152,8 @@ for (const f of feats) {
   const city = tidy(p['addr:city'] || '');
   const state = String(p['addr:state'] || '').toUpperCase();
   if (!street || !city) { skip.noAddr++; continue; }      // a pin nobody can find or check
+  const twinId = elsewhere.get('#' + String(p.ref || '')) || elsewhere.get(whole(street) + '|' + city.toLowerCase());
+  if (twinId) { skip.moved++; movedStores.push(`${twinId}: the chain now lists ${street}, ${city} at ${lat.toFixed(5)},${lng.toFixed(5)}`); continue; }
   const dk = `${lat.toFixed(4)},${lng.toFixed(4)}`;
   if (seen.has(dk)) { skip.dupe++; continue; }
   seen.add(dk);
@@ -168,6 +183,7 @@ for (const f of feats) {
 
 /* ---- report ------------------------------------------------------------- */
 if (quarantined.length) console.log(`  quarantined, never added: ${quarantined.length}\n` + quarantined.map((q) => '    ' + q).join('\n'));
+if (movedStores.length) console.log(`  already ours at another spot, not added (check which spot is right): ${movedStores.length}\n` + movedStores.map((q) => '    ' + q).join('\n'));
 const byState = {}; add.forEach((r) => { byState[r.state || '??'] = (byState[r.state || '??'] || 0) + 1; });
 const withHours = add.filter((r) => r.hours || r.hrs).length;
 console.log(`${chainKey}: ${feats.length} official features; ${ours.length} pins of ours; adding ${add.length}` +
