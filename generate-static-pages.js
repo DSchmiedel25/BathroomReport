@@ -203,6 +203,8 @@ function normalize(raw) {
     hours: hrs,
     // Listed access, for the search snippet. Only what the data says: customers-only or public.
     accessListed: raw.metroInfo && raw.metroInfo.access === "customer" ? "customer" : raw.metroInfo && raw.metroInfo.access === "public" ? "public" : "",
+    accessRaw: String((raw.metroInfo && raw.metroInfo.access) || "").toLowerCase(),
+    portable: Boolean(raw.metroInfo && raw.metroInfo.disposal) || (raw.meta || {}).facility === "portable",
     // On a chain's store "customer" is our rule for the whole chain, not a fact about that store.
     accessFromChain: Boolean(raw.metroInfo && raw.metroInfo.access === "customer" && !/(^|-)public(-|$)/.test(raw.__fileSlug || "")),
     outOfOrder: Boolean(raw.outOfOrder),
@@ -598,7 +600,7 @@ function ogImageFor(loc) {
 /* The page frame. `nowBar` is the app's bottom "Find me the closest bathroom" bar, pointed at the
  * app with this page's area (?view=) so the map opens here. Store pages leave it off, as the app
  * hides its own bar while a place card is open: Directions is the one obvious action there. */
-function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType, ogImage, nowBar }) {
+function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType, ogImage, nowBar, noindex }) {
   return `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -607,7 +609,7 @@ function shell({ title, desc, canonical, body, jsonLdStr, chain, locId, pageType
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')==='dark'?'dark':'light');}catch(e){}</script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(canonical)}">
+<link rel="canonical" href="${esc(canonical)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
 <meta name="theme-color" content="#2ea1aa">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
@@ -695,13 +697,13 @@ function ratingPill(l) {
 }
 const colorVars = (l) => `--c:${esc(l.color || "#6b7280")};--ct:${esc(l.textColor || "#ffffff")}`;
 /* One list row, the app's list-view shape: chain dot, name, address, live status, rating. */
-function rowHtml(l, { href, title, sub, side, status = true, dir = false } = {}) {
+function rowHtml(l, { href, title, sub, side, status = true, dir = false, pill = true, nofollow = false, note = "" } = {}) {
   /* dir: a Directions button beside the row, so a list on a city or highway page is one tap from
    * Google to navigating. A sibling of the row link, never inside it (no nested links). */
   const geo = dir && Number.isFinite(l.lat) && Number.isFinite(l.lng);
-  return `<li><a class="row" href="${esc(href || locUrl(l))}"><i class="row-dot" style="--c:${esc(l.color || "#6b7280")}"></i>` +
-    `<span class="row-main"><b>${esc(title || l.chain)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${status ? statusHtml(l, { short: true }) : ""}</span>` +
-    `<span class="row-side">${ratingPill(l)}${side ? `<small>${esc(side)}</small>` : ""}</span></a>` +
+  return `<li><a class="row"${nofollow ? ' rel="nofollow"' : ""} href="${esc(href || locUrl(l))}"><i class="row-dot" style="--c:${esc(l.color || "#6b7280")}"></i>` +
+    `<span class="row-main"><b>${esc(title || l.chain)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${status ? statusHtml(l, { short: true }) : ""}${note ? `<small>${esc(note)}</small>` : ""}</span>` +
+    (pill || l.ratingCount > 0 || side ? `<span class="row-side">${pill || l.ratingCount > 0 ? ratingPill(l) : ""}${side ? `<small>${esc(side)}</small>` : ""}</span>` : "") + `</a>` +
     (geo ? `<a class="row-dir cta-dir" data-lat="${l.lat}" data-lng="${l.lng}" data-chain="${esc(l.chain)}" href="${esc(`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`)}" aria-label="${esc(`Directions to ${title || l.chain}${sub ? ", " + sub : ""}`)}"><span aria-hidden="true">🧭</span><small>Go</small></a>` : "") +
     `</li>`;
 }
@@ -1187,6 +1189,13 @@ function factsNote(loc) {
   return `<p class="note">${esc(note)}Unknown means nobody has confirmed it yet, not yes or no.</p>`;
 }
 
+/* A store page that knows nothing about the restroom or when the store is open: an address and buttons.
+ * 3,800 of these (Dec 2026) asked Google to judge the whole guide by its emptiest pages, so they carry
+ * noindex and stay out of the sitemap. They still work for anyone with the link, their links are
+ * still followed, and the first hours, access fact, answer or rating puts a page back. */
+const isThin = (l) => !(l.ratingCount > 0) && !l.amenities.length && !l.accessListed && !l.stepFree && !l.entryReported &&
+  !l.accessChecked && !l.noRestroomReported && !is24(l) && !hoursKnownText(l);
+
 function locationPage(loc) {
   const url = locUrl(loc);
   const addr = fullAddress(loc);
@@ -1255,7 +1264,7 @@ ${nearbyHtml(loc)}
 <div class="foot">${loc.updated ? `${rated ? "Last rated" : "Last updated"} ${esc(String(loc.updated))}. ` : ""}Data is community-contributed and may change.<br>
   ${hub ? `<a href="${esc(hub.url)}">All restrooms in ${esc(hub.name)}</a> &middot; ` : ""}<a href="${esc(`${S()}/${chainSlug(loc)}/`)}">More ${esc(loc.chain)} locations</a> &middot;
   <a href="https://bathroomreport.app/support.html">Keep this map free</a></div>`;
-  return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location", ogImage: ogImageFor(loc) }) };
+  return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location", ogImage: ogImageFor(loc), noindex: isThin(loc) }) };
 }
 
 function chainPage(chainKey, locs) {
@@ -1312,7 +1321,7 @@ const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"Cal
   OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",
   UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
 // "SCHENECTADY" and "schenectady" are the same town; show it the way a person writes it.
-const cityDisplay = (c) => /[a-z]/.test(c) ? c.trim() : c.trim().toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
+const cityDisplay = (c) => /[a-z]/.test(c) && /[A-Z]/.test(c) ? c.trim() : c.trim().toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase());
 const placeState = (l) => String(l.state || "").trim().toUpperCase();
 const placesStateUrl = (st) => `${S()}/places/${st.toLowerCase()}/`;
 const placesCityUrl = (st, city) => `${S()}/places/${st.toLowerCase()}/${slugify(city)}/`;
@@ -1341,6 +1350,75 @@ function buildPlaces(locations) {
       c.center = pts.length ? { lat: pts.reduce((a, l) => a + l.lat, 0) / pts.length, lng: pts.reduce((a, l) => a + l.lng, 0) / pts.length } : null;
     }
   PLACES = byState;
+}
+/* PUBLIC SITES ON CITY PAGES. 60,000 parks, rest areas and town restrooms have a pin but no address, so
+ * they get no page of their own, and "Public restrooms in Chicago" listed coffee shops. Each is placed
+ * in the town its nearest listed stores belong to (up to five within SITE_NEAR_MI, closer ones counting
+ * more, same state), the way a person would say where it is. It is "in and around" the town: these are
+ * not city limits. */
+const SITE_NEAR_MI = 3, SITE_SHOW = 10, SITE_APART_MI = 0.15, SITE_BY_STORE_MI = 0.25;
+const townCount = (c) => c.locs.length + (c.sites ? c.sites.length : 0);   // what every page says a town has
+const isSite = (l) => /(^|-)public(-|$)|^restarea$/.test(l.chainSlug || "");
+// KEEP IN STEP WITH ACCESS_RESTRICTED in app.js: dorms, staff rooms, hotel guests' restrooms.
+const SITE_RESTRICTED = /^(private|no)$|resident|student|employee|staff|faculty|guest|member|passenger|school|restricted/;
+const GENERIC_NAME = /^\W*(public|men'?s|women'?s|family|unisex)?\W*(restrooms?|toilets?|bathrooms?|washrooms?|\d+)\W*$/i;
+function assignSites(held) {
+  const grid = new Map(), CELL = 0.05, key = (a, b) => `${a},${b}`;
+  for (const [st, cities] of PLACES) for (const c of cities.values()) {
+    c.sites = [];
+    for (const l of c.locs) {
+      const k = key(Math.floor(l.lat / CELL), Math.floor(l.lng / CELL));
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push({ l, c, st });
+    }
+  }
+  let placed = 0;
+  for (const p of held) {
+    if (!isSite(p) || SITE_RESTRICTED.test(p.accessRaw) || p.hrsCode === "closed" || p.noRestroomReported) continue;
+    const y = Math.floor(p.lat / CELL), x = Math.floor(p.lng / CELL), near = [];
+    for (let i = -1; i <= 1; i++) for (let j = -2; j <= 2; j++) for (const e of grid.get(key(y + i, x + j)) || []) {
+      if (placeState(p) && e.st !== placeState(p)) continue;
+      const d = milesApart(p, e.l);
+      if (d <= SITE_NEAR_MI) near.push({ d, ...e });
+    }
+    if (!near.length) continue;
+    near.sort((a, b) => a.d - b.d);
+    const votes = new Map();
+    for (const e of near.slice(0, 5)) votes.set(e.c, (votes.get(e.c) || 0) + 1 / (e.d + 0.1));
+    const town = [...votes].sort((a, b) => b[1] - a[1])[0][0];
+    const by = near.find((e) => e.l.street) || near[0];
+    town.sites.push({ l: p, by: by.l, byD: by.d, d: milesApart(p, town.center) });
+    placed++;
+  }
+  console.log(`Public sites on city pages: ${placed} of ${held.filter(isSite).length} placed, in ${[...PLACES.values()].reduce((n, m) => n + [...m.values()].filter((c) => c.sites.length).length, 0)} towns`);
+}
+/* The few to list: open to the public on record, named, or with known hours first; then closest in. At
+ * least SITE_APART_MI apart, or one park's ten buildings would be the whole list. */
+function pickSites(sites, max) {
+  const score = ({ l, d }) => (/^(yes|permissive|public)$/.test(l.accessRaw) || l.chainSlug === "restarea" ? 3 : 0) + (l.name && !GENERIC_NAME.test(l.name) ? 2 : 0) +
+    (l.hrsCode || l.perDay ? 2 : 0) + (l.stepFree === "yes" || l.stepFree === "community" ? 1 : 0) + (l.ratingCount > 0 ? 4 : 0) - (l.portable ? 3 : 0) - d * 0.5;
+  const out = [];
+  for (const s of [...sites].sort((a, b) => score(b) - score(a) || String(a.l.id).localeCompare(String(b.l.id)))) {
+    if (out.length >= max) break;
+    if (out.every((o) => milesApart(o.l, s.l) >= SITE_APART_MI)) out.push(s);
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+/* Said from the nearest store, a real thing with a sign, not from "the center": our center is only the
+ * middle of the stores we list, which nobody could find. */
+function siteWhere({ l, by, byD }) {
+  const store = `${by.chain}${by.street ? ", " + streetDisplay(by.street) : ""}`;
+  if (byD <= SITE_BY_STORE_MI) return `Near ${store}`;
+  const a = Math.atan2((l.lng - by.lng) * Math.cos(l.lat * Math.PI / 180), l.lat - by.lat) * 180 / Math.PI;
+  return `${byD.toFixed(1)} mi ${COMPASS[Math.round(((a + 360) % 360) / 45) % 8]} of ${store}`;
+}
+function siteRow(s) {
+  const l = s.l, hours = Boolean(is24(l) || hoursKnownText(l)), open = /^(yes|permissive|public)$/.test(l.accessRaw) || l.chainSlug === "restarea";
+  return rowHtml(l, { href: `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}&utm_source=guide&utm_medium=organic&utm_campaign=city_public`, nofollow: true,
+    title: l.name && !GENERIC_NAME.test(l.name) ? l.name : l.portable ? "Portable restroom" : "Public restroom", sub: siteWhere(s),
+    // Most have no hours: one line for both facts, instead of a status row that only says "unknown".
+    status: hours, note: hours ? (open ? "Listed as public" : "Access not confirmed") : open ? "Listed as public. Hours unknown" : "Hours and access not confirmed", pill: false, dir: true });
 }
 // The towns nearest a town (any state, 30 miles), for "Nearby towns" links between city pages.
 function nearbyTowns(st, city, max) {
@@ -1374,20 +1452,21 @@ function cityPage(st, city) {
   const all24 = locs.filter(known24);
   const withHours = locs.filter((l) => !l.hoursAssumed && (l.hours === "24/7" || hoursKnownText(l))).length;
   const pub = locs.filter(isPublicSite);
+  const sites = city.sites || [], pubN = pub.length + sites.length, total = locs.length + sites.length;
   const cust = locs.filter((l) => l.accessListed === "customer").length;
-  const title = `Public bathrooms in ${where}: ${locs.length} places, hours & access`;
+  const title = `Public bathrooms in ${where}: ${total} places, hours & access`;
   /* Leads with the job people search for (find one now), then the counts. */
-  const desc = `Find the closest bathroom in ${where}: ${locs.length} place${locs.length === 1 ? "" : "s"}` +
-    (all24.length ? `, ${all24.length} open 24 hours` : "") + (pub.length ? `, ${pub.length} public restroom${pub.length === 1 ? "" : "s"}` : "") +
+  const desc = `Find the closest bathroom in ${where}: ${total} place${total === 1 ? "" : "s"}` +
+    (all24.length ? `, ${all24.length} open 24 hours` : "") + (pubN ? `, ${pubN} public restroom${pubN === 1 ? "" : "s"}` : "") +
     `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}, with hours and one-tap directions.`;
   /* Each "At a glance" number is a jump link to the list it counts (Clarity showed people
    * tapping these tiles and getting nothing). The 24-hour and public lists show only 6, so
    * their tiles jump there; the rest go to the full list. */
   const tile = (target, html) => `<li><a href="#${target}">${html}</a>`;
   const facts = [
-    tile("every", `<b>${locs.length}</b> places with a restroom`),
+    tile("every", `<b>${locs.length - pub.length}</b> stores and stops with a restroom`),
     all24.length ? tile("open-24", `<b>${all24.length}</b> open 24 hours`) : "",
-    pub.length ? tile("public", `<b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
+    pubN ? tile("public", `<b>${pubN}</b> public restroom${pubN === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
     cust ? tile("every", `<b>${cust}</b> usually for customers`) : "",
     tile("every", `<b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`),
     rated.length ? tile("every", `<b>${rated.length}</b> rated by people who stopped`) : "",
@@ -1396,7 +1475,7 @@ function cityPage(st, city) {
    * "What we know" note. Grouped by source; the date is the newest check in that group. Places
    * with no recorded source or date are counted as such, never given one. */
   const bySrc = {};
-  for (const l of locs) {
+  for (const l of [...locs, ...sites.map((s) => s.l)]) {
     const k = SOURCE_NAME[l.dataSource] || "";
     const g = bySrc[k] = bySrc[k] || { n: 0, latest: 0, chains: {} };
     g.n++;
@@ -1415,19 +1494,23 @@ function cityPage(st, city) {
   const subOf = (l) => (l.street ? streetDisplay(l.street) : where);
   const short = (list) => list.slice(0, 6).map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
   const lateNight = all24.length ? `<h2 class="section-label" id="open-24">Open 24 hours</h2><ul class="rows">${short(all24)}</ul>` : "";
-  const publicList = pub.length ? `<h2 class="section-label" id="public">Public restrooms</h2><ul class="rows">${short(pub)}</ul>` : "";
   const near = nearbyTowns(st, city, 8);
   const nearHtml = near.length ? `<h2 class="section-label">Nearby towns</h2><ul class="rows">${near.map(({ st: s2, c, d }) =>
-    `<li><a class="row row-plain" href="${esc(placesCityUrl(s2, c.name))}"><span class="row-main"><b>${esc(c.name)}, ${esc(s2)}</b><small>${c.locs.length} places</small></span><span class="row-side"><small>${Math.round(d)} mi</small></span></a></li>`).join("")}</ul>` : "";
+    `<li><a class="row row-plain" href="${esc(placesCityUrl(s2, c.name))}"><span class="row-main"><b>${esc(c.name)}, ${esc(s2)}</b><small>${townCount(c)} places</small></span><span class="row-side"><small>${Math.round(d)} mi</small></span></a></li>`).join("")}</ul>` : "";
   const items = locs.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
   const nowBar = `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}${viewParam(locs)}`;
+  /* Parks, rest areas and town restrooms, first: they are what "public restrooms in <town>" asks for. */
+  const shownPub = [...pub].slice(0, SITE_SHOW), shownSites = pickSites(sites, SITE_SHOW - shownPub.length), shownN = shownPub.length + shownSites.length;
+  const publicList = pubN ? `<h2 class="section-label" id="public">Public restrooms in and around ${esc(city.name)}</h2>
+<ul class="rows">${shownPub.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("")}${shownSites.map(siteRow).join("")}</ul>
+<p class="sources">${shownN < pubN ? `Showing ${shownN} of ${pubN}. <a href="${esc(nowBar.replace("utm_campaign=city_page", "utm_campaign=city_public"))}">See them all on the map</a>. ` : ""}Most of these come from OpenStreetMap and haven&rsquo;t been confirmed by a visitor, so have a backup in mind.</p>` : "";
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a></nav>
 <h1>Public Restrooms in ${esc(where)}</h1>
-<p class="lede">${locs.length} places with a restroom${chains.length > 1 ? `, from ${chains.length} chains and public sites` : ""}. Hours and who can get in.</p>
+<p class="lede">${pubN ? `${pubN} public restroom${pubN === 1 ? "" : "s"}, plus ${locs.length - pub.length} stores and stops with a restroom` : `${locs.length} places with a restroom${chains.length > 1 ? `, from ${chains.length} chains` : ""}`}. Hours and who can get in.</p>
 <ul class="tiles">${facts}</ul>
-${lateNight}
 ${publicList}
-<h2 class="section-label" id="every">Every place in ${esc(city.name)}</h2>
+${lateNight}
+<h2 class="section-label" id="every">${sites.length ? "Stores and stops" : "Every place"} in ${esc(city.name)}</h2>
 <div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="every-list" hidden>Open now <span class="n"></span></button></div>
 <ul class="rows" id="every-list">${items}</ul>
 <p class="empty" id="every-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
@@ -1451,12 +1534,12 @@ function bestChainsHtml(st) {
 }
 function statePage(st, cities) {
   const url = placesStateUrl(st);
-  const list = [...cities.values()].sort((a, b) => b.locs.length - a.locs.length || a.name.localeCompare(b.name));
-  const total = list.reduce((n, c) => n + c.locs.length, 0);
+  const list = [...cities.values()].sort((a, b) => townCount(b) - townCount(a) || a.name.localeCompare(b.name));
+  const total = list.reduce((n, c) => n + townCount(c), 0);
   const title = `Public Restrooms in ${STATE_NAMES[st]} by City | ${CONFIG.siteName}`;
-  const desc = `Clean public restrooms in ${list.length} ${STATE_NAMES[st]} cities and towns — ${total} places rated and mapped by travelers.`;
+  const desc = `Clean public restrooms in ${list.length} ${STATE_NAMES[st]} cities and towns: ${total.toLocaleString("en-US")} parks, rest areas, stores and stops, with hours and directions.`;
   const items = list.sort((a, b) => a.name.localeCompare(b.name)).map((c) =>
-    `<li><a class="row row-plain" href="${esc(placesCityUrl(st, c.name))}"><span class="row-main"><b>${esc(c.name)}</b></span><span class="row-side"><small>${c.locs.length} places</small></span></a></li>`).join("");
+    `<li><a class="row row-plain" href="${esc(placesCityUrl(st, c.name))}"><span class="row-main"><b>${esc(c.name)}</b></span><span class="row-side"><small>${townCount(c)} places</small></span></a></li>`).join("");
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · ${esc(STATE_NAMES[st])}</nav>
 <h1>Public Restrooms in ${esc(STATE_NAMES[st])}</h1>
 <p class="lede">${total.toLocaleString("en-US")} places in ${list.length} cities and towns. Pick a town to see every restroom there, best-rated first.</p>
@@ -1470,7 +1553,7 @@ ${bestChainsHtml(st)}
 function statesHtml() {
   if (!PLACES || !PLACES.size) return "";
   const items = [...PLACES.keys()].sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b])).map((st) => {
-    const n = [...PLACES.get(st).values()].reduce((k, c) => k + c.locs.length, 0);
+    const n = [...PLACES.get(st).values()].reduce((k, c) => k + townCount(c), 0);
     return `<li><a class="row row-plain" href="${esc(placesStateUrl(st))}"><span class="row-main"><b>${esc(STATE_NAMES[st])}</b></span><span class="row-side"><small>${n.toLocaleString("en-US")} places</small></span></a></li>`;
   }).join("");
   return `<h2 class="section-label">By state</h2><ul class="rows">${items}</ul>`;
@@ -1498,7 +1581,7 @@ ${statesHtml()}
  * public domain; accurate to a few hundred metres, so the pages say "within about a mile").
  * Listed: rest areas, and stores and travel stops — not cafés or city restrooms, which near an
  * urban interstate would bury the stops a driver actually means. Ordered along the road:
- * even-numbered interstates west to east, odd ones south to north.
+ * west to east or south to north, whichever way the road runs in that state (h.eastWest).
  * ==========================================================*/
 const HWY_NEAR_M = 1000, HWY_REST_NEAR_M = 2500, HWY_MIN_PLACES = 3, HWY_CELL = 0.05;
 const HWY_SKIP = /^(starbucks|dunkin|bos-|nyc-|ny-public|public-)/;
@@ -1546,6 +1629,18 @@ function buildHighways(locations, allGeo) {
   }
   for (const l of allGeo) if ((l.chainSlug || "") === "restarea") add(l, "rest", HWY_REST_NEAR_M);
   for (const [k, h] of HWY) if (h.items.length < HWY_MIN_PLACES) HWY.delete(k);
+  /* Which way to list a road. Even numbers run east-west by rule, but not everywhere: I-495 on Long
+   * Island is odd and runs west to east, I-540 in Arkansas is even and runs south to north. When the
+   * stops themselves spread clearly more the other way (half again as far), go by the stops. */
+  let turned = 0;
+  for (const h of HWY.values()) {
+    const spread = (f) => { const a = h.items.map(({ l }) => f(l)), m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
+    const k = Math.cos(h.items[0].l.lat * Math.PI / 180);      // one scale for the whole road, or lat leaks into ew
+    const ew = spread((l) => l.lng) * k, ns = spread((l) => l.lat), even = Number.parseInt(h.num, 10) % 2 === 0;
+    h.eastWest = even ? ns <= ew * 1.5 : ew > ns * 1.5;
+    if (h.eastWest !== even) turned++;
+  }
+  console.log(`Highways listed by how the road really runs, against its number: ${turned}`);
 }
 /* The area a city or highway page covers, as ?view=south,west,north,east for the app, so
  * "Find the closest one open now" opens the map there instead of on the app's default (Albany).
@@ -1572,7 +1667,7 @@ function hwyHoursLabel(l) {
 function highwayPage(h) {
   const url = hwyUrl(h.num, h.st);
   const road = `I-${h.num}`, where = STATE_NAMES[h.st];
-  const eastWest = Number.parseInt(h.num, 10) % 2 === 0;
+  const eastWest = h.eastWest;
   const items = [...h.items].sort((a, b) => eastWest ? a.l.lng - b.l.lng : a.l.lat - b.l.lat);
   const rest = items.filter((x) => x.kind === "rest").length;
   const h24 = items.filter((x) => x.kind === "store" && hwyHoursLabel(x.l) === "Open 24 hours").length;
@@ -1584,7 +1679,7 @@ function highwayPage(h) {
     const label = kind === "rest" ? (l.name || "Rest area") : `${l.chain}`;
     const sub = kind === "rest" ? "Rest area" : `${l.street ? streetDisplay(l.street) + ", " : ""}${cityDisplay(l.city || "")}`;
     const href = kind === "rest" ? `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}` : locUrl(l);
-    return rowHtml(l, { href, title: label, sub, dir: true });
+    return rowHtml(l, { href, title: label, sub, dir: true, nofollow: kind === "rest" });
   }).join("");
   const others = [...HWY.values()].filter((x) => x.num === h.num && x.st !== h.st).sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]));
   const otherLinks = others.length ? `<h2 class="section-label">${esc(road)} in other states</h2><ul class="rows">${others.map((x) =>
@@ -1833,15 +1928,17 @@ async function main() {
   fs.rmSync(path.join(CONFIG.outDir, CONFIG.sectionPath), { recursive: true, force: true });
   buildNearbyGrid(locations);
   buildPlaces(locations);
+  assignSites(held);
   buildChainScores(locations);
   buildHighways(locations, geoOk);
 
-  const urls = [];
+  const urls = [], thinUrls = [];
   for (const loc of locations) {
     const { url, html } = locationPage(loc);
     writePage(url, html);
-    urls.push(url);
+    (isThin(loc) ? thinUrls : urls).push(url);
   }
+  console.log(`Store pages kept out of search for now (no hours, access or rating yet): ${thinUrls.length}`);
   const byChain = groupBy(locations, (l) => l.chainSlug || slugify(l.chain));
   for (const chain of Object.keys(byChain)) {
     const { url, html } = chainPage(chain, byChain[chain]);
@@ -1936,6 +2033,8 @@ ${list.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmodFor(u)}</lastmod
     sitemapFiles.push("sitemap-highways.xml");
   }
 
+  for (const u of thinUrls) lastmodFor(u);      // not in a sitemap, but still pages: their dates and addresses are remembered
+
   const today = today0;
   writeFile(path.join(CONFIG.sectionPath, "lastmod.json"), JSON.stringify(nextMod));
   writeMovedStubs();
@@ -1947,7 +2046,7 @@ ${sitemapFiles.map((f) => `  <sitemap><loc>${esc(S())}/${f}</loc><lastmod>${toda
 
   writeFile("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${CONFIG.baseUrl}/sitemap-index.xml\n`);
 
-  console.log(`Wrote ${urls.length} pages under /${CONFIG.sectionPath}/`);
+  console.log(`Wrote ${urls.length + thinUrls.length} pages under /${CONFIG.sectionPath}/`);
   console.log(`  + /${CONFIG.sectionPath}/sitemap.xml (guide URLs)`);
   console.log(`  + /sitemap-index.xml (points at your existing sitemap.xml AND the guide one)`);
   if (!checkSiteSize(CONFIG.outDir)) process.exitCode = 1;
