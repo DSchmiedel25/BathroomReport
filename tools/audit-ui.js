@@ -817,6 +817,17 @@ if (fs.existsSync('app.js') && fs.existsSync('firebase.js')) {
   else pass('supporter codes are removed before analytics load');
 }
 
+/* A workflow that pushes to main does not start Checks by itself, and only Checks puts main live. */
+if (fs.existsSync('.github/workflows/checks.yml')) {
+  const dir = '.github/workflows/', wf = f => fs.readFileSync(dir + f, 'utf8');
+  const listed = new Set([...((wf('checks.yml').match(/workflow_run:[\s\S]*?workflows:\n((?: +- .+\n)+)/) || [])[1] || '').matchAll(/- (.+)/g)].map(m => m[1].trim()));
+  const pushers = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f) && f !== 'checks.yml' && /^\s*[^#\n]*git push/m.test(wf(f)));
+  const names = pushers.map(f => (wf(f).match(/^name: *(.+)$/m) || [])[1].trim());
+  const left = names.filter(n => !listed.has(n));
+  if (left.length || !pushers.length) fail(`checks.yml: add to workflow_run, or its changes never go live: ${left.join(', ')}`);
+  else pass(`all ${names.length} workflows that push to main lead to Checks`);
+}
+
 /* FlushPanel shows ids and text that strangers send. Every record id in its HTML goes through
  * esc(), and esc() escapes quotes, because ids sit inside data-…="" attributes. */
 if (fs.existsSync('flushpanel.html')) {

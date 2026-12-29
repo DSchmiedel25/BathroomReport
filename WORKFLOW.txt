@@ -1,3 +1,9 @@
+HOW A CHANGE REACHES VISITORS (since Dec 29 2026)
+  main  ->  Checks (about 3 minutes)  ->  live branch  ->  GitHub Pages  ->  bathroomreport.app
+  If Checks fails, visitors keep the last good version. Fix it and push again.
+  Work on main as always. Never push to live by hand.
+  Undo a bad release: GitHub > Actions > Checks > the last good run > Re-run all jobs.
+
 BATHROOMREPORT — DEPLOY WORKFLOW
 =================================
 Written 2026-07-29, after three near-misses in one session.

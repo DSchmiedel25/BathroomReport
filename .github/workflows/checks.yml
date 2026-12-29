@@ -8,7 +8,15 @@ name: Checks
 # found by reading files, long after the fact. Running them on push is what turns that into
 # feedback in under a minute.
 #
-# Deliberately NOT scheduled: a red run here should always point at a commit.
+# When every job passes on main, the last job ("live") copies main to the `live` branch, and GitHub
+# Pages publishes `live`. So a change that fails here never reaches visitors: they keep the last
+# good version, and the fix goes out with the next green run.
+#
+# Pushes made by the other workflows (nightly bake, guide rebuild...) do not start a push run, which
+# is how GitHub stops loops. So this also runs when one of them finishes. A NEW WORKFLOW THAT PUSHES
+# TO MAIN MUST BE ADDED TO THE LIST BELOW, or its changes wait for the next push. audit-ui checks it.
+#
+# To roll back: Actions > Checks > the last good run > Re-run all jobs. It puts that version live.
 
 on:
   workflow_dispatch:
@@ -16,14 +24,20 @@ on:
   push:
     branches:
       - main
-    # Everything except generated output. This used to be a list of files to watch, and sw.js,
-    # firebase.js, hours-osm.js and the guide generator were never added to it.
-    paths:
-      - "**"
-      - "!guide/**"
-      - "!og/**"
-      - "!analytics-data.json"
-      - "!**/*.md"
+  workflow_run:
+    types: [completed]
+    branches: [main]
+    workflows:
+      - Nightly bake
+      - Build SEO pages
+      - Pull analytics
+      - Hours from All the Places
+      - Huck's hours refresh
+      - Mark highway-only restrooms
+      - OSM chain hours
+      - Public Toilets (nationwide)
+      - Restore NYC public restroom details
+      - Scrape Casey's Locations
 
 permissions:
   contents: read
@@ -37,8 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2   # the field-drop check compares this commit with the one before
 
       - uses: actions/setup-node@v4
         with:
@@ -104,14 +116,19 @@ jobs:
       # location file that loses a big share of its hours, seasonal flags, closed marks or
       # changing tables, or its records, or goes missing, fails here (how the Jul 29 2026 NYC rebuild got through). Write
       # [allow-field-drop] in the commit message when the drop is intended.
+      #
+      # Compared with what visitors have now (the live branch), so several pushes in a row are
+      # judged together. The live commit's message names the main commit it came from.
       - name: No sharp loss of details in location files
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         env:
-          MSG: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          case "$MSG" in *"[allow-field-drop]"*) echo "allowed by commit message"; exit 0;; esac
-          git rev-parse -q --verify HEAD~1 >/dev/null || { echo "no parent commit"; exit 0; }
-          node tools/check-field-drops.js --base HEAD~1
+          git fetch -q --depth=1 origin live:refs/remotes/origin/live || { echo "no live branch yet"; exit 0; }
+          from=$(git log -1 --format=%B origin/live | sed -n 's/^main: //p')
+          if gh api "repos/$GITHUB_REPOSITORY/compare/$from...$GITHUB_SHA" -q '.commits[].commit.message' | grep -qF '[allow-field-drop]'; then
+            echo "allowed by commit message"; exit 0; fi
+          node tools/check-field-drops.js --base origin/live
 
       # The generator asserts on an unresolvable slug collision, so running it is a real check —
       # two locations that would overwrite each other's page fail the build here instead of one
@@ -170,3 +187,28 @@ jobs:
         run: node tools/test-anon-rating.mjs
       - name: Continue with Google
         run: node tools/test-google.mjs
+
+  # Everything passed: put this commit live. The copy leaves out .github, because GitHub does not let
+  # a workflow push changes to workflow files, and visitors have no use for them.
+  live:
+    needs: [audit, rules, deeplinks]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy main to live
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git rm -rq --cached .github
+          tree=$(git write-tree)
+          parent=""
+          if git fetch -q --depth=1 origin live:refs/remotes/origin/live; then
+            [ "$(git rev-parse 'origin/live^{tree}')" = "$tree" ] && { echo "live already has this"; exit 0; }
+            parent="-p $(git rev-parse origin/live)"
+          fi
+          commit=$(git commit-tree "$tree" $parent -m "Live: $(git log -1 --format=%s | sed 's/ *\[skip ci\]//')" -m "main: $(git rev-parse HEAD)")
+          git push -q origin "$commit:refs/heads/live"
+          echo "live is now $(git rev-parse --short HEAD) from main"
