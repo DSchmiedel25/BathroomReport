@@ -795,7 +795,6 @@
   <url><loc>https://bathroomreport.app/guide/places/mo/st-peters/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/sullivan/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/wentzville/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/mo/hazelwood/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/kirkwood/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/saint-louis/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/ellisville/</loc><lastmod>2026-12-29</lastmod></url>
@@ -818,6 +817,7 @@
   <url><loc>https://bathroomreport.app/guide/places/mo/north-kansas-city/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/berkeley/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/olivette/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://bathroomreport.app/guide/places/mo/hazelwood/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/dardenne-prairie/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/brentwood/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mo/webster-groves/</loc><lastmod>2026-12-29</lastmod></url>
@@ -2256,7 +2256,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/cochran/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/college-park/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/columbus/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/ga/comer/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/conley/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/conyers/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/cordele/</loc><lastmod>2026-12-29</lastmod></url>
@@ -2281,7 +2280,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/forsyth/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/fort-oglethorpe/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/gainesville/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/ga/glenwood/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/gray/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/griffin/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/grovetown/</loc><lastmod>2026-12-29</lastmod></url>
@@ -2310,7 +2308,6 @@
   <url><loc>https://bathroomreport.app/guide/places/ga/madison/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/marietta/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/mcdonough/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/ga/mcintyre/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/midland/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/milledgeville/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/ga/monroe/</loc><lastmod>2026-12-29</lastmod></url>
@@ -2764,7 +2761,6 @@
   <url><loc>https://bathroomreport.app/guide/places/fl/sanford/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/sarasota/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/satellite-beach/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/fl/satsuma/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/sebring/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/seffner/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/fl/seminole/</loc><lastmod>2026-12-29</lastmod></url>
@@ -3581,7 +3577,6 @@
   <url><loc>https://bathroomreport.app/guide/places/il/tinley-park/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/warrenville/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/westchester/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/il/west-city/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/westmont/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/wilmington/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/woodridge/</loc><lastmod>2026-12-29</lastmod></url>
@@ -3653,7 +3648,6 @@
   <url><loc>https://bathroomreport.app/guide/places/il/sugar-grove/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/lakemoor/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/hainesville/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/il/justice/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/flossmoor/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/posen/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/il/gilman/</loc><lastmod>2026-12-29</lastmod></url>
@@ -4666,7 +4660,6 @@
   <url><loc>https://bathroomreport.app/guide/places/nc/knightdale/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/mint-hill/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/asheville/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/nc/fort-bragg/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/candor/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/haw-river/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/nc/mcleansville/</loc><lastmod>2026-12-29</lastmod></url>
@@ -5411,7 +5404,6 @@
   <url><loc>https://bathroomreport.app/guide/places/me/poland/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/me/thomaston/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/me/oxford/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/me/clinton/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/vt/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/vt/brattleboro/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/vt/rutland/</loc><lastmod>2026-12-29</lastmod></url>
@@ -5445,9 +5437,9 @@
   <url><loc>https://bathroomreport.app/guide/places/pa/waterford/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/new-castle/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/sewickley/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/pa/pittsburgh/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/latrobe/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/north-versailles/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://bathroomreport.app/guide/places/pa/pittsburgh/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/philadelphia/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/levittown/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/pa/harrisburg/</loc><lastmod>2026-12-29</lastmod></url>
@@ -5759,7 +5751,6 @@
   <url><loc>https://bathroomreport.app/guide/places/mt/missoula/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mt/belgrade/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mt/helena/</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://bathroomreport.app/guide/places/mt/hardin/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mt/laurel/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mt/columbia-falls/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://bathroomreport.app/guide/places/mt/three-forks/</loc><lastmod>2026-12-29</lastmod></url>
