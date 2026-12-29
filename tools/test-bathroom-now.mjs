@@ -276,6 +276,38 @@ check(order.ruralFar === 'ua', 'and never for more than 5 extra miles');
 check(order.dawn === 'au' && order.dawnFar === 'ua', 'early and late, an open place up to about 2 miles off wins over unknown hours');
 check(order.many === 'abudvc' && order.open === 'ab', 'the rest stay closest first, closed last');
 
+/* Who may use it. Until v2.90.3 any access word the app didn't know counted as public, so dorms and
+ * staff rooms were offered, and the answer card never said "customers only". */
+console.log('bathroom now: who may use it');
+const who = await page.evaluate(async () => {
+  const mk = (access, extra) => ({ id: 't-' + access, n: 'Test', lat: 42.6527, lng: -73.7563, chain: 'usPublic', metroInfo: { access }, osm: {}, meta: {}, hrs: '24', ...extra });
+  const states = {};
+  for(const a of ['', 'yes', 'permissive', 'public', 'customer', 'customers', 'residents', 'students;employees', 'students and faculty', 'staff', 'employees', 'guests', 'members', 'passengers', 'school', 'restricted', 'private', 'no', 'key', 'code', 'Text or scan QR CODE', 'destination', 'seasonal', 'visitors', 'something new'])
+    states[a] = accessState(mk(a));
+  states.store = accessState({ id: 's', chain: 'stewarts' });
+  const run = async (loc) => { seedLocations.push(loc); locationsById[loc.id] = loc; addMarker(loc); window.__picked = null;
+    window.oooHardIds = async () => new Set(); window.getRoutedOptions = async () => { throw new Error('off'); };
+    await runBathroomNowFor({ lat: 42.6527, lng: -73.7563 });
+    const out = { picked: window.__picked === loc.id, card: document.getElementById('nearestInfo').textContent, row: listRowHtml(loc, .1), badge: accessBadge(loc, true), hidden: isConfirmedNoRestroom(loc) };
+    seedLocations.splice(seedLocations.indexOf(loc), 1); return out; };
+  const dorm = mk('residents'), shop = mk('customer', { chain: 'dunkin' }), keyed = mk('key'), open = mk('yes');
+  const r = { states, dorm: await run(dorm), shop: await run(shop), keyed: await run(keyed), open: await run(open) };
+  amenityOverrideCache[dorm.id] = { access: 'open' };       // an admin went and it is open to anyone
+  r.dormChecked = isConfirmedNoRestroom(dorm); delete amenityOverrideCache[dorm.id];
+  r.real = seedLocations.filter(l => l.metroInfo && /resident|student|employee|staff|guest|passenger|member/.test(l.metroInfo.access || '')).length;
+  return r;
+});
+const S = who.states;
+check(['yes', 'permissive', 'public', 'store'].every(k => S[k] === 'public'), 'only words that mean open to anyone count as public');
+check(['residents', 'students;employees', 'students and faculty', 'staff', 'employees', 'guests', 'members', 'passengers', 'school', 'restricted', 'private', 'no'].every(k => S[k] === 'restricted'), 'residents, students, staff, guests and the like are restricted');
+check(S.customer === 'customer' && S.customers === 'customer' && S.key === 'key' && S.code === 'key' && S['Text or scan QR CODE'] === 'key', 'customers, key and code are read as such');
+check(['', 'destination', 'seasonal', 'visitors', 'something new'].every(k => S[k] === 'unknown'), 'a word it does not know is unknown, never public');
+check(!who.dorm.picked && who.dorm.hidden && /Not open to the public/.test(who.dorm.badge) && /residents/.test(who.dorm.badge), 'a dorm bathroom is never the answer, is off the map, and its card says why');
+check(who.dormChecked === false, 'unless someone checked and it is open');
+check(who.shop.picked && /Listed as customers only\. You may need to buy something/.test(who.shop.card) && /Customers only/.test(who.shop.row), 'customers only shows on the answer card and in the list');
+check(who.keyed.picked && /key or code/i.test(who.keyed.card) && /Key or code needed/.test(who.keyed.row), 'so does a key or code');
+check(who.open.picked && !/customers only|key or code/i.test(who.open.card + who.open.row), 'an open public restroom gets no such line');
+
 /* The first tap of a visit, far from Albany where the map opens. Until v2.90.2 it waited for the
  * coffee shops nearby but not the public restrooms, so those were missing from the first answer. */
 console.log('bathroom now: the first tap, far from Albany');

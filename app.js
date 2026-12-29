@@ -953,7 +953,7 @@ const MUST_HAVE_TESTS = {
     const lead = communityLeading(loc, 'access');
     if(lead) return lead[0] === 'open';
     // Public restrooms and rest areas are walk-in by nature until somebody says otherwise.
-    return isPublicRestroomChain(loc.chain) || loc.chain === 'restarea';
+    return (isPublicRestroomChain(loc.chain) || loc.chain === 'restarea') && !['customer', 'key', 'restricted'].includes(accessState(loc));
   },
   wheelchair: loc => yesFrom(loc, 'accessible',
     (loc.conf && loc.conf.accessible) || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated'),
@@ -2123,13 +2123,59 @@ function ratedByHtml(agg){
   return who ? ` by ${escapeHtml(who.slice(0, 40))}${supporterBadge(who)}` : '';
 }
 
+/* What the source lists: 'public' | 'customer' | 'key' | 'restricted' | 'unknown'.
+ *
+ * Only words that mean "open to anyone" count as public. The tag is free text in OpenStreetMap, and
+ * anything unrecognised used to fall through to 'public', so dorm bathrooms tagged "residents" and
+ * staff rooms tagged "employees" (51 places) were offered as public restrooms. A word this doesn't
+ * know is now 'unknown'. build-public-toilets.js drops the restricted ones on the next rebuild. */
+const ACCESS_RESTRICTED = /^(private|no)$|resident|student|employee|staff|faculty|guest|member|passenger|school|restricted/;
 function accessState(loc){
   const mi = (loc && loc.metroInfo) || null;
-  if(mi && mi.access === 'customer') return 'customer';
-  if(mi && mi.access === 'public')   return 'public';
-  if(mi && !mi.access)               return 'unknown';   // metro import with the tag absent
+  if(mi){
+    const a = String(mi.access || '').trim().toLowerCase();
+    if(!a) return 'unknown';                              // import with the tag absent
+    if(a === 'customer' || a === 'customers') return 'customer';
+    if(a === 'public' || a === 'yes' || a === 'permissive') return 'public';
+    if(ACCESS_RESTRICTED.test(a)) return 'restricted';
+    if(/^(key|code)$|qr code/.test(a)) return 'key';
+    return 'unknown';
+  }
   if(loc && loc.osm && loc.osm.restroomUnconfirmed) return 'unknown';
   return 'public';
+}
+/* How you get in, from the best evidence there is: an in-person or confirmed check, then what most
+ * visitors say, then what the source lists. { state: 'open'|'customers'|'key'|'code', by }, or null
+ * when nobody says. */
+function entryState(loc){
+  const v = verifiedAccess(loc);
+  if(v) return { state: v.state, by: 'checked' };
+  const lead = communityLeading(loc, 'access');
+  if(lead && ACCESS_USABLE.has(lead[0])) return { state: lead[0], by: 'visitors' };
+  const a = accessState(loc);
+  if(a === 'customer') return { state: 'customers', by: 'listed' };
+  if(a === 'key') return { state: 'key', by: 'listed' };
+  return null;
+}
+// Listed for a closed group, and nobody who has been there says otherwise.
+function isRestrictedPlace(loc){ return accessState(loc) === 'restricted' && !entryState(loc); }
+/* The line people need before they set off, for the Bathroom Now card. Nothing for "walk right in"
+ * or for a checked place, which has its own line. "Listed as" because it is the chain's or the
+ * map's word, not a visit. */
+function entryNoteHtml(loc){
+  const e = entryState(loc);
+  if(!e || e.by === 'checked') return '';
+  const who = e.by === 'visitors' ? ', visitors say' : '';
+  const t = e.state === 'customers' ? (who ? 'Customers only' + who : 'Listed as customers only') + '. You may need to buy something.'
+    : e.state === 'key' ? (who ? 'Ask for a key' + who : 'Listed as needing a key or code') + '.'
+    : e.state === 'code' ? 'Door code, ask staff' + who + '.' : '';
+  return t ? `<br><span class="now-entry">${ico('lock')} ${t}</span>` : '';
+}
+// The same fact, short, for a list row.
+function entryChipHtml(loc){
+  const e = entryState(loc);
+  const t = e && { customers: 'Customers only', key: 'Key or code needed', code: 'Key or code needed' }[e.state];
+  return t ? `<span class="list-fact">${ico('lock')} ${t}</span>` : '';
 }
 
 // Kept as a thin wrapper: Bathroom Now deprioritises unknowns rather than dropping them. The
@@ -2164,6 +2210,8 @@ function restroomDoubted(loc){
  * a future re-import can't resurrect it. Same shape as a confirmed-closed location. */
 function isConfirmedNoRestroom(loc){
   if(!loc) return false;
+  // Listed for residents, students, staff or guests: not a restroom for the public.
+  if(isRestrictedPlace(loc)) return true;
   const s = amenityCache[loc.id];
   // A live confirmed YES wins over everything, so a stale baked "no" can be overturned by the
   // community without waiting for the next bake.
@@ -2239,7 +2287,7 @@ function factsUnknownHtml(locId){
       : '<span>♿ Step-free access unverified</span>');
   }
   const lead = communityLeading(loc, 'access');
-  if(!(lead && ENTRY_KNOWN.has(lead[0]))) out.push('<span>🔑 Key requirement unknown</span>');
+  if(!(lead && ENTRY_KNOWN.has(lead[0])) && !['key', 'restricted'].includes(accessState(loc))) out.push('<span>🔑 Key requirement unknown</span>');
   return out.length ? `<div class="fact-unknowns">${out.join('')}</div>` : '';
 }
 
@@ -3598,6 +3646,11 @@ function oooHardHtml(loc, status){
 function accessBadge(loc, force){
   const a = accessState(loc);
   if(a === 'customer') return `<div class="access-badge access-customer">${ico('lock')} Customers only</div>`;
+  if(a === 'key') return `<div class="access-badge access-customer">${ico('lock')} Key or code needed</div>`;
+  if(a === 'restricted'){
+    const who = String(loc.metroInfo.access).split(';').map(x => x.trim()).filter(Boolean).join(' and ');
+    return `<div class="access-badge access-unknown">${ico('lock')} Not open to the public${/^(private|no|restricted)$/i.test(who) ? '' : ' &mdash; listed for ' + escapeHtml(who)}</div>`;
+  }
   if(a === 'unknown'){
     /* THREE unknowns, and wording them the same would misinform in two directions.
      *
@@ -4427,7 +4480,7 @@ function metroPopupHtml(loc, agg, myVote){
   const restroomDoubtLine = '';
   return `<div class="popup-inner" data-locid="${loc.id}">
     <div class="popup-head-row">
-      <div class="chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>
+      <div class="chain-badge" style="background:${chain.color};color:${chain.textColor};">${isRestrictedPlace(loc) && isPublicRestroomChain(loc.chain) ? 'Restroom' : escapeHtml(chain.name)}</div>
     </div>
     ${stripHtml(loc, agg, { popup: true })}
     <div class="addr addr-title">${escapeHtml(loc.addr || '')}</div>
@@ -4497,7 +4550,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.2';
+const BUILD = 'v2.90.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -10954,8 +11007,10 @@ document.getElementById('listViewItems')?.addEventListener('click', (e) => {
 /* Known bathroom facts on a list row — only the ones somebody has answered or the data states,
  * since a row of "not reported" on every result would bury the distance and open status. */
 function listFactsHtml(loc){
-  const out = factPhrases(loc).filter(({ f, g }) => !(f.key === 'changing' && g.v !== 'Yes'))
-    .map(({ f, t }) => `<span class="list-fact">${ico(f.icon)} ${escapeHtml(t)}</span>`);
+  const got = factPhrases(loc).filter(({ f, g }) => !(f.key === 'changing' && g.v !== 'Yes'));
+  const out = got.map(({ f, t }) => `<span class="list-fact">${ico(f.icon)} ${escapeHtml(t)}</span>`);
+  // Visitors' answer is among the facts already; what the source lists is not, and leads the row.
+  if(!got.some(({ f }) => f.key === 'access')){ const chip = entryChipHtml(loc); if(chip) out.unshift(chip); }
   return out.length ? `<div class="list-facts">${out.join('')}</div>` : '';
 }
 function listRowHtml(loc, dist){
@@ -12455,7 +12510,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}${entryNoteHtml(result.loc)}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *

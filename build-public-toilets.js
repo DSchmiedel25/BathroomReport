@@ -93,7 +93,9 @@ function accessAllowed(tags) {
   const a = (tags.access || '').toLowerCase();
   // permissive and yes are open to the public; blank is unknown and kept, since most nodes
   // carry no access tag at all and dropping them would discard the bulk of the data.
-  return !['private', 'customers', 'permit', 'no'].includes(a);
+  if (['private', 'customers', 'permit', 'no'].includes(a)) return false;
+  // Free text: dorms, staff rooms and hotel guests' restrooms. KEEP IN STEP WITH ACCESS_RESTRICTED in app.js.
+  return !/resident|student|employee|staff|faculty|guest|member|passenger|school|restricted/.test(a);
 }
 
 /* OSM disposal values arrive misspelled often enough to matter: the six states sampled carried
