@@ -10,6 +10,7 @@
  * out, and hours that atp-to-hours.js could not convert stay unknown.
  */
 const fs = require('fs');
+const { QUARANTINE, supplierWarning } = require('./supplier-warnings.js');
 const [, , geoFile, hoursFile, chainKey, varName, outFile] = process.argv;
 if (!geoFile || !hoursFile || !chainKey || !varName) {
   console.error('usage: atp-new-chain.js <spider.geojson> <hours.json> <chainKey> <varName> [out.js]');
@@ -36,7 +37,7 @@ const today = new Date().toISOString().slice(0, 10);
 const STATE = /^[A-Z]{2}$/;
 const out = [], seen = new Set();
 const stats = { features: feats.length, usable: 0, addr: 0, city: 0, state: 0, zip: 0, phone: 0, hours: 0, h24: 0, perDay: 0,
-  outsideUS: 0, dupes: 0, closed: 0 };
+  outsideUS: 0, dupes: 0, closed: 0, quarantined: 0 };
 
 for (const f of feats) {
   const p = f.properties || {};
@@ -46,6 +47,8 @@ for (const f of feats) {
   if (!isFinite(lat) || !isFinite(lng) || (lat === 0 && lng === 0)) continue;
   const h = hrsBy.get(key(p.ref || f.id || '', lat, lng));
   if (!h) continue;                                   // a fuel/carwash twin atp-to-hours dropped
+  const warned = supplierWarning(p) || QUARANTINE[`${chainKey}-${String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '')}`];
+  if (warned) { stats.quarantined++; console.log(`  quarantined: ${p.ref || ''} "${warned}" ${p['addr:street_address'] || p.name || ''}`); continue; }
   const country = p['addr:country'] || p.country || '';
   if (country && country !== 'US') { stats.outsideUS++; continue; }
   if (/permanently closed|closed permanently/i.test(String(p.name || '') + String(p.disused || ''))) { stats.closed++; continue; }
@@ -71,7 +74,7 @@ for (const f of feats) {
   if (p.phone) { rec.phone = String(p.phone).split(';')[0].trim(); stats.phone++; }
   if (STATE.test(state)) { rec.state = state; stats.state++; }
   rec.meta = { city, state: STATE.test(state) ? state : '', zip, storeNumber: String(p.ref || ''),
-    dataSource: 'alltheplaces (chain store locator)', lastVerified: today };
+    dataSource: 'alltheplaces (chain store locator)', locatorDate: today };   // the day the store finder listed it, not a restroom check
   if (street) stats.addr++;
   if (city) stats.city++;
   if (zip) stats.zip++;
@@ -81,7 +84,7 @@ for (const f of feats) {
 
 const pct = n => stats.usable ? `${Math.round(100 * n / stats.usable)}%` : '-';
 console.log(`${chainKey}: ${stats.features} features -> ${stats.usable} stores` +
-  `  (dropped: ${stats.dupes} duplicate pins, ${stats.outsideUS} outside US, ${stats.closed} closed)`);
+  `  (dropped: ${stats.dupes} duplicate pins, ${stats.outsideUS} outside US, ${stats.closed} closed, ${stats.quarantined} quarantined)`);
 console.log(`  street ${pct(stats.addr)}  city ${pct(stats.city)}  state ${pct(stats.state)}  zip ${pct(stats.zip)}` +
   `  phone ${pct(stats.phone)}  hours ${pct(stats.hours)} (24/7 ${stats.h24}, per-day ${stats.perDay})`);
 const byState = {};

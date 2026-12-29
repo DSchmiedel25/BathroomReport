@@ -15,11 +15,17 @@
  *   - numbers vs strings for lat/lng, whichever the file uses
  *   - fields nearly every record carries with the same value (e.g. Dunkin's metroInfo.access =
  *     "customer", QuikTrip's meta.chain), copied as they are — chain policy, not a guess
+ * Records the supplier itself marks as not real ("DO NOT USE THIS STORE"), and the ids listed in
+ * tools/supplier-warnings.js, are quarantined: listed in the report, never added.
+ *
+ * meta.locatorDate is the day the store finder listed the store. It says nothing about the restroom:
+ * a restroom check is only ever recorded in access-checks.js, by someone who went.
  * Nothing is invented: hours that atp-to-hours.js could not convert stay unknown; a missing
  * street, city or phone stays missing.
  */
 'use strict';
 const fs = require('fs');
+const { QUARANTINE, supplierWarning } = require('./supplier-warnings.js');
 const [, , geoFile, hoursFile, ourFile, chainKey] = process.argv;
 const WRITE = process.argv.includes('--write');
 // --nofuel: leave out entries the chain lists as fuel only (shop missing or fuel), the gas side of a store we already have.
@@ -86,7 +92,7 @@ const numeric = ours.filter((r) => typeof r.lat === 'number').length > ours.leng
 const chainField = share((r) => r.chain);
 const refKey = ours.filter((r) => r.meta && 'store_ref' in r.meta).length > ours.filter((r) => r.meta && 'storeNumber' in r.meta).length ? 'store_ref' : 'storeNumber';
 const SKIP_TOP = new Set(['n', 'lat', 'lng', 'addr', 'id', 'hrs', 'hours', 'phone', 'state', 'meta', 'chain', 'osm', 'osm_id', 'src', 'num']);
-const SKIP_META = new Set(['city', 'state', 'zip', 'store_ref', 'storeNumber', 'dataSource', 'lastVerified', 'notOnChainList', 'osm_id',
+const SKIP_META = new Set(['city', 'state', 'zip', 'store_ref', 'storeNumber', 'dataSource', 'lastVerified', 'locatorDate', 'addedFromAtp', 'notOnChainList', 'osm_id',
   'hours_full', 'hours_source', 'website', 'google_place_id', 'google_rating', 'google_rating_count', 'pin_offset_m', 'address_status',
   'addr_complete', 'missing', 'coord_corrected', 'coord_prev', 'coord_source', 'prevHrs', 'prevHrsSrc', 'hrsSrc', 'mergedFrom', 'source', 'opened']);
 // Constant nested fields: copy only the sub-keys that are the same on nearly every record.
@@ -112,6 +118,7 @@ const tidy = (t) => (t && ((t === t.toUpperCase() && /[A-Z]{2}/.test(t)) || (t =
 const routeCaps = (t) => t && t.replace(/\b(Pa|Il|Ny|Oh|In|Ky|Tn|Fl|Us|Sr|Nj|Md|Va|Wv|Mi|Wi|Mo|Ia)-(\d)/g, (m, a, b) => a.toUpperCase() + '-' + b);
 const STATE = /^[A-Z]{2}$/;
 const add = [], seen = new Set(), diag = [];
+const quarantined = [];
 const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0, fuelOnly: 0 };
 for (const f of feats) {
   const p = f.properties || {}, c = (f.geometry || {}).coordinates;
@@ -121,6 +128,8 @@ for (const f of feats) {
   const h = hrsBy.get(hkey(p.ref || f.id || '', lat, lng));
   if (!h) { skip.twin++; continue; }                     // fuel/carwash twin atp-to-hours dropped
   if (NOFUEL && !p.shop && p.amenity === 'fuel') { skip.fuelOnly++; continue; }
+  const warned = supplierWarning(p), known = QUARANTINE[`${chainKey}-${String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '')}`];
+  if (warned || known) { quarantined.push(`${p.ref || '(no ref)'}: ${warned ? '"' + warned + '"' : known} — ${p['addr:street_address'] || p.name || ''}`); continue; }
   const country = p['addr:country'] || p.country || '';
   if (country && country !== 'US') { skip.outsideUS++; continue; }
   if (/permanently closed|closed permanently|coming soon/i.test(String(p.name || '') + ' ' + String(p.disused || '') + ' ' + String(p.opening_date || ''))) { skip.closed++; continue; }
@@ -153,11 +162,12 @@ for (const f of feats) {
   if (p.phone) rec.phone = String(p.phone).split(';')[0].trim();
   if (STATE.test(state)) rec.state = state;
   rec.meta = { ...metaInherit, city, state: STATE.test(state) ? state : '', zip, [refKey]: ref,
-    dataSource: 'alltheplaces (chain store locator)', lastVerified: today, addedFromAtp: RUN || today };
+    dataSource: 'alltheplaces (chain store locator)', locatorDate: today, addedFromAtp: RUN || today };
   add.push(rec); diag.push(p);
 }
 
 /* ---- report ------------------------------------------------------------- */
+if (quarantined.length) console.log(`  quarantined, never added: ${quarantined.length}\n` + quarantined.map((q) => '    ' + q).join('\n'));
 const byState = {}; add.forEach((r) => { byState[r.state || '??'] = (byState[r.state || '??'] || 0) + 1; });
 const withHours = add.filter((r) => r.hours || r.hrs).length;
 console.log(`${chainKey}: ${feats.length} official features; ${ours.length} pins of ours; adding ${add.length}` +

@@ -119,6 +119,7 @@ function toRecord(el, state) {
   const lng = el.lon != null ? el.lon : (el.center && el.center.lon);
   if (lat == null || lng == null) { DROP.noCoords++; return null; }
   if (!accessAllowed(tags)) { DROP.access++; return null; }
+  if (require('./tools/supplier-warnings.js').namedClosed(tags.name)) { DROP.access++; return null; }   // "Restroom. Temporary closed"
 
   const disposal = disposalOf(tags);
   if (!KEEP_PIT && BACKCOUNTRY.has(disposal)) { DROP.pit++; return null; }

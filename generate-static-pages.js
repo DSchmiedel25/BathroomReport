@@ -164,6 +164,13 @@ function readAllLocationFiles() {
 /* ============================================================
  * 3. NORMALIZE  (defensive — nested or flat both work)
  * ==========================================================*/
+/* Restrooms an admin checked in person: { id: { state, date } }. */
+const ACCESS_CHECKS = (() => {
+  try {
+    const w = {}; vm.runInNewContext(fs.readFileSync(path.join(CONFIG.locationsDir, "access-checks.js"), "utf8"), { window: w });
+    return w.ACCESS_CHECKS || {};
+  } catch (e) { return {}; }
+})();
 function normalize(raw) {
   const meta = raw.meta || {};                    // your real records nest here
   const addr = raw.address || {};                 // keep older nested shape working too
@@ -196,6 +203,8 @@ function normalize(raw) {
     hours: hrs,
     // Listed access, for the search snippet. Only what the data says: customers-only or public.
     accessListed: raw.metroInfo && raw.metroInfo.access === "customer" ? "customer" : raw.metroInfo && raw.metroInfo.access === "public" ? "public" : "",
+    // On a chain's store "customer" is our rule for the whole chain, not a fact about that store.
+    accessFromChain: Boolean(raw.metroInfo && raw.metroInfo.access === "customer" && !/(^|-)public(-|$)/.test(raw.__fileSlug || "")),
     outOfOrder: Boolean(raw.outOfOrder),
     name: raw.n || "",                               // rest areas: their own name ("Cactus City Eastbound Rest Area")
     hrsRaw: raw.hrs || (raw.hours && typeof raw.hours === "object" ? "perday" : ""),
@@ -214,7 +223,10 @@ function normalize(raw) {
     // verdict from these says "Store likely open", never "Open now".
     hoursAssumed: meta.hrsSrc === "assumed_24_7" || meta.hours_source === "chain_default",
     dataSource: meta.dataSource || "",
-    lastVerified: meta.lastVerified || "",
+    // The day the source listed this place (locatorDate on newer store-finder imports, lastVerified on
+    // the rest). Not a visit: restroom checks come only from access-checks.js, below.
+    sourceDate: meta.locatorDate || meta.lastVerified || "",
+    accessChecked: ACCESS_CHECKS[String(raw.id ?? "").replace(/\//g, "__")] || null,
     updated: raw.lastUpdated || raw.updated || meta.updated || null,
   };
 }
@@ -1088,7 +1100,7 @@ function hoursKnownText(loc) {
   if (loc.hrsCode === "solar") return "Sunrise to sunset";
   return "";
 }
-const SOURCE_NAME = { alltheplaces: "the chain's store listings", openstreetmap_overpass: "OpenStreetMap", nyc_opendata: "NYC Open Data" };
+const SOURCE_NAME = { alltheplaces: "the chain's store finder", "alltheplaces (chain store locator)": "the chain's store finder", openstreetmap_overpass: "OpenStreetMap", nyc_opendata: "NYC Open Data" };
 function factDate(d) {
   const t = Date.parse(d);
   return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "";
@@ -1109,14 +1121,18 @@ function knownFactsHtml(loc) {
   rows.push(loc.entryReported
     ? `<li><span class="i" aria-hidden="true">🔑</span><span><b>Getting in</b> ${esc(PIN_FACT_CHIPS.access[loc.entryReported])} — reported by visitors</span></li>`
     : `<li class="unknown"><span class="i" aria-hidden="true">🔑</span><span>Key requirement unknown</span></li>`);
-  if (loc.accessListed === "customer") rows.push(`<li><span class="i" aria-hidden="true">🛒</span><span>Restroom for customers</span></li>`);
+  if (loc.accessListed === "customer") rows.push(`<li><span class="i" aria-hidden="true">🛒</span><span>${loc.accessFromChain ? "Restroom usually for customers · not confirmed here" : "Listed as for customers"}</span></li>`);
   else if (loc.accessListed === "public") rows.push(`<li><span class="i" aria-hidden="true">🚻</span><span>Public restroom</span></li>`);
   return `<ul class="facts">${rows.join("")}</ul>`;
 }
 function factsNote(loc) {
-  const when = factDate(loc.lastVerified);
+  const when = factDate(loc.sourceDate);
   const src = SOURCE_NAME[loc.dataSource] || "";
-  const note = src && when ? `Store details from ${src}, checked ${when}. ` : when ? `Store details checked ${when}. ` : "";
+  /* Two dates that used to read as one: when the source listed the place, and when somebody checked
+   * the restroom. "Store details checked Dec 29" sat on stores nobody had been to. */
+  const checked = loc.accessChecked && factDate(loc.accessChecked.date);
+  const note = (when ? `Listed by ${src || "the source"} as of ${when}. ` : "") +
+    (checked ? `Restroom access checked in person ${checked}. ` : loc.entryReported ? "" : "Nobody has confirmed restroom access here yet. ");
   return `<p class="note">${esc(note)}Unknown means nobody has confirmed it yet, not yes or no.</p>`;
 }
 
@@ -1133,7 +1149,7 @@ function locationPage(loc) {
    * still say so (never guessed); unknown access and a missing rating are left out, not shown as
    * yes or no, and their room goes to what the page does offer. */
   const hoursBit = loc.hours === "24/7" ? "Open 24 hours" : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
-  const accessBit = loc.accessListed === "customer" ? "Restroom for customers. " : loc.accessListed === "public" ? "Public restroom. " : "";
+  const accessBit = loc.accessListed === "customer" ? (loc.accessFromChain ? "Restroom usually for customers. " : "Restroom for customers. ") : loc.accessListed === "public" ? "Public restroom. " : "";
   const rateBit = loc.rating != null && loc.ratingCount > 0
     ? `Bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. `
     : (() => { const cs = chainScoreFor(loc); return cs ? `${loc.chain} bathrooms average ${cs.avg.toFixed(1)}/5. ` : ""; })();
@@ -1321,7 +1337,7 @@ function cityPage(st, city) {
     tile("every", `<b>${locs.length}</b> places with a restroom`),
     all24.length ? tile("open-24", `<b>${all24.length}</b> open 24 hours`) : "",
     pub.length ? tile("public", `<b>${pub.length}</b> public restroom${pub.length === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
-    cust ? tile("every", `<b>${cust}</b> for customers`) : "",
+    cust ? tile("every", `<b>${cust}</b> usually for customers`) : "",
     tile("every", `<b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`),
     rated.length ? tile("every", `<b>${rated.length}</b> rated by people who stopped`) : "",
   ].filter(Boolean).join("</li>") + "</li>";
@@ -1334,14 +1350,14 @@ function cityPage(st, city) {
     const g = bySrc[k] = bySrc[k] || { n: 0, latest: 0, chains: {} };
     g.n++;
     g.chains[l.chain] = (g.chains[l.chain] || 0) + 1;
-    const t = Date.parse(l.lastVerified);
+    const t = Date.parse(l.sourceDate);
     if (Number.isFinite(t) && t > g.latest) g.latest = t;
   }
   const srcParts = Object.entries(bySrc).sort((a, b) => b[1].n - a[1].n).map(([k, g]) => {
-    const when = g.latest ? `, last checked ${factDate(new Date(g.latest).toISOString())}` : "";
+    const when = g.latest ? `, as of ${factDate(new Date(g.latest).toISOString())}` : "";
     if (k) return `${g.n} from ${k}${when}`;
     const names = Object.entries(g.chains).sort((a, b) => b[1] - a[1]).map(([c]) => c);
-    return `${g.n} others (${names.slice(0, 3).join(", ")}${names.length > 3 ? " and more" : ""})${when || ", check date not recorded"}`;
+    return `${g.n} others (${names.slice(0, 3).join(", ")}${names.length > 3 ? " and more" : ""})${when || ", date not recorded"}`;
   });
   const sourcesNote = `<p class="sources">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
   const nameOf = (l) => (l.name && isPublicSite(l) ? l.name : l.chain);

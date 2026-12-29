@@ -2144,6 +2144,12 @@ function accessState(loc){
   if(loc && loc.osm && loc.osm.restroomUnconfirmed) return 'unknown';
   return 'public';
 }
+/* "Customer" on a chain's store is our rule for the whole chain (every Dunkin', Starbucks and Waffle
+ * House record carries it), not something anyone listed or checked for that one store. On a public
+ * restroom it is the source's own tag for that place. The wording keeps the two apart. */
+function accessFromChainRule(loc){
+  return accessState(loc) === 'customer' && !isPublicRestroomChain(loc.chain);
+}
 /* How you get in, from the best evidence there is: an in-person or confirmed check, then what most
  * visitors say, then what the source lists. { state: 'open'|'customers'|'key'|'code', by }, or null
  * when nobody says. */
@@ -2153,7 +2159,7 @@ function entryState(loc){
   const lead = communityLeading(loc, 'access');
   if(lead && ACCESS_USABLE.has(lead[0])) return { state: lead[0], by: 'visitors' };
   const a = accessState(loc);
-  if(a === 'customer') return { state: 'customers', by: 'listed' };
+  if(a === 'customer') return { state: 'customers', by: accessFromChainRule(loc) ? 'chain' : 'listed' };
   if(a === 'key') return { state: 'key', by: 'listed' };
   return null;
 }
@@ -2166,6 +2172,7 @@ function entryNoteText(loc){
   const e = entryState(loc);
   if(!e || e.by === 'checked') return '';
   const who = e.by === 'visitors' ? ', visitors say' : '';
+  if(e.by === 'chain') return 'Usually customers only. Not confirmed at this one, so you may need to buy something.';
   return e.state === 'customers' ? (who ? 'Customers only' + who : 'Listed as customers only') + '. You may need to buy something.'
     : e.state === 'key' ? (who ? 'Ask for a key' + who : 'Listed as needing a key or code') + '.'
     : e.state === 'code' ? 'Door code, ask staff' + who + '.' : '';
@@ -2173,7 +2180,7 @@ function entryNoteText(loc){
 // The same fact, short, for a list row.
 function entryChipHtml(loc){
   const e = entryState(loc);
-  const t = e && { customers: 'Customers only', key: 'Key or code needed', code: 'Key or code needed' }[e.state];
+  const t = e && { customers: e.by === 'chain' ? 'Usually customers only' : 'Customers only', key: 'Key or code needed', code: 'Key or code needed' }[e.state];
   return t ? `<span class="list-fact">${ico('lock')} ${t}</span>` : '';
 }
 
@@ -3628,7 +3635,7 @@ function oooHardHtml(loc, status){
  * positive case is worth stating because those chains vary. */
 function accessBadge(loc, force){
   const a = accessState(loc);
-  if(a === 'customer') return `<div class="access-badge access-customer">${ico('lock')} Customers only</div>`;
+  if(a === 'customer') return `<div class="access-badge access-customer">${ico('lock')} ${accessFromChainRule(loc) ? 'Usually customers only &mdash; not confirmed here' : 'Listed as customers only'}</div>`;
   if(a === 'key') return `<div class="access-badge access-customer">${ico('lock')} Key or code needed</div>`;
   if(a === 'restricted'){
     const who = String(loc.metroInfo.access).split(';').map(x => x.trim()).filter(Boolean).join(' and ');
@@ -4533,7 +4540,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.91.0';
+const BUILD = 'v2.91.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';

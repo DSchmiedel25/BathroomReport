@@ -728,6 +728,48 @@ console.log('\namenity key agreement');
   } else pass(`all three amenity key lists agree (${appKeys.length} keys)`);
 }
 
+/* Records a store finder itself marks as not real ("DO NOT USE THIS STORE", Dec 29 2026) must never be
+ * published, nor the ones quarantined by id; and a place whose own name says closed must not carry
+ * open hours (four closed rest areas were shown as open 24 hours). tools/supplier-warnings.js. */
+if (fs.existsSync('tools/supplier-warnings.js')) {
+  const os = require('os'), path = require('path');
+  const { QUARANTINE, supplierWarning, namedClosed } = require(path.resolve('tools/supplier-warnings.js'));
+  const files = fs.readdirSync('.').filter(f => f.endsWith('-locations.js') && f !== 'compact-locations.js')
+    .concat(fs.existsSync('regions') ? fs.readdirSync('regions').filter(f => f.endsWith('.js')).map(f => 'regions/' + f) : []);
+  let n = 0; const bad = [], open = [];
+  for (const f of files) for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
+    const t = line.trim(); if (!t.startsWith('{')) continue;
+    let r; try { r = JSON.parse(t.replace(/,$/, '')); } catch (e) { continue; }
+    n++;
+    const w = QUARANTINE[r.id] ? 'quarantined id' : supplierWarning(r);
+    if (w && !namedClosed(r.n)) bad.push(`${f}: ${r.id} (${w})`);
+    if (namedClosed(r.n) && r.hrs !== 'closed') open.push(`${f}: ${r.n}`);
+  }
+  if (n < 50000) fail(`supplier warnings: only ${n} records read, the check is not seeing the data`);
+  else if (bad.length) fail(`supplier warnings: ${bad.length} record(s) the source marks as not real: ${bad.slice(0, 3).join('; ')}`);
+  else pass(`no published record is one its source marks as not real (${n} read)`);
+  if (open.length) fail(`${open.length} place(s) named as closed carry open or unknown hours: ${open.slice(0, 3).join('; ')}`);
+  else pass('places named as closed are marked closed');
+
+  // The importer itself, on a small made-up store finder file: warned and quarantined stores stay out.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atp-')), at = f => path.join(dir, f);
+  const feat = (ref, street, x) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [-100 - (ref % 1000) / 100, 40] }, properties: { ref: String(ref), name: 'Dunkin', 'addr:street_address': street, 'addr:city': 'Testville', 'addr:state': 'NE', ...x } });
+  const feats = [feat(1, '1700 Umiak Dr, DO NOT USE THIS STORE.'), feat(2, '12 Test Drive'), feat(358735, '1700 Umiak Dr'), feat(4, '4 Main St', { branch: 'TEST STORE' }), feat(5, '5 Main St'), feat(6, '6 Main St', { website: 'https://x.test/do-not-use' })];
+  fs.writeFileSync(at('g.json'), JSON.stringify({ features: feats }));
+  fs.writeFileSync(at('h.json'), JSON.stringify(feats.map(f => ({ id: f.properties.ref, lat: 40, lng: f.geometry.coordinates[0], hours: '24' }))));
+  fs.writeFileSync(at('dunkin-locations.js'), 'window.dunkinLocations = [\n' + JSON.stringify({ n: "Dunkin'", lat: 41, lng: -90, addr: '1 A St, B, IL', id: 'dunkin-9', hrs: '', chain: 'dunkin', metroInfo: { access: 'customer' }, meta: { store_ref: '9', lastVerified: '2026-01-01' } }) + '\n];\n');
+  let got = [];
+  try {
+    require('child_process').execFileSync(process.execPath, ['tools/atp-add-missing.js', at('g.json'), at('h.json'), at('dunkin-locations.js'), 'dunkin', '--write'], { stdio: 'pipe' });
+    got = fs.readFileSync(at('dunkin-locations.js'), 'utf8').split('\n').filter(l => l.startsWith('{')).map(l => JSON.parse(l.replace(/,$/, ''))).filter(r => r.id !== 'dunkin-9');
+  } catch (e) { fail('importer test did not run: ' + String(e.message).slice(0, 200)); }
+  if (got.map(r => r.id).join() !== 'dunkin-2,dunkin-5,dunkin-6') fail('importer: expected stores 2, 5 and 6 only, got ' + got.map(r => r.id).join());
+  else pass('importer leaves out stores marked "do not use", test stores and quarantined ids, and keeps "Test Drive"');
+  if (got.some(r => r.meta.lastVerified || !r.meta.locatorDate)) fail('importer: a store-finder date must be locatorDate, never lastVerified');
+  else pass('importer dates new stores as listed, not verified');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 /* Guide pages: JSON inside a <script> goes through scriptJson(), which escapes "<". Place names come
  * partly from OpenStreetMap, and one holding "</script>" would otherwise run as page code. */
 if (fs.existsSync('generate-static-pages.js')) {

@@ -291,7 +291,8 @@ const who = await page.evaluate(async () => {
     const out = { picked: window.__picked === loc.id, card: document.getElementById('nearestInfo').textContent, row: listRowHtml(loc, .1), badge: accessBadge(loc, true), hidden: isConfirmedNoRestroom(loc) };
     seedLocations.splice(seedLocations.indexOf(loc), 1); return out; };
   const dorm = mk('residents'), shop = mk('customer', { chain: 'dunkin' }), keyed = mk('key'), open = mk('yes');
-  const r = { states, dorm: await run(dorm), shop: await run(shop), keyed: await run(keyed), open: await run(open) };
+  const r = { states, dorm: await run(dorm), shop: await run(shop), keyed: await run(keyed), open: await run(open), park: await run(mk('customer', { id: 't-park' })) };
+  const lead = window.communityLeading; window.communityLeading = (l, k) => k === 'access' ? ['customers', 3] : lead(l, k); r.told = entryNoteText(shop); window.communityLeading = lead;
   amenityOverrideCache[dorm.id] = { access: 'open' };       // an admin went and it is open to anyone
   r.dormChecked = isConfirmedNoRestroom(dorm); delete amenityOverrideCache[dorm.id];
   r.real = seedLocations.filter(l => l.metroInfo && /resident|student|employee|staff|guest|passenger|member/.test(l.metroInfo.access || '')).length;
@@ -304,7 +305,9 @@ check(S.customer === 'customer' && S.customers === 'customer' && S.key === 'key'
 check(['', 'destination', 'seasonal', 'visitors', 'something new'].every(k => S[k] === 'unknown'), 'a word it does not know is unknown, never public');
 check(!who.dorm.picked && who.dorm.hidden && /Not open to the public/.test(who.dorm.badge) && /residents/.test(who.dorm.badge), 'a dorm bathroom is never the answer, is off the map, and its card says why');
 check(who.dormChecked === false, 'unless someone checked and it is open');
-check(who.shop.picked && /Listed as customers only\. You may need to buy something/.test(who.shop.card) && /Customers only/.test(who.shop.row), 'customers only shows on the answer card and in the list');
+check(who.shop.picked && /Usually customers only\. Not confirmed at this one/.test(who.shop.card) && /Usually customers only/.test(who.shop.row) && /not confirmed here/.test(who.shop.badge), 'a chain store: usually customers only, and not confirmed there (card, list, details)');
+check(who.park.picked && /Listed as customers only\. You may need to buy something/.test(who.park.card) && /Listed as customers only/.test(who.park.badge) && !/Usually/.test(who.park.row + who.park.card), 'a public restroom whose own record says customers: listed as such');
+check(who.told === 'Customers only, visitors say. You may need to buy something.', 'once visitors have said so, it says that instead');
 check(who.keyed.picked && /key or code/i.test(who.keyed.card) && /Key or code needed/.test(who.keyed.row), 'so does a key or code');
 check(who.open.picked && !/customers only|key or code/i.test(who.open.card + who.open.row), 'an open public restroom gets no such line');
 
