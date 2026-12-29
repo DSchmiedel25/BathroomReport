@@ -837,6 +837,30 @@ if (fs.existsSync('.github/workflows/checks.yml')) {
   else pass(`all ${names.length} workflows that push to main lead to Checks`);
 }
 
+/* The app reads stores from regions/*.js, not from the *-locations.js files. A workflow that commits
+ * store files without rebuilding the regions would change nothing for visitors and turn Checks red. */
+if (fs.existsSync('.github/workflows')) {
+  const dir = '.github/workflows/', wf = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f)).map(f => [f, fs.readFileSync(dir + f, 'utf8')]);
+  const store = wf.filter(([, s]) => /git add [^\n]*(?<!public-\*)-locations\.js/.test(s));
+  const bad = store.filter(([, s]) => !/node tools\/build-regions\.js(?! --check)/.test(s) || !/git add [^\n]*regions\/ [^\n]*store-regions-manifest\.js/.test(s)).map(([f]) => f);
+  if (bad.length || store.length < 5) fail(`these commit store files without the region files the app loads: ${bad.join(', ') || 'found only ' + store.length + ' workflows'}`);
+  else pass(`all ${store.length} workflows that commit store files rebuild the region files`);
+}
+/* Fields left out of the region files must be ones the app doesn't read. */
+{
+  const src = fs.readFileSync('tools/build-regions.js', 'utf8'), app = ['app.js', 'pilot-access.js', 'hours-osm.js'].map(f => fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n');
+  const names = ['DROP_META', 'DROP_TOP'].flatMap(n => [...((src.match(new RegExp('const ' + n + ' = new Set\\(\\[([\\s\\S]*?)\\]\\)')) || [])[1] || '').matchAll(/'(\w+)'/g)].map(m => m[1]));
+  const used = names.filter(k => new RegExp(`(?:meta|\\bm|loc|rec|\\bl)\\)?\\??\\.${k}\\b|\\['${k}'\\]`).test(app));
+  if (names.length < 30 || used.length) fail(`tools/build-regions.js leaves out fields the app reads: ${used.join(', ') || 'could not read the list'}`);
+  else pass(`the ${names.length} fields left out of the region files are ones the app never reads`);
+}
+/* No store file may creep back into the page: 47 of them made the first pins take 13 seconds. */
+{
+  const back = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script[^>]+src="([^"]*-locations\.js)"/g)].map(m => m[1]);
+  if (back.length) fail('index.html loads store files again, which holds up the first pins: ' + back.join(', '));
+  else pass('index.html loads no store files');
+}
+
 /* FlushPanel has its own copy of the out-of-order rule; the two must agree on when a place is broken. */
 if (fs.existsSync('flushpanel.html') && fs.existsSync('app.js')) {
   const n = f => (fs.readFileSync(f, 'utf8').match(/OOO_CONFIRM\s*=\s*(\d+)/) || [])[1];

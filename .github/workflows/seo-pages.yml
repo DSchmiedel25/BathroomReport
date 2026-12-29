@@ -53,20 +53,29 @@ jobs:
           REQUIRE_RATINGS: "1"      # no ratings, no rebuild: see fetchPins
         run: node generate-static-pages.js
 
+      # The app downloads stores from regions/*.js, made from the *-locations.js files. A store file
+      # uploaded by hand gets its regions here, so nobody has to run the splitter first.
+      - name: Region files for the app
+        run: node tools/build-regions.js
+
       - name: Commit generated pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add guide sitemap-index.xml robots.txt
+          git add guide sitemap-index.xml robots.txt regions/ cafe-regions-manifest.js store-regions-manifest.js
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
           fi
           git commit -m "Rebuild SEO pages [skip ci]"
           # Every guide page this rebuild added, changed or deleted, as a public URL — handed to
-          # IndexNow below so Bing recrawls just those. Sitemaps and robots aren't pages.
+          # IndexNow below so Bing recrawls just those. Sitemaps and robots aren't pages. A page whose
+          # date in guide/lastmod.json didn't move has the same content (only links into the app differ).
           git diff --name-only HEAD~1 HEAD -- guide \
             | grep '/index\.html$' \
+            | node -e '
+                const mod = JSON.parse(require("fs").readFileSync("guide/lastmod.json", "utf8")), today = new Date().toISOString().slice(0, 10);
+                for (const f of require("fs").readFileSync(0, "utf8").split("\n")) { const m = mod[f.replace(/\/index\.html$/, "")]; if (f && (!m || m[1] === today)) console.log(f); }' \
             | sed -e 's#^#https://bathroomreport.app/#' -e 's#index\.html$##' > "$RUNNER_TEMP/changed-urls.txt" || true
           # A web upload or the nightly bake can land between checkout and push.
           # Rebase onto whatever arrived and retry rather than failing the run.

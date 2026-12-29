@@ -44,7 +44,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add nyc-public-locations.js
+          node tools/build-regions.js   # what the app downloads is made from the store files
+          git add nyc-public-locations.js regions/ cafe-regions-manifest.js store-regions-manifest.js
           node tools/check-field-drops.js
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Restore NYC public restroom details lost in 623f0ebd12 (Jul 29 file + NYC Open Data $ASOF)"

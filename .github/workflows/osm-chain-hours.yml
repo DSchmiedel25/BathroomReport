@@ -54,7 +54,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add ./*-locations.js
+          node tools/build-regions.js   # what the app downloads is made from the store files
+          git add ./*-locations.js regions/ cafe-regions-manifest.js store-regions-manifest.js
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js

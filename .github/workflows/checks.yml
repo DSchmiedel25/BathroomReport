@@ -109,12 +109,11 @@ jobs:
           node tools/location-files.js --check
           node tools/test-bakes.js
 
-      # index.html no longer loads dunkin-locations.js / starbucks-locations.js; the app gets
-      # them as regions/cafe-*.js. Edit a source file without re-running the splitter and the
-      # change never reaches anyone — this turns that into a red check. (The nightly bake
-      # regenerates them too, so a red here fixes itself overnight.)
-      - name: Coffee region files match their sources
-        run: node tools/build-cafe-regions.js --check
+      # The app gets every store from regions/*.js, not from the *-locations.js files. Edit a store
+      # file without re-running the splitter and the change never reaches anyone — this turns that
+      # into a red check. (The nightly bake regenerates them too, so a red here fixes itself overnight.)
+      - name: Region files match the store files
+        run: node tools/build-regions.js --check
 
       - name: UI and data audit
         run: node tools/audit-ui.js
@@ -195,6 +194,8 @@ jobs:
         run: node tools/test-deeplinks.mjs
       - name: Bathroom Now skips places reported out of order
         run: node tools/test-bathroom-now.mjs
+      - name: Stores load by region, nearest first
+        run: node tools/test-regions.mjs
       - name: Rating without an account
         run: node tools/test-anon-rating.mjs
       - name: Continue with Google

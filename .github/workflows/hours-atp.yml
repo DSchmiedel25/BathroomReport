@@ -145,7 +145,6 @@ jobs:
             fi
             echo "::endgroup::"
           done
-          if [ "${{ inputs.mode }}" = "add-write" ]; then node tools/build-cafe-regions.js; fi
 
       # new-chain-report: pairs are spider:chainKey:varName, e.g. thorntons_us:thorntons:thorntonsLocations.
       # Report only — shows store counts, field completeness, states and samples before a chain is added.
@@ -205,8 +204,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ./*-locations.js
-          if [ "${{ inputs.mode }}" = "add-write" ]; then git add regions/ cafe-regions-manifest.js; fi
+          node tools/build-regions.js   # what the app downloads is made from the store files
+          git add ./*-locations.js regions/ cafe-regions-manifest.js store-regions-manifest.js
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js

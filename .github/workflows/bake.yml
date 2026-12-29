@@ -95,13 +95,13 @@ jobs:
           git config user.name  "bake-bot"
           git config user.email "bake-bot@users.noreply.github.com"
 
-          # Dunkin' and Starbucks reach the app as region files derived from their
-          # *-locations.js (tools/build-cafe-regions.js). Rebuilt every night, so a source file
+          # Stores reach the app as region files derived from the
+          # *-locations.js files (tools/build-regions.js). Rebuilt every night, so a source file
           # changed by the bake OR by a web upload is carried into the regions automatically.
-          node tools/build-cafe-regions.js
+          node tools/build-regions.js
           # A public restroom that was added or moved must be in the manifest or the app won't load it.
           node tools/location-files.js --manifest
-          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js public-toilets-manifest.js access-checks.js access-patterns.json
+          git add ./*-locations.js regions/ cafe-regions-manifest.js store-regions-manifest.js public-toilets-manifest.js access-checks.js access-patterns.json
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js
