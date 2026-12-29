@@ -2066,7 +2066,7 @@ function isConfirmedAccessible(summary){
 
 // Compact head-row ♿ indicator (sits next to the chain badge / gas icon so accessibility is
 // visible at a glance without scrolling to the feature badges). Mirrors accessibleBadgeHtml's
-// signal priority: community confirmation (green) outranks OSM-verified (teal). Empty when unknown.
+// signal priority: community confirmation (green) outranks an OSM listing (teal). Empty when unknown.
 function accessIndicatorHtml(locId){
   const loc = locationsById[locId];
   if(!loc) return '';
@@ -2079,11 +2079,11 @@ function accessIndicatorHtml(locId){
   const limited = isAccessLimited(loc);
   if(!communityYes && !osmYes && !limited) return '';
   if(!communityYes && !osmYes && limited){
-    const t = 'Limited step-free access — verified';
+    const t = ACCESS_LISTED.limited;
     return `<span class="access-indicator limited" title="${t}" aria-label="${t}">♿</span>`;
   }
   const cls = communityYes ? 'access-indicator community' : 'access-indicator verified';
-  const title = communityYes ? 'Wheelchair accessible — confirmed by visitors' : 'Wheelchair accessible — verified';
+  const title = communityYes ? 'Wheelchair accessible — confirmed by visitors' : ACCESS_LISTED.yes;
   return `<span class="${cls}" title="${title}" aria-label="${title}">♿</span>`;
 }
 
@@ -2269,6 +2269,14 @@ function goodRecommendation(loc){
 }
 
 // True when the only accessibility signal is OSM's "limited" — partial step-free access.
+/* What the map data says about step-free access, worded as a listing. These come from OpenStreetMap
+ * tags, sometimes about the store's door and not the restroom, so they never say "verified": someone
+ * may plan a trip around it. Only visitors' answers read as confirmed. */
+const ACCESS_LISTED = {
+  yes: 'Listed as wheelchair accessible. Not confirmed by a visitor',
+  limited: 'Listed as limited step-free access. Not confirmed by a visitor',
+  no: 'Listed as not step-free. Not confirmed by a visitor',
+};
 function isAccessLimited(loc){
   return !!(loc && ((loc.osm && loc.osm.accessibleLimited) || loc.wheelchair === 'limited'));
 }
@@ -2288,17 +2296,17 @@ function accessibleBadgeHtml(locId){
   // OpenStreetMap wheelchair / toilets:wheelchair tags at bake time).
   const osmAccessible = loc && ((loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated');
   if(osmAccessible){
-    return `<div class="accessible-badge">♿ Wheelchair accessible — verified</div>`;
+    return `<div class="accessible-badge">♿ ${ACCESS_LISTED.yes}</div>`;
   }
   if(isAccessLimited(loc)){
-    return `<div class="accessible-badge access-limited">♿ Limited step-free access — verified</div>`;
+    return `<div class="accessible-badge access-limited">♿ ${ACCESS_LISTED.limited}</div>`;
   }
   return '';
 }
 
 /* What nobody has confirmed yet, said plainly (Dec 2026). A blank used to read as "no" to some
- * and "probably fine" to others. Unknown stays unknown: never yes, never no. A verified "not
- * step-free" is a fact and says so. Hours unknown is already the hours line's job. */
+ * and "probably fine" to others. Unknown stays unknown: never yes, never no. A listed "not
+ * step-free" says who it came from. Hours unknown is already the hours line's job. */
 const ENTRY_KNOWN = new Set(['open', 'customers', 'key', 'code']);
 function factsUnknownHtml(locId){
   const loc = locationsById[locId];
@@ -2309,7 +2317,7 @@ function factsUnknownHtml(locId){
     || (loc.osm && loc.osm.accessible) || loc.wheelchair === 'yes' || loc.wheelchair === 'designated' || isAccessLimited(loc);
   if(!stepFreeKnown){
     out.push(isConfirmedNotAccessible(loc)
-      ? '<span class="fact-known-no">♿ Not step-free — verified</span>'
+      ? `<span class="fact-known-no">♿ ${loc.confNo && loc.confNo.accessible ? 'Not step-free — confirmed by visitors' : ACCESS_LISTED.no}</span>`
       : '<span>♿ Step-free access unverified</span>');
   }
   const lead = communityLeading(loc, 'access');
@@ -4560,7 +4568,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.92.3';
+const BUILD = 'v2.92.4';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';

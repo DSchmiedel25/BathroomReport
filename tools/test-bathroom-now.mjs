@@ -477,6 +477,14 @@ const hol = await page.evaluate(() => {
 check(hol.days === 'New Year\u2019s Day|New Year\u2019s Eve|Easter|Easter|Memorial Day|Labor Day|Thanksgiving|July 4th|Christmas Day' && hol.plain === '', 'knows the days hours change, and no others');
 check(hol.onDay === 'true,true,true' && hol.off === 'false,false,false', 'both cards say hours may differ, on the holiday only');
 
+console.log('wheelchair wording');
+const wc = await page.evaluate(() => {
+  const mk = (id, x) => { const l = { id, n: 'P', chain: 'usPublic', lat: 42, lng: -73, osm: {}, meta: {}, ...x }; locationsById[id] = l; const h = popupHtml(l, emptyAgg(), emptyVote()) + accessibleBadgeHtml(id) + accessIndicatorHtml(id) + factsUnknownHtml(id); delete locationsById[id]; return h; };
+  return { yes: mk('wy', { osm: { accessible: true } }), lim: mk('wl', { wheelchair: 'limited' }), no: mk('wn', { osm: { accessibleNo: true } }), conf: mk('wc', { conf: { accessible: true } }), confNo: mk('wx', { confNo: { accessible: true } }) };
+});
+check(/Listed as wheelchair accessible\. Not confirmed by a visitor/.test(wc.yes) && /Listed as limited step-free/.test(wc.lim) && /Listed as not step-free/.test(wc.no) && !/(accessible|step-free|access) — verified/i.test(wc.yes + wc.lim + wc.no), 'map data about step-free access is never called verified');
+check(/Wheelchair accessible — confirmed by visitors/.test(wc.conf) && /Not step-free — confirmed by visitors/.test(wc.confNo), "visitors' answers still read as confirmed");
+
 console.log('details card: Google reviews link');
 const gr = await page.evaluate(() => {
   const st = { id: 'g1', n: 'Main St, Albany', addr: '1 Main St & Elm, Albany, NY 12205', chain: 'stewarts', lat: 1, lng: 1, meta: {} }, un = emptyAgg();
