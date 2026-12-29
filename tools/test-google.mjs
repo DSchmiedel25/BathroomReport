@@ -6,7 +6,7 @@
  * username step, can't take a listed name, and claims a free one in the register; a returning
  * account skips the step; a closed popup says nothing and a blocked one says why.
  *
- *   APP_ROOT=. LEAFLET_DIR=... CHROMIUM_PATH=... node tools/test-google.mjs
+ *   APP_ROOT=. CHROMIUM_PATH=... node tools/test-google.mjs
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -30,15 +30,6 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
-const LEAFLET_DIR = process.env.LEAFLET_DIR;
-const LEAFLET_FILES = {
-  'leaflet.markercluster.js': 'leaflet.markercluster/dist/leaflet.markercluster.js',
-  'leaflet.js': 'leaflet/dist/leaflet.js',
-  'leaflet.css': 'leaflet/dist/leaflet.css',
-  'MarkerCluster.css': 'leaflet.markercluster/dist/MarkerCluster.css',
-  'MarkerCluster.Default.css': 'leaflet.markercluster/dist/MarkerCluster.Default.css',
-};
-const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({ executablePath });
@@ -105,9 +96,6 @@ async function openApp(opts = {}){
       if(u.pathname.endsWith('/firebase.js')) return route.fulfill({ body: FAKE_FB(opts), headers: { 'Content-Type': 'application/javascript' } });
       return route.continue();
     }
-    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
-    if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
-    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
     return route.abort();
   });
   const page = await ctx.newPage();

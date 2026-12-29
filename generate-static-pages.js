@@ -1710,12 +1710,13 @@ const STUBS = new Set();
  *   - our own address in links and files on this site ("/guide/..." says the same). The canonical link,
  *     share tags and structured data keep the full address.
  *   - the analytics snippets and the computer-only "Best on your phone" box, now in guide.js.
+ *   - the full-size logo and icon (1.6 MB on a phone), swapped for 11 KB ones.
  * The page is built whole first and its hash taken from that, so a change here never makes 47,000
  * unchanged pages look new to search engines. The "s" on the version marks the slim guide.js. */
 function slim(html) {
   const own = new RegExp(`(<(?!link rel="canonical")[^<>]*?\\s(?:href|src)=")${CONFIG.baseUrl.replace(/[.]/g, "\\.")}/`, "g");
   return html.replace(analyticsSnippet() + "\n", "").replace(PHONE_ASIDE() + "\n", "").replace(PHONE_ASIDE(), "")
-    .replace(own, "$1/").split(`?v=${GUIDE_ASSET_VERSION}"`).join(`?v=${GUIDE_ASSET_VERSION}s"`);
+    .replace(own, "$1/").replace('src="/logo.png"', 'src="/logo-sm.webp"').replace('rel="icon" href="/icon-512.png"', 'rel="icon" href="/icon-96.png"').split(`?v=${GUIDE_ASSET_VERSION}"`).join(`?v=${GUIDE_ASSET_VERSION}s"`);
 }
 function writePage(url, html) {
   writeFile(path.join(relFromUrl(url), "index.html"), slim(html));

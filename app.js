@@ -2090,6 +2090,26 @@ function accessIndicatorHtml(locId){
 // Some public restrooms (park comfort stations especially) only open for part of the year.
 // Sources flag them as seasonal but almost never say WHICH months, so this is shown as a
 // caveat and deliberately does NOT drive open/closed — inventing a season would be a guess.
+/* US holidays when stores and parks often keep other hours, by the phone's date. No listing carries
+ * holiday hours, so on these days the cards say so instead of sounding sure. */
+function usHoliday(d){
+  const m = d.getMonth() + 1, day = d.getDate(), dow = d.getDay(), y = d.getFullYear();
+  const fixed = { '1-1': 'New Year\u2019s Day', '7-4': 'July 4th', '12-24': 'Christmas Eve', '12-25': 'Christmas Day', '12-31': 'New Year\u2019s Eve' }[m + '-' + day];
+  if(fixed) return fixed;
+  if(m === 5 && dow === 1 && day > 24) return 'Memorial Day';
+  if(m === 9 && dow === 1 && day < 8) return 'Labor Day';
+  if(m === 11 && dow === 4 && day > 21 && day < 29) return 'Thanksgiving';
+  if(dow === 0 && (m === 3 || m === 4)){          // Easter (Gregorian computus)
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, k = Math.floor((a + 11 * e + 22 * l) / 451), n = e + l - 7 * k + 114;
+    if(m === Math.floor(n / 31) && day === (n % 31) + 1) return 'Easter';
+  }
+  return '';
+}
+function holidayNoteHtml(cls){
+  const h = usHoliday(new Date());
+  return h ? `<div class="${cls || 'hours-line'} holiday-note">${ico('warning')} <span>It\u2019s ${h}. Hours may differ today.</span></div>` : '';
+}
 function seasonalNoteHtml(loc){
   return (loc && loc.seasonal)
     ? '<div class="hours-line seasonal-note">⚠️ Seasonal — may be closed in winter</div>'
@@ -4463,7 +4483,7 @@ function metroPopupHtml(loc, agg, myVote){
   const hoursReport = hoursReportBlockHtml(loc, shown || raw);
   const recency = agg ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
-  const seasonalLine = seasonalNoteHtml(loc);
+  const seasonalLine = seasonalNoteHtml(loc) + holidayNoteHtml();
   // A doubted store shows the caveat until the community settles it either way.
   // The access badge above now carries this — one statement per fact, not two lines saying the
   // same thing in different words.
@@ -4540,7 +4560,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.92.1';
+const BUILD = 'v2.92.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4814,7 +4834,7 @@ function popupHtml(loc, agg, myVote){
   }
   const recency = relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated);
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
-  hoursLine += seasonalNoteHtml(loc);
+  hoursLine += seasonalNoteHtml(loc) + holidayNoteHtml();
   if(restroomDoubted(loc) && !(loc.conf && loc.conf.hasRestroom)
      && !isConfirmedYes((amenityCache[loc.id]||{}).hasRestroom)){
     hoursLine += `<div class="hours-line restroom-doubt">${ico('help')} Not listed as having a public restroom — can you confirm?</div>`;
@@ -12604,7 +12624,7 @@ function bathroomNowCard(result,fallback=false){
     `<button type="button" class="bathroom-now-close" id="bathroom-now-close" aria-label="Close">✕</button>` +
     `<div class="now-title" id="bathroom-now-title">${title}</div>` +
     searchOriginNote + (first ? oooNoteHtml() : '') + needsNoteHtml(loc) + chainNote + hiddenNote + partial +
-    `<div class="now-status">${nowStatusHtml(loc, open)}</div>` +
+    `<div class="now-status">${nowStatusHtml(loc, open)}</div>` + holidayNoteHtml('now-access') +
     `<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(loc.n)}">${nowPlaceHtml(loc)}</button>` +
     `<div class="now-dist">${distance}</div>` +
     nowAccessHtml(loc, open) + noStoreNoteHtml(loc) + rating + (first ? preferredNoteHtml() + nightNoteHtml(loc, open) : '') +

@@ -12,8 +12,7 @@
  * whose place can't be found.
  *
  * Reads only. Firebase, analytics and every other outside host are blocked, so nothing reaches
- * production. Leaflet comes from its CDN, or from LEAFLET_DIR (a node_modules folder holding
- * leaflet and leaflet.markercluster) when the CDN can't be reached.
+ * production. Leaflet is served from vendor/, like the live site: no CDN is let through.
  *
  *   npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
  *   node tools/test-deeplinks.mjs
@@ -40,15 +39,6 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
-const LEAFLET_DIR = process.env.LEAFLET_DIR;
-const LEAFLET_FILES = {
-  'leaflet.markercluster.js': 'leaflet.markercluster/dist/leaflet.markercluster.js',
-  'leaflet.js': 'leaflet/dist/leaflet.js',
-  'leaflet.css': 'leaflet/dist/leaflet.css',
-  'MarkerCluster.css': 'leaflet.markercluster/dist/MarkerCluster.css',
-  'MarkerCluster.Default.css': 'leaflet.markercluster/dist/MarkerCluster.Default.css',
-};
-const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 
 const CASES = [
   { name: "Dunkin' 339 Southern Blvd", id: 'dunkin-357999', text: '339 Southern Blvd' },
@@ -107,11 +97,6 @@ async function openApp(query, rewrite, seen, block){
       }
       return route.continue();
     }
-    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
-    if(leaf && LEAFLET_DIR){
-      return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
-    }
-    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
     return route.abort();   // Firebase, analytics, map tiles: nothing leaves the test
   });
   const page = await ctx.newPage();

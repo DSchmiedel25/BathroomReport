@@ -25,7 +25,7 @@ function trimTiles(){
   }, 5000);
 }
 
-const CACHE_NAME = 'bathroomreport-v439';
+const CACHE_NAME = 'bathroomreport-v440';
 
 // CORE SHELL ONLY — deliberately does NOT precache the chain data files.
 // Precaching all ~5.6 MB of location data forced a full re-download on every cache
@@ -42,7 +42,7 @@ const APP_SHELL = [
   './vice.css',
   './highway.css',
   './skins.css',
-  './logo.png',
+  './logo-sm.webp',   // logo.png (1.4 MB) is only for the share picture, fetched when one is made
   './icon-x.png',
   './icon-cashapp.png',
   './firebase.js',
@@ -52,6 +52,11 @@ const APP_SHELL = [
   './hours-osm.js',
   // Vendored map plugins. Same-origin now, so they can be precached — as unpkg URLs they were
   // cross-origin and the shell could never be genuinely offline-capable.
+  './vendor/leaflet-1.9.4/leaflet.css',
+  './vendor/leaflet-1.9.4/leaflet.js',
+  './vendor/markercluster-1.5.3/MarkerCluster.css',
+  './vendor/markercluster-1.5.3/MarkerCluster.Default.css',
+  './vendor/markercluster-1.5.3/leaflet.markercluster.js',
   './leaflet-doubletapdrag.js',
   './leaflet-doubletapdragzoom.js',
   './manifest.webmanifest'
@@ -128,21 +133,6 @@ self.addEventListener('fetch', event => {
             return res;
           }).catch(() => hit || Response.error());
         })
-      )
-    );
-    return;
-  }
-
-  /* LEAFLET from cdnjs — cache-first. The URL carries the version, so a cached copy never goes
-   * stale. Without this the map library came only from the browser's own HTTP cache, which a
-   * phone can clear at any time; with no signal the whole app then failed to start. */
-  if(/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/leaflet(\.markercluster)?\/[\d.]+\//.test(url.href)){
-    event.respondWith(
-      caches.open(CACHE_NAME).then(cache =>
-        cache.match(event.request).then(hit => hit || fetch(event.request).then(res => {
-          if(res && (res.status === 200 || res.type === 'opaque')) cache.put(event.request, res.clone());
-          return res;
-        }))
       )
     );
     return;

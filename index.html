@@ -18,16 +18,18 @@
 <meta name="twitter:title" content="BathroomReport">
 <meta name="twitter:description" content="Find the best bathrooms. Rated by the community.">
 <meta name="twitter:image" content="https://bathroomreport.app/og.png">
-<link rel="icon" href="icon-512.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2ea1aa">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css" />
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js" crossorigin="anonymous"></script>
+<!-- The map library is served from this site, not a CDN: with the CDN blocked or down there were no
+     pins, no answer and no error. Leaflet 1.9.4 and MarkerCluster 1.5.3, unmodified from npm. -->
+<link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="vendor/markercluster-1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/markercluster-1.5.3/MarkerCluster.Default.css">
+<script defer src="vendor/leaflet-1.9.4/leaflet.js"></script>
+<script defer src="vendor/markercluster-1.5.3/leaflet.markercluster.js"></script>
 <!-- Vendored 2026-07-30 from unpkg: leaflet-doubletapdrag@0.1.2 and
      leaflet-doubletapdragzoom@0.3.2. They were loaded UNVERSIONED from unpkg, which resolves to
      "latest" — so a breaking release by someone else would have taken the map's one-handed zoom
@@ -183,7 +185,7 @@
 <div id="headerTopRow">
 <button id="menuBtn" aria-label="Menu">☰</button>
 <div id="headerBrand">
-<img id="headerIcon" src="logo.png" alt="Bathroom Report logo">
+<img id="headerIcon" src="logo-sm.webp" alt="Bathroom Report logo">
 <h1>BATHROOM <span class="wm-accent">REPORT</span></h1>
 </div>
 <div id="headerActions">
@@ -627,7 +629,7 @@ This is tracked on this device only. Log in to sync it across devices.
     <div class="ss-body">
       <div class="ss-head">
         <div class="ss-brand">
-          <img src="logo.png" alt="" width="44" height="44">
+          <img src="logo-sm.webp" alt="" width="44" height="44">
           <span><b>BATHROOM <i>REPORT</i></b><small>FIND. RATE. SHARE. IMPROVE.</small></span>
         </div>
         <button class="ss-x" id="ssClose" aria-label="Close settings">&#10005;</button>
@@ -822,7 +824,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.92.1">v2.92.1 · 2026-12-29</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.92.2">v2.92.2 · 2026-12-29</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

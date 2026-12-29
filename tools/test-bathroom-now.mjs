@@ -43,15 +43,6 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
-const LEAFLET_DIR = process.env.LEAFLET_DIR;
-const LEAFLET_FILES = {
-  'leaflet.markercluster.js': 'leaflet.markercluster/dist/leaflet.markercluster.js',
-  'leaflet.js': 'leaflet/dist/leaflet.js',
-  'leaflet.css': 'leaflet/dist/leaflet.css',
-  'MarkerCluster.css': 'leaflet.markercluster/dist/MarkerCluster.css',
-  'MarkerCluster.Default.css': 'leaflet.markercluster/dist/MarkerCluster.Default.css',
-};
-const CDN_OK = /(^|\.)(unpkg\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)$/;
 
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({ executablePath });
@@ -79,9 +70,6 @@ await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1')
 await ctx.route('**/*', async (route) => {
   const u = new URL(route.request().url());
   if(u.origin === BASE) return route.continue();
-  const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
-  if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
-  if(leaf && CDN_OK.test(u.hostname)) return route.continue();
   if(u.hostname === 'router.project-osrm.org') return pretendRouter(route, u);
   return route.abort();   // Firebase, analytics, tiles: nothing leaves the test
 });
@@ -386,9 +374,6 @@ const fresh = async (at, delay) => {
   await c.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if(u.origin === BASE){ if(delay && /public-mountain/.test(u.pathname)) await new Promise(r => setTimeout(r, delay)); return route.continue().catch(() => {}); }
-    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
-    if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
-    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
     if(u.hostname === 'router.project-osrm.org'){ router.mode = 'ok'; return pretendRouter(route, u); }
     return route.abort();
   });
@@ -479,6 +464,19 @@ check(city.home < 2 && city.there < 2 && /Closest to Schenectady/.test(city.head
 check(city.same, 'the "you are here" dot does not move to the searched city');
 check(city.back && city.off, 'Use my location brings the list home');
 
+console.log('holidays');
+const hol = await page.evaluate(() => {
+  const on = (...d) => usHoliday(new Date(...d)), D = Date;
+  const days = [on(2027, 0, 1), on(2026, 11, 31), on(2027, 2, 28), on(2026, 3, 5), on(2027, 4, 31), on(2027, 8, 6), on(2026, 10, 26), on(2027, 6, 4), on(2026, 11, 25)].join('|');
+  const plain = [on(2026, 11, 29), on(2027, 2, 21), on(2027, 4, 24), on(2027, 8, 13), on(2026, 10, 19), on(2027, 0, 2)].join('');
+  const real = window.usHoliday, st = seedLocations.find(l => l.chain === 'stewarts'), pub = { id: 'h1', n: 'Park', chain: 'usPublic', lat: 42, lng: -73, metroInfo: { access: 'yes' }, osm: {}, meta: {} };
+  const views = () => [popupHtml(st, emptyAgg(), emptyVote()), popupHtml(pub, emptyAgg(), emptyVote()), bathroomNowCard({ loc: st, distanceMiles: 1, durationMinutes: 2 })].map(h => /New Year.s Day\. Hours may differ today/.test(h)).join();
+  window.usHoliday = () => ''; const off = views(); window.usHoliday = () => 'New Year\u2019s Day'; const onDay = views(); window.usHoliday = real;
+  return { days, plain, off, onDay };
+});
+check(hol.days === 'New Year\u2019s Day|New Year\u2019s Eve|Easter|Easter|Memorial Day|Labor Day|Thanksgiving|July 4th|Christmas Day' && hol.plain === '', 'knows the days hours change, and no others');
+check(hol.onDay === 'true,true,true' && hol.off === 'false,false,false', 'both cards say hours may differ, on the holiday only');
+
 console.log('details card: Google reviews link');
 const gr = await page.evaluate(() => {
   const st = { id: 'g1', n: 'Main St, Albany', addr: '1 Main St & Elm, Albany, NY 12205', chain: 'stewarts', lat: 1, lng: 1, meta: {} }, un = emptyAgg();
@@ -502,9 +500,6 @@ const noLoc = async (how, tap) => {
   await c.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if(u.origin === BASE) return route.continue();
-    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
-    if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
-    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
     if(u.hostname === 'router.project-osrm.org'){ router.mode = 'ok'; return pretendRouter(route, u); }
     if(u.hostname === 'nominatim.openstreetmap.org') return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
       body: /nowhere/.test(u.search) ? '[]' : JSON.stringify([{ lat: '42.8142', lon: '-73.9396', display_name: 'Schenectady, New York', addresstype: 'city' }]) });
