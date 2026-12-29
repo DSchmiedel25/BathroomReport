@@ -434,6 +434,28 @@ describe('server-derived collections are read-only to clients', () => {
     });
   }
 
+  // Until Dec 29 2026 anyone could list both, signed out, and match usernames to account ids.
+  for (const c of ['userStats', 'achievements']) {
+    test(`${c}: only the owner can read their own, and nobody can list them`, async () => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        await setDoc(doc(db, c, ME), { username: 'me', achievements: {} });
+        await setDoc(doc(db, c, THEM), { username: 'them', achievements: {} });
+      });
+      await assertSucceeds(getDoc(doc(asMe(), c, ME)));
+      await assertFails(getDoc(doc(asMe(), c, THEM)));
+      await assertFails(getDoc(doc(asAnon(), c, ME)));
+      for (const who of [asMe(), asAnon()]) await assertFails(getDocs(collection(who, c)));
+    });
+  }
+  test('an account with no achievements yet reads "none", and can save its first', async () => {
+    await assertSucceeds(getDoc(doc(asMe(), 'achievements', ME)));
+    await assertSucceeds(setDoc(doc(asMe(), 'achievements', ME), { achievements: { firstFlush: { unlocked: true, unlockedAt: 1 } } }, { merge: true }));
+  });
+  test('the leaderboard itself stays public', async () => {
+    await assertSucceeds(getDoc(doc(asAnon(), 'leaderboard', 'top')));
+  });
+
   test('admins cannot be granted from a client', async () => {
     await assertFails(setDoc(doc(asMe(), 'admins', ME), { enabled: true }));
     await assertFails(setDoc(doc(asAdmin(), 'admins', ME), { enabled: true }));

@@ -728,6 +728,18 @@ console.log('\namenity key agreement');
   } else pass(`all three amenity key lists agree (${appKeys.length} keys)`);
 }
 
+/* Guide pages: JSON inside a <script> goes through scriptJson(), which escapes "<". Place names come
+ * partly from OpenStreetMap, and one holding "</script>" would otherwise run as page code. */
+if (fs.existsSync('generate-static-pages.js')) {
+  const gen = fs.readFileSync('generate-static-pages.js', 'utf8');
+  const def = gen.match(/const scriptJson = (.+);/);
+  const out = def ? new Function('return (' + def[1] + ')')()({ name: '</script><script>x()</script>' }) : '<';
+  if (out.includes('<') || JSON.parse(out).name !== '</script><script>x()</script>') fail('guide pages: scriptJson() must escape "<" and still be valid JSON');
+  else pass('guide pages: scriptJson() cannot close a script block');
+  if (/<script>[^`]*\$\{JSON\.stringify/.test(gen) || !/return scriptJson\(d\)/.test(gen)) fail('guide pages: JSON put in a <script> without scriptJson()');
+  else pass('guide pages: every JSON block uses it');
+}
+
 /* FlushPanel shows ids and text that strangers send. Every record id in its HTML goes through
  * esc(), and esc() escapes quotes, because ids sit inside data-…="" attributes. */
 if (fs.existsSync('flushpanel.html')) {

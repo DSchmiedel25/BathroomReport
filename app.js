@@ -2924,14 +2924,14 @@ async function logOutAccount(){
 // account, so signing up doesn't wipe out history you already built up on this device.
 async function migrateAnonymousDataToAccount(oldAnonId, newUid, username){
   if(oldAnonId === newUid) return; // nothing to migrate (shouldn't normally happen)
-  // Each phase (votes, achievements) is isolated: one failure must never abort the rest.
+  // The votes phase is isolated: a failure here must never abort the rest of the sign-in.
   // Previously a single try/catch wrapped everything, and two writes that the security
   // rules always deny — deleting old anonymous vote docs (their clientId can't match the
   // new uid) and the retired checkins collection (all writes blocked) — threw on the first
   // legacy doc and silently cancelled the achievements transfer too.
   let fbApi;
   try{ fbApi = await fb(); }catch(e){ console.error('migrate: firebase unavailable', e); return; }
-  const {db, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs} = fbApi;
+  const {db, doc, setDoc, deleteDoc, collection, query, where, getDocs} = fbApi;
 
   /* Copy each vote this device made over to the new account, then REMOVE the original so the
    * aggregate trigger counts one physical rating once. Leaving both docs in place inflated the
@@ -2980,25 +2980,9 @@ async function migrateAnonymousDataToAccount(oldAnonId, newUid, username){
   // (The old check-ins migration was removed: the checkins collection is retired and its
   // rules block all writes, so the copy could never succeed — it only threw and aborted.)
 
-  // Carry over any achievement progress already earned on this device, merging into
-  // whatever (if anything) the new account already has rather than overwriting it.
-  try{
-    const oldAchievementsSnap = await getDoc(doc(db, 'achievements', oldAnonId));
-    if(oldAchievementsSnap.exists()){
-      const oldAchievements = oldAchievementsSnap.data().achievements || {};
-      const newAchievementsSnap = await getDoc(doc(db, 'achievements', newUid));
-      const newAchievements = newAchievementsSnap.exists() ? (newAchievementsSnap.data().achievements || {}) : {};
-      const merged = { ...oldAchievements };
-      // Anything the new account already unlocked takes priority over the old device's record
-      Object.keys(newAchievements).forEach(k => {
-        if(newAchievements[k] && newAchievements[k].unlocked) merged[k] = newAchievements[k];
-      });
-      await setDoc(doc(db, 'achievements', newUid), { achievements: merged }, { merge: true });
-      // Best-effort cleanup of the old anonymous doc; the rules only allow deleting your
-      // own uid's doc, so this is expected to fail for device-id docs — that's fine.
-      try{ await deleteDoc(doc(db, 'achievements', oldAnonId)); }catch(e){}
-    }
-  }catch(e){ console.error('migrate: achievements phase failed (continuing)', e); }
+  /* (The achievements phase was removed: only an account can create an achievements record and only
+   * its owner can read it, so there is never one under a device id to carry over. The passport works
+   * progress out from the ratings themselves.) */
 }
 
 // Checked once per page load — if a moderator blocked this device in FlushPanel, further ratings/tips are refused
@@ -4550,7 +4534,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.4';
+const BUILD = 'v2.90.5';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6480,6 +6464,7 @@ async function computeAchievementStats(){
 }
 
 async function loadStoredAchievements(){
+  if(!isLoggedIn()) return {};   // only an account has a record, and only its owner may read it
   try{
     const {db, doc, getDoc} = await fb();
     const snap = await getDoc(doc(db, 'achievements', getEffectiveId()));
@@ -6491,6 +6476,7 @@ async function loadStoredAchievements(){
 }
 
 async function saveStoredAchievements(achievements){
+  if(!isLoggedIn()) return;
   try{
     const {db, doc, setDoc} = await fb();
     await setDoc(doc(db, 'achievements', getEffectiveId()), { achievements }, { merge: true });

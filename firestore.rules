@@ -500,8 +500,10 @@ service cloud.firestore {
     // ============================================================
     // Each doc is keyed by the owner's uid; only that user may write their own.
     // Phase 1: the doc holds exactly one field — the `achievements` map.
+    // Private since Dec 29 2026: each unlock carries its time, and nothing but the owner's own
+    // passport ever read it. Names and counts meant to be seen are in leaderboard/top.
     match /achievements/{id} {
-      allow read: if true;
+      allow read: if signedIn() && id == request.auth.uid;
       allow create: if signedIn() && id == request.auth.uid
         && request.resource.data.keys().hasOnly(['achievements'])
         && request.resource.data.achievements is map;
@@ -822,12 +824,14 @@ service cloud.firestore {
     // ============================================================
     // Written only by recomputeBathroomAggregate (updateRaterStats) and the admin rebuild, both
     // with the Admin SDK. leaderboard/top publishes usernames and counts only, never uids.
+    // userStats is owner-only since Dec 29 2026: its ids are account ids and it holds the username,
+    // so a public list tied every rater's name to the id used across the other collections.
     match /leaderboard/{id} {
       allow read: if true;
       allow write: if false;
     }
     match /userStats/{id} {
-      allow read: if true;
+      allow read: if signedIn() && id == request.auth.uid;
       allow write: if false;
     }
 
@@ -835,7 +839,7 @@ service cloud.firestore {
      * functions/index.js. Those use the Admin SDK, which bypasses rules entirely — so this stays
      * closed to every client including admins, exactly like the parent document.
      *
-     * Read is owner-only rather than public, unlike userStats above. A credit names the location
+     * Read is owner-only, like userStats above. A credit names the location
      * that was corrected, so the full set is a map of where somebody has physically been — the
      * same thing that closed votes/{id} to public reads. The count is the part meant to be seen,
      * and it is derived from a query the owner runs on their own subcollection. */

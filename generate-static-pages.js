@@ -256,6 +256,10 @@ const slugify = (...p) => p.filter(Boolean).join(" ").toLowerCase().normalize("N
   .replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").replace(/-+/g, "-").slice(0, 80);
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/* JSON for inside a <script> element. JSON.stringify alone leaves "</script>" as it is, so a place
+ * name holding one would end the block and the rest would run as part of the page. Place names come
+ * partly from OpenStreetMap, which anyone can edit. */
+const scriptJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 // Accepts a location record (preferred: uses the pinned filename slug) or a bare
 // chain-name string (fallback for grouping keys with no record in hand).
 const chainSlug = (c) => (c && typeof c === "object" ? (c.chainSlug || slugify(c.chain)) : slugify(c));
@@ -340,7 +344,7 @@ function jsonLd(loc, url) {
   if (loc.amenities.length)
     d.amenityFeature = loc.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true }));
   if (loc.hours === "24/7") d.openingHours = "Mo-Su 00:00-23:59";
-  return JSON.stringify(d);
+  return scriptJson(d);
 }
 
 /* ============================================================
@@ -1624,7 +1628,7 @@ function writeMovedStubs() {
 <link rel="canonical" href="${esc(to)}">
 <meta http-equiv="refresh" content="0; url=${esc(to)}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>location.replace(${JSON.stringify(to)});</script>
+<script>location.replace(${scriptJson(to)});</script>
 </head><body><p>This page has moved: <a href="${esc(to)}">${esc(to)}</a></p></body></html>
 `);
     STUBS.add(rel);
