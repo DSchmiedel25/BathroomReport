@@ -251,7 +251,11 @@
     .app{grid-template-columns:1fr}
     .sidebar{position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px}
     .sidebar .brand{width:100%; padding-bottom:8px}
-    .side-label,.sidebar-foot{display:none}
+    .side-label{display:none}
+    .sidebar-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; width:100%; margin-top:4px}
+    .sidebar-foot .who{flex:1 1 auto; min-width:0; overflow-wrap:anywhere}
+    .sidebar-foot .btn.full{width:auto; flex:none}
+    .sidebar-foot .panel-version{flex:1 0 100%; margin-top:0; font-size:12px; text-align:left}
     .nav-link{width:auto}
     .main{padding:18px 14px 50px}
     .grid2{grid-template-columns:1fr}
@@ -316,7 +320,7 @@
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.7 · 2026-12-29</div>
+      <div class="panel-version">FlushPanel v2.8 · 2026-12-29</div>
     </div>
   </aside>
 

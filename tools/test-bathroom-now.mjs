@@ -13,7 +13,11 @@
  *   - restroom access checked in person (access-checks.js, or the admin's live override) wins
  *     within 0.3 mi, not beyond; clearing it on the card stops it counting; assumed hours read
  *     "Store likely open"
- * Routing and night mode are stubbed off so the order is straight-line distance.
+ * Routing and night mode are stubbed off in those cases so the order is straight-line distance.
+ *
+ * Then the routed answer, with the real getRoutedOptions and a pretend router. Until Dec 29 2026
+ * nothing here let routing succeed, so nobody saw that most good routes were thrown away (since
+ * v2.77.3) and that a place no road reaches came back as "0.0 mi".
  *
  *   node tools/test-bathroom-now.mjs   (same env vars as test-deeplinks.mjs)
  */
@@ -56,6 +60,20 @@ const ok = (m) => console.log('  ok    ' + m);
 const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
 const check = (cond, m) => cond ? ok(m) : bad(m);
 
+/* Answers like OSRM's table service: road distance = 1.3 x straight line, 30 mph. */
+const router = { mode: 'ok', calls: 0 };
+function pretendRouter(route, u){
+  router.calls++;
+  if(router.mode === 'down') return route.fulfill({ status: 503, body: '' });
+  const pts = u.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number));
+  const [x0, y0] = pts[0], rad = Math.PI / 180;
+  const metres = pts.map(([x, y]) => Math.hypot((y - y0) * 111320, (x - x0) * 111320 * Math.cos(y0 * rad)) * 1.3);
+  const cut = (i) => i > 0 && (router.mode === 'none' || (router.mode === 'first-cut' && i === 1));
+  return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ code: 'Ok', sources: [{ name: '' }],
+      distances: [metres.map((m, i) => cut(i) ? null : m)], durations: [metres.map((m, i) => cut(i) ? null : m / 13.4)] }) });
+}
+
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
 await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
 await ctx.route('**/*', async (route) => {
@@ -64,7 +82,8 @@ await ctx.route('**/*', async (route) => {
   const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
   if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
   if(leaf && CDN_OK.test(u.hostname)) return route.continue();
-  return route.abort();   // Firebase, analytics, routing, tiles: nothing leaves the test
+  if(u.hostname === 'router.project-osrm.org') return pretendRouter(route, u);
+  return route.abort();   // Firebase, analytics, tiles: nothing leaves the test
 });
 const page = await ctx.newPage();
 /* A fixed weekday noon in New York. "Open now" decides which places can be recommended, so at
@@ -78,6 +97,7 @@ await page.waitForFunction(() => typeof runBathroomNowFor === 'function' && type
 
 await page.evaluate(() => {
   window.isNightNow = () => false;
+  window.__realRoute = window.getRoutedOptions;
   window.getRoutedOptions = async () => { throw new Error('routing off in test'); };
   window.noteVisitCheck = () => {};
   const orig = window.showBathroomNowResult;
@@ -206,6 +226,51 @@ check(oc.plain === 3 && oc.oneClear === 3, "one person's clear does not overrule
 check(oc.adminClear === 0, "an admin clear ends all three");
 check(oc.afterAdmin === 2, "reports filed after an admin clear still count (u1 and u9)");
 check(oc.fakeAdmin === 4, "adminClear on a report that is not a clear ends nothing (it is just a 4th report)");
+
+console.log('bathroom now: the driving route');
+const drive = async (mode, at) => {
+  router.mode = mode; router.calls = 0;
+  const r = await page.evaluate(async (u) => {
+    window.oooHardIds = async () => new Set();
+    window.getRoutedOptions = window.__realRoute;
+    const box = document.getElementById('nearestInfo'); box.innerHTML = ''; window.__picked = null; window.__sent = null;
+    const inner = window.getRoutedOptions;
+    window.getRoutedOptions = async (user, c) => { window.__sent = c.map(l => l.id); return inner(user, c); };
+    await runBathroomNowFor(u);
+    return { picked: window.__picked, sent: window.__sent, card: box.textContent, search: !!document.getElementById('nowSearchInstead'),
+      button: document.getElementById('locateBtn')?.disabled };
+  }, at);
+  return { ...r, calls: router.calls };
+};
+const ALBANY = { lat: 42.6526, lng: -73.7562 };
+const CITIES = { Albany: ALBANY, Schenectady: { lat: 42.8142, lng: -73.9396 }, Denver: { lat: 39.7392, lng: -104.9903 }, Columbus: { lat: 39.9612, lng: -82.9988 }, Omaha: { lat: 41.2565, lng: -95.9345 } };
+for(const [name, at] of Object.entries(CITIES)){
+  const r = await drive('ok', at);
+  check(r.picked && r.calls === 1 && /by driving distance/.test(r.card) && /\d mi · \d+ min/.test(r.card) && !/straight-line/.test(r.card), `${name}: a good route is used, with miles and minutes`);
+}
+const cut = await drive('first-cut', ALBANY);
+check(cut.picked && cut.picked !== cut.sent[0] && !/\b0\.0 mi · 0 min/.test(cut.card), 'a place no road reaches is never the answer at "0.0 mi"');
+const none = await drive('none', ALBANY);
+check(none.picked && /straight-line/.test(none.card), 'no road to any of them: a place within 5 miles is still shown, marked straight-line');
+const sea = await drive('none', { lat: 41.9, lng: -69.3 });   // off Cape Cod
+check(!sea.picked && /reach by road/.test(sea.card) && sea.search && sea.button === false, 'no road and nothing close: says so and offers a search');
+const london = await drive('ok', { lat: 51.5072, lng: -0.1276 });
+check(!london.picked && london.calls === 0 && /within 100 miles/.test(london.card) && london.search && london.button === false, 'nothing within 100 miles: says so, offers a search, asks no router');
+const down = await drive('down', ALBANY);
+check(down.picked && /straight-line/.test(down.card), 'router down: straight-line answer, marked as such');
+const order = await page.evaluate(() => {
+  const real = window.isLocationOpenNow; window.isLocationOpenNow = l => l.o;
+  const o = (id, distanceMiles, o) => ({ loc: { id, o }, distanceMiles });
+  const ids = (l) => openFirst(l).map(x => x.loc.id).join('');
+  const out = { city: ids([o('u', .1, null), o('a', .6, true)]), cityFar: ids([o('u', .05, null), o('a', 1, true)]),
+    rural: ids([o('u', 2, null), o('a', 4, true)]), ruralFar: ids([o('u', 8, null), o('a', 14, true)]),
+    many: ids([o('c', .05, false), o('b', 2.4, true), o('u', 1, null), o('a', 2, true), o('v', 8, null), o('d', 6, true)]), open: ids([o('b', 40, true), o('a', 30, true)]) };
+  window.isLocationOpenNow = real; return out;
+});
+check(order.city === 'au' && order.rural === 'au', 'a known-open place goes ahead of unknown hours for a sensible detour');
+check(order.cityFar === 'ua', 'but not a mile away when the other is right there');
+check(order.ruralFar === 'ua', 'and never for more than 5 extra miles');
+check(order.many === 'abudvc' && order.open === 'ab', 'the rest stay closest first, closed last');
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();

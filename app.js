@@ -1057,7 +1057,7 @@ function ratingConfidenceHtml(count){
  * onboarding panel, and the FAQ — which is exactly why they drifted apart (July 14 / July 21 /
  * actually July 30). Set this ONE value on each release; everything that shows a date reads it.
  * Format is YYYY-MM-DD so it sorts and can't be misread. */
-const BUILD_DATE = '2026-12-12';
+const BUILD_DATE = '2026-12-29';
 
 // "2026-07-30" -> "July 30, 2026" for prose. Parsed as UTC parts rather than new Date(str) so it
 // can't shift a day backwards for users west of GMT.
@@ -4436,7 +4436,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.0';
+const BUILD = 'v2.90.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -12220,7 +12220,16 @@ async function getRoutedOptions(user,candidates){
   const data=await response.json();
   // The road the router put the person on — read by restAreaFirstOk to tell a highway from a local road.
   user.roadName = (data.sources && data.sources[0] && data.sources[0].name) || '';
-  return candidates.map((loc,i)=>({loc,distanceMiles:data.distances?.[0]?.[i+1]/1609.344,durationMinutes:data.durations?.[0]?.[i+1]/60})).filter(x=>Number.isFinite(x.distanceMiles));
+  const metres = data.distances && data.distances[0], secs = data.durations && data.durations[0];
+  if(!Array.isArray(metres)) throw new Error('Routing gave no distances');
+  /* The router answers null for a place no road reaches (another island). null / 1609.344 is 0, so
+   * those used to come back as "0.0 mi · 0 min" and rank first: Honolulu was sent to Maui. Only a
+   * real number counts, and a list that comes back empty means nothing here can be reached. */
+  const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : null;
+  return candidates.map((loc,i)=>{
+    const m = num(metres[i+1]), t = num(secs && secs[i+1]);
+    return m === null ? null : { loc, distanceMiles: m/1609.344, durationMinutes: t === null ? null : t/60 };
+  }).filter(Boolean);
 }
 
 /* Rest areas are reached from the highway only, but their pins often sit right beside a local road,
@@ -12779,6 +12788,34 @@ function nightCompare(a, b){
   return eff(a) - eff(b);
 }
 
+/* Daytime order: a place known to be open goes ahead of a closer one with unknown hours, but only
+ * for a detour that makes sense: up to twice as far plus half a mile, and never more than 5 miles
+ * extra. So an open store a mile off does not displace a place right beside you, while on a rural
+ * road an open store at 4 miles still beats a question mark at 2. Closed places are last. Used for road distances and for the straight-line fallback, so both give the
+ * same kind of answer. Returns a new list. */
+const OPEN_DETOUR_BASE_MI = 0.5, OPEN_DETOUR_MAX_MI = 5;
+function openFirst(options){
+  const by = (a, b) => a.distanceMiles - b.distanceMiles;
+  const state = x => isLocationOpenNow(x.loc);
+  const unknown = options.filter(x => state(x) === null).sort(by);
+  const u = unknown.length ? unknown[0].distanceMiles : Infinity;
+  const limit = u + Math.min(u + OPEN_DETOUR_BASE_MI, OPEN_DETOUR_MAX_MI);
+  const lead = options.filter(x => state(x) === true && x.distanceMiles <= limit).sort(by);
+  const rest = options.filter(x => !lead.includes(x) && state(x) !== false).sort(by);
+  return [...lead, ...rest, ...options.filter(x => state(x) === false).sort(by)];
+}
+
+/* Nothing further than this is "the closest bathroom". Past it, say so and offer a search. */
+const MAX_NOW_MILES = 100;
+/* When the router finds no road to any of them, only a place this close is still worth showing. */
+const NO_ROUTE_NEAR_MI = 5;
+// A plain sentence where the answer card goes, with a way to look somewhere else.
+function showNowNothing(text){
+  nearestInfo.style.display = 'block';
+  nearestInfo.innerHTML = `<div>${escapeHtml(text)}</div><button type="button" class="btn btn-secondary" id="nowSearchInstead" style="margin-top:10px;">Search city or ZIP instead</button>`;
+  document.getElementById('nowSearchInstead').onclick = () => { nearestInfo.style.display = 'none'; openGuestSearch('now_empty'); };
+}
+
 /* Prefer a place whose restroom access has been checked over a closer one nobody has checked,
  * when the detour is small: up to 0.3 mi further, or 2 min by road when both have a drive time.
  * Only an open-or-unknown place can win this way, never a closed one, and only against an
@@ -12848,13 +12885,12 @@ async function runBathroomNowFor(user){
   if(nearestMiles(eligible) > CHAIN_FALLBACK_MILES){
     eligible = seedLocations.filter(notClosed);
   }
-  const sortedEligible=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).sort((a,b)=>a.d-b.d).map(x=>x.loc);
+  const sortedEligible=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).filter(x=>x.d<=MAX_NOW_MILES).sort((a,b)=>a.d-b.d).map(x=>x.loc);
   let candidates=sortedEligible.slice(0,OOO_BATCH);
   _bnOoo = null; _bnPreferred = null;
   if(!candidates.length){
     locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;
-    nearestInfo.style.display='block';
-    nearestInfo.textContent='No open bathrooms found nearby right now.';
+    showNowNothing(`No open bathrooms on our map within ${MAX_NOW_MILES} miles of here.`);
     // A coverage hole, and the one outcome the person can do nothing about. If this climbs,
     // it names the places that need data before anything else does.
     track('bathroom_now',{outcome:'none_found'});
@@ -12890,21 +12926,30 @@ async function runBathroomNowFor(user){
     _bnNightPick = true;
   }
   try{
-    const options=await getRoutedOptions(user,candidates);
-    options.sort(night ? nightCompare : (a,b)=>{const rank=x=>isLocationOpenNow(x.loc)===true?0:isLocationOpenNow(x.loc)===null?1:2;return rank(a)-rank(b)||a.distanceMiles-b.distanceMiles;});
-
-    const ranked = preferVerifiedAccess(demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, options, x => x.distanceMiles)), x => x.distanceMiles));
-    options.length = 0; options.push(...ranked);
-    if(!options.length)throw new Error('No routes');showBathroomNowResult(options[0],false);
-    track('bathroom_now',{outcome:'found',chain:options[0].loc.n||'',miles:Math.round(options[0].distanceMiles*10)/10,routed:true,access_checked:!!verifiedAccess(options[0].loc),pilot:isPilotStop(options[0].loc),preferred:!!_bnPreferred});
-    noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(options[0].loc.id);
-  }catch(e){
-    const crow = l => milesBetween(user.lat,user.lng,l.lat,l.lng);
-    const loc=preferVerifiedAccess(demoteNoStore(demoteWrongWayRestAreas(user, demoteRestAreasOffHighway(user, candidates, crow)), crow).map(l => ({ loc: l, distanceMiles: crow(l), durationMinutes: null }))).map(x => x.loc)[0];const miles=milesBetween(user.lat,user.lng,loc.lat,loc.lng);
-    showBathroomNowResult({loc,distanceMiles:miles,durationMinutes:null},true);
-    // Still a result, but straight-line rather than routed — the routing service failed.
-    track('bathroom_now',{outcome:'found',chain:loc.n||'',miles:Math.round(miles*10)/10,routed:false,access_checked:!!verifiedAccess(loc),pilot:isPilotStop(loc),preferred:!!_bnPreferred});
-    noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(loc.id);
+    const rank = (list) => preferVerifiedAccess(demoteNoStore(demoteWrongWayRestAreas(user,
+      demoteRestAreasOffHighway(user, night ? [...list].sort(nightCompare) : openFirst(list), x => x.distanceMiles)), x => x.distanceMiles));
+    /* Only the routing call may fail quietly. The ranking used to sit inside the same try and
+     * emptied its own list ("options.length = 0" on the array it was about to copy from), so most
+     * answers threw away a good route and fell back to straight-line without anyone noticing. */
+    let options = null;
+    try{ options = await getRoutedOptions(user, candidates); }
+    catch(e){ console.warn('Bathroom Now: no route, using straight-line distance', e && e.message); }
+    const routed = !!(options && options.length);
+    if(!routed){
+      const noRoad = !!options;   // the router answered, and no road reaches any of them
+      options = candidates.map(loc => ({ loc, distanceMiles: milesBetween(user.lat, user.lng, loc.lat, loc.lng), durationMinutes: null }))
+        .filter(x => !noRoad || x.distanceMiles <= NO_ROUTE_NEAR_MI);
+      if(!options.length){
+        showNowNothing("Our map has no open bathroom you can reach by road from here.");
+        track('bathroom_now',{outcome:'none_found',no_route:true});
+        return;
+      }
+    }
+    const best = rank(options)[0];
+    showBathroomNowResult(best, !routed);
+    // routed:false is still a result, but straight-line: the routing service failed or was offline.
+    track('bathroom_now',{outcome:'found',chain:best.loc.n||'',miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
+    noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(best.loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
 
