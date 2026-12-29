@@ -796,6 +796,27 @@ if (fs.existsSync('generate-static-pages.js')) {
   else pass('guide pages: every JSON block uses it');
 }
 
+/* What app.js takes from fb() must be exposed by firebase.js. A missing name is undefined, the call
+ * throws, and a try/catch hides it: orderBy and limit were missing, so the recent-ratings ticker
+ * downloaded every rating on every visit. */
+if (fs.existsSync('app.js') && fs.existsSync('firebase.js')) {
+  const fbSrc = fs.readFileSync('firebase.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const block = (fbSrc.match(/window\.__fb = \{([\s\S]*?)\};/) || [])[1] || '';
+  const have = new Set(block.match(/[A-Za-z_]\w*/g) || []);
+  const missing = new Set();
+  for (const m of fs.readFileSync('app.js', 'utf8').matchAll(/\{([^{}]*)\}\s*=\s*await fb\(\)/g))
+    for (const part of m[1].split(',')) { const n = part.split(':')[0].trim(); if (n && !have.has(n)) missing.add(n); }
+  if (missing.size || !have.size) fail(`app.js takes ${[...missing].join(', ') || 'names'} from fb(), but firebase.js does not expose it`);
+  else pass('firebase.js exposes everything app.js takes from fb()');
+}
+
+// The supporter code must leave the address before any analytics script can read it.
+{
+  const strip = html.indexOf("searchParams.delete('supporter')"), ga = html.indexOf('googletagmanager.com'), cl = html.indexOf('clarity.ms');
+  if (strip < 0 || strip > ga || strip > cl) fail('index.html: the supporter code must be removed from the address before analytics load');
+  else pass('supporter codes are removed before analytics load');
+}
+
 /* FlushPanel shows ids and text that strangers send. Every record id in its HTML goes through
  * esc(), and esc() escapes quotes, because ids sit inside data-…="" attributes. */
 if (fs.existsSync('flushpanel.html')) {

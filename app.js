@@ -4560,7 +4560,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.92.2';
+const BUILD = 'v2.92.3';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -6910,32 +6910,21 @@ function refreshStatTicker(){
 
 // Highlights whichever location was rated most recently, anywhere on the map
 // Shows the genuinely most-recently-rated location ANYWHERE (not just pins loaded this session).
-// One cheap query — activity where type=='rating', newest first, limit 1 — so it reflects real
+// One cheap query — the newest ten activity entries — so it reflects real
 // site-wide activity on page load and signals the app is alive. Cached for the session.
 let _mostRecentLoaded = false;
 async function updateMostRecentBadge(){
   const el = document.getElementById('mostRecentBadge');
   if(!el || _mostRecentLoaded) return;
   try{
-    const {db, collection, query, where, orderBy, limit, getDocs, doc, getDoc} = await fb();
-    let candidates = [];
-    try{
-      // Fast path: ordered query (needs a composite index type+ts).
-      const snap = await getDocs(query(
-        collection(db, 'activity'),
-        where('type', '==', 'rating'),
-        orderBy('ts', 'desc'),
-        limit(5)
-      ));
-      snap.forEach(d => candidates.push(d.data()));
-    }catch(indexErr){
-      // Fallback: no composite index — fetch rating activity unordered and sort client-side.
-      // Slightly more reads, but works with no manual index setup.
-      const snap2 = await getDocs(query(collection(db, 'activity'), where('type', '==', 'rating')));
-      snap2.forEach(d => { const v = d.data(); if(v && v.ts) candidates.push(v); });
-      candidates.sort((a, b) => b.ts - a.ts);
-      candidates = candidates.slice(0, 5);
-    }
+    const {db, collection, query, orderBy, limit, getDocs, doc, getDoc} = await fb();
+    /* The newest few entries of any kind, then the ratings among them. Ordering by ts alone needs
+     * no composite index. The old version filtered by type as well; that index never existed, and
+     * orderBy/limit were not exposed by firebase.js, so every visit fell through to a fallback
+     * that downloaded every rating ever made. There is no fallback now: no answer, no ticker. */
+    const snap = await getDocs(query(collection(db, 'activity'), orderBy('ts', 'desc'), limit(10)));
+    const candidates = [];
+    snap.forEach(d => { const v = d.data(); if(v && v.type === 'rating') candidates.push(v); });
     /* Only credit a rating the location actually shows.
      *
      * The activity log is a side record, written by the client after the vote. If the vote is
@@ -6993,9 +6982,7 @@ async function updateMostRecentBadge(){
     if(loc && markers[loc.id]) el.onclick = () => zoomToMarker(markers[loc.id]);
     refreshStatTicker();
   }catch(e){
-    // Ordered query needs a composite index (type + ts); if it's missing or the query fails,
-    // just leave the badge empty rather than break the ticker. (Create the index in the Firebase
-    // console link that appears in the console error, one-time.)
+    // If the query fails, leave the badge empty rather than break the ticker.
     _mostRecentLoaded = false;   // allow a retry next call
     el.textContent = '';
     refreshStatTicker();
@@ -7788,6 +7775,8 @@ function applySupporterStamp(me, creator){
 supportersReady.then(applyOwnSupporterBadge);
 
 /* ---- Claiming a badge from the Ko-fi thank-you email ------------------- */
+/* index.html already took the code out of the address, before analytics could record it. This is
+ * the backstop for a phone holding an older cached page. */
 (function captureSupporterClaim(){
   try{
     const u = new URL(location.href);

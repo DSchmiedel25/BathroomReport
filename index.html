@@ -153,6 +153,9 @@
   if(holiday) r.setAttribute('data-holiday',holiday);
 })();}catch(e){}</script>
 <script>try{var sk=localStorage.getItem('skin'),un=JSON.parse(localStorage.getItem('skinUnlocks')||'{}'),mo=new Date().getMonth();if(sk==='vice'||((sk==='highway'||sk==='diner'||sk==='truckstop')&&un[sk])||sk==='frost')document.documentElement.setAttribute('data-skin',sk);}catch(e){}</script>
+  <!-- A supporter link carries a one-time code. Put it away and clean the address BEFORE the
+       analytics below load, or the code is recorded with the page address. -->
+  <script>try{(function(){var u=new URL(location.href),t=u.searchParams.get('supporter');if(!t)return;u.searchParams.delete('supporter');history.replaceState(null,'',u.pathname+u.search+u.hash);localStorage.setItem('brSupporterClaim',t.slice(0,100));})();}catch(e){}</script>
   <!-- GA4. app.js already fires a `deeplink_open` event through gtag() when a
        /guide/ page or a shared link lands here with ?loc= — that call was guarded by
        `typeof gtag === 'function'`, so with no loader on the page it silently did
@@ -824,7 +827,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.92.2">v2.92.2 · 2026-12-29</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.92.3">v2.92.3 · 2026-12-29</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
