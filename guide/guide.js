@@ -1,3 +1,18 @@
+if(!window.gtag){
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  gtag('js',new Date());gtag('config',"G-P30WFPVB80");
+  (function(s){s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+"G-P30WFPVB80";document.head.appendChild(s);})(document.createElement('script'));
+}
+if(!window.clarity){
+  window.clarity=function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
+  (function(s){s.async=true;s.src='https://www.clarity.ms/tag/'+"xrq6arvfpv";document.head.appendChild(s);})(document.createElement('script'));
+}
+if(window.matchMedia&&matchMedia('(min-width:900px)').matches&&!document.querySelector('.phone-aside')){
+  var feet=document.querySelectorAll('main .foot'),foot=feet[feet.length-1],main=document.querySelector('main');
+  if(foot)foot.insertAdjacentHTML('beforebegin',"\u003caside class=\"phone-aside\" aria-label=\"Get it on your phone\">\n\u003cimg src=\"/guide/qr.svg\" width=\"120\" height=\"120\" alt=\"QR code that opens bathroomreport.app on your phone\" loading=\"lazy\">\n\u003cdiv>\u003cp class=\"section-label\">Best on your phone\u003c/p>\n\u003cp>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.\u003c/p>\n\u003cp class=\"phone-how\">\u003cb>iPhone:\u003c/b> Safari &rarr; Share &rarr; Add to Home Screen. \u003cb>Android:\u003c/b> Chrome &rarr; &#8942; &rarr; Add to Home screen.\u003c/p>\u003c/div>\n\u003c/aside>");
+  else if(main)main.insertAdjacentHTML('beforeend',"\u003caside class=\"phone-aside\" aria-label=\"Get it on your phone\">\n\u003cimg src=\"/guide/qr.svg\" width=\"120\" height=\"120\" alt=\"QR code that opens bathroomreport.app on your phone\" loading=\"lazy\">\n\u003cdiv>\u003cp class=\"section-label\">Best on your phone\u003c/p>\n\u003cp>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.\u003c/p>\n\u003cp class=\"phone-how\">\u003cb>iPhone:\u003c/b> Safari &rarr; Share &rarr; Add to Home Screen. \u003cb>Android:\u003c/b> Chrome &rarr; &#8942; &rarr; Add to Home screen.\u003c/p>\u003c/div>\n\u003c/aside>");
+}
   /* Directions on a store page open the same maps app the app itself would: the one the visitor
    * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
    * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
