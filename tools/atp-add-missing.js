@@ -132,7 +132,7 @@ const routeCaps = (t) => t && t.replace(/\b(Pa|Il|Ny|Oh|In|Ky|Tn|Fl|Us|Sr|Nj|Md|
 const STATE = /^[A-Z]{2}$/;
 const add = [], seen = new Set(), diag = [];
 const quarantined = [];
-const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0, fuelOnly: 0, moved: 0 };
+const skip = { matched: 0, outsideUS: 0, closed: 0, noAddr: 0, twin: 0, dupe: 0, fuelOnly: 0, moved: 0, noRestroom: 0 };
 for (const f of feats) {
   const p = f.properties || {}, c = (f.geometry || {}).coordinates;
   if (!Array.isArray(c)) continue;
@@ -141,6 +141,7 @@ for (const f of feats) {
   const h = hrsBy.get(hkey(p.ref || f.id || '', lat, lng));
   if (!h) { skip.twin++; continue; }                     // fuel/carwash twin atp-to-hours dropped
   if (NOFUEL && !p.shop && p.amenity === 'fuel') { skip.fuelOnly++; continue; }
+  if (p.toilets === 'no') { skip.noRestroom++; continue; }   // the chain itself says there is no restroom
   const warned = supplierWarning(p), known = QUARANTINE[`${chainKey}-${String(p.ref || '').replace(/[^A-Za-z0-9_-]/g, '')}`];
   if (warned || known) { quarantined.push(`${p.ref || '(no ref)'}: ${warned ? '"' + warned + '"' : known} — ${p['addr:street_address'] || p.name || ''}`); continue; }
   const country = p['addr:country'] || p.country || '';
@@ -188,7 +189,7 @@ const byState = {}; add.forEach((r) => { byState[r.state || '??'] = (byState[r.s
 const withHours = add.filter((r) => r.hours || r.hrs).length;
 console.log(`${chainKey}: ${feats.length} official features; ${ours.length} pins of ours; adding ${add.length}` +
   ` (${withHours} with hours) — skipped: ${skip.matched} already on the map, ${skip.noAddr} without street+city, ` +
-  `${skip.outsideUS} outside US, ${skip.closed} closed/coming soon, ${skip.twin} fuel/carwash twins, ${skip.dupe} duplicates${NOFUEL ? `, ${skip.fuelOnly} fuel-only` : ''}`);
+  `${skip.outsideUS} outside US, ${skip.closed} closed/coming soon, ${skip.twin} fuel/carwash twins, ${skip.dupe} duplicates, ${skip.noRestroom} without a restroom${NOFUEL ? `, ${skip.fuelOnly} fuel-only` : ''}`);
 console.log('  by state: ' + Object.entries(byState).sort((a, b) => b[1] - a[1]).map(([s, n]) => `${s} ${n}`).join(', '));
 console.log('  copied from the file: label ' + JSON.stringify(constLabel ?? 'street, city') + ', ' + (numeric ? 'numeric' : 'string') + ' coords' +
   (Object.keys(inherit).length ? ', ' + JSON.stringify(inherit) : '') + (Object.keys(metaInherit).length ? ', meta ' + JSON.stringify(metaInherit) : ''));
