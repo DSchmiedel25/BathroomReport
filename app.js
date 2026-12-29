@@ -4550,7 +4550,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.3';
+const BUILD = 'v2.90.4';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -9658,6 +9658,39 @@ function passesMustHaves(loc){
   for(const k of keys){ const t = MUST_HAVE_TESTS[k]; if(!t || !t(loc)) return false; }
   return true;
 }
+/* The three answers a filter can have about a place: 'yes', 'no' (somebody said so, or the data
+ * does) or 'unknown'. The map and the list keep only 'yes'. Bathroom Now needs the difference: when
+ * nothing nearby is a 'yes' it may offer an 'unknown', said plainly, but not a 'no'. */
+const MUST_HAVE_AMENITY = { wheelchair: 'accessible', changing: 'changing', showers: 'shower' };
+function mustHaveState(loc, k){
+  if(MUST_HAVE_TESTS[k](loc)) return 'yes';
+  const a = MUST_HAVE_AMENITY[k];
+  if(a){
+    const lead = communityLeading(loc, a);
+    if(lead) return lead[0] === 'no' ? 'no' : 'unknown';
+    if(k === 'wheelchair') return isConfirmedNotAccessible(loc) ? 'no' : 'unknown';
+    return loc.confNo && loc.confNo[a] ? 'no' : 'unknown';
+  }
+  if(k === 'open') return isLocationOpenNow(loc) === false ? 'no' : 'unknown';
+  if(k === 'good') return pinScore(loc.id) ? 'no' : 'unknown';
+  if(k === 'walkin') return communityLeading(loc, 'access') || ['customer', 'key', 'restricted'].includes(accessState(loc)) ? 'no' : 'unknown';
+  return 'unknown';
+}
+function mustHaveLabels(keys){ return MUST_HAVES.filter(m => keys.includes(m.key)).map(m => m.label).join(' \u00b7 '); }
+/* A changed filter makes an open answer card or list wrong: close the card, rebuild the list. Called
+ * from renderMustHaves, so signing in or out (which changes which filters apply) counts too. */
+var _mustSig = null;
+function noteMustHaveChange(){
+  const sig = activeMustHaves().join();
+  const was = _mustSig; _mustSig = sig;
+  if(was === null || was === sig) return;
+  if(document.querySelector('#nearestInfo .bathroom-now-card')) document.getElementById('nearestInfo').style.display = 'none';
+  if(_listTab === 'near' && (isDesktop() || document.getElementById('listViewPanel').classList.contains('show'))) buildListView();
+}
+function clearMustHaves(){
+  mustHaves.clear(); saveMustHaves(); renderMustHaves(); applyFilters();
+  track('must_have', { key:'clear' });
+}
 function saveMustHaves(){ try{ localStorage.setItem('brMust', JSON.stringify([...mustHaves])); }catch(e){} }
 function renderMustHaves(){
   const list = document.getElementById('mustHaveList');
@@ -9681,6 +9714,7 @@ function renderMustHaves(){
     bar.hidden = !n;
     bar.querySelector('.mb-text').textContent = n ? 'Only: ' + labels.join(' \u00b7 ') : '';
   }
+  noteMustHaveChange();
 }
 document.getElementById('mustHaveList')?.addEventListener('click', (e) => {
   const b = e.target.closest('.mh-chip');
@@ -9691,10 +9725,7 @@ document.getElementById('mustHaveList')?.addEventListener('click', (e) => {
   track('must_have', { key: k, on: mustHaves.has(k) });
   if(navigator.vibrate) navigator.vibrate(5);
 });
-document.getElementById('mustBarClear')?.addEventListener('click', () => {
-  mustHaves.clear(); saveMustHaves(); renderMustHaves(); applyFilters();
-  track('must_have', { key:'clear' });
-});
+document.getElementById('mustBarClear')?.addEventListener('click', clearMustHaves);
 setTimeout(renderMustHaves, 0);
 
 // A location counts as "confirmed not accessible" only when there's a negative signal AND no
@@ -10815,7 +10846,7 @@ async function planTrip(query, status){
       if(!loc) continue;
       const la = +loc.lat, ln = +loc.lng;
       if(!(la >= minLa - pad && la <= maxLa + pad && ln >= minLn - pad && ln <= maxLn + pad)) continue;
-      if(isHiddenSpot(loc) || isConfirmedNoRestroom(loc) || !activeChains.has(loc.chain || DEFAULT_CHAIN_KEY) || !passesMustHaves(loc)) continue;
+      if(isHiddenSpot(loc) || isConfirmedNoRestroom(loc) || !activeChains.has(loc.chain || DEFAULT_CHAIN_KEY) || !passesMustHaves(loc) || (hideInaccessible && isConfirmedNotAccessible(loc))) continue;
       const gi = Math.floor(la / CELL), gj = Math.floor(ln / CELL);
       let best = null, bestD = Infinity;
       for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++){
@@ -10971,10 +11002,16 @@ async function buildListView(){
 
   // Distance-only + capped: no ratings, no reads to build. Details load when a pin is opened.
   const range = listRange();
+  // The same filters as the map (Wheelchair, Changing table...). Said at the top, because on a
+  // phone the list covers the map's own "Only:" bar.
+  const needs = activeMustHaves();
+  const needsNote = needs.length ? `<div class="list-filter-note"><span>Only: ${mustHaveLabels(needs)}</span><button type="button" data-clear-filters>Clear</button></div>` : '';
   const sorted = seedLocations
     .filter(loc => modeAllows(loc) && !isConfirmedNoRestroom(loc) && !isHiddenSpot(loc)
-                && activeChains.has(loc.chain || DEFAULT_CHAIN_KEY))
+                && activeChains.has(loc.chain || DEFAULT_CHAIN_KEY)
+                && passesMustHaves(loc) && !(hideInaccessible && isConfirmedNotAccessible(loc)))
     .map(loc => ({ loc, dist: milesBetween(currentListPosition.lat, currentListPosition.lng, loc.lat, loc.lng) }))
+    .filter(x => !needs.length || x.dist <= MAX_NOW_MILES)
     .sort((a,b) => a.dist - b.dist);
   const nearest = range
     ? sorted.filter(x => x.dist <= range).slice(0, LIST_RANGE_CAP)
@@ -10991,13 +11028,18 @@ async function buildListView(){
   if(range && !nearest.length){
     // An empty radius is still an answer: say how far the nearest one is and offer it.
     const first = sorted[0];
-    container.innerHTML = `<div class="list-empty">Nothing within ${range} mi` +
+    container.innerHTML = needsNote + `<div class="list-empty">Nothing within ${range} mi${needs.length ? ' is confirmed for this' : ''}` +
       (first ? `. The closest is ${first.dist.toFixed(1)} mi away.<br><button type="button" class="list-widen" data-range-reset>Show the closest</button>` : '.') +
       `</div>`;
     return;
   }
-  container.innerHTML = nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
+  if(needs.length && !nearest.length){
+    container.innerHTML = needsNote + `<div class="list-empty">Nothing within ${MAX_NOW_MILES} miles is confirmed for this yet. Some places may have it, but nobody has said so.</div>`;
+    return;
+  }
+  container.innerHTML = needsNote + nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
 }
+document.getElementById('listViewItems')?.addEventListener('click', (e) => { if(e.target.closest('[data-clear-filters]')) clearMustHaves(); });
 document.getElementById('listViewItems')?.addEventListener('click', (e) => {
   if(!e.target.closest('[data-range-reset]')) return;
   setListRange(0);
@@ -12492,7 +12534,7 @@ function bathroomNowCard(result,fallback=false){
         ? '<br><small>❔ This store doesn\'t list a public restroom.</small>'
         : '');
   const outsideSelection=!activeChains.has(result.loc.chain || DEFAULT_CHAIN_KEY);
-  const chainNote=outsideSelection?`<div class="nearest-alert">Nothing close by in your selected chains, so this ${escapeHtml((CHAIN_REGISTRY[result.loc.chain]||{}).name||'nearby')} location is shown instead.</div>`:'';
+  const chainNote=outsideSelection?`<div class="nearest-alert">Nothing close by in your selected chains${_bnNeeds && _bnNeeds.state === 'yes' ? ' matches your filter' : ''}, so this ${escapeHtml((CHAIN_REGISTRY[result.loc.chain]||{}).name||'nearby')} location is shown instead.</div>`:'';
   // When Bathroom Now is running off a searched address rather than the device's real position,
   // say so right on the result — otherwise "closest" silently means "closest to that address",
   // which someone who forgot the search was still active would have no way to know.
@@ -12510,7 +12552,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}${entryNoteHtml(result.loc)}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${needsNoteHtml(result.loc)}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}${entryNoteHtml(result.loc)}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *
@@ -12572,6 +12614,23 @@ function oooNoteHtml(){
   if(_bnOoo.skipped)
     return `<div class="nearest-alert">${ico('warning')} Skipped ${_bnOoo.skipped === 1 ? '1 closer place' : _bnOoo.skipped + ' closer places'} reported out of order.</div>`;
   return '';
+}
+function needsNoteHtml(loc){
+  if(!_bnNeeds) return '';
+  const { keys, user, reach, nearest } = _bnNeeds, what = mustHaveLabels(keys);
+  if(passesMustHaves(loc)){
+    const d = milesBetween(user.lat, user.lng, loc.lat, loc.lng);
+    const closer = seedLocations.filter(l => Math.abs(l.lat - user.lat) < 1 && milesBetween(user.lat, user.lng, l.lat, l.lng) < d
+      && isLocationOpenNow(l) !== false && !isConfirmedNoRestroom(l) && !isHiddenSpot(l) && activeChains.has(l.chain || DEFAULT_CHAIN_KEY)
+      && !passesMustHaves(l) && keys.every(k => mustHaveState(l, k) !== 'no')).length;
+    return `<div class="now-needs">\u2713 Matches your filter: ${what}` +
+      (closer ? `<small>${closer === 1 ? "1 closer place isn't" : closer + " closer places aren't"} confirmed for this.</small>` : '') + `</div>`;
+  }
+  const no = keys.some(k => mustHaveState(loc, k) === 'no');
+  const limited = keys.includes('wheelchair') && isAccessLimited(loc) ? ' It is listed with limited step-free access.' : '';
+  return `<div class="nearest-alert"><span>Not confirmed: ${what}. No place we know of within ${reach} miles is. ` +
+    (no ? `This is the closest bathroom, but it's listed as not having that.` : `This is the closest bathroom nobody has ruled out, so check before you count on it.`) + limited +
+    (nearest <= MAX_NOW_MILES ? ` The closest confirmed one is about ${Math.round(nearest)} miles away.` : '') + `</span></div>`;
 }
 let userMarker=null;
 const whereAmIBtn=document.getElementById('whereAmIBtn');
@@ -12905,6 +12964,7 @@ setTimeout(warmNearbyRegions, 1500);
  * address, either way. Extracted so both callers (real geolocation and the address override
  * above) share one implementation instead of two copies drifting apart. */
 var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCard
+var _bnNeeds = null;          // the filters that were on, and whether the answer matches them
 var _bnPartial = false;       // public restrooms nearby hadn't arrived when it answered
 /* ---------- Bathroom Now at night ---------- */
 let _bnNightPick = false;
@@ -13025,7 +13085,7 @@ async function runBathroomNowFor(user){
     ? { user, list: seedLocations.filter(loc => isHiddenSpot(loc) && usable(loc)
           && milesBetween(user.lat, user.lng, loc.lat, loc.lng) < 5) }
     : null;
-  const notClosed = (loc) => usable(loc) && !isHiddenSpot(loc);
+  const notClosed = (loc) => usable(loc) && !isHiddenSpot(loc) && !(hideInaccessible && isConfirmedNotAccessible(loc));
   const inSelection = (loc) => activeChains.has(loc.chain || DEFAULT_CHAIN_KEY);
   const nearestMiles = (list) => list.reduce((min,loc) => {
     const d = milesBetween(user.lat, user.lng, loc.lat, loc.lng);
@@ -13034,15 +13094,31 @@ async function runBathroomNowFor(user){
   // Relax one constraint at a time, and only when nothing acceptable is within reach.
   // Access-unknown spots come before abandoning the user's chain selection, because an
   // untagged public toilet nearby beats a chain they didn't pick 30 miles away.
-  let eligible = seedLocations.filter(loc => inSelection(loc) && notClosed(loc) && goodRecommendation(loc));
-  if(nearestMiles(eligible) > CHAIN_FALLBACK_MILES){
-    eligible = seedLocations.filter(loc => inSelection(loc) && notClosed(loc));
-  }
-  if(nearestMiles(eligible) > CHAIN_FALLBACK_MILES){
-    eligible = seedLocations.filter(loc => notClosed(loc) && goodRecommendation(loc));
-  }
-  if(nearestMiles(eligible) > CHAIN_FALLBACK_MILES){
-    eligible = seedLocations.filter(notClosed);
+  const pool = (want) => {
+    let list = seedLocations.filter(loc => inSelection(loc) && notClosed(loc) && goodRecommendation(loc) && want(loc));
+    if(nearestMiles(list) > CHAIN_FALLBACK_MILES) list = seedLocations.filter(loc => inSelection(loc) && notClosed(loc) && want(loc));
+    if(nearestMiles(list) > CHAIN_FALLBACK_MILES) list = seedLocations.filter(loc => notClosed(loc) && goodRecommendation(loc) && want(loc));
+    if(nearestMiles(list) > CHAIN_FALLBACK_MILES) list = seedLocations.filter(loc => notClosed(loc) && want(loc));
+    return list;
+  };
+  /* The Filter row counts here too (until v2.90.4 the button ignored it while the map said "Only:
+   * Wheelchair"). A place that matches wins over any chain choice. If none is within reach, offer the
+   * closest one nobody has ruled out, and say it isn't confirmed; a place known not to match is
+   * offered only when there is nothing else at all. */
+  const needs = activeMustHaves();
+  _bnNeeds = null;
+  let eligible;
+  if(!needs.length) eligible = pool(() => true);
+  else{
+    eligible = pool(passesMustHaves);
+    const miles = nearestMiles(eligible);
+    _bnNeeds = { keys: needs, user, state: 'yes', reach: CHAIN_FALLBACK_MILES, nearest: miles };
+    if(miles > CHAIN_FALLBACK_MILES){
+      const maybe = pool(loc => needs.every(k => mustHaveState(loc, k) !== 'no'));
+      const near = nearestMiles(maybe);
+      if(near <= CHAIN_FALLBACK_MILES || (miles > MAX_NOW_MILES && near <= MAX_NOW_MILES)){ eligible = maybe; _bnNeeds.state = 'unknown'; }
+      else if(miles > MAX_NOW_MILES){ eligible = pool(() => true); _bnNeeds.state = 'no'; }
+    }
   }
   const sortedEligible=eligible.map(loc=>({loc,d:milesBetween(user.lat,user.lng,loc.lat,loc.lng)})).filter(x=>x.d<=MAX_NOW_MILES).sort((a,b)=>a.d-b.d).map(x=>x.loc);
   let candidates=sortedEligible.slice(0,OOO_BATCH);

@@ -295,6 +295,11 @@ button, input, select, textarea{ font-family:inherit; }
   font-size:12.5px; font-weight:700; line-height:1.35; color:var(--shell-ink);
 }
 #nearestInfo .nearest-alert::before{ content:"ℹ️"; flex:none; }
+/* Filters that were on when Bathroom Now answered, and the same filters named above the list. */
+#nearestInfo .now-needs{ margin:0 0 10px; font-size:13px; font-weight:700; line-height:1.35; color:var(--shell-ink); }
+#nearestInfo .now-needs small{ display:block; font-weight:500; }
+.list-filter-note{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; font-size:14px; font-weight:700; color:var(--shell-ink); border-bottom:1px solid var(--shell-line, #ccc); }
+.list-filter-note button{ min-height:44px; padding:0 16px; border:1px solid currentColor; border-radius:10px; background:none; color:inherit; font:inherit; cursor:pointer; }
 
 /* ---------- "Missing a location?" : slim pill, top-left ---------- */
 #missingBtn{

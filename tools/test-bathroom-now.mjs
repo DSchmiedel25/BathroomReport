@@ -308,6 +308,72 @@ check(who.shop.picked && /Listed as customers only\. You may need to buy somethi
 check(who.keyed.picked && /key or code/i.test(who.keyed.card) && /Key or code needed/.test(who.keyed.row), 'so does a key or code');
 check(who.open.picked && !/customers only|key or code/i.test(who.open.card + who.open.row), 'an open public restroom gets no such line');
 
+/* The Filter row. Until v2.90.4 the button and the list ignored it, so with "Only: Wheelchair" on the
+ * screen the answer could be a place nobody had confirmed, or one known to have steps. */
+console.log('bathroom now: the Filter row counts');
+const flt = await page.evaluate(async () => {
+  window.oooHardIds = async () => new Set(); window.getRoutedOptions = async () => { throw new Error('off'); };
+  const at = { lat: 36.5, lng: -40 };       // open ocean: only the places made here are near
+  const mk = (id, dLat, x) => ({ id, n: id, addr: id, lat: at.lat + dLat / 69, lng: at.lng, chain: 'usPublic', metroInfo: { access: 'yes' }, osm: {}, meta: {}, ...x });
+  const go = async (locs, on, opt = {}) => {
+    locs.forEach(l => { seedLocations.push(l); locationsById[l.id] = l; });
+    mustHaves.clear(); on.forEach(k => mustHaves.add(k)); renderMustHaves();
+    window.__picked = null; await runBathroomNowFor(at);
+    const out = { picked: window.__picked, card: document.getElementById('nearestInfo').textContent };
+    currentListPosition = { ...at, ts: Date.now() }; _listTab = 'near'; if(opt.range) setListRange(opt.range);
+    await buildListView(); setListRange(0);
+    const box = document.getElementById('listViewItems');
+    out.rows = [...box.querySelectorAll('.list-item')].map(r => r.dataset.locid); out.list = box.textContent;
+    locs.forEach(l => { seedLocations.splice(seedLocations.indexOf(l), 1); delete locationsById[l.id]; });
+    return out;
+  };
+  const U = mk('unknown', .2), N = mk('steps', .1, { osm: { accessibleNo: true } }), Y = mk('yes', 1, { osm: { accessible: true } });
+  const far = mk('far', 40, { osm: { accessible: true } }), lim = mk('limited', .15, { osm: { accessibleLimited: true } });
+  const r = {};
+  r.off = await go([U, N, Y], []);
+  r.wheel = await go([U, N, Y], ['wheelchair']);
+  r.maybe = await go([U, N, far], ['wheelchair']);
+  r.farOnly = await go([N, far], ['wheelchair']);
+  r.noOnly = await go([N], ['wheelchair']);
+  r.limited = await go([lim, U, N], ['wheelchair']);
+  r.changing = await go([U, mk('table', 2, { osm: { changing: true } })], ['changing']);
+  r.showers = await go([U, mk('truck', 3, { conf: { shower: true } })], ['showers']);
+  r.both = await go([U, Y, mk('two', 4, { osm: { accessible: true, changing: true } })], ['wheelchair', 'changing']);
+  r.gated = await go([U, Y], ['good']);          // needs an account; signed out it must not apply
+  r.chain = await (async () => { activeChains.delete('usPublic'); const x = await go([Y], ['wheelchair']); activeChains.add('usPublic'); return x; })();
+  r.range = await go([U, far], ['wheelchair'], { range: 5 });
+  // Changing a filter while an answer is up closes it, and an open list rebuilds.
+  seedLocations.push(U, Y); locationsById[U.id] = U; locationsById[Y.id] = Y;
+  mustHaves.clear(); renderMustHaves(); await runBathroomNowFor(at);
+  document.getElementById('listViewPanel').classList.add('show'); await buildListView();
+  const before = document.querySelectorAll('#listViewItems .list-item').length, up = document.getElementById('nearestInfo').style.display;
+  document.querySelector('.mh-chip[data-must="wheelchair"]').click(); await new Promise(r => setTimeout(r, 300));
+  r.toggle = { before, up, after: document.querySelectorAll('#listViewItems .list-item').length, card: document.getElementById('nearestInfo').style.display };
+  document.querySelector('[data-clear-filters]').click(); await new Promise(r => setTimeout(r, 300));
+  r.cleared = { rows: document.querySelectorAll('#listViewItems .list-item').length, on: mustHaves.size, saved: localStorage.getItem('brMust') };
+  document.getElementById('listViewPanel').classList.remove('show');
+  seedLocations.splice(seedLocations.indexOf(U), 1); seedLocations.splice(seedLocations.indexOf(Y), 1);
+  // The "hide places that aren't accessible" switch in Preferences.
+  hideInaccessible = true; r.hide = await go([N, U], []); hideInaccessible = false; currentListPosition = null;
+  return r;
+});
+check(flt.off.picked === 'steps' && !/filter|confirmed/i.test(flt.off.card) && flt.off.rows.slice(0, 3).join() === 'steps,unknown,yes' && !/Only:/.test(flt.off.list), 'no filter: the closest place, as before');
+check(flt.wheel.picked === 'yes' && /Matches your filter: .*Wheelchair/.test(flt.wheel.card) && /1 closer place isn.t confirmed/.test(flt.wheel.card), 'Wheelchair: the closest confirmed place, and how many closer ones are not');
+check(flt.wheel.rows.join() === 'yes' && /Only: .*Wheelchair/.test(flt.wheel.list), 'and the list shows only confirmed ones, named at the top');
+check(flt.maybe.picked === 'unknown' && /Not confirmed: .*Wheelchair/.test(flt.maybe.card) && /check before you count on it/.test(flt.maybe.card) && /about 40 miles away/.test(flt.maybe.card), 'none within reach: the closest unconfirmed place, said plainly, and how far the confirmed one is');
+check(flt.farOnly.picked === 'far' && /Matches your filter/.test(flt.farOnly.card), 'a confirmed place 40 miles off beats one known to have steps');
+check(flt.noOnly.picked === 'steps' && /listed as not having that/.test(flt.noOnly.card), 'nothing else at all: the one with steps, marked as such');
+check(flt.noOnly.rows.length === 0 && /nobody has said so/.test(flt.noOnly.list), 'and the list says nothing is confirmed instead of staying blank');
+check(flt.limited.picked === 'limited' && /limited step-free access/.test(flt.limited.card) && !/Matches your filter/.test(flt.limited.card), 'limited access is never called a match');
+check(flt.changing.picked === 'table' && flt.showers.picked === 'truck' && flt.changing.rows.join() === 'table' && flt.showers.rows.join() === 'truck', 'Changing table and Showers work the same way');
+check(flt.both.picked === 'two' && flt.both.rows.join() === 'two', 'two filters: a place needs both');
+check(flt.gated.picked === 'unknown' && !/filter/i.test(flt.gated.card), 'signed out, a filter that needs an account does not apply');
+check(flt.chain.picked === 'yes' && /selected chains matches your filter/.test(flt.chain.card), 'a match outside the selected chains is used, and says so');
+check(!flt.range.rows.length && /Nothing within 5 mi is confirmed for this. The closest is 40/.test(flt.range.list), 'a mile range with no match says how far the closest one is');
+check(flt.toggle.up === 'block' && flt.toggle.card === 'none' && flt.toggle.before > 1 && flt.toggle.after < flt.toggle.before, 'changing a filter closes the old answer and rebuilds an open list');
+check(flt.cleared.on === 0 && flt.cleared.saved === '[]' && flt.cleared.rows === flt.toggle.before, 'Clear on the list turns the filters off');
+check(flt.hide.picked === 'unknown' && !flt.hide.rows.includes('steps'), 'the Preferences switch counts too');
+
 /* The first tap of a visit, far from Albany where the map opens. Until v2.90.2 it waited for the
  * coffee shops nearby but not the public restrooms, so those were missing from the first answer. */
 console.log('bathroom now: the first tap, far from Albany');
