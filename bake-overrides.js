@@ -45,34 +45,9 @@ const FIELD_MAP = {
   zipCode: 'zipCode', phone: 'phone', lat: 'lat', lng: 'lng', locName: 'n'
 };
 
-
-// A file matching *-locations.js is not necessarily DATA. compact-locations.js is a maintenance
-// script, and every loader here evaluates the file — a shebang line is a SyntaxError that killed
-// the whole run (silently, because bake.yml swallowed it). Verify shape before evaluating.
-function looksLikeDataFile(src){
-  if(/^\s*#!/.test(src)) return false;                 // shebang -> executable script
-  return /^\s*window\.[A-Za-z_$][\w$]*\s*=\s*\[/m.test(src);
-}
-
-function loadLocationsFile(file){
-  // Each file is `window.<var> = [ ... ];`. Eval it with a stub window.
-  const src = fs.readFileSync(file, 'utf8');
-  if(!looksLikeDataFile(src)) return null;
-  const sandbox = { window: {} };
-  // eslint-disable-next-line no-new-func
-  new Function('window', src)(sandbox.window);
-  const varName = Object.keys(sandbox.window)[0];
-  return { varName, records: sandbox.window[varName] };
-}
-
-function serializeLocationsFile(varName, records){
-  // One record per line: cuts the pretty-printed (2-space indented) format's size by roughly
-  // a third — this whitespace ships to every user on every load — while keeping git diffs
-  // readable (a changed store still shows as one changed line, not a whole-file diff).
-  return 'window.' + varName + ' = [\n' +
-    records.map(r => JSON.stringify(r)).join(',\n') +
-    '\n];\n';
-}
+// Reads and writes both kinds of location file. A script that happens to match the name
+// (compact-locations.js) comes back as null.
+const { load: loadLocationsFile, serialize: serializeLocationsFile } = require('./tools/location-files.js');
 
 function applyOverride(rec, ov){
   const changes = [];
@@ -102,6 +77,11 @@ function buildNewRecord(id, ov){
   // optional identity fields, only if present
   ['city','state','zipCode','phone'].forEach(k => { if(ov[k]) rec[k] = ov[k]; });
   if(ov.chain) rec.chain = ov.chain;
+  // The fields a public restroom's card reads; an admin added it, so the date is today's.
+  if(ov.chain === 'usPublic'){
+    rec.metroInfo = { access: '', hoursRaw: '' }; rec.osm = {};
+    rec.meta = { ...(ov.state ? { state: ov.state } : {}), dataSource: 'admin', lastVerified: new Date().toISOString().slice(0, 10) };
+  }
   return rec;
 }
 
@@ -141,14 +121,29 @@ function main(){
 
   // Map a chain key -> its file, accepting both the varName style ("cumberlandFarms")
   // and the filename style ("cumberland-farms") so overrides route regardless of casing.
+  // The ten region files share one key (usPublic), so a key holds a list and fileFor() picks.
   const chainToFile = {};
   // Iterate the files that actually LOADED, not every filename the glob matched — a skipped
   // non-data file has no entry in `loaded`.
   for(const f of Object.keys(loaded)){
     const vkey = (loaded[f].varName || '').replace(/Locations$/, '');   // e.g. cumberlandFarms
     const fkey = f.replace(/-locations\.js$/, '');                      // e.g. cumberland-farms
-    [vkey, vkey.toLowerCase(), fkey, fkey.toLowerCase()].forEach(k => { if(k) chainToFile[k] = f; });
+    [vkey, vkey.toLowerCase(), fkey, fkey.toLowerCase()].forEach(k => {
+      if(k && !(chainToFile[k] = chainToFile[k] || []).includes(f)) chainToFile[k].push(f);
+    });
   }
+  // Several files for one chain: the one holding the nearest place, which is the right region.
+  const fileFor = ov => {
+    const fs_ = ov && ov.chain ? chainToFile[ov.chain] || chainToFile[String(ov.chain).toLowerCase()] : null;
+    if(!fs_ || fs_.length === 1 || !isValidCoord(ov.lat) || !isValidCoord(ov.lng)) return fs_ ? fs_[0] : null;
+    const k = Math.cos(ov.lat * Math.PI / 180);
+    let best = null, bestD = Infinity;
+    for(const f of fs_) for(const r of loaded[f].records){
+      const d = (r.lat - ov.lat) ** 2 + ((r.lng - ov.lng) * k) ** 2;
+      if(d < bestD){ bestD = d; best = f; }
+    }
+    return best;
+  };
 
   // Apply.
   const changedFiles = new Set();
@@ -173,7 +168,7 @@ function main(){
     const hit = byId[id];
     if(!hit){
       // No existing record — treat as a NEW store if the override tells us its chain.
-      const file = ov && ov.chain ? chainToFile[ov.chain] || chainToFile[String(ov.chain).toLowerCase()] : null;
+      const file = fileFor(ov);
       if(!file){ unmatched.push(id); continue; }
       if(!isValidCoord(ov.lat) || !isValidCoord(ov.lng)){
         console.log('  SKIP new ' + id + ' (chain "' + ov.chain + '"): missing/invalid lat or lng');
@@ -209,16 +204,17 @@ function main(){
   if(changedFiles.size){
     fs.mkdirSync(outDir, { recursive: true });
     for(const f of changedFiles){
-      const { varName, records } = loaded[f];
-      fs.writeFileSync(path.join(outDir, f), serializeLocationsFile(varName, records));
+      fs.writeFileSync(path.join(outDir, f), serializeLocationsFile(loaded[f]));
     }
   }
 
   console.log('\nDone. ' + applied + ' updated, ' + created + ' created, ' + removed + ' removed, across ' + changedFiles.size + ' file(s).');
   if(changedFiles.size) console.log('Updated files written to: ' + outDir);
   if(unmatched.length){
-    console.log('\nWARNING: ' + unmatched.length + ' override(s) had no matching location and were skipped:');
-    unmatched.forEach(id => console.log('  - ' + id));
+    // A fix that went nowhere must not look like one that worked. Everything else above is already
+    // written; the exit code turns the nightly run red so it gets seen.
+    console.error('\n::error::' + unmatched.length + ' fix(es) from FlushPanel did not reach the map (no such place in any file): ' + unmatched.join(', '));
+    process.exitCode = 2;
   }
 }
 

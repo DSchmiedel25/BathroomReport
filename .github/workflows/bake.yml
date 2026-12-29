@@ -47,8 +47,11 @@ jobs:
         id: bake_overrides
         continue-on-error: true
         run: |
-          node fetch-and-bake.js
+          # A fix that matches no place makes this fail (exit 2) after the others are written, so
+          # they are copied either way.
+          code=0; node fetch-and-bake.js || code=$?
           if ls baked/*-locations.js >/dev/null 2>&1; then cp baked/*-locations.js .; fi
+          exit $code
 
       # The app reads overrides from this one summary document (one read per visit, not one
       # per override). FlushPanel keeps it current; this catches anything that slipped.
@@ -96,7 +99,9 @@ jobs:
           # *-locations.js (tools/build-cafe-regions.js). Rebuilt every night, so a source file
           # changed by the bake OR by a web upload is carried into the regions automatically.
           node tools/build-cafe-regions.js
-          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js access-checks.js access-patterns.json
+          # A public restroom that was added or moved must be in the manifest or the app won't load it.
+          node tools/location-files.js --manifest
+          git add ./*-locations.js regions/cafe-*.js cafe-regions-manifest.js public-toilets-manifest.js access-checks.js access-patterns.json
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js

@@ -48,7 +48,15 @@ async function main(){
   // bake into the location files in place (idempotent; reverts downgrades)
   const locFiles = fs.readdirSync(__dirname).filter(f => /-locations\.js$/.test(f));
   if (!locFiles.length){ console.log('No *-locations.js files here.'); process.exit(0); }
-  execFileSync('node', ['bake-hours.js', STATUS_JSON, ...locFiles], { stdio:'inherit' });
+  const APPLIED_JSON = path.join(require('os').tmpdir(), 'hours-applied.json');
+  execFileSync('node', ['bake-hours.js', STATUS_JSON, ...locFiles], { stdio:'inherit', env:{ ...process.env, APPLIED_OUT: APPLIED_JSON } });
+  const landed = JSON.parse(fs.readFileSync(APPLIED_JSON, 'utf8'));
+  const appliedIds = new Set(landed.applied);
+  /* Hours for a pin an admin has since removed have nowhere to go, and that is fine. Any others did
+   * not reach the map: leave them pending in FlushPanel and turn the run red. */
+  let removed = {};
+  try{ removed = JSON.parse(fs.readFileSync(path.join(__dirname, 'overrides.json'), 'utf8')); }catch(e){}
+  const lost = landed.missed.filter(id => !(removed[id] && removed[id].remove === true));
 
   /* Mark what we just baked.
    *
@@ -57,8 +65,9 @@ async function main(){
    * verified row stayed pending FOREVER — including hours baked into the static files days
    * earlier. The page looked like a growing backlog when it was really a log of past work.
    *
-   * Safe here and only here: bake-hours.js is authoritative and throws on failure (execFileSync
-   * above), so by this line every verified row in `status` is reflected in the location files.
+   * Safe here and only here: bake-hours.js is authoritative, throws on failure (execFileSync
+   * above) and names the rows it applied. Only those are stamped. This used to stamp every
+   * verified row, including ones in files the bake had skipped, so FlushPanel showed them as done.
    * Runs under the service account, which bypasses the `allow write: if false` rule on
    * hourStatus — no client can forge a baked stamp.
    *
@@ -66,8 +75,8 @@ async function main(){
    * overrides (bake-hours.js writes those into the files too — a baked record carries
    * meta.hrsSrc = 'admin_override'). Conflicts and single-report rows are deliberately left
    * alone: they were never baked, and they must keep surfacing for a human. */
-  const toStamp = Object.entries(status).filter(([, r]) =>
-    r && (r.verified || r.state === 'admin_override')
+  const toStamp = Object.entries(status).filter(([id, r]) =>
+    r && appliedIds.has(id) && (r.verified || r.state === 'admin_override')
       && r.revision !== undefined && r.revision !== r.bakedRevision);
 
   if (!toStamp.length){
@@ -92,6 +101,10 @@ async function main(){
     console.log('\nStamped ' + toStamp.length + ' row(s) as baked.');
   }
 
+  if (lost.length){
+    console.error('\n::error::' + lost.length + ' verified hours did not reach the map (no such place in any file): ' + lost.join(', '));
+    process.exit(2);
+  }
   console.log('\nReview the changed *-locations.js, then commit/push (bump sw.js).');
   process.exit(0);
 }

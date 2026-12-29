@@ -30,43 +30,24 @@ for (const [id, st] of Object.entries(status)){
 }
 
 
-// A file matching *-locations.js is not necessarily DATA. compact-locations.js is a maintenance
-// script, and every loader here evaluates the file — a shebang line is a SyntaxError that killed
-// the whole run (silently, because bake.yml swallowed it). Verify shape before evaluating.
-function looksLikeDataFile(src){
-  if(/^\s*#!/.test(src)) return false;                 // shebang -> executable script
-  return /^\s*window\.[A-Za-z_$][\w$]*\s*=\s*\[/m.test(src);
-}
+// Reads and writes both kinds of location file, the same way for all the bake scripts.
+const { load: loadFile, serialize } = require('./tools/location-files.js');
 
-function loadFile(file){
-  const src = fs.readFileSync(file, 'utf8');
-  if(!looksLikeDataFile(src)) return null;
-  const sandbox = { window:{} };
-  new Function('window', src)(sandbox.window);
-  const varName = Object.keys(sandbox.window)[0];
-  return { varName, records: sandbox.window[varName] };
-}
-function serialize(varName, records){
-  // One record per line — same format as bake-overrides.js and bake-confirmed.js (see
-  // bake-overrides.js for the rationale). Keep all three writers identical.
-  return 'window.' + varName + ' = [\n' +
-    records.map(r => JSON.stringify(r)).join(',\n') +
-    '\n];\n';
-}
-
+const appliedIds = new Set();   // hourStatus keys that landed on a record
 const t0 = Date.now();
 let applied = 0, reverted = 0, filesTouched = 0, processed = 0;
 for (const file of locPaths){
   const parsed = loadFile(file);
   if(!parsed){ console.log('  skipped ' + file + ' (not a data file)'); continue; }
-  const { varName, records } = parsed;
+  const { records } = parsed;
   let fileApplied = 0, fileReverted = 0;
   for (const rec of records){
     processed++;
     /* Canonical id first. Fall back to meta.srcId so a hourStatus document written BEFORE the
      * Phase 1 rename — keyed by the record's old slashed id — still matches its record instead
      * of looking absent and triggering a revert. */
-    const st = verified[rec.id] || (rec.meta && rec.meta.srcId ? verified[rec.meta.srcId] : undefined);
+    const key = verified[rec.id] ? rec.id : (rec.meta && rec.meta.srcId && verified[rec.meta.srcId]) ? rec.meta.srcId : null;
+    const st = key ? verified[key] : undefined;
     const meta = rec.meta || {};
     const isCommunity = meta.hrsSrc === 'community_verified' || meta.hrsSrc === 'admin_override';
 
@@ -85,6 +66,7 @@ for (const file of locPaths){
       }
       meta.hrsSrc = (st.source === 'admin_override') ? 'admin_override' : 'community_verified';
       rec.meta = meta;
+      appliedIds.add(key);
       fileApplied++;
     } else if (isCommunity){
       // was community-verified, no longer verified -> revert to the captured snapshot
@@ -97,7 +79,7 @@ for (const file of locPaths){
     }
   }
   if (fileApplied || fileReverted){
-    fs.writeFileSync(file, serialize(varName, records));
+    fs.writeFileSync(file, serialize(parsed));
     filesTouched++;
   }
   applied += fileApplied; reverted += fileReverted;
@@ -111,3 +93,9 @@ console.log(`  Applied           : ${applied}`);
 console.log(`  Reverted          : ${reverted}`);
 console.log(`  Files changed     : ${filesTouched}`);
 console.log(`  Elapsed           : ${((Date.now()-t0)/1000).toFixed(1)}s`);
+
+/* What really landed, for fetch-and-bake-hours.js: only these may be marked as baked. Verified hours
+ * for a place that is in no file are reported, never counted as done. */
+const missed = Object.keys(verified).filter(id => !appliedIds.has(id));
+if (process.env.APPLIED_OUT) fs.writeFileSync(process.env.APPLIED_OUT, JSON.stringify({ applied: [...appliedIds], missed }));
+if (missed.length) console.log(`  Not on any place  : ${missed.length} (${missed.join(', ')})`);
