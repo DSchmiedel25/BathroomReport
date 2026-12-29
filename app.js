@@ -2162,14 +2162,13 @@ function isRestrictedPlace(loc){ return accessState(loc) === 'restricted' && !en
 /* The line people need before they set off, for the Bathroom Now card. Nothing for "walk right in"
  * or for a checked place, which has its own line. "Listed as" because it is the chain's or the
  * map's word, not a visit. */
-function entryNoteHtml(loc){
+function entryNoteText(loc){
   const e = entryState(loc);
   if(!e || e.by === 'checked') return '';
   const who = e.by === 'visitors' ? ', visitors say' : '';
-  const t = e.state === 'customers' ? (who ? 'Customers only' + who : 'Listed as customers only') + '. You may need to buy something.'
+  return e.state === 'customers' ? (who ? 'Customers only' + who : 'Listed as customers only') + '. You may need to buy something.'
     : e.state === 'key' ? (who ? 'Ask for a key' + who : 'Listed as needing a key or code') + '.'
     : e.state === 'code' ? 'Door code, ask staff' + who + '.' : '';
-  return t ? `<br><span class="now-entry">${ico('lock')} ${t}</span>` : '';
 }
 // The same fact, short, for a list row.
 function entryChipHtml(loc){
@@ -4534,7 +4533,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.6';
+const BUILD = 'v2.91.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -10949,6 +10948,10 @@ async function buildSavedList(container){
   container.innerHTML = rows.map(({loc, dist}) => listRowHtml(loc, dist)).join('') +
     (missing ? `<div class="list-empty">${missing} saved place${missing === 1 ? ' is' : 's are'} in an area that hasn't loaded yet &mdash; pan the map there and it will show.</div>` : '');
 }
+function searchedListPosition(){
+  const a = addressSearchOverridePos;
+  return { lat: a.lat, lng: a.lng, ts: Date.now(), searched: a.label };
+}
 async function buildListView(){
   const container = document.getElementById('listViewItems');
   syncListTabs();
@@ -10957,20 +10960,19 @@ async function buildListView(){
   if(_listTab === 'trip'){ renderTripTab(container); return; }
   container.innerHTML = '<div style="padding:16px;color:#999;">Finding your location…</div>';
 
+  /* A searched city or ZIP wins, as it does for the big button. It used to lose to a GPS fix from
+   * the last five minutes, so the map showed Denver and the list still showed home. */
+  if(addressSearchOverridePos) currentListPosition = searchedListPosition();
   /* On a computer the list is always on screen, so it never asks for location by itself (a
    * laptop's fix is often miles off anyway). Without a recent fix or a searched place it lists
    * what is closest to the middle of the map, and follows the map as it moves. */
   if(isDesktop() && (!currentListPosition || currentListPosition.mapCenter)){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
-    else if(addressSearchOverridePos) currentListPosition = { lat: addressSearchOverridePos.lat, lng: addressSearchOverridePos.lng, ts: Date.now(), searched: addressSearchOverridePos.label };
     else { const c = map.getCenter(); currentListPosition = { lat: c.lat, lng: c.lng, ts: Date.now(), searched: 'the middle of the map', mapCenter: true }; }
   }
   // Nearest-first, so it needs the user's location. Reuse a recent fix, else request one.
   if(!currentListPosition){
     if(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000) currentListPosition = lastKnownPos;
-    /* A searched city or ZIP stands in for GPS (the guest search; also signed-in search):
-     * nearest-first from there, without asking for location again. */
-    else if(addressSearchOverridePos) currentListPosition = { lat: addressSearchOverridePos.lat, lng: addressSearchOverridePos.lng, ts: Date.now(), searched: addressSearchOverridePos.label };
     else currentListPosition = await getVerifiedPosition();
   }
   /* The location lookup can take seconds. If the person switched to Saved or Trip meanwhile,
@@ -10982,7 +10984,7 @@ async function buildListView(){
     document.getElementById('listSearchInstead')?.addEventListener('click', () => { closeListPanel(); openGuestSearch('list'); });
     return;
   }
-  if(!currentListPosition.mapCenter) setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
+  if(!currentListPosition.mapCenter && !currentListPosition.searched) setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
   await ensureRegionsNear(currentListPosition.lat, currentListPosition.lng, 25, 4000);
   if(_listTab !== 'near') return;   // they may have switched tabs while it loaded
 
@@ -10991,7 +10993,8 @@ async function buildListView(){
   // The same filters as the map (Wheelchair, Changing table...). Said at the top, because on a
   // phone the list covers the map's own "Only:" bar.
   const needs = activeMustHaves();
-  const needsNote = needs.length ? `<div class="list-filter-note"><span>Only: ${mustHaveLabels(needs)}</span><button type="button" data-clear-filters>Clear</button></div>` : '';
+  const backNote = addressSearchOverridePos && !isDesktop() ? '<div class="list-filter-note"><span>Measured from your search</span><button type="button" data-my-location>Use my location</button></div>' : '';
+  const needsNote = backNote + (needs.length ? `<div class="list-filter-note"><span>Only: ${mustHaveLabels(needs)}</span><button type="button" data-clear-filters>Clear</button></div>` : '');
   const sorted = seedLocations
     .filter(loc => modeAllows(loc) && !isConfirmedNoRestroom(loc) && !isHiddenSpot(loc)
                 && activeChains.has(loc.chain || DEFAULT_CHAIN_KEY)
@@ -11025,7 +11028,10 @@ async function buildListView(){
   }
   container.innerHTML = needsNote + nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
 }
-document.getElementById('listViewItems')?.addEventListener('click', (e) => { if(e.target.closest('[data-clear-filters]')) clearMustHaves(); });
+document.getElementById('listViewItems')?.addEventListener('click', (e) => {
+  if(e.target.closest('[data-clear-filters]')) clearMustHaves();
+  if(e.target.closest('[data-my-location]')){ addressSearchOverridePos = null; currentListPosition = null; track('list_my_location'); buildListView(); }
+});
 document.getElementById('listViewItems')?.addEventListener('click', (e) => {
   if(!e.target.closest('[data-range-reset]')) return;
   setListRange(0);
@@ -12488,40 +12494,62 @@ function demoteRestAreasOffHighway(user, list, distOf){
 }
 // Compact "3 days ago" style relative time for the Bathroom Now card — shares
 // relativeTimeFromNow with the pin popup so both surfaces always agree.
+/* The answer card, top to bottom in the order someone in a hurry needs it: is it open, what and
+ * where, how far, who may use it, then the buttons. Notes that change the answer (a searched place,
+ * a filter, skipped places) sit above it. Lines with nothing to say are left out: an unrated place
+ * used to read "–★ · 0 ratings". */
+function nowStatusHtml(loc, open){
+  const hours = todayHrsString(loc) ? formatHrsDisplay(loc) : null;
+  const more = t => t ? ` <span class="now-more">· ${escapeHtml(t)}</span>` : '';
+  if(open === false) return '🔴 <b>Closed now</b>' + more(hours);
+  if(likelyOpenOnly(loc, open)) return `🟡 <b>${isRestArea(loc) ? 'Rest area' : 'Store'} likely open</b>`;
+  if(open === true) return hours === 'Open 24 hours' ? '🟢 <b>Open 24 hours</b>' : '🟢 <b>Open now</b>' + more(hours);
+  /* No verdict: hours we have but the phone's clock is too far away to judge, hours the source
+   * wrote in words we can't read as times, or none at all. */
+  if(hours) return '🕐 <b>' + escapeHtml(hours) + '</b>';
+  const raw = String((loc.metroInfo && loc.metroInfo.hoursRaw) || '').trim();
+  if(raw) return '⚪ <b>Hours unknown</b>' + more('listed as “' + (raw.length > 90 ? raw.slice(0, 88) + '…' : raw) + '”');
+  return '⚪ <b>Hours unknown</b>' + more(usualHoursHint(loc));
+}
+// One line on who may use it: what was checked in person, else what is listed, else the doubt.
+function nowAccessHtml(loc, open){
+  const mi = loc.metroInfo;
+  const line = (icon, t) => `<div class="now-access">${ico(icon)}<span>${t}</span></div>`;
+  const fee = mi && mi.fee && mi.fee !== 'free' ? line('help', 'There may be a fee.') : '';
+  const checked = verifiedAccessHtml(loc), entry = entryNoteText(loc);
+  if(checked) return checked + fee;
+  if(entry) return line('lock', entry) + fee;
+  if(!accessKnown(loc)) return line('help', "We can't confirm this one is open to the public.") + fee;
+  if(restroomUnconfirmed(loc)) return line('help', "This store doesn't list a public restroom.") + fee;
+  if(mi && accessState(loc) === 'public') return line('check', 'Listed as open to the public.') + fee;
+  if(likelyOpenOnly(loc, open)) return line('help', 'Restroom access not checked.') + fee;
+  return fee;
+}
+function nowPlaceHtml(loc){
+  const chain = CHAIN_REGISTRY[loc.chain] || {};
+  const badge = chain.name ? `<span class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</span>` : '';
+  /* A chain store's own name is its street, or just the brand again ("Dunkin' Dunkin'"), so its
+   * address stands alone. A public restroom or rest area can have a real name, shown with it. */
+  const same = String(loc.n || '').trim().toLowerCase() === String(chain.name || '').trim().toLowerCase();
+  const named = !same && loc.n && (isPublicRestroomChain(loc.chain) || isRestArea(loc) || !loc.addr);
+  const lines = [named ? loc.n : '', loc.addr || ''].filter(Boolean);
+  return badge + lines.map((t, i) => `<span class="${i ? 'now-addr' : 'now-name'}">${escapeHtml(t)}</span>`).join('');
+}
 function bathroomNowCard(result,fallback=false){
-  const agg=ratingsCache[result.loc.id]||emptyAgg(); const open=isLocationOpenNow(result.loc);
+  const loc = result.loc, agg=ratingsCache[loc.id]||emptyAgg(), open=isLocationOpenNow(loc);
+  const run = _bnRun && _bnRun.list[_bnRun.i] === result ? _bnRun : null;
+  const first = !run || run.i === 0;
   // Driving distance is trustworthy; the straight-line fallback is not (5 mi as-the-crow can be 40 by road),
   // so in fallback mode we label it plainly and drop the false precision instead of showing it like a road distance.
-  let distance;
-  if(!Number.isFinite(result.distanceMiles)){
-    distance = 'Distance unavailable';
-  }else if(fallback){
-    distance = `~${result.distanceMiles.toFixed(1)} mi straight-line`;
-  }else{
-    distance = `${result.distanceMiles.toFixed(1)} mi`;
-  }
-  const duration=(!fallback && Number.isFinite(result.durationMinutes))?` · ${Math.round(result.durationMinutes)} min`:'';
+  const mi = result.distanceMiles, near = Number.isFinite(mi) && mi < 0.1 ? 'Under 0.1 mi' : Number.isFinite(mi) ? mi.toFixed(1) + ' mi' : '';
+  const distance = !near ? 'Distance unavailable'
+    : fallback ? (mi < 0.1 ? near : '~' + near) + ' straight-line'
+    : near + (Number.isFinite(result.durationMinutes) ? ` · ${Math.max(1, Math.round(result.durationMinutes))} min ${travelMode === 'foot' ? 'walk' : 'drive'}` : ` by ${travelMode === 'foot' ? 'foot' : 'road'}`);
   // "Last rated" shows only when the aggregate actually carries a timestamp — no field, no line (never fabricated).
   const ratedWhen = agg.bathroomCount>0 ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
-  const lastRatedNote = ratedWhen ? ` · rated ${ratedWhen}` : '';
-  /* open === null is either "no hours" or "hours, but too far away for this clock to judge"
-   * (OPEN_NOW_CONFIDENT_MILES). Only the first gets the note; the second shows its hours, the
-   * same way the list row does. */
-  const nowHours = todayHrsString(result.loc) ? formatHrsDisplay(result.loc) : null;
-  const openLine = likelyOpenOnly(result.loc, open)
-    ? '🟡 Store likely open' + (verifiedAccess(result.loc) ? '' : ' · restroom access unverified')
-    : open===true ? '🟢 Open now' : open===false ? '🔴 Closed now' : (nowHours ? '🕐 ' + escapeHtml(nowHours) : '⚪ Hours unknown' + (usualHoursHint(result.loc) ? ' · ' + escapeHtml(usualHoursHint(result.loc)) : ''));
-  const hoursMissingNote=(open===null && !nowHours)?'<br><small>No hours listed for this place — tap "Details" to see more.</small>':'';
-  // If we had to fall back to a spot whose access isn't recorded, say so up front rather than
-  // letting someone discover it at the door.
-  // (Bathroom Now never offers a confirmed-no location, so only the doubted state needs saying.)
-  const accessNote = !accessKnown(result.loc)
-    ? '<br><small>❔ We can\'t confirm this one is open to the public.</small>'
-    : (restroomUnconfirmed(result.loc)
-        ? '<br><small>❔ This store doesn\'t list a public restroom.</small>'
-        : '');
-  const outsideSelection=!activeChains.has(result.loc.chain || DEFAULT_CHAIN_KEY);
-  const chainNote=outsideSelection?`<div class="nearest-alert">Nothing close by in your selected chains${_bnNeeds && _bnNeeds.state === 'yes' ? ' matches your filter' : ''}, so this ${escapeHtml((CHAIN_REGISTRY[result.loc.chain]||{}).name||'nearby')} location is shown instead.</div>`:'';
+  const rating = agg.bathroomCount > 0 ? `<div class="now-rating">${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${ratedWhen ? ` · rated ${ratedWhen}` : ''}</div>` : '';
+  const outsideSelection=!activeChains.has(loc.chain || DEFAULT_CHAIN_KEY);
+  const chainNote=outsideSelection?`<div class="nearest-alert">Nothing close by in your selected chains${_bnNeeds && _bnNeeds.state === 'yes' ? ' matches your filter' : ''}, so this ${escapeHtml((CHAIN_REGISTRY[loc.chain]||{}).name||'nearby')} location is shown instead.</div>`:'';
   // When Bathroom Now is running off a searched address rather than the device's real position,
   // say so right on the result — otherwise "closest" silently means "closest to that address",
   // which someone who forgot the search was still active would have no way to know.
@@ -12530,16 +12558,29 @@ function bathroomNowCard(result,fallback=false){
     : '';
   // Hidden spots that are closer than this answer (see runBathroomNowFor).
   let hiddenNote = '';
-  if(_bnHiddenNearby && _bnHiddenNearby.list.length){
+  if(first && _bnHiddenNearby && _bnHiddenNearby.list.length){
     const u = _bnHiddenNearby.user;
-    const here = milesBetween(u.lat, u.lng, result.loc.lat, result.loc.lng);
+    const here = milesBetween(u.lat, u.lng, loc.lat, loc.lng);
     const closer = _bnHiddenNearby.list.filter(l => milesBetween(u.lat, u.lng, l.lat, l.lng) < here).length;
     if(closer) hiddenNote = `<div class="nearest-alert">${closer === 1 ? '1 spot you hid is' : closer + ' spots you hid are'} closer.</div>`;
   }
-  // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
-  const chain=CHAIN_REGISTRY[result.loc.chain]||{};
-  const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${needsNoteHtml(result.loc)}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}${entryNoteHtml(result.loc)}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  const partial = first && _bnPartial ? '<div class="nearest-alert"><span>Public restrooms nearby are still loading. <button type="button" class="now-again" id="bathroom-now-again">Check again</button></span></div>' : '';
+  /* An open place can go ahead of a closer one with unknown hours (openFirst), so the title says
+   * "open" when that is what was looked for. */
+  const title = !first ? `Option ${run.i + 1} of ${run.list.length}`
+    : _bnPreferred ? 'Best bathroom nearby'
+    : open === true && !likelyOpenOnly(loc, open) ? 'Closest open bathroom' : 'Closest bathroom';
+  const last = run && run.i === run.list.length - 1;
+  const next = run && run.list.length > 1 ? `<button type="button" class="btn btn-secondary" id="bathroom-now-next">${last ? 'Back to the first' : 'Next option'}</button>` : '';
+  return `<div class="bathroom-now-card" tabindex="-1" role="group" aria-labelledby="bathroom-now-title">` +
+    `<button type="button" class="bathroom-now-close" id="bathroom-now-close" aria-label="Close">✕</button>` +
+    `<div class="now-title" id="bathroom-now-title">${title}</div>` +
+    searchOriginNote + (first ? oooNoteHtml() : '') + needsNoteHtml(loc) + chainNote + hiddenNote + partial +
+    `<div class="now-status">${nowStatusHtml(loc, open)}</div>` +
+    `<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(loc.n)}">${nowPlaceHtml(loc)}</button>` +
+    `<div class="now-dist">${distance}</div>` +
+    nowAccessHtml(loc, open) + noStoreNoteHtml(loc) + rating + (first ? preferredNoteHtml() + nightNoteHtml(loc, open) : '') +
+    `<div class="now-actions"><button type="button" class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button>${next}<button type="button" class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *
@@ -12855,8 +12896,8 @@ addressSearchForm.addEventListener('submit', async (e)=>{
     // in the result card than the raw query ("123 Main St" instead of whatever the person typed).
     const shortLabel = ((results[0].display_name || query).split(',')[0] || query).trim() || query;
     addressSearchOverridePos = {lat, lng, label: shortLabel};
-    // The Closest list follows the searched place (it fell back to "turn on location" before).
-    if(!lastKnownPos || (Date.now() - lastKnownPos.ts) > 5*60*1000) currentListPosition = { lat, lng, ts: Date.now(), searched: shortLabel };
+    // The Closest list follows the searched place, as the button does, until Where Am I?
+    currentListPosition = searchedListPosition();
     track('address_search',{outcome:'found', guest: !isLoggedIn()});
     const findNow = _searchThenFind;
     // Close the search back down to the icon — the point of collapsing it was to get the map
@@ -12876,7 +12917,20 @@ let suppressNextLocateClick=false;
 function showBathroomNowResult(result,fallback=false){
   try{ if(!localStorage.getItem('brUsedNow')){ localStorage.setItem('brUsedNow', '1'); setTimeout(syncCommunityBanner, 4000); } }catch(e){}
   nearestInfo.style.display='block'; nearestInfo.innerHTML=bathroomNowCard(result,fallback);
-  document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; };
+  const card = nearestInfo.firstElementChild;
+  /* The big button is hidden while the card shows, so focus moves to the card (a screen reader then
+   * reads its title) and back to the button when it closes. */
+  if([document.body, null, locateBtn].includes(document.activeElement)) card.focus({ preventScroll: true });
+  document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; syncNowOpen(); locateBtn.focus({ preventScroll: true }); };
+  const again = document.getElementById('bathroom-now-again');
+  if(again) again.onclick = () => locateBtn.click();
+  const next = document.getElementById('bathroom-now-next');
+  if(next) next.onclick = () => {
+    _bnRun.i = (_bnRun.i + 1) % _bnRun.list.length;
+    track('now_next', { option: _bnRun.i + 1 });
+    showBathroomNowResult(_bnRun.list[_bnRun.i], _bnRun.fallback);
+    (document.getElementById('bathroom-now-next') || nearestInfo.firstElementChild).focus({ preventScroll: true });
+  };
   const openNowDetails=()=>{
     nearestInfo.style.display='none';                 // dismiss the overlay first, or the pin's popup opens hidden behind it
     const m=markers[result.loc.id];
@@ -12893,7 +12947,20 @@ function showBathroomNowResult(result,fallback=false){
   // primary readout (it carries the "nothing selected nearby" callout). Opening the popup on top
   // duplicated the info and buried the card. "View pin" still opens the full popup on demand.
   map.setView([result.loc.lat, result.loc.lng], 16, { animate: false });
+  // Centered in the part of the map the card leaves free, or a short phone shows no pin at all.
+  map.panBy([0, Math.round(nearestInfo.offsetHeight / 2)], { animate: false });
 }
+/* While the answer card shows, the big button steps aside (body.now-open, shell.css). Watched here
+ * rather than set at each of the dozen places that open, close or replace what is in the box. */
+function syncNowOpen(){
+  document.body.classList.toggle('now-open', nearestInfo.style.display === 'block' && !!nearestInfo.querySelector('.bathroom-now-card'));
+}
+new MutationObserver(syncNowOpen).observe(nearestInfo, { attributes: true, attributeFilter: ['style'], childList: true });
+/* What sits above the button (messages, the community banner) follows its real height: the label
+ * wraps to two lines on a narrow phone or with large text, and used to cover them. */
+try{
+  new ResizeObserver(() => { const h = locateBtn.offsetHeight; if(h) document.documentElement.style.setProperty('--locate-h', h + 'px'); }).observe(locateBtn);
+}catch(e){}
 locateBtn.addEventListener('click',()=>{
   if(suppressNextLocateClick)return;
 
@@ -12958,6 +13025,9 @@ setTimeout(warmNearbyRegions, 1500);
  * address, either way. Extracted so both callers (real geolocation and the address override
  * above) share one implementation instead of two copies drifting apart. */
 var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCard
+/* The ranked answers of the last run, so "Next option" can step through them without asking the
+ * router again. { list: [{loc, distanceMiles, durationMinutes}], i, fallback } */
+var _bnRun = null;
 var _bnNeeds = null;          // the filters that were on, and whether the answer matches them
 var _bnPartial = false;       // public restrooms nearby hadn't arrived when it answered
 /* ---------- Bathroom Now at night ---------- */
@@ -12965,7 +13035,7 @@ let _bnNightPick = false;
 function nightNoteHtml(loc, open){
   if(!_bnNightPick) return '';
   const bits = [];
-  if(open === true) bits.push('open now');
+  if(open === true && !likelyOpenOnly(loc, open)) bits.push('open now');
   if(ratingsCache[loc.id] && ratingsCache[loc.id].safeCount >= 2 && !feltUnsafe(loc)) bits.push('rated as feeling safe');
   return `<div class="now-night">🌙 Night pick${bits.length ? ': ' + bits.join(', ') : ''} — places rated unsafe or with unknown hours are moved down.</div>`;
 }
@@ -13174,7 +13244,8 @@ async function runBathroomNowFor(user){
         return;
       }
     }
-    const best = rank(options)[0];
+    const ranked = rank(options), best = ranked[0];
+    _bnRun = { list: [best, ...ranked.slice(1).filter(x => isLocationOpenNow(x.loc) !== false)], i: 0, fallback: !routed };
     showBathroomNowResult(best, !routed);
     // routed:false is still a result, but straight-line: the routing service failed or was offline.
     track('bathroom_now',{outcome:'found',chain:best.loc.n||'',miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});

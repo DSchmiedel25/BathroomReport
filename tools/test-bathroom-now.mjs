@@ -246,7 +246,7 @@ const ALBANY = { lat: 42.6526, lng: -73.7562 };
 const CITIES = { Albany: ALBANY, Schenectady: { lat: 42.8142, lng: -73.9396 }, Denver: { lat: 39.7392, lng: -104.9903 }, Columbus: { lat: 39.9612, lng: -82.9988 }, Omaha: { lat: 41.2565, lng: -95.9345 } };
 for(const [name, at] of Object.entries(CITIES)){
   const r = await drive('ok', at);
-  check(r.picked && r.calls === 1 && /by driving distance/.test(r.card) && /\d mi · \d+ min/.test(r.card) && !/straight-line/.test(r.card), `${name}: a good route is used, with miles and minutes`);
+  check(r.picked && r.calls === 1 && /Closest (open )?bathroom|Best bathroom/.test(r.card) && /\d mi · \d+ min drive/.test(r.card) && !/straight-line/.test(r.card), `${name}: a good route is used, with miles and minutes`);
 }
 const cut = await drive('first-cut', ALBANY);
 check(cut.picked && cut.picked !== cut.sent[0] && !/\b0\.0 mi · 0 min/.test(cut.card), 'a place no road reaches is never the answer at "0.0 mi"');
@@ -414,6 +414,58 @@ check(!/still loading/.test(first.card), 'and has nothing left to wait for');
 const slow = await fresh(MOAB, 9000);
 check(slow.ms < 6500 && /Public restrooms nearby are still loading/.test(slow.card), `slow connection: answers in ${(slow.ms / 1000).toFixed(1)}s and says they are still loading`);
 check(slow.again && !/still loading/.test(slow.again), 'a second tap once they arrive is complete');
+
+/* The card itself (rebuilt in v2.91.0). */
+console.log('bathroom now: the answer card');
+const face = await page.evaluate(async () => {
+  window.oooHardIds = async () => new Set(); window.getRoutedOptions = async (u, list) => list.map(loc => ({ loc, distanceMiles: milesBetween(u.lat, u.lng, loc.lat, loc.lng), durationMinutes: 3 }));
+  mustHaves.clear(); renderMustHaves(); _bnHiddenNearby = null;
+  const at = { lat: 36.5, lng: -40 }, el = id => document.getElementById(id), seen = id => { const e = el(id); return !!e && getComputedStyle(e).display !== 'none' && e.offsetHeight > 0; };
+  const mk = (id, d, x) => ({ id, n: id, addr: '', lat: at.lat + d / 69, lng: at.lng, chain: 'usPublic', metroInfo: { access: 'yes' }, osm: {}, meta: {}, ...x });
+  const go = async (locs) => { locs.forEach(l => { seedLocations.push(l); locationsById[l.id] = l; }); await runBathroomNowFor(at); await new Promise(r => setTimeout(r, 30));
+    locs.forEach(l => { seedLocations.splice(seedLocations.indexOf(l), 1); }); return el('nearestInfo').textContent; };
+  const r = {};
+  el('locateBtn').focus();
+  r.one = await go([mk('Mill Park restroom', .02, { hrs: '24', addr: '1 Mill Rd' })]);
+  r.one1 = { next: !!el('bathroom-now-next'), main: seen('locateBtn'), focus: document.activeElement.className, dir: el('bathroom-now-directions').offsetHeight, close: el('bathroom-now-close').offsetHeight, w: el('bathroom-now-directions').offsetWidth / el('nearestInfo').offsetWidth };
+  el('bathroom-now-close').click(); await new Promise(r => setTimeout(r, 30)); r.closed = { main: seen('locateBtn'), focus: document.activeElement.id };
+  r.shop = await go([mk("Dunkin'", .5, { chain: 'dunkin', metroInfo: { access: 'customer' } })]);
+  r.words = await go([mk('a', .5, { metroInfo: { access: '', hoursRaw: 'Lock at 9pm <b>' } })]);
+  ratingsCache['rated'] = { ...emptyAgg(), bathroomSum: 9, bathroomCount: 2 }; r.rated = await go([mk('rated', .5)]); delete ratingsCache['rated'];
+  const three = [mk('A', .2), mk('B', .4), mk('C', .6)]; r.t = [await go(three)];
+  for(let i = 0; i < 3; i++){ el('bathroom-now-next').click(); r.t.push(el('nearestInfo').textContent); }
+  r.nextFocus = document.activeElement.id;
+  el('bathroom-now-next').click(); r.link = _bnRun.list[_bnRun.i].loc.id;
+  const nav = window.openNav; window.openNav = (a, la, ln, id) => { r.nav = id; }; el('bathroom-now-directions').click(); window.openNav = nav;
+  el('nearestInfo').style.display = 'none'; showNowNothing('x'); await new Promise(r => setTimeout(r, 30)); r.msgMain = seen('locateBtn');
+  el('nearestInfo').style.display = 'none'; return r;
+});
+check(/Closest open bathroom/.test(face.one) && /Open 24 hours/.test(face.one) && /Mill Park restroom/.test(face.one) && /1 Mill Rd/.test(face.one) && /Under 0\.1 mi/.test(face.one) && /Listed as open to the public/.test(face.one), 'open, name, address, distance and who may use it');
+check(!/0 ratings|—★/.test(face.one) && /4\.5★ · 2 ratings/.test(face.rated), 'ratings show only when there are some');
+check((face.shop.match(/Dunkin'/g) || []).length === 1, 'a brand is named once, not twice');
+check(/Hours unknown · listed as “Lock at 9pm <b>”/.test(face.words), 'hours the app cannot read as times are quoted, as text');
+check(!face.one1.main && face.closed.main && face.msgMain, 'the big button steps aside for the card, and is back when it closes or for a message');
+check(/bathroom-now-card/.test(face.one1.focus) && face.closed.focus === 'locateBtn', 'focus goes to the card, and back to the button');
+check(face.one1.dir >= 48 && face.one1.close >= 44 && face.one1.w > .85, 'Directions is full width and tall; Close is a full-size target');
+check(!face.one1.next, 'one place only: no Next option');
+check(/Closest/.test(face.t[0]) && /Option 2 of 3/.test(face.t[1]) && /Option 3 of 3/.test(face.t[2]) && /Back to the first/.test(face.t[2]) && /Closest/.test(face.t[3]) && face.nextFocus === 'bathroom-now-next', 'Next option steps through the rest and comes back round');
+check(face.link === 'B' && face.nav === 'B', 'Get Directions goes to the place on the card');
+
+/* The list used to show home for five minutes after a GPS fix, even with another city searched. */
+console.log('list: a searched city');
+const city = await page.evaluate(async () => {
+  const el = id => document.getElementById(id), first = () => locationsById[document.querySelector('#listViewItems .list-item').dataset.locid];
+  lastKnownPos = { lat: 42.6526, lng: -73.7562, ts: Date.now() }; currentListPosition = lastKnownPos; _listTab = 'near'; addressSearchOverridePos = null;
+  await buildListView(); const home = first(), dot = userMarker && userMarker.getLatLng().lat;
+  addressSearchOverridePos = { lat: 42.8142, lng: -73.9396, label: 'Schenectady' };
+  await buildListView(); const there = first(), head = el('listViewHeader').textContent, dot2 = userMarker.getLatLng().lat;
+  document.querySelector('[data-my-location]').click(); await new Promise(r => setTimeout(r, 400)); const back = first();
+  const out = { home: milesBetween(42.6526, -73.7562, home.lat, home.lng), there: milesBetween(42.8142, -73.9396, there.lat, there.lng), head, same: dot === dot2, back: back.id === home.id, off: !document.querySelector('[data-my-location]') };
+  currentListPosition = null; lastKnownPos = null; return out;
+});
+check(city.home < 2 && city.there < 2 && /Closest to Schenectady/.test(city.head), 'the list follows the city, even right after a GPS fix');
+check(city.same, 'the "you are here" dot does not move to the searched city');
+check(city.back && city.off, 'Use my location brings the list home');
 
 /* Location blocked, failed or not there at all. Until v2.90.6 the button only said so, and the person
  * had to find the search by themselves. Now the message carries it, and finding the place answers. */
