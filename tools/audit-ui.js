@@ -792,6 +792,9 @@ if (fs.existsSync('generate-static-pages.js')) {
   // the pages (slim), and a rebuild that would pass GitHub's size limit must fail before it commits.
   if (!/writeFile\(path\.join\(relFromUrl\(url\), "index\.html"\), slim\(html\)\)/.test(gen) || !/checkSiteSize\(CONFIG\.outDir\)\) process\.exitCode = 1/.test(gen)) fail('guide pages: must be written through slim(), and the build must stop at the size limit');
   else pass('guide pages are slimmed and the build watches the site size');
+  // The nightly rebuild must refuse to run without ratings, or one failed request strips them all.
+  if (!/REQUIRE_RATINGS: "1"/.test(fs.existsSync('.github/workflows/seo-pages.yml') ? fs.readFileSync('.github/workflows/seo-pages.yml', 'utf8') : 'REQUIRE_RATINGS: "1"') || !/REQUIRE_RATINGS === "1"[\s\S]{0,260}process\.exit\(1\)/.test(gen)) fail('guide pages: a rebuild without ratings must stop');
+  else pass('guide pages: no ratings, no rebuild');
   if (/<script>[^`]*\$\{JSON\.stringify/.test(gen) || !/return scriptJson\(d\)/.test(gen)) fail('guide pages: JSON put in a <script> without scriptJson()');
   else pass('guide pages: every JSON block uses it');
 }
