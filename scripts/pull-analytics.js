@@ -219,7 +219,7 @@ async function pullGA4(token, propertyId) {
   const KEEP = new Set(["sign_up", "login", "share", "shop_click", "guide_cta_click",
     "deeplink_open", "rating_submit", "bathroom_now", "visit_check", "rate_signin",
     "install_prompt", "page_404", "list_range", "my_reports", "cant_wait", "anon_rating", "where_inside",
-    "directions_open"]);
+    "directions_open", "google_reviews"]);
   out.events = {};
   for (const r of rows(events)) if (KEEP.has(r.dims[0])) out.events[r.dims[0]] = r.mets[0];
 

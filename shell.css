@@ -1980,6 +1980,8 @@ body:not(.logged-in) #appShell #statPillRow, body:not(.logged-in) #statPillRow{ 
 .auth-google-note[hidden]{ display:none; }
 .auth-or{ display:flex; align-items:center; gap:10px; margin:14px 0 12px; font-size:12px; opacity:.7; color:var(--cream); }
 .auth-or::before, .auth-or::after{ content:""; flex:1; height:1px; background:currentColor; opacity:.35; }
+.g-reviews{ margin-top:8px; font-size:13px; line-height:1.4; color:var(--popup-muted); }
+.g-reviews a{ display:inline-block; padding:8px 0; color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 .auth-name-hint{ margin:0 0 12px; font-size:13px; line-height:1.4; color:var(--cream); opacity:.85; }
 .pick-name{ margin:0 0 14px; padding:14px; border-radius:12px; border:1px solid #2ea1aa; background:rgba(46,161,170,.12); color:var(--cream); }
 .pick-name[hidden]{ display:none; }

@@ -3573,7 +3573,7 @@ function ratingSectionInnerHtml(loc, agg, myVote){
         mineHere ? 'Your rating' + (isOffline() ? ' \u00b7 totals unavailable offline' : '')
                  : (k === 'bathroom' ? 'No ratings yet' : 'Nobody has answered this yet')}</div>` +
       // Unrated here: say how the chain rates elsewhere (see Chain scores). Overall score only.
-      (k === 'bathroom' && !mineHere ? chainScoreLineHtml(loc) : '');
+      (k === 'bathroom' && !mineHere ? chainScoreLineHtml(loc) + googleReviewsHtml(loc, agg, myVote) : '');
   /* Skip is only offered while there is somewhere to skip TO. On the last unanswered dimension
    * it would be a button that appears to do nothing. */
   const remaining = RATING_DIMS.filter(d => !myVote[d.key] && !(ratingSkips[loc.id] || {})[d.key]).length;
@@ -4540,7 +4540,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.92.0';
+const BUILD = 'v2.92.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -8082,6 +8082,20 @@ function youAreHere(loc){
   try{ if(recentStopFor(loc.id, STOP_RATE_WINDOW_MS)) return 'stop'; }catch(e){}
   return '';
 }
+/* "See Google reviews of this store": a link, on stores nobody has rated here yet. Google's own rating
+ * can't be shown: its terms keep Places content off non-Google maps and out of storage, and it scores
+ * the whole store, not the bathroom. Searched by name and address, so nothing of Google's is kept. */
+function googleReviewsHtml(loc, agg, myVote){
+  if(!agg || agg._pending || agg.bathroomCount > 0 || (myVote && myVote.bathroom > 0)) return '';
+  if(isPublicRestroomChain(loc.chain) || isRestArea(loc) || !/^\s*\d/.test(loc.addr || '')) return '';
+  const name = (CHAIN_REGISTRY[loc.chain] && CHAIN_REGISTRY[loc.chain].name) || '';
+  if(!name) return '';
+  return `<div class="g-reviews">No bathroom ratings yet. <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ', ' + loc.addr)}" target="_blank" rel="noopener" data-greviews="${escapeHtml(loc.chain || '')}">See Google reviews of this store</a></div>`;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-greviews]');
+  if(a) track('google_reviews', { chain: a.dataset.greviews });
+});
 function anonRateHtml(loc, agg, myVote){
   if(deviceIsBlocked) return '';
   const id = escapeHtml(String(loc.id));
@@ -8102,6 +8116,7 @@ function anonRateHtml(loc, agg, myVote){
       <div class="anon-stars" role="group" aria-label="Rate the bathroom, 1 to 5 stars">${stars}</div>
       <div class="anon-msg" aria-live="polite">${mine ? `You rated it ${mine}/5. Tap to change.` : 'No account needed. We check you\u2019re here so ratings stay honest.'}</div>
       <button type="button" class="btn btn-secondary anon-keep"${mine && isAnonUser() ? '' : ' hidden'}>${keepLabel(n)}</button>
+      ${googleReviewsHtml(loc, agg, myVote)}
     </div>`;
 }
 // Shown only on a card they've rated (here or before), so it never reads as "keep" a rating
@@ -8190,6 +8205,7 @@ async function anonRate(loc, val, source){
   }
   if(isAnonUser()) rememberAnonRating(loc.id);
   if(navigator.vibrate) navigator.vibrate(10);
+  box.querySelector('.g-reviews')?.remove();   // it has a rating now
   const nth = before + (hadMine ? 0 : 1);
   msg.textContent = hadMine ? `Changed to ${val}/5. Thanks.`
     : nth === 1 ? `Saved \u2014 you\u2019re the first to rate it. Thanks, that helps the next person.`

@@ -355,7 +355,7 @@ function jsonLd(loc, url) {
       ratingCount: loc.ratingCount, bestRating: 5, worstRating: 1 };
   if (loc.amenities.length)
     d.amenityFeature = loc.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true }));
-  if (loc.hours === "24/7") d.openingHours = "Mo-Su 00:00-23:59";
+  if (known24(loc)) d.openingHours = "Mo-Su 00:00-23:59";   // never from usual hours: search shows it as fact
   return scriptJson(d);
 }
 
@@ -674,6 +674,9 @@ function hoursAttr(l) {
   if (l.hrsCode) return l.hrsCode;
   return l.hours === "24/7" ? "24" : "";
 }
+/* is24 says what the hours field reads; known24 says it was read for this store. 1,191 stores carry
+ * their chain's usual 24 hours, and told Google "Open 24 hours" while the page said "not confirmed". */
+const known24 = (l) => Boolean(is24(l)) && !l.hoursAssumed;
 const is24 = (l) => l.hours === "24/7" || l.hrsCode === "24" || (l.perDay && DAY_ORDER.every((d) => l.perDay[d] === "24"));
 // The status line, as the HTML ships it: hours only, neutral dot. guide.js fills in the verdict.
 function statusHtml(l, { short } = {}) {
@@ -1196,7 +1199,7 @@ function locationPage(loc) {
    * text ended "Restroom access not confirmed. No ratings yet." — two non-answers. Unknown hours
    * still say so (never guessed); unknown access and a missing rating are left out, not shown as
    * yes or no, and their room goes to what the page does offer. */
-  const hoursBit = loc.hours === "24/7" ? "Open 24 hours" : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
+  const hoursBit = known24(loc) ? "Open 24 hours" : is24(loc) ? "Usually open 24 hours, not confirmed here" : loc.hoursAssumed && hoursKnownText(loc) ? `Usual hours: ${hoursKnownText(loc)}, not confirmed here` : (hoursKnownText(loc) ? `Hours: ${hoursKnownText(loc)}` : "Hours not confirmed");
   const accessBit = loc.accessListed === "customer" ? (loc.accessFromChain ? "Restroom usually for customers. " : "Restroom for customers. ") : loc.accessListed === "public" ? "Public restroom. " : "";
   const rateBit = loc.rating != null && loc.ratingCount > 0
     ? `Bathroom rated ${loc.rating.toFixed(1)}/5 from ${loc.ratingCount} ${loc.ratingCount === 1 ? "report" : "reports"}. `
@@ -1204,13 +1207,13 @@ function locationPage(loc) {
   const desc = `${loc.chain}${addr ? " at " + addr : ""}. ${hoursBit}. ${accessBit}${rateBit}One-tap directions, open-now status and the nearest backup bathrooms.`;
   const rated = loc.rating != null && loc.ratingCount > 0;
   const cs = !rated ? chainScoreFor(loc) : null;
-  const open24 = is24(loc) && !loc.hoursAssumed;
+  const open24 = known24(loc);
   /* "Live map + 3 nearby": the other places within 2 miles, the reason to open the map instead of
    * stopping at this page. Share carries the answer in the text itself, so a link sent to a group
    * chat says what it is before anyone taps it. */
   const backups = nearbyFor(loc).filter((x) => x.d <= 2).length;
   const shareTitle = `Bathroom: ${loc.chain}${loc.street ? ", " + loc.street : ""}${loc.city ? ", " + cityDisplay(loc.city) : ""}`;
-  const shareText = `${shareTitle}. ${is24(loc) && !loc.hoursAssumed ? "Open 24 hours" : hoursKnownText(loc) ? "Hours: " + hoursKnownText(loc) : "Hours not confirmed"}. Directions and the nearest backups:`;
+  const shareText = `${shareTitle}. ${hoursBit}. Directions and the nearest backups:`;
   /* The app's answer strip: Open | Bathroom | Reports (or the chain's average when unrated). The
    * Open cell ships blank and guide.js fills it for the visitor's moment, except 24 hours. */
   const strip = `<div class="strip" role="group" aria-label="At a glance">
@@ -1368,8 +1371,8 @@ function cityPage(st, city) {
   const where = `${city.name}, ${st}`;
   /* What a person deciding where to go wants first, counted from this town's own data. Each
    * town's page differs in its numbers and its lists, not just its name. */
-  const all24 = locs.filter((l) => l.hours === "24/7" || l.hrsCode === "24");
-  const withHours = locs.filter((l) => l.hours === "24/7" || hoursKnownText(l)).length;
+  const all24 = locs.filter(known24);
+  const withHours = locs.filter((l) => !l.hoursAssumed && (l.hours === "24/7" || hoursKnownText(l))).length;
   const pub = locs.filter(isPublicSite);
   const cust = locs.filter((l) => l.accessListed === "customer").length;
   const title = `Public bathrooms in ${where}: ${locs.length} places, hours & access`;
@@ -1561,7 +1564,8 @@ const hwyHubUrl = () => `${S()}/highways/`;
 const streetDisplay = (t) => (/[a-z]/.test(t) && /[A-Z]/.test(t)) ? t : String(t).toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
   .replace(/\b(Us|Sr|Nw|Ne|Sw|Se)\b/g, (m) => m.toUpperCase());
 function hwyHoursLabel(l) {
-  if (l.hours === "24/7" || String(l.hrsRaw) === "24") return "Open 24 hours";
+  if (known24(l)) return "Open 24 hours";
+  if (l.hoursAssumed) return is24(l) ? "Usually open 24 hours" : "Usual hours only";
   if (l.hrsRaw) return "Hours listed";
   return "Hours unknown";
 }

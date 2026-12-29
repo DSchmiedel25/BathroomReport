@@ -479,6 +479,18 @@ check(city.home < 2 && city.there < 2 && /Closest to Schenectady/.test(city.head
 check(city.same, 'the "you are here" dot does not move to the searched city');
 check(city.back && city.off, 'Use my location brings the list home');
 
+console.log('details card: Google reviews link');
+const gr = await page.evaluate(() => {
+  const st = { id: 'g1', n: 'Main St, Albany', addr: '1 Main St & Elm, Albany, NY 12205', chain: 'stewarts', lat: 1, lng: 1, meta: {} }, un = emptyAgg();
+  const box = document.createElement('div'); box.innerHTML = googleReviewsHtml(st, un, emptyVote()); const a = box.querySelector('a');
+  return { text: box.textContent, href: a && a.href, rel: a && a.rel, inAnon: /g-reviews/.test(anonRateHtml(st, un, emptyVote())), inSigned: /g-reviews/.test(ratingSectionInnerHtml(st, un, emptyVote())),
+    none: [googleReviewsHtml(st, { bathroomSum: 4, bathroomCount: 1 }, emptyVote()), googleReviewsHtml(st, un, { ...emptyVote(), bathroom: 5 }), googleReviewsHtml(st, pendingAgg(), emptyVote()),
+      googleReviewsHtml({ ...st, chain: 'usPublic' }, un), googleReviewsHtml({ ...st, chain: 'restarea' }, un), googleReviewsHtml({ ...st, addr: '' }, un)].join('') };
+});
+check(/No bathroom ratings yet\. See Google reviews of this store/.test(gr.text) && gr.inAnon && gr.inSigned, 'an unrated store offers it, signed in or out');
+check(/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Stewart/.test(gr.href) && /1%20Main%20St%20%26%20Elm/.test(gr.href) && gr.rel === 'noopener', 'it searches Google Maps for the store by name and address');
+check(gr.none === '', 'not once it is rated, while ratings load, or on public restrooms and rest areas');
+
 /* Location blocked, failed or not there at all. Until v2.90.6 the button only said so, and the person
  * had to find the search by themselves. Now the message carries it, and finding the place answers. */
 console.log('bathroom now: no location');

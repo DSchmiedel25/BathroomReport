@@ -770,6 +770,16 @@ if (fs.existsSync('tools/supplier-warnings.js')) {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+/* Google's ratings may not be kept or shown off a Google map (removed Dec 29 2026), and hours guessed
+ * from the chain must not reach search engines as fact. */
+{
+  const held = fs.readdirSync('.').filter(f => f.endsWith('-locations.js') && /"google_rating/.test(fs.readFileSync(f, 'utf8')));
+  if (held.length) fail('google ratings stored in ' + held.join(', ')); else pass('no Google ratings are stored');
+  const g = fs.readFileSync('generate-static-pages.js', 'utf8');
+  if (!/if \(known24\(loc\)\) d\.openingHours/.test(g) || !/const known24 = .*!l\.hoursAssumed/.test(g)) fail('guide pages: openingHours must come from known24 (never from usual hours)');
+  else pass('guide pages: only hours read for the store go to search engines');
+}
+
 /* Guide pages: JSON inside a <script> goes through scriptJson(), which escapes "<". Place names come
  * partly from OpenStreetMap, and one holding "</script>" would otherwise run as page code. */
 if (fs.existsSync('generate-static-pages.js')) {
