@@ -87,13 +87,16 @@ const browser = await chromium.launch({ executablePath });
 let failed = 0;
 const ok = (m) => console.log('  ok    ' + m);
 const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
+const check = (cond, m) => cond ? ok(m) : bad(m);
 
-async function openApp(query, rewrite){
+async function openApp(query, rewrite, seen, block){
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
   await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
   await ctx.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if(u.origin === BASE){
+      if(seen) seen.push(u.pathname);
+      if(block && block.test(u.pathname)) return route.abort();
       if(rewrite && u.pathname.endsWith('.js')){
         const resp = await route.fetch();
         const body = await resp.text();
@@ -138,6 +141,46 @@ for(const c of CASES){
     if(errors.length) bad(`${c.name}, ${label}: page errors: ${errors.slice(0, 2).join(' / ')}`);
     await ctx.close();
   }
+}
+
+/* Nationwide public restrooms load by region, and the map opens on Albany. Until v2.90.2 a link to
+ * one anywhere else ended at "Couldn't load that listing", which was 95% of them. */
+console.log('links to public restrooms');
+const PUB_AT = '47.61,-122.33';
+const PUB = { seattle: ['node__7684336148'] };
+for(const [name, q, max] of [
+  ['shared link, with its area', `?loc=${PUB.seattle[0]}&at=${PUB_AT}`, 2],
+  ['older link, id only', `?loc=${PUB.seattle[0]}`, 11],
+  ['raw id form', `?loc=${encodeURIComponent('node/7684336148')}`, 11],
+]){
+  const seen = [];
+  const { ctx, page, errors } = await openApp(q, null, seen);
+  let opened = false;
+  try{
+    await page.waitForFunction(id => { const m = typeof markers !== 'undefined' && markers[id]; return !!(m && m.isPopupOpen && m.isPopupOpen()); }, PUB.seattle[0], { timeout: 30000 });
+    await page.waitForTimeout(2500);
+    opened = await page.evaluate(id => markers[id].isPopupOpen() && !/Couldn.t load/.test((document.querySelector('#hideToast.show') || {}).textContent || ''), PUB.seattle[0]);
+  }catch(e){}
+  const n = new Set(seen.filter(u => /public-\w+-locations/.test(u))).size;
+  check(opened && n <= max, `${name}: card open (${n} public region file${n === 1 ? '' : 's'} fetched)`);
+  const url = page.url();
+  check(!/loc=|at=/.test(url), `${name}: address bar cleaned`);
+  if(name.startsWith('shared')){
+    const made = await page.evaluate(id => [mapLinkFor(locationsById[id]), mapLinkFor(locationsById['albany-delawareave'])], PUB.seattle[0]);
+    check(made[0].endsWith(`&at=${PUB_AT}`), `Share writes the area into the link (${made[0].split('?')[1]})`);
+    check(!/at=/.test(made[1]), 'and leaves it off for a store that loads with the page');
+  }
+  if(errors.length) bad(`${name}: page errors: ${errors.slice(0, 2).join(' / ')}`);
+  await ctx.close();
+}
+{
+  // The one region it needs never arrives: say so and offer another try, never a silent Albany map.
+  const { ctx, page } = await openApp(`?loc=${PUB.seattle[0]}&at=${PUB_AT}`, null, [], /public-\w+-locations/);
+  try{
+    await page.waitForFunction(() => /Still loading that place/.test((document.querySelector('#hideToast.show') || {}).textContent || ''), null, { timeout: 30000 });
+    ok('region files fail: says so and offers "Try again"');
+  }catch(e){ bad('region files fail: no message shown'); }
+  await ctx.close();
 }
 
 console.log('deep link fallback');

@@ -265,12 +265,57 @@ const order = await page.evaluate(() => {
   const out = { city: ids([o('u', .1, null), o('a', .6, true)]), cityFar: ids([o('u', .05, null), o('a', 1, true)]),
     rural: ids([o('u', 2, null), o('a', 4, true)]), ruralFar: ids([o('u', 8, null), o('a', 14, true)]),
     many: ids([o('c', .05, false), o('b', 2.4, true), o('u', 1, null), o('a', 2, true), o('v', 8, null), o('d', 6, true)]), open: ids([o('b', 40, true), o('a', 30, true)]) };
+  const hr = Date.prototype.getHours;
+  Date.prototype.getHours = () => 6; out.dawn = ids([o('u', .05, null), o('a', 1.9, true)]); out.dawnFar = ids([o('u', .05, null), o('a', 3, true)]);
+  Date.prototype.getHours = hr;
   window.isLocationOpenNow = real; return out;
 });
 check(order.city === 'au' && order.rural === 'au', 'a known-open place goes ahead of unknown hours for a sensible detour');
 check(order.cityFar === 'ua', 'but not a mile away when the other is right there');
 check(order.ruralFar === 'ua', 'and never for more than 5 extra miles');
+check(order.dawn === 'au' && order.dawnFar === 'ua', 'early and late, an open place up to about 2 miles off wins over unknown hours');
 check(order.many === 'abudvc' && order.open === 'ab', 'the rest stay closest first, closed last');
+
+/* The first tap of a visit, far from Albany where the map opens. Until v2.90.2 it waited for the
+ * coffee shops nearby but not the public restrooms, so those were missing from the first answer. */
+console.log('bathroom now: the first tap, far from Albany');
+const fresh = async (at, delay) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
+  await c.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
+  await c.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if(u.origin === BASE){ if(delay && /public-mountain/.test(u.pathname)) await new Promise(r => setTimeout(r, delay)); return route.continue().catch(() => {}); }
+    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
+    if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
+    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
+    if(u.hostname === 'router.project-osrm.org'){ router.mode = 'ok'; return pretendRouter(route, u); }
+    return route.abort();
+  });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
+  await p.clock.install({ time: new Date('2026-12-16T13:00:00-05:00') });
+  await p.goto(`${BASE}/`);
+  await p.waitForFunction(() => typeof runBathroomNowFor === 'function' && typeof markers !== 'undefined');
+  const r = await p.evaluate(async (u) => {
+    window.isNightNow = () => false; window.noteVisitCheck = () => {}; window.oooHardIds = async () => new Set();
+    const before = Object.keys(publicRegionState), inner = window.getRoutedOptions, t0 = Date.now(); let sent = [];
+    window.getRoutedOptions = async (user, list) => { sent = list; return inner(user, list); };
+    await runBathroomNowFor(u);
+    return { before, ms: Date.now() - t0, pub: sent.filter(l => l.chain === 'usPublic').length, sent: sent.length, card: document.getElementById('nearestInfo').textContent };
+  }, at);
+  let again = null;
+  if(delay){ await p.waitForFunction(() => publicRegionState.mountain === 'loaded', null, { timeout: 20000 });
+    again = await p.evaluate(async (u) => { await runBathroomNowFor(u); return document.getElementById('nearestInfo').textContent; }, at); }
+  await c.close();
+  return { ...r, again };
+};
+const MOAB = { lat: 38.5733, lng: -109.5498 };
+const first = await fresh(MOAB);
+check(!first.before.includes('mountain'), 'the area is not loaded before the tap');
+check(first.pub > 0 && first.sent > 0, `the first answer weighs public restrooms (${first.pub} of ${first.sent})`);
+check(!/still loading/.test(first.card), 'and has nothing left to wait for');
+const slow = await fresh(MOAB, 9000);
+check(slow.ms < 6500 && /Public restrooms nearby are still loading/.test(slow.card), `slow connection: answers in ${(slow.ms / 1000).toFixed(1)}s and says they are still loading`);
+check(slow.again && !/still loading/.test(slow.again), 'a second tap once they arrive is complete');
 
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();

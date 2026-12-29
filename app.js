@@ -316,6 +316,67 @@ function ensureAllCafeRegions(ms){
   return cafeWait(cafeManifest().map(e => loadCafeRegion(e, true)), ms || 10000);
 }
 
+/* ---- Both lazy layers together ----
+ * Anything that asks "what is near this point?" needs the public restrooms as well as the coffee
+ * shops. Bathroom Now and the Closest list used to wait only for the coffee shops, and the map
+ * opens on Albany, so the first tap anywhere else left the public restrooms out (Moab was sent
+ * 0.5 mi with one 0.1 mi away). `var`s for the same reason as the cafe state above: a ?loc= link
+ * reads them during startup. */
+var publicRegionState = {};      // region -> 'loading' | 'loaded' | 'failed'
+var _publicRegionPromise = {};   // region -> Promise that settles when the region is ingested
+function publicManifest(){
+  const m = window.publicToiletManifest;
+  return Array.isArray(m) ? m : [];
+}
+function publicRegionsNear(lat, lng, miles){
+  const manifest = publicManifest();
+  if(!manifest.length || !isFinite(lat) || !isFinite(lng)) return [];
+  const cells = cafeCellsAround(Number(lat), Number(lng), miles || 25, manifest[0].grid);
+  return manifest.filter(e => e.cells.some(c => cells.has(c)));
+}
+/* The regions around a point, both layers at once under ONE time limit, so the slower of the two
+ * is the wait and not the sum. A person who switched public restrooms off doesn't download them,
+ * except to open a link to one. A tap is an explicit ask, so data-saver is no reason to skip it. */
+function ensureRegionsNear(lat, lng, miles, ms, force){
+  const loads = [ensureCafeRegionsNear(lat, lng, miles, ms)];
+  if(force || !disabledChains.has('usPublic'))
+    loads.push(cafeWait(publicRegionsNear(lat, lng, miles).map(e => loadPublicRegion(e, true)), ms || 4000));
+  return Promise.all(loads);
+}
+// Public restrooms around a point that have not arrived (slow connection): the answer says so.
+function publicStillLoadingNear(lat, lng, miles){
+  return publicRegionsNear(lat, lng, miles).some(e => publicRegionState[e.region] === 'loading');
+}
+/* Ids alone. A coffee-shop id names its chain. A nationwide public restroom has an OpenStreetMap
+ * id, which some stores have too, so it only might be one. */
+function maybePublicId(id){ return /^(node|way|relation)__/.test(String(id || '')); }
+function mayBeUnloaded(id){
+  if(locationsById[id]) return false;
+  if(isLazyCafeId(id)) return pendingCafeCount() > 0;
+  return maybePublicId(id) && publicManifest().some(e => publicRegionState[e.region] !== 'loaded');
+}
+/* Load until these ids are found. The id doesn't say where a public restroom is, so its regions
+ * are fetched one at a time and it stops as soon as every id is in hand. Links shared since
+ * v2.90.2 carry the area (&at=) and never need this. */
+async function ensurePlacesLoaded(ids, ms){
+  const until = Date.now() + (ms || 10000);
+  if(ids.some(id => !locationsById[id] && isLazyCafeId(id))) await ensureAllCafeRegions(ms || 10000);
+  for(const e of publicManifest()){
+    if(!ids.some(id => !locationsById[id] && maybePublicId(id) && !isLazyCafeId(id))) return;
+    const left = until - Date.now();
+    if(left <= 0) return;
+    if(publicRegionState[e.region] !== 'loaded') await cafeWait([loadPublicRegion(e, true)], left);
+  }
+}
+/* The map link for a place. One from a layer that loads on demand carries its area, to about half
+ * a mile, so whoever opens it fetches that one region. It is the place's position, never the
+ * sender's. */
+function mapLinkFor(loc){
+  const lazy = loc.chain === 'usPublic' || isLazyCafeChain(loc.chain);
+  const at = lazy && isFinite(loc.lat) && isFinite(loc.lng) ? `&at=${Number(loc.lat).toFixed(2)},${Number(loc.lng).toFixed(2)}` : '';
+  return `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}${at}`;
+}
+
 // Map-driven loading: only at street zoom, where these pins are allowed to draw at all.
 function maybeLoadCafeRegions(){
   const manifest = cafeManifest();
@@ -4325,7 +4386,7 @@ function latelyLineHtml(agg){
 }
 
 function metroPopupHtml(loc, agg, myVote){
-  const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
+  const shareUrl = escapeHtml(mapLinkFor(loc));
   const chain = chainFor(loc);
   const raw = (loc.metroInfo && loc.metroInfo.hoursRaw) || '';
   /* Hours read the way the store card reads them: the open status leads, then today's hours.
@@ -4436,7 +4497,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.1';
+const BUILD = 'v2.90.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4677,7 +4738,7 @@ function popupHtml(loc, agg, myVote){
    * metro sets — before this test widened, a park restroom in Albany or Denver rendered the
    * pit-stop popup, complete with store-feature framing built for gas stations. */
   if(chainFor(loc).group === 'metro' || isPublicRestroomChain(loc.chain)) return metroPopupHtml(loc, agg, myVote);
-  const shareUrl = `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}`;
+  const shareUrl = escapeHtml(mapLinkFor(loc));
   const hoursText = formatHrsDisplay(loc);
   const openStatus = isLocationOpenNow(loc);
   // "Today" only where the week actually varies — on a single all-week window it's noise.
@@ -5047,7 +5108,7 @@ async function offerRatingShare(loc, stars){
 async function shareRatingCard(){
   if(!_ratingCard) return;
   const card = _ratingCard;
-  const url = `${location.origin}${location.pathname}?loc=${encodeURIComponent(card.locId)}&utm_source=share&utm_medium=rating_card`;
+  const url = `${mapLinkFor(locationsById[card.locId] || { id: card.locId })}&utm_source=share&utm_medium=rating_card`;
   const data = { files: [card.file], title: 'My Bathroom Report', text: `I gave this bathroom ${card.stars}★ on Bathroom Report. ${url}` };
   if(navigator.canShare && navigator.canShare({ files: data.files })){
     try{ await navigator.share(data); track('share', { method:'rating_card', chain: card.name, loc_id: card.locId }); }
@@ -5101,7 +5162,7 @@ function shareLinkFor(loc){
   const tag = 'utm_source=share&utm_medium=app_share';
   return path
     ? { url: `${location.origin}/guide/${path}/?${tag}`, kind: 'guide' }
-    : { url: `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}&${tag}`, kind: 'map' };
+    : { url: `${mapLinkFor(loc)}&${tag}`, kind: 'map' };
 }
 // One line a person would actually send: what it is, where, and the one fact that matters.
 function shareTextFor(loc){
@@ -8474,9 +8535,9 @@ function stopPlaceName(loc){
  * would use. A fix too coarse to tell places apart records nothing. */
 function noteFixForStops(lat, lng, accuracy){
   if(typeof lat !== 'number' || typeof lng !== 'number' || !isFinite(lat) || !isFinite(lng)) return;
-  // Background only: a Dunkin' or Starbucks they are standing in can't be noticed until its
-  // region has arrived. Repeated fixes cost nothing once the region is loaded.
-  ensureCafeRegionsNear(lat, lng, 2, 0);
+  // Background only: a public restroom, Dunkin' or Starbucks they are standing in can't be noticed
+  // until its region has arrived. Repeated fixes cost nothing once the region is loaded.
+  ensureRegionsNear(lat, lng, 2, 0);
   if(typeof accuracy === 'number' && accuracy > 150) return;
   const radius = verifyRadiusMiles(accuracy);
   const dLat = radius / 69 + 0.001;
@@ -8719,9 +8780,9 @@ async function loadMyReports(){
   try{ rows = await fetchMyReports(); }
   catch(e){ sec.hidden = false; box.innerHTML = '<div class="mr-empty">Your reports couldn’t load right now.</div>'; return; }
   if(!isLoggedIn()) return;          // signed out while it loaded
-  // A Dunkin' or Starbucks you reported may sit in a region this session hasn't loaded; its
-  // name would otherwise read as a bare id.
-  if(rows.some(r => !locationsById[r.locId] && isLazyCafeId(r.locId))) await ensureAllCafeRegions(8000);
+  // A place you reported may sit in a region this session hasn't loaded; its name would
+  // otherwise read as a bare id.
+  if(rows.some(r => mayBeUnloaded(r.locId))) await ensurePlacesLoaded(rows.map(r => r.locId), 8000);
   if(!rows.length){ sec.hidden = true; box.innerHTML = ''; return; }
   const LABEL = {
     waiting:  { text: 'Waiting for review', cls: 'mr-wait' },
@@ -9011,7 +9072,7 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
     }
     /* Never leave someone who tapped "Open in BathroomReport" looking at a map with no card and
      * no word why. A cafe region that didn't download gets one retry; anything else is said. */
-    else if(!retry && isLazyCafeId(targetId) && pendingCafeCount() > 0) showHideToast('Still loading that place\u2026', () => ensureAllCafeRegions(15000).then(() => open(true)), 'Try again');
+    else if(!retry && mayBeUnloaded(targetId)) showHideToast('Still loading that place\u2026', () => find(20000).then(() => open(true)), 'Try again');
     else showHideToast("Couldn\u2019t load that listing. It may have moved or closed \u2014 the map still works from here.");
     track('deeplink_open', {
       loc_id: targetId,
@@ -9023,17 +9084,29 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
       resolved: found
     });
   };
-  /* A Dunkin' or Starbucks link (about half the /guide/ pages) names a store whose region is not
-   * downloaded yet, and the id alone doesn't say where it is. Fetch the coffee regions, then
-   * open it — the same download every visit used to make, now only on this path. */
-  if(!locationsById[targetId] && isLazyCafeId(targetId)) ensureAllCafeRegions(10000).then(() => open(false));
-  else open();
+  /* A public restroom, Dunkin' or Starbucks link names a place whose region is not downloaded yet.
+   * With &at= (see mapLinkFor) the map goes to that area at once and one region is fetched.
+   * Without it (older links, /guide/ pages) the id alone doesn't say where the place is, so the
+   * regions are searched. Every link to a public restroom outside the starting view used to end
+   * at "Couldn't load that listing". */
+  const at = (params.get('at') || '').split(',').map(Number);
+  const hasAt = at.length === 2 && at.every(Number.isFinite) && at[0] >= 17 && at[0] <= 72 && at[1] >= -180 && at[1] <= -60;
+  const find = async (ms) => {
+    if(hasAt) await ensureRegionsNear(at[0], at[1], 3, ms, true);
+    if(!locationsById[targetId]) await ensurePlacesLoaded([targetId], ms);
+  };
+  if(!mayBeUnloaded(targetId)) open();
+  else {
+    if(hasAt) try{ map.setView(at, 14, { animate: false }); }catch(e){}
+    showHideToast('Finding that place\u2026');
+    find(15000).then(() => { hideHideToast(); open(false); });
+  }
 
   // Strip loc + any utm_* so the URL is shareable and refresh-safe. GA4 has already
   // captured them by this point. replaceState leaves no extra history entry.
   const keep = new URLSearchParams();
   params.forEach((v, k) => {
-    if(k !== 'loc' && k !== 'view' && k !== 'rate' && !k.startsWith('utm_')) keep.append(k, v);
+    if(k !== 'loc' && k !== 'at' && k !== 'view' && k !== 'rate' && !k.startsWith('utm_')) keep.append(k, v);
   });
   const qs = keep.toString();
   history.replaceState({}, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
@@ -10185,7 +10258,7 @@ function setChainKeyOpen(open){
   map.on('moveend', maybeLoadCafeRegions);
   setTimeout(maybeLoadCafeRegions, 0);
   /* Deferred, NOT called synchronously — the same temporal-dead-zone trap as the drawer count.
-   * maybeLoadPublicRegions reads publicRegionState, a `const` declared a few lines below this
+   * maybeLoadPublicRegions read publicRegionState, then a `const` declared a few lines below this
    * IIFE; the function itself hoists but the const does not, so a synchronous call here threw
    * ReferenceError, halted top-level execution, and took out everything declared after it —
    * the All-places drawer toggle stopped binding, and since the const then never initialized,
@@ -10208,7 +10281,7 @@ function setChainKeyOpen(open){
  * rectangle — California's bounds reach far enough east to contain Las Vegas, so a bbox test
  * had a Nevada viewport pulling 2.9 MB from the wrong side of the border.
  */
-const publicRegionState = {};        // region -> 'loading' | 'loaded' | 'failed'
+// publicRegionState lives up beside the cafe state: a ?loc= link needs it during startup.
 
 /* Every cell the current viewport touches, padded by half a screen so a region starts loading
  * just before it is needed rather than the instant a pin should already be visible.
@@ -10251,26 +10324,33 @@ function connectionIsConstrained(){
   return c.saveData === true || ['slow-2g', '2g'].includes(c.effectiveType);
 }
 
-function loadPublicRegion(entry){
-  if(publicRegionState[entry.region]) return;
+function loadPublicRegion(entry, retryFailed){
+  const st = publicRegionState[entry.region];
+  if(st === 'loaded' || st === 'loading') return _publicRegionPromise[entry.region];
+  // A failed region is retried only by an explicit need (a tap, a link), so a flaky connection
+  // can't turn one bad fetch into a retry on every single pan.
+  if(st === 'failed' && !retryFailed) return Promise.resolve(false);
   publicRegionState[entry.region] = 'loading';
   /* A plain <script> tag, not fetch+eval: the region files are executable JS that push onto a
    * global, the browser streams and parses them off the main thread far better than a manual
    * eval would, and the service worker can cache them like any other asset. */
-  const s = document.createElement('script');
-  s.src = entry.file;
-  s.async = true;
-  s.onload = () => {
-    publicRegionState[entry.region] = 'loaded';
-    ingestPublicRegion(entry);
-  };
-  s.onerror = () => {
-    // Left as 'failed' rather than cleared, so a flaky connection can't turn one bad fetch into
-    // a retry on every single pan.
-    publicRegionState[entry.region] = 'failed';
-    console.warn('public region failed to load:', entry.file);
-  };
-  document.head.appendChild(s);
+  _publicRegionPromise[entry.region] = new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = entry.file;
+    s.async = true;
+    s.onload = () => {
+      publicRegionState[entry.region] = 'loaded';
+      try{ ingestPublicRegion(entry); }catch(e){ console.error('public region ingest failed', entry.region, e); }
+      resolve(true);
+    };
+    s.onerror = () => {
+      publicRegionState[entry.region] = 'failed';
+      console.warn('public region failed to load:', entry.file);
+      resolve(false);
+    };
+    document.head.appendChild(s);
+  });
+  return _publicRegionPromise[entry.region];
 }
 
 /* Merge newly-arrived records into the structures built at startup.
@@ -10592,10 +10672,11 @@ async function restoreTrip(){
   try{ d = JSON.parse(localStorage.getItem('brTrip') || 'null'); }catch(e){}
   if(!d || d.v !== 1 || !Array.isArray(d.coords) || d.coords.length < 2) return;
   if(Date.now() - (d.savedAt || 0) > TRIP_KEEP_MS){ try{ localStorage.removeItem('brTrip'); }catch(e){} return; }
-  // Coffee-chain stops on the saved trip would be silently dropped if their region isn't here yet.
-  if((d.stops || []).some(([id]) => !locationsById[id] && isLazyCafeId(id))){
+  // Public and coffee-chain stops on the saved trip would be silently dropped if their region isn't here yet.
+  if((d.stops || []).some(([id]) => mayBeUnloaded(id))){
     const pts = d.coords.filter((_, i) => i % 25 === 0 || i === d.coords.length - 1).map(c => ({ lat: c[1], lng: c[0] }));
-    await ensureCafeRegionsForPoints(pts, 10000);
+    await Promise.all([ensureCafeRegionsForPoints(pts, 10000),
+      cafeWait([...new Set(pts.flatMap(p => publicRegionsNear(p.lat, p.lng, 3)))].map(e => loadPublicRegion(e, true)), 10000)]);
     if(_trip) return;              // a new trip was planned while it loaded
   }
   const stops = (d.stops || []).map(([id, atMi, atMin, off]) => {
@@ -10784,10 +10865,10 @@ async function buildSavedList(container){
     container.innerHTML = `<div class="list-empty">Nothing saved yet. Open a place and tap <b>${ico('star')} Save</b> to keep it here &mdash; handy for the stops you use every week.</div>`;
     return;
   }
-  // A saved Dunkin' or Starbucks may be in a region this session hasn't downloaded.
-  if(ids.some(id => !locationsById[id] && isLazyCafeId(id))){
+  // A saved public restroom, Dunkin' or Starbucks may be in a region this session hasn't downloaded.
+  if(ids.some(mayBeUnloaded)){
     container.innerHTML = '<div style="padding:16px;color:#999;">Loading your saved places…</div>';
-    await ensureAllCafeRegions(10000);
+    await ensurePlacesLoaded(ids, 10000);
     if(_listTab !== 'saved') return;
   }
   const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos
@@ -10832,7 +10913,7 @@ async function buildListView(){
     return;
   }
   if(!currentListPosition.mapCenter) setUserLocationMarker(currentListPosition.lat, currentListPosition.lng);
-  await ensureCafeRegionsNear(currentListPosition.lat, currentListPosition.lng, 25, 4000);
+  await ensureRegionsNear(currentListPosition.lat, currentListPosition.lng, 25, 4000);
   if(_listTab !== 'near') return;   // they may have switched tabs while it loaded
 
   // Distance-only + capped: no ratings, no reads to build. Details load when a pin is opened.
@@ -12374,7 +12455,7 @@ function bathroomNowCard(result,fallback=false){
   // Filled chain pill so you can see which brand this is at a glance, colored from the registry.
   const chain=CHAIN_REGISTRY[result.loc.chain]||{};
   const chainBadge=chain.name?`<div class="now-chain-badge" style="background:${chain.color};color:${chain.textColor};">${escapeHtml(chain.name)}</div>`:'';
-  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
+  return `<div class="bathroom-now-card"><button class="bathroom-now-close" id="bathroom-now-close" title="Close">✕</button><div class="now-title">🚽 ${fallback?'Closest location':(travelMode==='foot'?'Closest bathroom by walking distance':'Closest bathroom by driving distance')}</div>${searchOriginNote}${oooNoteHtml()}${chainNote}${hiddenNote}${_bnPartial ? '<div class="nearest-alert">Public restrooms nearby are still loading. Tap the big button again in a moment for a fuller answer.</div>' : ''}<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(result.loc.n)}">${chainBadge}<b>${escapeHtml(result.loc.n)}</b></button><br>${distance}${duration}<br>${openLine}<br>🚻 ${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${lastRatedNote}${hoursMissingNote}${accessNote}${verifiedAccessHtml(result.loc)}${preferredNoteHtml()}${nightNoteHtml(result.loc, open)}<div class="now-actions"><button class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button><button class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
 /* ---------- Bathroom Now: never send someone to a restroom reported broken ----------
  *
@@ -12749,10 +12830,27 @@ locateBtn.addEventListener('click',()=>{
     track('bathroom_now',{outcome:err.code===1?'permission_denied':'location_failed'});},{enableHighAccuracy:true,timeout:10000});
 });
 
+/* Get a head start for someone who already allows location: load the regions around them while the
+ * page settles, so the first tap has nothing left to wait for. The map opens on Albany, so
+ * without this a returning visitor anywhere else downloads their area only after tapping. Never
+ * causes a permission prompt; the position is used here and not kept. */
+async function warmNearbyRegions(){
+  if(_arrivedForOnePlace || !navigator.geolocation || connectionIsConstrained()) return;
+  try{
+    const st = navigator.permissions && navigator.permissions.query && await navigator.permissions.query({ name: 'geolocation' });
+    if(!st || st.state !== 'granted') return;
+  }catch(e){ return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => ensureRegionsNear(pos.coords.latitude, pos.coords.longitude, 25),
+    () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 });
+}
+setTimeout(warmNearbyRegions, 1500);
+
 /* The actual "find the closest open bathroom" search, given a position — GPS or a searched
  * address, either way. Extracted so both callers (real geolocation and the address override
  * above) share one implementation instead of two copies drifting apart. */
 var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCard
+var _bnPartial = false;       // public restrooms nearby hadn't arrived when it answered
 /* ---------- Bathroom Now at night ---------- */
 let _bnNightPick = false;
 function nightNoteHtml(loc, open){
@@ -12791,15 +12889,19 @@ function nightCompare(a, b){
 /* Daytime order: a place known to be open goes ahead of a closer one with unknown hours, but only
  * for a detour that makes sense: up to twice as far plus half a mile, and never more than 5 miles
  * extra. So an open store a mile off does not displace a place right beside you, while on a rural
- * road an open store at 4 miles still beats a question mark at 2. Closed places are last. Used for road distances and for the straight-line fallback, so both give the
+ * road an open store at 4 miles still beats a question mark at 2. Before 8 AM and after 8 PM the
+ * half mile becomes 2: most places without hours are park and town restrooms, which are often
+ * locked then. (10 PM to 5 AM has its own order, nightCompare.) Closed places are last. Used for road distances and for the straight-line fallback, so both give the
  * same kind of answer. Returns a new list. */
-const OPEN_DETOUR_BASE_MI = 0.5, OPEN_DETOUR_MAX_MI = 5;
+const OPEN_DETOUR_BASE_MI = 0.5, OPEN_DETOUR_EARLY_LATE_MI = 2, OPEN_DETOUR_MAX_MI = 5;
 function openFirst(options){
   const by = (a, b) => a.distanceMiles - b.distanceMiles;
   const state = x => isLocationOpenNow(x.loc);
   const unknown = options.filter(x => state(x) === null).sort(by);
   const u = unknown.length ? unknown[0].distanceMiles : Infinity;
-  const limit = u + Math.min(u + OPEN_DETOUR_BASE_MI, OPEN_DETOUR_MAX_MI);
+  const h = new Date().getHours();
+  const base = h >= 8 && h < 20 ? OPEN_DETOUR_BASE_MI : OPEN_DETOUR_EARLY_LATE_MI;
+  const limit = u + Math.min(u + base, OPEN_DETOUR_MAX_MI);
   const lead = options.filter(x => state(x) === true && x.distanceMiles <= limit).sort(by);
   const rest = options.filter(x => !lead.includes(x) && state(x) !== false).sort(by);
   return [...lead, ...rest, ...options.filter(x => state(x) === false).sort(by)];
@@ -12845,10 +12947,12 @@ function preferredNoteHtml(){
   return `<div class="now-preferred">Picked over ${escapeHtml(_bnPreferred.over.n || 'a closer place')}, which is a little closer but hasn't had its restroom checked.</div>`;
 }
 async function runBathroomNowFor(user){
-  /* The nearest open bathroom may be a Dunkin' or Starbucks whose region hasn't downloaded yet.
-   * Wait for the regions around this person (cached after the first time), capped so a slow
-   * connection gets a slightly less complete answer rather than a button that hangs. */
-  await ensureCafeRegionsNear(user.lat, user.lng, 25, 4000);
+  /* The nearest open bathroom may be a public restroom, a Dunkin' or a Starbucks whose region
+   * hasn't downloaded yet. Wait for the regions around this person (cached after the first time),
+   * capped so a slow connection gets a slightly less complete answer rather than a button that
+   * hangs. When that happens the card says so. */
+  await ensureRegionsNear(user.lat, user.lng, 25, 4000);
+  _bnPartial = !disabledChains.has('usPublic') && publicStillLoadingNear(user.lat, user.lng, 25);
   // Prefer the selected chains, but don't strand someone far from their nearest pick —
   // if nothing selected is within reasonable reach, widen to every chain (still open-only)
   // so the closest real option wins instead. On foot the leash is much shorter: widening to
