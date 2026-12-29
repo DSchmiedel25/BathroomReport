@@ -1,12 +1,12 @@
 window.byrneDairyLocations = [
 {"n":"Fairgrounds Byrne Dairy","lat":"42.144021","lng":"-76.820173","addr":"1968 Grand Central Ave., Horseheads, NY 14845","phone":"(607) 734-3151","id":"byrne-fairgrounds","hrs":"24","osm":{"gas":1}},
-{"n":"Lysander Byrne Dairy","lat":"43.163371","lng":"-76.367348","addr":"2005 W Genesee Rd., Baldwinsville, NY 13027","phone":"(315) 635-7881","id":"byrne-lysander","hrs":"24","osm":{"gas":1}},
+{"n":"Lysander Byrne Dairy","lat":"43.163371","lng":"-76.367348","addr":"2005 W Genesee Rd., Baldwinsville, NY 13027","phone":"(315) 635-7881","id":"byrne-lysander","hrs":"0500-2400","osm":{"gas":1},"meta":{"locatorDate":"2026-12-19"}},
 {"n":"Border City Byrne Dairy","lat":"42.880055","lng":"-76.942586","addr":"353 Waterloo Geneva Rd., Waterloo, NY 13165","phone":"(315) 789-2346","id":"byrne-border-city","hrs":"24"},
 {"n":"Mattydale Byrne Dairy","lat":"43.099094","lng":"-76.145864","addr":"2307 Brewerton Rd., Mattydale, NY 13211","phone":"(315) 454-4577","id":"byrne-mattydale","hrs":"24","osm":{"accessible":1,"gas":1}},
 {"n":"Lakeland Byrne Dairy","lat":"43.086435","lng":"-76.237668","addr":"759-763 State Fair Blvd., Syracuse, NY 13209","phone":"(315) 488-2576","id":"byrne-lakeland","hrs":"24","osm":{"gas":1}},
 {"n":"Oswego Byrne Dairy","lat":"43.231939","lng":"-76.295679","addr":"97-99 Bridge St., Oswego, NY 13126","phone":"(315) 342-2937","id":"byrne-oswego","hrs":"24"},
 {"n":"Brockport Byrne Dairy","lat":"43.198521","lng":"-77.898259","addr":"5550 Brockport-Spencerport Rd., Brockport, NY 14420","phone":"(585) 637-3360","id":"byrne-brockport","hrs":"24"},
-{"n":"Skaneateles Rt 20 Byrne Dairy","lat":"42.944877","lng":"-76.409475","addr":"1387 E. Genesee St., Skaneateles, NY 13152","phone":"(315) 291-7051","id":"byrne-skaneateles-rt-20","hrs":"24","osm":{"gas":1}},
+{"n":"Skaneateles Rt 20 Byrne Dairy","lat":"42.944877","lng":"-76.409475","addr":"1387 E. Genesee St., Skaneateles, NY 13152","phone":"(315) 291-7051","id":"byrne-skaneateles-rt-20","hrs":"0500-2300","osm":{"gas":1},"meta":{"locatorDate":"2026-12-19"}},
 {"n":"Tyre Byrne Dairy","lat":"42.960453","lng":"-76.847045","addr":"1344 Rte 414, Waterloo, NY 13165","phone":"(315) 539-1140","id":"byrne-tyre","hrs":"24","osm":{"gas":1}},
 {"n":"Camden Byrne Dairy","lat":"43.332719","lng":"-75.748453","addr":"16 Main St., Camden, NY 13316","phone":"(315) 245-0517","id":"byrne-camden","hrs":"24","osm":{"gas":1}},
 {"n":"Oneida Byrne Dairy","lat":"43.092887","lng":"-75.653401","addr":"207 Lenox Ave., Oneida, NY 13421","phone":"(315) 361-9600","id":"byrne-oneida","hrs":"24","osm":{"changing":1}},
@@ -42,7 +42,7 @@ window.byrneDairyLocations = [
 {"n":"Gates Byrne Dairy","lat":"43.177562","lng":"-77.752732","addr":"2295 Spencerport Rd., Rochester, NY 14606","phone":"(585) 247-0721","id":"byrne-gates","hrs":"24"},
 {"n":"Thompson Rd Byrne Dairy","lat":"43.071812","lng":"-76.090334","addr":"6215 Thompson Rd., Syracuse, NY 13206","phone":"(315) 913-3460","id":"byrne-thompson-rd","hrs":"24","osm":{"gas":1,"airPump":1}},
 {"n":"South Bay Rd Byrne Dairy","lat":"43.146728","lng":"-76.114609","addr":"5723 South Bay Rd., Cicero, NY 13039","phone":"(315) 458-9820","id":"byrne-south-bay-rd","hrs":"24","osm":{"gas":1}},
-{"n":"Lamson Rd Byrne Dairy","lat":"43.218310","lng":"-76.359406","addr":"9255 Oswego Rd., Phoenix, NY 13135","phone":"(315) 695-2916","id":"byrne-lamson-rd","hrs":"24","osm":{"gas":1}},
+{"n":"Lamson Rd Byrne Dairy","lat":"43.218310","lng":"-76.359406","addr":"9255 Oswego Rd., Phoenix, NY 13135","phone":"(315) 695-2916","id":"byrne-lamson-rd","hrs":"0500-2400","osm":{"gas":1},"meta":{"locatorDate":"2026-12-19"}},
 {"n":"Geddes Byrne Dairy","lat":"43.072178","lng":"-76.212440","addr":"590 Bridge St., Syracuse, NY 13209","phone":"(315) 468-2780","id":"byrne-geddes","hrs":"24"},
 {"n":"Canandaigua Byrne Dairy","lat":"42.884140","lng":"-77.289956","addr":"201 West Ave., Canandaigua, NY 14424","phone":"(585) 469-7147","id":"byrne-canandaigua","hrs":"24"},
 {"n":"Oneida Rt 5 Byrne Dairy","lat":"43.078259","lng":"-75.663882","addr":"412 Genesee St., Oneida, NY 13421","phone":"(315) 363-3471","id":"byrne-oneida-rt-5","hrs":"24"},
@@ -83,5 +83,10 @@ window.byrneDairyLocations = [
 {"n":"Cazenovia Byrne Dairy","lat":"42.925786","lng":"-75.839152","addr":"2349 US Route 20, Cazenovia, NY 13035","phone":"(315) 815-4085","id":"byrne-cazenovia","hrs":"24"},
 {"n":"Marcy Byrne Dairy","lat":"43.132651","lng":"-75.253194","addr":"9585 River Rd., Marcy, NY 13403","phone":"(315) 316-0508","id":"byrne-marcy","hrs":"24"},
 {"n":"La Fayette, NY","lat":42.893933,"lng":-76.114467,"addr":"5829 Cherry Valley Turnpike, La Fayette, NY 13084","id":"byrne-dairy-osm-ny-lafayette","src":"osm","hrs":"24","osm":{"gas":1}},
-{"n":"Byrne Dairy","lat":43.454881,"lng":-76.518088,"addr":"Byrne Dairy","id":"byrne-dairy-osm-434549765181","src":"osm","osm":{"gas":1}}
+{"n":"Byrne Dairy","lat":43.454881,"lng":-76.518088,"addr":"Byrne Dairy","id":"byrne-dairy-osm-434549765181","src":"osm","osm":{"gas":1},"hrs":"24","meta":{"locatorDate":"2026-12-19"}},
+{"n":"Buckley Rd., Clay","lat":"43.119027","lng":"-76.158950","addr":"7190 Buckley Rd., Clay, NY 13088","id":"byrne-dairy-60378","hrs":"24","phone":"+1 315-218-5703","state":"NY","meta":{"city":"Clay","state":"NY","zip":"13088","storeNumber":"60378","dataSource":"alltheplaces (chain store locator)","locatorDate":"2026-12-29","addedFromAtp":"2026-12-19"}},
+{"n":"Newport Rd., Camillus","lat":"43.041764","lng":"-76.306684","addr":"5600 Newport Rd., Camillus, NY 13031","id":"byrne-dairy-60483","hrs":"24","phone":"+1 315-320-4093","state":"NY","meta":{"city":"Camillus","state":"NY","zip":"13031","storeNumber":"60483","dataSource":"alltheplaces (chain store locator)","locatorDate":"2026-12-29","addedFromAtp":"2026-12-19"}},
+{"n":"N Seneca St., Weedsport","lat":"43.051857","lng":"-76.561294","addr":"8969 N Seneca St., Weedsport, NY 13166","id":"byrne-dairy-60380","hrs":"24","phone":"+1 315-834-3059","state":"NY","meta":{"city":"Weedsport","state":"NY","zip":"13166","storeNumber":"60380","dataSource":"alltheplaces (chain store locator)","locatorDate":"2026-12-29","addedFromAtp":"2026-12-19"}},
+{"n":"S. 1st St., Fulton","lat":"43.308857","lng":"-76.398635","addr":"825 S. 1st St., Fulton, NY 13069","id":"byrne-dairy-60480","hrs":"24","phone":"+1 315-297-4462","state":"NY","meta":{"city":"Fulton","state":"NY","zip":"13069","storeNumber":"60480","dataSource":"alltheplaces (chain store locator)","locatorDate":"2026-12-29","addedFromAtp":"2026-12-19"}},
+{"n":"Turin Rd., Rome","lat":"43.239492","lng":"-75.455185","addr":"7804 Turin Rd., Rome, NY 13440","id":"byrne-dairy-59560","hrs":"24","phone":"+1 315-281-8494","state":"NY","meta":{"city":"Rome","state":"NY","zip":"13440","storeNumber":"59560","dataSource":"alltheplaces (chain store locator)","locatorDate":"2026-12-29","addedFromAtp":"2026-12-19"}}
 ];
