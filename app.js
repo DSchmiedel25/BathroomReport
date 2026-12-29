@@ -4534,7 +4534,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.90.5';
+const BUILD = 'v2.90.6';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -12005,6 +12005,7 @@ function setAuthMode(mode){
   if(tabSignUp) tabSignUp.setAttribute('aria-pressed', String(signUp));
   if(tabLogIn)  tabLogIn.setAttribute('aria-pressed', String(!signUp));
 
+  show('authNameHint', signUp);
   show('authEmailBlock', signUp);   // sign-up asks for an (optional) recovery email; logging in does not
   show('authSignUpBtn',  signUp);
   show('authLogInBtn',  !signUp);
@@ -12652,10 +12653,13 @@ function setUserLocationMarker(lat, lng){
   return userMarker;
 }
 
+/* No location is not a dead end: each of these comes with "Search city or ZIP instead". */
+const LOC_BLOCKED = "Your location is blocked for this site. Search a city or ZIP, or allow location in your browser's settings and tap again.";
+const LOC_FAILED = "We couldn't get your location. Tap again, or search a city or ZIP.";
+const LOC_UNSUPPORTED = "Your browser can't share your location. Search a city or ZIP to find the closest bathroom.";
 whereAmIBtn.addEventListener('click',()=>{
   if(!navigator.geolocation){
-    nearestInfo.style.display='block';
-    nearestInfo.textContent="Your browser doesn't support location.";
+    showNowNothing(LOC_UNSUPPORTED,'where_no_location');
     return;
   }
   const original=whereAmIBtn.innerHTML;
@@ -12676,10 +12680,7 @@ whereAmIBtn.addEventListener('click',()=>{
   },err=>{
     whereAmIBtn.disabled=false;
     whereAmIBtn.innerHTML=original;
-    nearestInfo.style.display='block';
-    nearestInfo.textContent=err.code===1
-      ? 'Location access was denied. Enable location permission for this site.'
-      : 'Could not get your location. Check your connection and location settings.';
+    showNowNothing(err.code===1?LOC_BLOCKED:LOC_FAILED,err.code===1?'where_denied':'where_no_location');
   },{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
 });
 
@@ -12738,12 +12739,17 @@ document.getElementById('searchModes')?.addEventListener('click', (e) => {
  * a signed-in feature), so this opens the same box on purpose from the location prompt or the
  * empty Closest list. Guests get "Find a place" only — no trip switch, trip planning stays
  * sign-in. The ✕ shows while it is open so the box can be closed. */
-function openGuestSearch(from){
+/* thenFind: the search was opened because the big button couldn't answer, so finding the place
+ * answers it — no second tap. Cleared when the search closes, so a later search only moves the map. */
+var _searchThenFind = false;
+function openGuestSearch(from, thenFind){
   if(!isLoggedIn()) document.body.classList.add('guest-search');
   track('guest_search_open', { from: from || 'other' });
   setAddressSearchOpen(true);
+  _searchThenFind = !!thenFind;
 }
 function setAddressSearchOpen(open, keepMode){
+  _searchThenFind = false;
   if(open && !keepMode) setSearchMode('place');
   if(!open) document.body.classList.remove('guest-search');
   if(open) setChainKeyOpen(false);
@@ -12852,9 +12858,11 @@ addressSearchForm.addEventListener('submit', async (e)=>{
     // The Closest list follows the searched place (it fell back to "turn on location" before).
     if(!lastKnownPos || (Date.now() - lastKnownPos.ts) > 5*60*1000) currentListPosition = { lat, lng, ts: Date.now(), searched: shortLabel };
     track('address_search',{outcome:'found', guest: !isLoggedIn()});
+    const findNow = _searchThenFind;
     // Close the search back down to the icon — the point of collapsing it was to get the map
     // clear again once someone's done with it, and "done" here means it found something.
     setAddressSearchOpen(false);
+    if(findNow) locateBtn.click();   // answers from the searched place (addressSearchOverridePos)
   }catch(err){
     if(err && err.name==='AbortError') return;   // superseded by a newer search — not a failure
     setAddressSearchStatus("Couldn't reach the search service. Check your connection and try again.", true);
@@ -12903,10 +12911,10 @@ locateBtn.addEventListener('click',()=>{
    * a city or ZIP. Where Am I? still uses the computer's location for anyone who wants that. */
   if(isDesktop() && !(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000)){
     track('bathroom_now',{outcome:'desktop_search'});
-    openGuestSearch('desktop_find');
+    openGuestSearch('desktop_find', true);
     return;
   }
-  if(!navigator.geolocation){nearestInfo.style.display='block';nearestInfo.textContent="Your browser doesn't support location.";track('bathroom_now',{outcome:'unsupported'});return;}
+  if(!navigator.geolocation){showNowNothing(LOC_UNSUPPORTED,'now_no_location');track('bathroom_now',{outcome:'unsupported'});return;}
   /* The primary action of the whole app, tracked by OUTCOME rather than as one undifferentiated
    * tap. A tap that ends in a denied permission prompt, one that finds nothing in range, and one
    * that routes someone to a bathroom are three completely different events for the person, and
@@ -12922,7 +12930,7 @@ locateBtn.addEventListener('click',()=>{
     if(isLoggedIn()) noteFixForStops(user.lat,user.lng,pos.coords.accuracy);
     setUserLocationMarker(user.lat,user.lng);
     await runBathroomNowFor(user);
-  },err=>{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;nearestInfo.style.display='block';nearestInfo.textContent=err.code===1?'Location access was denied. Enable location permission for this site to use Bathroom Now.':'Could not get your location. Check your connection and location settings.';
+  },err=>{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;showNowNothing(err.code===1?LOC_BLOCKED:LOC_FAILED,err.code===1?'now_denied':'now_no_location');
     /* Permission denial is the single biggest thing standing between a visitor and the app
      * working at all, and nothing in the funnel showed it before. If this is a large share of
      * taps, the fix is a priming step explaining why location is needed BEFORE the browser
@@ -13013,10 +13021,10 @@ const MAX_NOW_MILES = 100;
 /* When the router finds no road to any of them, only a place this close is still worth showing. */
 const NO_ROUTE_NEAR_MI = 5;
 // A plain sentence where the answer card goes, with a way to look somewhere else.
-function showNowNothing(text){
+function showNowNothing(text, from){
   nearestInfo.style.display = 'block';
   nearestInfo.innerHTML = `<div>${escapeHtml(text)}</div><button type="button" class="btn btn-secondary" id="nowSearchInstead" style="margin-top:10px;">Search city or ZIP instead</button>`;
-  document.getElementById('nowSearchInstead').onclick = () => { nearestInfo.style.display = 'none'; openGuestSearch('now_empty'); };
+  document.getElementById('nowSearchInstead').onclick = () => { nearestInfo.style.display = 'none'; openGuestSearch(from || 'now_empty', true); };
 }
 
 /* Prefer a place whose restroom access has been checked over a closer one nobody has checked,

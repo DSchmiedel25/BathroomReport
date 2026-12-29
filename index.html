@@ -485,6 +485,7 @@
 <form id="authForm" autocomplete="on" novalidate>
 <div class="rating-label" style="color:var(--cream);">Username</div>
 <input type="text" id="authUsername" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="letters, numbers, underscore" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
+<p id="authNameHint" class="auth-name-hint">Your username shows publicly with the places you rate and when, so pick one that doesn&rsquo;t identify you.</p>
 <div class="rating-label" style="color:var(--cream);">Password</div>
 <input type="password" id="authPassword" name="password" autocomplete="new-password" passwordrules="minlength: 12; required: lower; required: upper; required: digit;" placeholder="at least 6 characters" style="width:100%;margin-bottom:8px;background:#fff;color:#1c1c1e;font-size:16px;padding:8px 10px;border:1px solid #ccc;border-radius:6px;" />
 <!-- Signup only, and optional (Dec 28): asked for here, and again from Account settings for
@@ -509,7 +510,7 @@
      isn't the account's own). -->
 <div class="pick-name" id="pickNameCard" hidden>
 <p class="pn-h">Pick a username</p>
-<p class="pn-sub">It&rsquo;s what people see on your ratings and the leaderboard. Your Google name and email stay private.</p>
+<p class="pn-sub">It shows publicly with the places you rate and when, and on the leaderboard, so pick one that doesn&rsquo;t identify you. Your Google name and email stay private.</p>
 <form id="pickNameForm" novalidate>
 <input type="text" id="pickNameInput" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="letters, numbers, underscore" aria-label="Username" />
 <button type="submit" class="btn btn-amber" id="pickNameBtn">Save username</button>
@@ -821,7 +822,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.90.5">v2.90.5 · 2026-12-29</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.90.6">v2.90.6 · 2026-12-29</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

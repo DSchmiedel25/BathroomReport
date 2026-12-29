@@ -415,6 +415,54 @@ const slow = await fresh(MOAB, 9000);
 check(slow.ms < 6500 && /Public restrooms nearby are still loading/.test(slow.card), `slow connection: answers in ${(slow.ms / 1000).toFixed(1)}s and says they are still loading`);
 check(slow.again && !/still loading/.test(slow.again), 'a second tap once they arrive is complete');
 
+/* Location blocked, failed or not there at all. Until v2.90.6 the button only said so, and the person
+ * had to find the search by themselves. Now the message carries it, and finding the place answers. */
+console.log('bathroom now: no location');
+const noLoc = async (how, tap) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
+  await c.addInitScript((how) => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){}
+    if(how === 'none') Object.defineProperty(Navigator.prototype, 'geolocation', { get: () => undefined, configurable: true });
+    else navigator.geolocation.getCurrentPosition = (ok, no) => setTimeout(() => no({ code: how === 'denied' ? 1 : 3 }), 20); }, how);
+  await c.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if(u.origin === BASE) return route.continue();
+    const leaf = Object.keys(LEAFLET_FILES).find(k => u.pathname.replace('.min.', '.').endsWith('/' + k));
+    if(leaf && LEAFLET_DIR) return route.fulfill({ path: path.join(LEAFLET_DIR, LEAFLET_FILES[leaf]), headers: { 'Content-Type': leaf.endsWith('.css') ? 'text/css' : 'application/javascript', 'Access-Control-Allow-Origin': '*' } });
+    if(leaf && CDN_OK.test(u.hostname)) return route.continue();
+    if(u.hostname === 'router.project-osrm.org'){ router.mode = 'ok'; return pretendRouter(route, u); }
+    if(u.hostname === 'nominatim.openstreetmap.org') return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      body: /nowhere/.test(u.search) ? '[]' : JSON.stringify([{ lat: '42.8142', lon: '-73.9396', display_name: 'Schenectady, New York', addresstype: 'city' }]) });
+    return route.abort();
+  });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
+  await p.clock.install({ time: new Date('2026-12-16T13:00:00-05:00') });
+  await p.goto(`${BASE}/`);
+  await p.waitForFunction(() => typeof runBathroomNowFor === 'function' && typeof markers !== 'undefined');
+  await p.evaluate(() => { window.isNightNow = () => false; window.noteVisitCheck = () => {}; window.oooHardIds = async () => new Set(); });
+  await p.click(tap || '#locateBtn');
+  const offered = await p.waitForSelector('#nowSearchInstead', { timeout: 5000 }).then(() => true, () => false);
+  return { c, p, offered, text: await p.textContent('#nearestInfo'), button: await p.textContent('#locateBtn'), stuck: await p.isDisabled('#locateBtn') };
+};
+const search = async (p, words) => { await p.fill('#addressSearchInput', words); await p.press('#addressSearchInput', 'Enter'); };
+const den = await noLoc('denied');
+check(den.offered && /blocked for this site/.test(den.text) && !den.stuck && /Find me the closest/.test(den.button), 'blocked: says so, offers a city or ZIP search, and the button is ready again');
+if(den.offered){
+  await den.p.click('#nowSearchInstead');
+  check(await den.p.isVisible('#addressSearchInput') && !(await den.p.isVisible('#nearestInfo')), 'the offer opens the search');
+  await search(den.p, 'nowhere at all'); await den.p.waitForTimeout(600);
+  await search(den.p, '12306');
+  const got = await den.p.waitForSelector('#bathroom-now-directions', { timeout: 15000 }).then(() => true, () => false);
+  const t = await den.p.textContent('#nearestInfo');
+  check(got && /Searching near Schenectady/.test(t) && /mi · \d+ min/.test(t), 'finding the place (even on a second try) gives the answer with no extra tap');
+  await den.p.evaluate(() => { document.getElementById('nearestInfo').style.display = 'none'; openGuestSearch('header'); });
+  await search(den.p, '12306'); await den.p.waitForTimeout(1500);
+  check(!(await den.p.isVisible('#nearestInfo')), 'a search opened from the magnifier only moves the map, as before');
+}
+await den.c.close();
+const slowFix = await noLoc('timeout'); check(slowFix.offered && /couldn.t get your location/.test(slowFix.text), 'location timed out: same offer'); await slowFix.c.close();
+const noGeo = await noLoc('none'); check(noGeo.offered && /can.t share your location/.test(noGeo.text) && !noGeo.stuck, 'a browser with no location at all: same offer'); await noGeo.c.close();
+const where = await noLoc('denied', '#whereAmIBtn'); check(where.offered && /blocked for this site/.test(where.text), 'Where Am I? offers it too'); await where.c.close();
+
 check(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();
 server.close();
