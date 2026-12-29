@@ -728,5 +728,19 @@ console.log('\namenity key agreement');
   } else pass(`all three amenity key lists agree (${appKeys.length} keys)`);
 }
 
+/* FlushPanel shows ids and text that strangers send. Every record id in its HTML goes through
+ * esc(), and esc() escapes quotes, because ids sit inside data-…="" attributes. */
+if (fs.existsSync('flushpanel.html')) {
+  const fp = fs.readFileSync('flushpanel.html', 'utf8');
+  const def = (fp.match(/const esc = (s => .*);/) || [])[1];
+  let out = '';
+  try { out = def ? new Function('return (' + def + ')')()('<a b="c" d=\'e\'>&`') : ''; } catch (e) { /* reported below */ }
+  if (!out || /[<>"'`]/.test(out)) fail('flushpanel: esc() must escape < > " \' and `');
+  else pass('flushpanel esc() escapes quotes');
+  const raw = [...fp.matchAll(/="\$\{\s*[\w.]*\b(?:id|uid|locId|reporterId)\s*\}"/g)].map(m => m[0]);
+  if (raw.length) fail(`flushpanel: ${raw.length} id(s) put in an attribute without esc(): ${raw.slice(0, 3).join(' ')}`);
+  else pass('flushpanel escapes every record id in an attribute');
+}
+
 console.log('\n' + (failures ? failures + ' FAILURE(S)' : 'all UI checks passed') + '\n');
 process.exit(failures ? 1 : 0);

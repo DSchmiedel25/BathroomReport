@@ -316,7 +316,7 @@
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.6 · 2026-12-18</div>
+      <div class="panel-version">FlushPanel v2.7 · 2026-12-29</div>
     </div>
   </aside>
 
@@ -800,7 +800,11 @@ function muteLabel(rep){
 
 // ---------- Helpers ----------
 const $ = sel => document.querySelector(sel);
-const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+/* Every value from the database goes through this before it is put in HTML, record ids included:
+ * a sender can choose the id of what they send. Quotes are escaped too, because most ids land
+ * inside data-…="" attributes, where an unescaped quote would end the attribute.
+ * tools/audit-ui.js fails the build if either half is undone. */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
 const when = ts => ts ? new Date(ts).toLocaleString() : 'Unknown time';
 function toast(msg, isErr){
   const t = $('#toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
@@ -1763,15 +1767,15 @@ function renderReports(){
       <div class="card-foot">
         <span class="meta">Submitted ${when(r.ts)}</span>
         <div class="actions">
-          ${locId ? `<button class="mini fix" data-act="fix" data-id="${r.id}">✎ Fix location</button>` : ''}
-          <button class="mini" data-act="note" data-id="${r.id}">✐ Note</button>
+          ${locId ? `<button class="mini fix" data-act="fix" data-id="${esc(r.id)}">✎ Fix location</button>` : ''}
+          <button class="mini" data-act="note" data-id="${esc(r.id)}">✐ Note</button>
           ${r.reporterId ? `
-            <button class="mini judge ${r.judged === 'helpful' ? 'on' : ''}" data-act="judge" data-judge="helpful" data-id="${r.id}"
+            <button class="mini judge ${r.judged === 'helpful' ? 'on' : ''}" data-act="judge" data-judge="helpful" data-id="${esc(r.id)}"
               aria-pressed="${r.judged === 'helpful'}">👍 Helpful</button>
-            <button class="mini judge spam ${r.judged === 'spam' ? 'on' : ''}" data-act="judge" data-judge="spam" data-id="${r.id}"
+            <button class="mini judge spam ${r.judged === 'spam' ? 'on' : ''}" data-act="judge" data-judge="spam" data-id="${esc(r.id)}"
               aria-pressed="${r.judged === 'spam'}">🚩 Spam</button>` : ''}
-          ${st !== 'resolved' ? `<button class="mini resolve" data-act="status" data-status="resolved" data-id="${r.id}">Resolve</button>` : ''}
-          ${st !== 'dismissed' ? `<button class="mini dismiss" data-act="status" data-status="dismissed" data-id="${r.id}">Dismiss</button>` : ''}
+          ${st !== 'resolved' ? `<button class="mini resolve" data-act="status" data-status="resolved" data-id="${esc(r.id)}">Resolve</button>` : ''}
+          ${st !== 'dismissed' ? `<button class="mini dismiss" data-act="status" data-status="dismissed" data-id="${esc(r.id)}">Dismiss</button>` : ''}
         </div>
       </div>
     </article>`;
@@ -2239,9 +2243,9 @@ function renderRequests(){
       <div class="card-foot">
         <span class="meta">Submitted ${when(m.ts)}</span>
         <div class="actions">
-          <button class="mini primary-mini" data-act="addstore" data-id="${m.id}">➕ Add as store</button>
-          <button class="mini resolve" data-act="added" data-id="${m.id}">✓ Added — remove</button>
-          <button class="mini danger" data-act="dismiss" data-id="${m.id}">✕ Dismiss — remove</button>
+          <button class="mini primary-mini" data-act="addstore" data-id="${esc(m.id)}">➕ Add as store</button>
+          <button class="mini resolve" data-act="added" data-id="${esc(m.id)}">✓ Added — remove</button>
+          <button class="mini danger" data-act="dismiss" data-id="${esc(m.id)}">✕ Dismiss — remove</button>
         </div>
       </div>
     </article>`;

@@ -1013,3 +1013,56 @@ describe('names on ratings — only your own', () => {
     await assertFails(setDoc(doc(asOther(), 'users', THEM), { uid: THEM, username: 'dave', lastUpdated: Date.now(), ratings: {} }));
   });
 });
+
+/* Ids a sender chooses. FlushPanel shows these, so an id may hold only the characters real ids
+ * use. missingReports is the one collection anybody can write to without signing in, and it took
+ * any id at all until 2026-12-29. */
+describe('record and place ids hold only plain characters', () => {
+  const ODD = ['x" y="z', "x' y='z", 'x<b>y', 'x&y', 'a b'];
+  const OSM_PAIR = 'node__1249710188+node__8989135920';   // a real id in the public files
+  const missing = { description: 'Gas station on Rt 5', ts: Date.now() };
+  const ooo = (locId) => ({ locId, locName: 'Test', reporterId: ME, ts: Date.now(), cleared: false });
+
+  test('a suggested place gets an automatic id, signed in or not', async () => {
+    await assertSucceeds(addDoc(collection(asAnon(), 'missingReports'), missing));
+    await assertSucceeds(addDoc(collection(asMe(), 'missingReports'), missing));
+    for (const id of [...ODD, 'short', 'a'.repeat(21)]) {
+      await assertFails(setDoc(doc(asAnon(), 'missingReports', id), missing));
+    }
+  });
+
+  test('ratings', async () => {
+    for (const loc of ['loc1', 'way__123', OSM_PAIR]) {
+      await assertSucceeds(setDoc(doc(asMe(), 'votes', voteId(ME, loc)), validVote(ME, loc)));
+    }
+    for (const loc of ODD) {
+      await assertFails(setDoc(doc(asMe(), 'votes', voteId(ME, loc)), validVote(ME, loc)));
+    }
+  });
+
+  test('tips: the place id is in the path', async () => {
+    const tip = () => ({ text: 'Clean', uid: ME, ts: Date.now() });
+    await assertSucceeds(addDoc(collection(asMe(), 'tips', OSM_PAIR, 'entries'), tip()));
+    for (const loc of ODD) await assertFails(addDoc(collection(asMe(), 'tips', loc, 'entries'), tip()));
+    await assertFails(setDoc(doc(asMe(), 'tips', 'loc1', 'entries', ODD[0]), tip()));
+  });
+
+  test('out-of-order reports', async () => {
+    await assertSucceeds(addDoc(collection(asMe(), 'outOfOrder'), ooo('way/123')));
+    for (const loc of ODD) await assertFails(addDoc(collection(asMe(), 'outOfOrder'), ooo(loc)));
+    await assertFails(setDoc(doc(asMe(), 'outOfOrder', ODD[0]), ooo('loc1')));
+  });
+
+  test('problem reports', async () => {
+    const report = (locId) => ({ locId, reporterId: ME, reason: 'Closed', ts: Date.now(), status: 'pending' });
+    const id = (locId) => locId.replace(/\//g, '__') + '_' + ME;
+    await assertSucceeds(setDoc(doc(asMe(), 'reports', id('way/123')), report('way/123')));
+    for (const loc of ODD) await assertFails(setDoc(doc(asMe(), 'reports', id(loc)), report(loc)));
+  });
+
+  test('hours reports', async () => {
+    const hours = () => ({ uid: ME, value: '0500-2300', kind: 'single', submittedAt: Date.now(), schemaVersion: 1 });
+    await assertSucceeds(setDoc(doc(asMe(), 'hourReports', OSM_PAIR, 'submissions', ME), hours()));
+    for (const loc of ODD) await assertFails(setDoc(doc(asMe(), 'hourReports', loc, 'submissions', ME), hours()));
+  });
+});

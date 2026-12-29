@@ -56,6 +56,16 @@ service cloud.firestore {
       return locId.split('/').join('__');
     }
 
+    /* Ids a sender chooses. A place id is letters, digits and _ . : + / - in every location file
+     * (checked against all 108,330); a record made by the app gets Firestore's own 20-character
+     * id. Without these, a sender could put anything in an id, and FlushPanel shows ids. */
+    function plainId(id) {
+      return id is string && id.size() <= 200 && id.matches('[A-Za-z0-9_.:+/-]+');
+    }
+    function autoId(id) {
+      return id.matches('[A-Za-z0-9]{20}');
+    }
+
     /* Reporting mute. reporters/{uid} exists ONLY for people marked for spam or muted by hand,
      * so this is a miss for effectively everyone — a rules `get` against a document that was
      * never created. `muted` must be an explicit true, the same pattern as admins.enabled: a
@@ -341,6 +351,7 @@ service cloud.firestore {
        * activity entry when its vote is deleted. */
       allow read: if authed() && (resource.data.clientId == request.auth.uid || isAdmin());
       allow create: if ownsVote()
+        && plainId(request.resource.data.locId)
         && id == request.resource.data.locId + '_' + request.auth.uid
         && anonVoteKeysOk(request.resource.data.keys())
         && request.resource.data.keys().hasOnly([
@@ -413,6 +424,7 @@ service cloud.firestore {
     match /tips/{locId}/entries/{entryId} {
       allow read: if true;
       allow create: if signedIn()
+        && plainId(locId) && autoId(entryId)
         && request.resource.data.keys().hasOnly(['text','uid','ts'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string
@@ -464,8 +476,7 @@ service cloud.firestore {
         && request.resource.data.ts <= request.time.toMillis() + 60000
         && request.resource.data.ts > 1700000000000
         && request.resource.data.locId is string
-        && request.resource.data.locId.size() > 0
-        && request.resource.data.locId.size() <= 200
+        && plainId(request.resource.data.locId)
         && (request.resource.data.type != 'tip'
             || (request.resource.data.text is string
                 && request.resource.data.text.size() > 0
@@ -568,7 +579,8 @@ service cloud.firestore {
       allow read:   if true;
       allow create: if signedIn()
         && request.resource.data.reporterId == request.auth.uid
-        && request.resource.data.locId is string
+        && autoId(id)
+        && plainId(request.resource.data.locId)
         && request.resource.data.keys().hasOnly([
              'locId','locName','lat','lng','reporterId','ts','cleared','adminClear'
            ])
@@ -678,8 +690,7 @@ service cloud.firestore {
              'locId','locName','addr','chainKey','chain','storeNumber',
              'city','state','lat','lng','reporterId','reporterName','reason','ts','status'
            ])
-        && request.resource.data.locId is string
-        && request.resource.data.locId.size() <= 200
+        && plainId(request.resource.data.locId)
         && request.resource.data.reason is string
         && request.resource.data.reason.size() <= 200
         && saneTs()
@@ -707,6 +718,7 @@ service cloud.firestore {
     // { description, ts } plus optional lat/lng.
     match /missingReports/{id} {
       allow create: if startsPending() && hasNoModeratorFields()
+        && autoId(id)
         && request.resource.data.keys().hasOnly(['description','ts','lat','lng','status','uid'])
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 600
@@ -891,6 +903,7 @@ service cloud.firestore {
        * clamped to a sane window so a far-future stamp can't outrank real submissions in the
        * consensus the Cloud Function derives. */
       allow create, update: if signedIn()
+        && plainId(storeId)
         && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid','value','kind','submittedAt','schemaVersion'])
@@ -1066,7 +1079,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['locId', 'locName', 'name', 'role', 'contact', 'note', 'uid', 'createdAt', 'status'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new'
-        && request.resource.data.locId is string && request.resource.data.locId.size() > 0 && request.resource.data.locId.size() <= 120
+        && plainId(request.resource.data.locId) && request.resource.data.locId.size() <= 120
         && request.resource.data.locName is string && request.resource.data.locName.size() <= 160
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.role is string && request.resource.data.role.size() <= 60
