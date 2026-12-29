@@ -20,7 +20,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 
   const firebaseConfig = {
     apiKey: "AIzaSyDMu-9NYeqvBD4Mbp2jctoAF89raE7p8UM",
-    authDomain: "stewarts-map.firebaseapp.com",
+    authDomain: "auth.bathroomreport.app",
     projectId: "stewarts-map",
     storageBucket: "stewarts-map.firebasestorage.app",
     messagingSenderId: "1024042855550",
