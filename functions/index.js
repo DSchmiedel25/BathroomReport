@@ -5,7 +5,7 @@
 // from the before/after snapshots of the changed vote — zero extra reads.
 const {onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {initializeApp} = require('firebase-admin/app');
-const {getFirestore, FieldValue} = require('firebase-admin/firestore');
+const {getFirestore, FieldValue, FieldPath} = require('firebase-admin/firestore');
 
 initializeApp();
 const db = getFirestore();
@@ -244,9 +244,16 @@ exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (
   if (pinTotals && pinChanged) {
     try {
       const entry = derived.pinEntry(pinTotals);
-      await db.doc('public/pins').set(
-        { l: { [fsId(locId)]: entry || FieldValue.delete() }, updatedAt: Date.now() },
-        { merge: true });
+      /* update() at this place's own path, so its entry is REPLACED. A merge walks into the entry and
+       * keeps whatever the new one lacks: a withdrawn rating left its stars on the map for as long as
+       * anyone's answer about the door kept the entry alive. (Same trap as amen, above.) */
+      const pins = db.doc('public/pins'), at = new FieldPath('l', fsId(locId));
+      try {
+        await pins.update(at, entry || FieldValue.delete(), 'updatedAt', Date.now());
+      } catch (e) {
+        if (e.code !== 5) throw e;                         // 5: no summary yet, so make one
+        if (entry) await pins.set({ l: { [fsId(locId)]: entry }, updatedAt: Date.now() }, { merge: true });
+      }
     } catch (e) {
       console.warn('pins summary update failed (non-fatal)', locId, e && e.message);
     }
@@ -561,16 +568,44 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) =>
 const looksLikeEmail = (e) =>
   typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 
+/* How much mail this will send in a day. The sending account is shared, and a password reset must
+ * still get through when someone is playing with sign-ups, so each kind has its own share. */
+const MAIL_LIMITS = { verifyPerAccount: 3, verifyPerAddress: 3, verifyPerDay: 60, resetPerAccount: 5, resetPerDay: 30 };
+
+/* Count one mail against every limit it falls under, or refuse it, in one transaction so parallel
+ * calls cannot all see room. keys: [docId, max]. mailLimits/ is closed to every client (the
+ * catch-all in firestore.rules); addresses appear there only as hashes. */
+async function takeMailSlot(keys) {
+  const day = new Date().toISOString().slice(0, 10);
+  const refs = keys.map(([k]) => db.doc('mailLimits/' + k));
+  return db.runTransaction(async (tx) => {
+    const snaps = await Promise.all(refs.map((r) => tx.get(r)));
+    const used = snaps.map((s) => (s.exists && s.get('day') === day ? s.get('n') || 0 : 0));
+    if (used.some((n, i) => n >= keys[i][1])) return false;
+    refs.forEach((r, i) => tx.set(r, { day, n: used[i] + 1 }));
+    return true;
+  });
+}
+
 /* ---------------------------------------------------------------------------
  *  setRecoveryEmail — store an address and send a verification link.
  *  Callable, so it requires a signed-in caller and the uid comes from the verified
  *  token rather than the request body.
+ *
+ *  A new address waits in pendingEmail until its link is used. It used to replace the working
+ *  one at once, so a typo, or a mail that never arrived, left the account with no way back in.
  * ------------------------------------------------------------------------- */
 exports.setRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   const uid = req.auth.uid;
   const email = String(req.data && req.data.email || '').trim().toLowerCase();
   if (!looksLikeEmail(email)) throw new HttpsError('invalid-argument', "That doesn't look like an email address.");
+
+  /* A throwaway anonymous user (rate without an account) has nothing to recover, and could be made
+   * again and again to mail strangers. Asked of Auth, not the token: right after sign-up the token
+   * can still say "anonymous" for an account that no longer is. */
+  const user = await getAuth().getUser(uid).catch(() => null);
+  if (!user || !user.providerData.length) throw new HttpsError('unauthenticated', 'Sign in first.');
 
   const ref = db.collection('recovery').doc(uid);
   const snap = await ref.get();
@@ -579,25 +614,35 @@ exports.setRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, async
   /* Rate limit. Each send costs quota and lands in somebody's inbox, and an unauthenticated
    * attacker is not the threat here — a signed-in account looping this is. */
   if (prev.lastSentAt && Date.now() - prev.lastSentAt < 60000) {
-    throw new HttpsError('resource-exhausted', 'Just sent one — give it a minute.');
+    throw new HttpsError('resource-exhausted', 'Just sent one — give it a minute.', {limit: 'minute'});
+  }
+  const ok = await takeMailSlot([
+    ['verify-u-' + uid, MAIL_LIMITS.verifyPerAccount],
+    ['verify-a-' + hashToken(email).slice(0, 32), MAIL_LIMITS.verifyPerAddress],
+    ['verify-all', MAIL_LIMITS.verifyPerDay],
+  ]);
+  if (!ok) {
+    console.warn('recovery email: daily limit reached');
+    throw new HttpsError('resource-exhausted', "That's the limit for today. Try again tomorrow.", {limit: 'day'});
   }
 
   const token = crypto.randomBytes(32).toString('hex');
+  const now = Date.now();
+  const keep = prev.verified === true && prev.email;
   await ref.set({
-    email,
-    // Changing the address always drops verification: proving you own one mailbox says
-    // nothing about the next one.
-    verified: false,
+    pendingEmail: email,
+    // With no confirmed address to protect, show the new one as the address, not yet confirmed.
+    ...(keep ? {} : {email, verified: false}),
     tokenHash: hashToken(token),
-    tokenExpires: Date.now() + VERIFY_TTL_MS,
-    lastSentAt: Date.now(),
-    updatedAt: Date.now(),
+    tokenExpires: now + VERIFY_TTL_MS,
+    lastSentAt: now,
+    updatedAt: now,
   }, {merge: true});
 
-  const name = req.auth.token.name || 'there';
+  // No name in the mail: whoever types the address chose that name, and this may reach a stranger.
   const link = `${SITE}/verify.html?uid=${encodeURIComponent(uid)}&t=${token}`;
   await sendMail(RESEND_API_KEY.value(), email, 'Confirm your Bathroom Report recovery email', `
-    <p>Hi ${escapeHtml(name)},</p>
+    <p>Hi,</p>
     <p>Confirm this address so you can recover your Bathroom Report account if you ever forget your password.</p>
     <p><a href="${link}">Confirm my email</a></p>
     <p>This link expires in 24 hours. If you didn't ask for this, ignore it — nothing changes until the link is used.</p>
@@ -610,7 +655,7 @@ exports.setRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, async
  *  Deliberately NOT auth-gated: the link may be opened in a different browser from the
  *  one that is signed in. Possession of the token is the proof.
  * ------------------------------------------------------------------------- */
-exports.confirmRecoveryEmail = onCall({cors: true}, async (req) => {
+exports.confirmRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, async (req) => {
   const uid = String(req.data && req.data.uid || '');
   const token = String(req.data && req.data.token || '');
   if (!uid || !token) throw new HttpsError('invalid-argument', 'Bad link.');
@@ -630,12 +675,27 @@ exports.confirmRecoveryEmail = onCall({cors: true}, async (req) => {
   }
 
   // Token cleared on use: single-use, so an old mail in an inbox is inert.
+  const email = d.pendingEmail || d.email;       // no pendingEmail: a link sent before Dec 29 2026
+  const old = d.verified === true && d.email && d.email !== email ? d.email : null;
   await ref.set({
+    email,
+    pendingEmail: FieldValue.delete(),
     verified: true,
     verifiedAt: Date.now(),
     tokenHash: FieldValue.delete(),
     tokenExpires: FieldValue.delete(),
   }, {merge: true});
+  /* Tell the address that was replaced. If someone else got into the account, this is the one
+   * place the owner would hear about it. Never fails the confirmation. */
+  if (old) {
+    try {
+      await sendMail(RESEND_API_KEY.value(), old, 'Your Bathroom Report recovery email was changed', `
+        <p>Hi,</p>
+        <p>The recovery email for your Bathroom Report account was just changed to a different address, so password resets will go there from now on.</p>
+        <p>If that was you, there's nothing to do. If it wasn't, email dave@bathroomreport.app.</p>
+      `);
+    } catch (e) { console.error('change notice failed', e && e.message); }
+  }
   return {ok: true};
 });
 
@@ -668,6 +728,11 @@ exports.requestPasswordReset = onCall({secrets: [RESEND_API_KEY], cors: true}, a
     }
     if (d.lastResetAt && Date.now() - d.lastResetAt < 60000) {
       console.log('reset: rate limited');
+      return {ok: true};
+    }
+    // Usernames are public, so anyone can ask for anyone's reset: a few a day, then silence.
+    if (!await takeMailSlot([['reset-u-' + user.uid, MAIL_LIMITS.resetPerAccount], ['reset-all', MAIL_LIMITS.resetPerDay]])) {
+      console.warn('reset: daily limit reached');
       return {ok: true};
     }
 

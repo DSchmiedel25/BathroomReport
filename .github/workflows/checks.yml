@@ -170,6 +170,11 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Firestore rules tests (emulator)
         run: npx firebase emulators:exec --only firestore --project bathroomreport-rules-test 'npx jest tests/rules.test.js'
+      # The functions themselves (recovery email, password resets, the map summary). No mail is sent.
+      - name: Cloud Functions tests (emulator)
+        run: |
+          (cd functions && npm ci --no-audit --no-fund)
+          npx firebase emulators:exec --only firestore,auth --project bathroomreport-rules-test 'npx jest tests/functions.test.js --forceExit'
 
   # /guide/ "Open in BathroomReport" links must open the place's card, closed or open (Dec 2026:
   # a closed Dunkin' moved the map and showed no card). Real Chromium, reads only; Firebase and

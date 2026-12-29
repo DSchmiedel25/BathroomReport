@@ -50,6 +50,7 @@ jobs:
           OUT_DIR: "."
           BASE_URL: "https://bathroomreport.app"
           CLARITY_PROJECT_ID: "xrq6arvfpv"
+          REQUIRE_RATINGS: "1"      # no ratings, no rebuild: see fetchPins
         run: node generate-static-pages.js
 
       - name: Commit generated pages

@@ -2603,7 +2603,7 @@ async function saveRecoveryEmail(email){
     return { ok: true };
   }catch(e){
     const code = (e && e.code) || '';
-    if(code.includes('resource-exhausted')) return { ok: false, reason: 'Just sent one — give it a minute.' };
+    if(code.includes('resource-exhausted')) return { ok: false, reason: e.details && e.details.limit === 'day' ? "That's the limit for today. Try again tomorrow." : 'Just sent one — give it a minute.' };
     if(code.includes('invalid-argument')) return { ok: false, reason: "That doesn't look like an email address." };
     console.error('saveRecoveryEmail failed', code, e);
     return { ok: false, reason: "Couldn't send the confirmation email — try again later." };
@@ -2945,7 +2945,9 @@ async function recoveryStatus(){
     const snap = await getDoc(doc(db, 'recovery', u.uid));
     if(!snap.exists()) return { email: null, verified: false };
     const d = snap.data() || {};
-    return { email: d.email || null, verified: d.verified === true };
+    // pending: a new address waiting for its link, while the confirmed one keeps working.
+    const pending = d.pendingEmail && d.pendingEmail !== d.email ? d.pendingEmail : null;
+    return { email: d.email || null, verified: d.verified === true, pending };
   }catch(e){ return null; }
 }
 
@@ -4570,7 +4572,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.93.0';
+const BUILD = 'v2.93.1';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -7469,7 +7471,8 @@ function attachStarHandlers(loc){
          * what was, to them, one visit. */
         /* Captured here because this is the one moment the location is guaranteed loaded. */
         if(okVote) rememberRatedMeta(loc);
-        if(okVote && type === 'bathroom') logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
+        // Tapping the same stars again is not a new rating (it was counted as one, twice, in the recap).
+        if(okVote && type === 'bathroom' && rollback.vote !== myVote.bathroom) logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
         if(okVote && type === 'bathroom' && !(rollback.vote > 0)) leaderboardDirty();
         /* The conversion that matters. Everything else on the analytics board measures people
          * arriving; this measures the app doing its job. Fired only after the write is confirmed,
@@ -8065,7 +8068,7 @@ async function quickRateBathroom(loc, val){
   rememberRatedMeta(loc);
   // The activity feed and leaderboard are account features; an anonymous rating joins them when
   // the person signs up (adoptAnonRatings).
-  if(!isAnonUser()){
+  if(!isAnonUser() && prev !== val){
     logActivity('rating', { sourceId: loc.id + '_' + getEffectiveId(), locId: loc.id });
     if(!(prev > 0)) leaderboardDirty();
   }
@@ -12256,7 +12259,7 @@ async function renderAccountRecovery(){
     valEl.textContent = 'Add one so you can reset your password';
     chipEl.classList.add('none'); chipEl.textContent = 'Not set';
   } else if(st.verified){
-    valEl.textContent = st.email;
+    valEl.textContent = st.pending ? st.email + '. Waiting for you to confirm ' + st.pending : st.email;
     chipEl.classList.add('ok'); chipEl.textContent = '✓ Confirmed';
   } else {
     valEl.textContent = st.email;
@@ -12348,7 +12351,7 @@ document.getElementById('acctEmailRow')?.addEventListener('click', async () => {
   note.textContent = 'Sending…';
   const res = await saveRecoveryEmail(email.toLowerCase());
   note.style.color = res.ok ? '#4ad07a' : '#f08a86';
-  note.textContent = res.ok ? 'Confirmation sent — check your inbox.' : res.reason;
+  note.textContent = res.ok ? (st && st.verified ? 'Confirmation sent. Your old email keeps working until you tap the link in it.' : 'Confirmation sent — check your inbox.') : res.reason;
   if(res.ok) renderAccountRecovery();
 });
 

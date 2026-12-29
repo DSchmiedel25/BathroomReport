@@ -1731,7 +1731,9 @@ function writePage(url, html) {
  * Kept current by the rating trigger, so a nightly run of this workflow puts each new rating
  * on its guide page the next morning.
  *
- * Never fatal: if the fetch fails the pages build exactly as before, without ratings.
+ * In the nightly rebuild (REQUIRE_RATINGS=1) no ratings means no rebuild. It used to carry on, and
+ * one failed request would have stripped every rating from the guide until the next night.
+ * Elsewhere (the dry run in Checks) it builds without them.
  * ==========================================================*/
 const PINS_URL = process.env.PINS_URL ||
   "https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/pins";
@@ -1751,17 +1753,30 @@ function fsValue(v) {
   return null;
 }
 async function fetchPins() {
-  try {
-    const res = await fetch(PINS_URL, { signal: AbortSignal.timeout(20000) });
-    if (!res.ok) { console.warn(`Community data: HTTP ${res.status} — building without ratings`); return {}; }
-    const doc = await res.json();
-    const l = fsValue((doc.fields || {}).l) || {};
-    console.log(`Community data: ${Object.keys(l).length} places with ratings or answers`);
-    return l;
-  } catch (e) {
-    console.warn(`Community data unavailable (${e.message}) — building without ratings`);
-    return {};
+  let why = "";
+  const wait = Number(process.env.PINS_RETRY_MS || 5000);
+  for (let i = 1; i <= 4; i++) {
+    try {
+      const res = await fetch(PINS_URL, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const doc = await res.json();
+      const l = fsValue((doc.fields || {}).l) || {};
+      // The map has had ratings since 2026; an empty answer is a fault, not news.
+      if (!Object.keys(l).length) throw new Error("the summary came back empty");
+      console.log(`Community data: ${Object.keys(l).length} places with ratings or answers`);
+      return l;
+    } catch (e) {
+      why = e.message;
+      console.warn(`Community data: try ${i} of 4 failed (${why})`);
+      if (i < 4) await new Promise((r) => setTimeout(r, wait * i));
+    }
   }
+  if (process.env.REQUIRE_RATINGS === "1") {
+    console.error(`::error::Ratings could not be read (${why}). Nothing was rebuilt; the guide keeps the pages it has.`);
+    process.exit(1);
+  }
+  console.warn("Community data unavailable — building without ratings");
+  return {};
 }
 /* What visitors said, as amenity chips. Only answers that lead; the app needs three agreeing
  * to call one "confirmed", and these chips say "reported", which is what they are. */
