@@ -778,6 +778,10 @@ if (fs.existsSync('generate-static-pages.js')) {
   const out = def ? new Function('return (' + def[1] + ')')()({ name: '</script><script>x()</script>' }) : '<';
   if (out.includes('<') || JSON.parse(out).name !== '</script><script>x()</script>') fail('guide pages: scriptJson() must escape "<" and still be valid JSON');
   else pass('guide pages: scriptJson() cannot close a script block');
+  // Each repeated line costs 47,000 copies: analytics, the phone box and our own address stay out of
+  // the pages (slim), and a rebuild that would pass GitHub's size limit must fail before it commits.
+  if (!/writeFile\(path\.join\(relFromUrl\(url\), "index\.html"\), slim\(html\)\)/.test(gen) || !/checkSiteSize\(CONFIG\.outDir\)\) process\.exitCode = 1/.test(gen)) fail('guide pages: must be written through slim(), and the build must stop at the size limit');
+  else pass('guide pages are slimmed and the build watches the site size');
   if (/<script>[^`]*\$\{JSON\.stringify/.test(gen) || !/return scriptJson\(d\)/.test(gen)) fail('guide pages: JSON put in a <script> without scriptJson()');
   else pass('guide pages: every JSON block uses it');
 }

@@ -194,6 +194,7 @@ tr:last-child td{border-bottom:0}
     <h1>Analytics board</h1>
     <p>Live from GA4 and Clarity, pulled nightly.</p>
     <p class="stamp" id="stamp">Loading…</p>
+    <p class="stamp" id="siteSize" hidden></p>
   </div>
 </header>
 
@@ -1581,6 +1582,25 @@ async function loadAccessPatterns() {
     + table(d.byChain || [], "By chain") + table(d.byState || [], "By state");
 }
 loadAccessPatterns();
+
+/* ---------- site size ---------------------------------------------------
+   Written by every guide rebuild (generate-static-pages.js, checkSiteSize). GitHub Pages allows
+   1 GB; the rebuild refuses to publish past the stop, so this is the early notice. */
+async function loadSiteSize() {
+  const el = document.getElementById("siteSize");
+  try {
+    const r = await fetch("guide/size.json", { cache: "no-store" });
+    if (!r.ok) return;
+    const s = await r.json();
+    if (!(s.mb > 0)) return;
+    const near = s.mb >= s.warn;
+    el.innerHTML = `Site size <b>${Number(s.mb)} MB</b> of ${Number(s.limit)}` +
+      (near ? ` — <b>getting full.</b> Guide updates stop at ${Number(s.stop)} MB.` : "");
+    if (near) el.style.color = "#FFB4A8";   // on the dark header
+    el.hidden = false;
+  } catch (e) { /* not built yet, or offline: say nothing */ }
+}
+loadSiteSize();
 
 /* ---------- bootstrap -------------------------------------------------- */
 /* cache:'no-store' — GitHub Pages caches aggressively and a stale dashboard that looks fresh

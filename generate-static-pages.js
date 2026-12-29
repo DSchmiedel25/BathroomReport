@@ -970,6 +970,54 @@ const PHONE_ASIDE = () => `<aside class="phone-aside" aria-label="Get it on your
 <p class="phone-how"><b>iPhone:</b> Safari &rarr; Share &rarr; Add to Home Screen. <b>Android:</b> Chrome &rarr; &#8942; &rarr; Add to Home screen.</p></div>
 </aside>`;
 
+/* The top of guide.js: what used to sit in every page (see slim). Analytics first, so everything below
+ * can report; skipped when a page saved in the browser still carries its own copy. */
+function guideStartJs() {
+  const ga = CONFIG.ga4Id, cl = CONFIG.clarityProjectId;
+  let js = "";
+  if (ga) js += `if(!window.gtag){
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  gtag('js',new Date());gtag('config',${scriptJson(ga)});
+  (function(s){s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+${scriptJson(ga)};document.head.appendChild(s);})(document.createElement('script'));
+}
+`;
+  if (cl) js += `if(!window.clarity){
+  window.clarity=function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
+  (function(s){s.async=true;s.src='https://www.clarity.ms/tag/'+${scriptJson(cl)};document.head.appendChild(s);})(document.createElement('script'));
+}
+`;
+  js += `if(window.matchMedia&&matchMedia('(min-width:900px)').matches&&!document.querySelector('.phone-aside')){
+  var feet=document.querySelectorAll('main .foot'),foot=feet[feet.length-1],main=document.querySelector('main');
+  if(foot)foot.insertAdjacentHTML('beforebegin',${scriptJson(PHONE_ASIDE().split(CONFIG.baseUrl + "/").join("/"))});
+  else if(main)main.insertAdjacentHTML('beforeend',${scriptJson(PHONE_ASIDE().split(CONFIG.baseUrl + "/").join("/"))});
+}
+`;
+  return js;
+}
+/* The whole site against GitHub Pages' limit (1 GB published; counted here as 1,000 MB). Written to
+ * guide/size.json for the numbers dashboard. Past the stop the run fails before anything is committed,
+ * and GitHub emails the owner: better a day-old guide than a site that will not publish. */
+const SIZE_WARN_MB = 850, SIZE_STOP_MB = 950, SIZE_LIMIT_MB = 1000;
+function checkSiteSize(root) {
+  let bytes = 0, files = 0, guide = 0;
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === ".git" || e.name === "node_modules") continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile()) { const n = fs.statSync(p).size; bytes += n; files++; if (path.relative(root, p).startsWith(CONFIG.sectionPath + path.sep)) guide += n; }
+    }
+  };
+  walk(root);
+  const mb = Math.round(bytes / 1e6);
+  writeFile(path.join(CONFIG.sectionPath, "size.json"), JSON.stringify({ mb, guideMb: Math.round(guide / 1e6), files, warn: SIZE_WARN_MB, stop: SIZE_STOP_MB, limit: SIZE_LIMIT_MB }));
+  console.log(`Site size: ${mb} MB of ${SIZE_LIMIT_MB} (${files} files, guide ${Math.round(guide / 1e6)} MB)`);
+  if (mb >= SIZE_STOP_MB) { console.error(`::error::Site is ${mb} MB; GitHub Pages allows ${SIZE_LIMIT_MB}. Nothing was published. Trim the guide or move it before adding more.`); return false; }
+  if (mb >= SIZE_WARN_MB) console.warn(`::warning::Site is ${mb} MB of GitHub Pages' ${SIZE_LIMIT_MB}. Publishing stops at ${SIZE_STOP_MB}.`);
+  return true;
+}
+
 // Just above the page's footer links, or at the end when a page has none.
 function withPhoneAside(body) {
   const i = body.lastIndexOf('<div class="foot"');
@@ -1653,8 +1701,20 @@ function writeMovedStubs() {
   console.log(`  + ${Object.keys(next).length} moved-page forwards (${toStore} to the same store's new page, ${toChain} to a chain page)`);
 }
 const STUBS = new Set();
+/* What every page repeated, taken out before it is written (Dec 29 2026: 47,000 store pages were 627 of
+ * the site's 836 MB, against GitHub's 1 GB limit). Three things, about 2 KB a page:
+ *   - our own address in links and files on this site ("/guide/..." says the same). The canonical link,
+ *     share tags and structured data keep the full address.
+ *   - the analytics snippets and the computer-only "Best on your phone" box, now in guide.js.
+ * The page is built whole first and its hash taken from that, so a change here never makes 47,000
+ * unchanged pages look new to search engines. The "s" on the version marks the slim guide.js. */
+function slim(html) {
+  const own = new RegExp(`(<(?!link rel="canonical")[^<>]*?\\s(?:href|src)=")${CONFIG.baseUrl.replace(/[.]/g, "\\.")}/`, "g");
+  return html.replace(analyticsSnippet() + "\n", "").replace(PHONE_ASIDE() + "\n", "").replace(PHONE_ASIDE(), "")
+    .replace(own, "$1/").split(`?v=${GUIDE_ASSET_VERSION}"`).join(`?v=${GUIDE_ASSET_VERSION}s"`);
+}
 function writePage(url, html) {
-  writeFile(path.join(relFromUrl(url), "index.html"), html);
+  writeFile(path.join(relFromUrl(url), "index.html"), slim(html));
   PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 12));
 }
 
@@ -1802,7 +1862,7 @@ async function main() {
   writePage(home.url, home.html);
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
-  writeFile(path.join(CONFIG.sectionPath, "guide.js"), GUIDE_JS);
+  writeFile(path.join(CONFIG.sectionPath, "guide.js"), guideStartJs() + GUIDE_JS);
   writeFile(path.join(CONFIG.sectionPath, "qr.svg"), fs.readFileSync(path.join(__dirname, "qr-guide.svg"), "utf8"));
 
   /* SHARE INDEX — id -> page path, so the app's Share button can send a guide URL.
@@ -1870,6 +1930,7 @@ ${sitemapFiles.map((f) => `  <sitemap><loc>${esc(S())}/${f}</loc><lastmod>${toda
   console.log(`Wrote ${urls.length} pages under /${CONFIG.sectionPath}/`);
   console.log(`  + /${CONFIG.sectionPath}/sitemap.xml (guide URLs)`);
   console.log(`  + /sitemap-index.xml (points at your existing sitemap.xml AND the guide one)`);
+  if (!checkSiteSize(CONFIG.outDir)) process.exitCode = 1;
   console.log(`  Analytics on generated pages: ${[CONFIG.ga4Id && "GA4", CONFIG.clarityProjectId && "Clarity"].filter(Boolean).join(" + ") || "none"}`);
   console.log(`  + /robots.txt`);
   console.log(`  Your existing sitemap.xml was NOT modified.`);
