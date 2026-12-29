@@ -828,6 +828,13 @@ if (fs.existsSync('.github/workflows/checks.yml')) {
   else pass(`all ${names.length} workflows that push to main lead to Checks`);
 }
 
+/* FlushPanel has its own copy of the out-of-order rule; the two must agree on when a place is broken. */
+if (fs.existsSync('flushpanel.html') && fs.existsSync('app.js')) {
+  const n = f => (fs.readFileSync(f, 'utf8').match(/OOO_CONFIRM\s*=\s*(\d+)/) || [])[1];
+  if (!n('app.js') || n('app.js') !== n('flushpanel.html')) fail(`out of order: the app needs ${n('app.js')} people, FlushPanel ${n('flushpanel.html')}`);
+  else pass(`the app and FlushPanel agree: ${n('app.js')} people make a place out of order`);
+}
+
 /* FlushPanel shows ids and text that strangers send. Every record id in its HTML goes through
  * esc(), and esc() escapes quotes, because ids sit inside data-…="" attributes. */
 if (fs.existsSync('flushpanel.html')) {
