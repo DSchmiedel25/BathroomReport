@@ -5,8 +5,10 @@
  *
  * Compares every *-locations.js against the same file at --base (default HEAD, i.e. the working
  * tree vs the last commit; in Checks it is HEAD vs HEAD~1). For each file it counts records with
- * hours, a seasonal flag, a closed mark and a changing table, and fails if any count falls by
- * more than DROP_SHARE and by at least DROP_MIN records.
+ * hours, a seasonal flag, a closed mark and a changing table, plus the records themselves, and fails
+ * if any count falls by more than DROP_SHARE and by at least DROP_MIN records. A file that was in
+ * the base and is now gone, empty or broken fails too: it used to be skipped, so a whole store
+ * could vanish from the map with this check green.
  *
  * Why: on Jul 29 2026 a rebuilt nyc-public-locations.js (made outside the repo on an older copy)
  * replaced the enriched one. Record count went UP (747 -> 983) so nothing looked wrong, while
@@ -34,6 +36,7 @@ function load(src){
 }
 function counts(arr){
   return {
+    records: arr.length,
     hours: arr.filter(l => (l.hrs && l.hrs !== 'closed') || (l.hours && typeof l.hours === 'object')).length,
     seasonal: arr.filter(l => l.seasonal || l.hrs === 'season').length,
     closed: arr.filter(l => l.hrs === 'closed').length,
@@ -41,16 +44,21 @@ function counts(arr){
   };
 }
 
-const files = fs.readdirSync('.').filter(f => f.endsWith('-locations.js') && f !== 'compact-locations.js').sort();
+const isData = f => /^[^/]+-locations\.js$/.test(f) && f !== 'compact-locations.js';
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'ignore'] });
+let files;
+try{ files = git('ls-tree', '--name-only', BASE).split('\n').filter(isData).sort(); }
+catch(e){ console.error(`::error::cannot read ${BASE} to compare against`); process.exit(1); }
 const problems = [];
 let compared = 0;
 for(const f of files){
-  let oldSrc;
-  try{ oldSrc = execFileSync('git', ['show', `${BASE}:${f}`], { encoding: 'utf8', maxBuffer: 1e9, stdio: ['ignore', 'pipe', 'ignore'] }); }
-  catch(e){ continue; }   // new file: nothing to compare
-  const before = load(oldSrc), after = load(fs.readFileSync(f, 'utf8'));
-  if(!before || !after) continue;   // a file that doesn't load is the "data files load" check's job
+  const before = load(git('show', `${BASE}:${f}`));
+  if(!before || !before.length) continue;   // nothing usable to lose
   compared++;
+  if(!fs.existsSync(f)){ problems.push(`${f}: the whole file is gone (${before.length} records)`); continue; }
+  const after = load(fs.readFileSync(f, 'utf8'));
+  if(!after){ problems.push(`${f}: no longer loads (${before.length} records)`); continue; }
+  if(!after.length){ problems.push(`${f}: is empty now (${before.length} records)`); continue; }
   const b = counts(before), a = counts(after);
   for(const k of Object.keys(b)){
     const lost = b[k] - a[k];
@@ -64,4 +72,4 @@ if(problems.length){
   console.error('If this is intended, say so with [allow-field-drop] in the commit message.');
   process.exit(1);
 }
-console.log('no sharp drops in hours, seasonal, closed or changing-table counts');
+console.log('no missing files and no sharp drops in records, hours, seasonal, closed or changing-table counts');
