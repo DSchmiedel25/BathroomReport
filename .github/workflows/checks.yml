@@ -201,6 +201,12 @@ jobs:
       - name: Continue with Google
         run: node tools/test-google.mjs
 
+      # City guide pages (most people from Google land on one): open first, closest first, filters.
+      - name: City guide pages sort and filter
+        run: |
+          OUT_DIR="$RUNNER_TEMP/guide-site" node generate-static-pages.js > /tmp/seo.log 2>&1 || { tail -30 /tmp/seo.log; exit 1; }
+          GUIDE_ROOT="$RUNNER_TEMP/guide-site" node tools/test-guide-city.mjs
+
   # Everything passed: put this commit live. The copy leaves out .github, because GitHub does not let
   # a workflow push changes to workflow files, and visitors have no use for them.
   live:
