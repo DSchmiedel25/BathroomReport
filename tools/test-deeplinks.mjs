@@ -106,6 +106,16 @@ async function openApp(query, rewrite, seen, block){
   return { ctx, page, errors };
 }
 
+console.log('link to a removed duplicate pin');
+{
+  const { ctx, page, errors } = await openApp('?loc=pilot-osm-608&utm_source=guide', null);
+  const opened = await page.waitForFunction(() => { const m = markers['pilot-atp-93']; return !!(m && m.isPopupOpen && m.isPopupOpen()); }, null, { timeout: 25000 }).then(() => true, () => false);
+  check(opened, 'opens the pin that was kept');
+  check(await page.evaluate(() => { const bad = Object.entries(MERGED_PINS).filter(([o, k]) => locationsById[o] || !locationsById[k]); return bad.length === 0; }), 'every removed pin is gone and its replacement exists');
+  check(!errors.length, 'no page errors ' + errors.join());
+  await ctx.close();
+}
+
 console.log('guide deep links');
 for(const c of CASES){
   for(const label of STATES){

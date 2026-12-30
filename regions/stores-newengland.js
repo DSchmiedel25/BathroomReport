@@ -974,8 +974,7 @@
 (window.pilotLocations = window.pilotLocations || []).push(
 {"n":"Pilot","lat":"41.237195","lng":"-73.021980","addr":"433 Old Gate Lane, Milford, CT","phone":"+1-203-876-1266","id":"pilot-0009","hrs":"24","meta":{"chain":"Pilot Flying J","city":"Milford","state":"CT","hours_source":"alltheplaces","amenities":{"diesel":"yes","truck_parking":"yes"}},"osm":{"gas":1,"shower":1}},
 {"n":"Pilot","lat":"43.121804","lng":"-71.480908","addr":"","phone":"","id":"pilot-0016","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"chain_default","notOnChainList":"2026-12-21"},"osm":{"gas":1}},
-{"n":"Pilot","lat":"42.066665","lng":"-72.107339","addr":"400 Haynes Street","phone":"","id":"pilot-0215","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"osm","amenities":{"diesel":"yes","wifi":"yes","restroom":"yes","wheelchair":"yes"}},"osm":{"accessible":1,"gas":1,"wifi":1,"shower":1}},
-{"n":"Sturbridge, MA","lat":42.065296,"lng":-72.108414,"addr":"400 Haynes St, Sturbridge, MA","id":"pilot-osm-222","src":"osm","num":"222","hrs":"24","osm":{"shower":1}},
+{"n":"Sturbridge, MA","lat":42.065296,"lng":-72.108414,"addr":"400 Haynes St, Sturbridge, MA 01566","id":"pilot-osm-222","src":"osm","num":"222","hrs":"24","osm":{"accessible":1,"gas":1,"wifi":1,"shower":1},"meta":{"amenities":{"diesel":"yes","wifi":"yes","restroom":"yes","wheelchair":"yes"}}},
 {"n":"Pilot","lat":"42.165146","lng":"-72.545175","addr":"357 Burnett Rd, Chicopee, MA 01020","id":"pilot-atp-78","hrs":"24","meta":{"chain":"Pilot","city":"Chicopee","state":"MA"},"osm":{"gas":1,"shower":1},"phone":"+1 413-435-4244"}
 );
 (window.restareaLocations = window.restareaLocations || []).push(

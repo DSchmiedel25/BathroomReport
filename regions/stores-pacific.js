@@ -261,12 +261,11 @@
 {"n":"Pilot","lat":"42.255899","lng":"-121.798072","addr":"3817 US-97, Klamath Falls, OR 97601","phone":"","id":"pilot-0214","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"alltheplaces","amenities":{"wifi":"yes"}},"osm":{"gas":1,"wifi":1,"shower":1},"state":"OR"},
 {"n":"Tacoma, WA","lat":47.241721,"lng":-122.412149,"addr":"1440 Puyallup Avenue, Tacoma, WA 98421","id":"pilot-osm-wa-tacoma","src":"osm","hrs":"0500-2200","osm":{"gas":1}},
 {"n":"Flying J Travel Center","lat":45.233392,"lng":-122.809646,"addr":"12334 Ehlen Road NE, Aurora, OR 97002","id":"pilot-osm-584","src":"osm","num":"584","hrs":"24","osm":{"gas":1,"airPump":1,"shower":1},"state":"OR"},
-{"n":"Flying J Travel Center","lat":45.297691,"lng":-118.043442,"addr":"Flying J Travel Center","id":"pilot-osm-934","src":"osm","num":"934","osm":{"gas":1,"shower":1},"hrs":"24"},
 {"n":"Flying J","lat":47.62061,"lng":-117.506929,"addr":"Flying J","id":"pilot-osm-4762061175069","src":"osm","meta":{"notOnChainList":"2026-12-21"}},
 {"n":"Tumwater, WA","lat":46.951817,"lng":-122.940685,"addr":"2725 93rd Avenue Southwest, Tumwater, WA 98512","id":"pilot-osm-1169","src":"osm","num":"1169","osm":{"gas":1,"shower":1},"hrs":"24"},
 {"n":"Flying J","lat":47.663354,"lng":-117.315544,"addr":"Flying J","id":"pilot-osm-4766341173155","src":"osm","osm":{"gas":1},"meta":{"notOnChainList":"2026-12-21"}},
 {"n":"Pilot","lat":"45.669773","lng":"-120.831879","addr":"91558 Biggs Rufus Highway, Wasco, OR 97065","id":"pilot-atp-4","hrs":"24","meta":{"chain":"Pilot","city":"Wasco","state":"OR"},"osm":{"gas":1},"phone":"+1 541-739-2069"},
-{"n":"Pilot","lat":"45.296977","lng":"-118.043595","addr":"63276 OR-203, La Grande, OR 97850","id":"pilot-atp-17","hrs":"24","meta":{"chain":"Pilot","city":"La Grande","state":"OR","notOnChainList":"2026-12-21"},"osm":{"gas":1,"shower":1},"phone":"+1 541-625-4997"},
+{"n":"Pilot","lat":"45.296977","lng":"-118.043595","addr":"63276 OR-203, La Grande, OR 97850","id":"pilot-atp-17","hrs":"24","meta":{"chain":"Pilot","city":"La Grande","state":"OR"},"osm":{"gas":1,"shower":1},"phone":"+1 541-625-4997"},
 {"n":"Pilot","lat":"44.555344","lng":"-123.05791","addr":"33380 OR-34, Albany, OR 97322","id":"pilot-atp-18","hrs":"24","meta":{"chain":"Pilot","city":"Albany","state":"OR"},"osm":{"gas":1,"shower":1},"phone":"+1 458-246-1037"}
 );
 (window.plaidPantryLocations = window.plaidPantryLocations || []).push(

@@ -4716,7 +4716,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.97.1';
+const BUILD = 'v2.97.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -9306,12 +9306,29 @@ document.getElementById('onboardingLocate')?.addEventListener('click', () => {
 // jump straight to that pin. We also report the arrival to GA4 and then scrub the
 // tracking params out of the URL, so a refresh or a re-share doesn't carry UTMs
 // around and the address bar stays clean.
+/* Pins removed because the store had two (Dec 2026): a link to the old one opens the one kept. */
+const MERGED_PINS = {
+  'pilot-osm-608':'pilot-atp-93', 'pilot-atp-98':'pilot-0155', 'pilot-0133':'pilot-atp-89',
+  'pilot-0236':'pilot-osm-200', 'pilot-osm-381':'pilot-osm-3440811173986',
+  'pilot-osm-3481721188867':'pilot-atp-101', 'pilot-0129':'pilot-osm-1328', 'pilot-osm-91':'pilot-atp-105',
+  'pilot-atp-90':'pilot-0042', 'pilot-osm-575':'pilot-0177', 'pilot-osm-913':'pilot-atp-76',
+  'pilot-0204':'pilot-osm-313', 'pilot-osm-653':'pilot-0054', 'pilot-osm-650':'pilot-0050',
+  'pilot-0188':'pilot-atp-68', 'pilot-osm-304':'pilot-atp-14', 'pilot-0215':'pilot-osm-222',
+  'pilot-osm-666':'pilot-0282', 'pilot-osm-21':'pilot-0284', 'pilot-osm-895':'pilot-atp-16',
+  'pilot-osm-678':'pilot-678', 'pilot-osm-902':'pilot-atp-86', 'pilot-osm-nm-tucumcari':'pilot-atp-46',
+  'pilot-0036':'pilot-osm-340', 'pilot-osm-341':'pilot-0313', 'pilot-osm-697':'pilot-atp-13',
+  'pilot-osm-705':'pilot-atp-15', 'pilot-osm-934':'pilot-atp-17', 'pilot-0159':'pilot-0327',
+  'pilot-0090':'pilot-atp-20', 'pilot-osm-436':'pilot-0332', 'pilot-osm-477':'pilot-atp-35',
+  'pilot-osm-1054':'pilot-atp-34', 'pilot-osm-554':'pilot-atp-32', 'pilot-osm-330':'pilot-atp-30',
+  'pilot-0351':'pilot-atp-29', 'pilot-osm-1083':'pilot-atp-28'
+};
 (function(){
   const params = new URLSearchParams(window.location.search);
   // A link shared before the id rename carries the raw form (?loc=node%2F123). Normalise it so
   // those links keep resolving; meta.srcId holds the original if it is ever needed.
   const rawTarget = params.get('loc');
-  const targetId = rawTarget ? fsId(rawTarget) : rawTarget;
+  const asked = rawTarget ? fsId(rawTarget) : rawTarget;
+  const targetId = Object.hasOwn(MERGED_PINS, asked || '') ? MERGED_PINS[asked] : asked;
   if(!targetId) return;
 
   // Attribution: where did this deep link come from? ("guide" = an SEO page,
