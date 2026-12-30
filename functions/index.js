@@ -1175,11 +1175,3 @@ exports.rebuildDerived = onCall({ cors: true, timeoutSeconds: 300, memory: '512M
   if (!req.auth || !(await isAdminUid(req.auth.uid))) throw new HttpsError('permission-denied', 'Admins only.');
   return await derived.rebuildAll(db);
 });
-
-/* Is the site up? Every 10 minutes; mails Dave when something stops working (watch.js). */
-const {onSchedule} = require('firebase-functions/v2/scheduler');
-const ALERT_TO = 'dave@bathroomreport.app';
-exports.watchSite = onSchedule({schedule: 'every 10 minutes', timeZone: 'America/New_York', secrets: [RESEND_API_KEY],
-  maxInstances: 1, timeoutSeconds: 180, memory: '256MiB'}, async () => {
-  await require('./watch').watch({db, fetch, mail: (subject, html) => sendMail(RESEND_API_KEY.value(), ALERT_TO, subject, html)});
-});
