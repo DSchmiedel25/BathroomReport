@@ -219,7 +219,7 @@ async function pullGA4(token, propertyId) {
   const KEEP = new Set(["sign_up", "login", "share", "shop_click", "guide_cta_click",
     "deeplink_open", "rating_submit", "bathroom_now", "visit_check", "rate_signin",
     "install_prompt", "page_404", "list_range", "my_reports", "cant_wait", "anon_rating", "where_inside",
-    "directions_open", "google_reviews"]);
+    "directions_open", "google_reviews", "guide_closest", "guide_open_now", "guide_filter"]);
   out.events = {};
   for (const r of rows(events)) if (KEEP.has(r.dims[0])) out.events[r.dims[0]] = r.mets[0];
 
@@ -228,7 +228,8 @@ async function pullGA4(token, propertyId) {
    *     own (install_prompt) are left out, so this counts people doing things, not visits. */
   const TAPS = ["bathroom_now", "directions_open", "share", "rating_submit", "visit_check",
     "list_range", "cant_wait", "where_inside", "shop_click", "guide_cta_click", "login",
-    "sign_up", "rate_signin", "my_reports", "anon_rating"];
+    "sign_up", "rate_signin", "my_reports", "anon_rating", "guide_open_now", "guide_filter"];
+  // guide_closest is left out: it also fires by itself for someone who already shares location.
   const taps = await runReport(token, propertyId, {
     dateRanges: dateRange(GA4_LOOKBACK_DAYS),
     dimensions: [{ name: "date" }],
@@ -385,6 +386,54 @@ async function pullGA4(token, propertyId) {
     if (r.dims[1] === "guide_cta_click") e.toApp = r.mets[0]; else e.directions = r.mets[0];
   }
   out.guideNext = next;
+
+  /* 6c. The same question by KIND of guide page and by day, so a change to one kind can be judged
+   *     before and after, with the others as the comparison (city pages changed Dec 30, 2026).
+   *     Asked by day rather than by page, because the per-page list above stops at 500 pages.
+   *     Every number is VISITS, so "any" is not app + directions: one visit can do both. */
+  try {
+    const land = (re) => ({ filter: { fieldName: "landingPage", stringFilter: { matchType: "FULL_REGEXP", value: re } } });
+    const did = (names) => ({ filter: { fieldName: "eventName", inListFilter: { values: names } } });
+    const KINDS = {
+      city: [land("/guide/places/[^/]+/[^/]+/?")],
+      store: [land("/guide/[^/]+/[^/]+/?"), { notExpression: land("/guide/(places|highways)/.*") }],
+      highway: [land("/guide/highways/.+")],
+    };
+    const FIELD = { guide_cta_click: "app", directions_open: "dir", guide_closest: "near", guide_open_now: "open", guide_filter: "filter" };
+    const ask = (dims, expressions) => runReport(token, propertyId, {
+      dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+      dimensions: dims.map((name) => ({ name })),
+      metrics: [{ name: "sessions" }],
+      dimensionFilter: { andGroup: { expressions } },
+      limit: 2000,
+    });
+    const kinds = {};
+    for (const [kind, where] of Object.entries(KINDS)) {
+      const days = kinds[kind] = {};
+      const at = (d) => { const k = isoDate(d); return days[k] || (days[k] = { visits: 0, any: 0 }); };
+      for (const r of rows(await ask(["date"], where))) at(r.dims[0]).visits = r.mets[0];
+      for (const r of rows(await ask(["date"], [...where, did(["guide_cta_click", "directions_open"])]))) at(r.dims[0]).any = r.mets[0];
+      for (const r of rows(await ask(["date", "eventName"], [...where, did(Object.keys(FIELD))]))) at(r.dims[0])[FIELD[r.dims[1]]] = r.mets[0];
+    }
+    out.guideKinds = kinds;
+  } catch (e) {
+    console.warn("  ! guide page kinds unavailable: " + e.message);
+    out.guideKinds = null;
+  }
+  /* How Closest went on city pages: found / auto (already allowed) / denied / failed, 28 days. */
+  try {
+    const gc = await runReport(token, propertyId, {
+      dateRanges: dateRange(28),
+      dimensions: [{ name: "customEvent:outcome" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { value: "guide_closest" } } },
+      limit: 10,
+    });
+    out.guideClosest = {};
+    for (const r of rows(gc)) out.guideClosest[r.dims[0]] = r.mets[0];
+  } catch (e) {
+    out.guideClosest = null;
+  }
 
   /* 7. Where people are, by state. This is the one that tells you whether the map is only
    *    useful in the Northeast — coverage is densest where the chains you enriched operate, so

@@ -1247,6 +1247,7 @@ function render(d, fs) {
   /* ---- Google searches -> guide page -> what they did next ----
    * Search Console says what people typed and which page Google showed; GA4 says what visits
    * to that page did next. Google never ties a search to a visitor, so the two meet at the page. */
+  out.push(guideKindsPanel(ga));
   out.push(searchesPanel(d));
 
   /* ---- clarity ---- */
@@ -1507,6 +1508,39 @@ const AP_LABELS = {
   restroomType: { title: "Layout", single: "Single room", multiPrivate: "Several private rooms", multiple: "Stalls" },
   genderSplit: { title: "Open to", single: "Anyone", multiple: "Men's & women's" },
 };
+/* Guide pages by kind, before and after the city page change. The change day itself is left out of
+ * both sides, and so is the last day in the data, which is only part of a day. */
+const CITY_CHANGED = "2026-12-30";
+function guideKindsPanel(ga) {
+  const k = ga.guideKinds;
+  if (!k) return "";
+  const lastDay = Object.keys(ga.daily || {}).sort().pop() || "";
+  const from = new Date(CITY_CHANGED + "T12:00:00Z"); from.setUTCDate(from.getUTCDate() - 28);
+  const first = from.toISOString().slice(0, 10);
+  const add = (days, keep) => Object.entries(days || {}).filter(([d]) => keep(d)).reduce((a, [, r]) => {
+    for (const f of ["visits", "any", "app", "dir", "near", "open", "filter"]) a[f] = (a[f] || 0) + (r[f] || 0); return a; }, { visits: 0 });
+  const before = (d) => d >= first && d < CITY_CHANGED, after = (d) => d > CITY_CHANGED && d < lastDay;
+  const nDays = Object.keys(ga.daily || {}).filter(after).length;
+  const pct = (a, f) => a.visits ? `${Math.round(100 * (a[f] || 0) / a.visits)}%` : "\u2014";
+  const line = (name, a, cls) => `<tr><td${cls ? ` class="${cls}"` : ""}>${name}</td><td class="n">${n(a.visits)}</td><td class="n">${pct(a, "any")}</td><td class="n">${pct(a, "app")}</td><td class="n">${pct(a, "dir")}</td></tr>`;
+  const body = [["city", "City pages (changed)"], ["store", "Store pages"], ["highway", "Highway pages"]].map(([key, name]) =>
+    `<tr><td colspan="5"><b>${name}</b></td></tr>` + line("before", add(k[key], before), "note") + line("after", add(k[key], after), "note")).join("");
+  const c = add(k.city, after), few = c.visits < 200;
+  const o = ga.guideClosest || {};
+  const tried = (o.found || 0) + (o.denied || 0) + (o.failed || 0);
+  return `<div class="panel"><h3>Did the new city pages help?</h3>
+    <p class="note">City pages changed ${shortDate(CITY_CHANGED)}. Before: the 28 days up to it. After: ${nDays} full day${nDays === 1 ? "" : "s"} so far.
+      Store and highway pages didn\u2019t change, so they\u2019re the comparison.${few ? ` <b>Too early to judge</b>: ${n(c.visits)} city visits so far, wait for 200.` : ""}</p>
+    <table><thead><tr><th>Landed on</th><th class="n">Visits</th><th class="n">Did either</th><th class="n">Map</th><th class="n">Directions</th></tr></thead>
+    <tbody>${body}</tbody></table>
+    <h3>New buttons on city pages</h3>
+    <table><tbody>
+      <tr><td>Visits sorted by Closest</td><td class="n">${n(c.near || 0)}</td></tr>
+      <tr><td>Visits using Open now</td><td class="n">${n(c.open || 0)}</td></tr>
+      <tr><td>Visits using Public or 24 hours</td><td class="n">${n(c.filter || 0)}</td></tr>
+    </tbody></table>
+    ${tried || o.auto ? `<p class="note">Tapping Closest, last 28 days: ${n(o.found || 0)} found, ${n(o.denied || 0)} said no to location, ${n(o.failed || 0)} couldn\u2019t be found. ${n(o.auto || 0)} sorted by themselves because location was already allowed.</p>` : ""}</div>`;
+}
 function searchesPanel(d) {
   const sc = d.searchConsole, nx = (d.ga4 && d.ga4.guideNext) || {};
   const head = `<div class="band"><h2>Google searches</h2><span>What people searched, the page they found, what they did next · 28 days</span></div>`;
