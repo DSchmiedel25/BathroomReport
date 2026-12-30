@@ -396,8 +396,9 @@ async function pullGA4(token, propertyId) {
     const did = (names) => ({ filter: { fieldName: "eventName", inListFilter: { values: names } } });
     const KINDS = {
       city: [land("/guide/places/[^/]+/[^/]+/?")],
-      store: [land("/guide/[^/]+/[^/]+/?"), { notExpression: land("/guide/(places|highways)/.*") }],
+      store: [land("/guide/[^/]+/[^/]+/?"), { notExpression: land("/guide/(places|highways|showers)/.*") }],
       highway: [land("/guide/highways/.+")],
+      showers: [land("/guide/showers(/.*)?")],
     };
     const FIELD = { guide_cta_click: "app", directions_open: "dir", guide_closest: "near", guide_open_now: "open", guide_filter: "filter" };
     const ask = (dims, expressions) => runReport(token, propertyId, {

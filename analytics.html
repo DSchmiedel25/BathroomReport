@@ -1511,6 +1511,7 @@ const AP_LABELS = {
 /* Guide pages by kind, before and after the city page change. The change day itself is left out of
  * both sides, and so is the last day in the data, which is only part of a day. */
 const CITY_CHANGED = "2026-12-30";
+const showersLine = (a) => `<p class="note">Shower pages (new Dec 30): ${n(a.visits)} visit${a.visits === 1 ? "" : "s"} so far, ${n(a.dir || 0)} tapped Directions.</p>`;
 function guideKindsPanel(ga) {
   const k = ga.guideKinds;
   if (!k) return "";
@@ -1529,10 +1530,11 @@ function guideKindsPanel(ga) {
   const o = ga.guideClosest || {};
   const tried = (o.found || 0) + (o.denied || 0) + (o.failed || 0);
   return `<div class="panel"><h3>Did the new city pages help?</h3>
-    <p class="note">City pages changed ${shortDate(CITY_CHANGED)}. Before: the 28 days up to it. After: ${nDays} full day${nDays === 1 ? "" : "s"} so far.
+    <p class="note">City pages got a new layout ${shortDate(CITY_CHANGED)} and new titles a day later, so this measures both. Before: the 28 days up to it. After: ${nDays} full day${nDays === 1 ? "" : "s"} so far.
       Store and highway pages didn\u2019t change, so they\u2019re the comparison.${few ? ` <b>Too early to judge</b>: ${n(c.visits)} city visits so far, wait for 200.` : ""}</p>
     <table><thead><tr><th>Landed on</th><th class="n">Visits</th><th class="n">Did either</th><th class="n">Map</th><th class="n">Directions</th></tr></thead>
     <tbody>${body}</tbody></table>
+    ${showersLine(add(k.showers, after))}
     <h3>New buttons on city pages</h3>
     <table><tbody>
       <tr><td>Visits sorted by Closest</td><td class="n">${n(c.near || 0)}</td></tr>
