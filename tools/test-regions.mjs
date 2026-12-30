@@ -153,6 +153,7 @@ console.log('things that name a store from anywhere');
   // Two ratings, one of them on a store that hasn't arrived: the passport counts both.
   const n = await t.page.evaluate(async id => {
     const none = { exists: () => false, data: () => ({}) }, votes = [{ locId: 'albany-delawareave', bathroom: 4, ratedAt: 1 }, { locId: id, bathroom: 5, ratedAt: 2 }];
+    window.__currentUser = { uid: 'x', isAnonymous: true };   // the rules only show ratings to the person who left them
     window.fb = async () => ({ db: {}, collection: () => ({}), query: () => ({}), where: () => ({}), doc: () => ({}), getDoc: async () => none, setDoc: async () => {},
       getDocs: async () => { const docs = votes.map(v => ({ id: v.locId + '_x', data: () => v })); return { docs, empty: false, size: 2, forEach: f => docs.forEach(f) }; } });
     await loadAllRatings();

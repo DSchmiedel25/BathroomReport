@@ -50,12 +50,12 @@ const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
 /* A stand-in for Firebase (firebase.js is blocked): an anonymous sign-in that works, a votes
  * store that records writes, and an aggregate that says how many ratings a place has. Enough
  * for the rating path to run end to end without anything leaving the test. */
-const FAKE_FB = (count) => `
+const FAKE_FB = (count, slowMs = 0) => `
   window.__writes = [];
   const user = { uid: 'anon-test', isAnonymous: true };
   window.__fb = {
     db: {}, doc: (db, ...p) => ({ path: p.join('/') }),
-    getDoc: async (ref) => ({ exists: () => ref.path.startsWith('aggregates') || ref.path === 'usernames/taken_name', data: () => ref.path.startsWith('aggregates') ? { bathroomSum: ${count} * 4, bathroomCount: ${count} } : {} }),
+    getDoc: async (ref) => (${slowMs} && ref.path.startsWith('aggregates') && await new Promise(r => setTimeout(r, ${slowMs})), { exists: () => ref.path.startsWith('aggregates') || ref.path === 'usernames/taken_name', data: () => ref.path.startsWith('aggregates') ? { bathroomSum: ${count} * 4, bathroomCount: ${count} } : {} }),
     setDoc: async (ref, data) => { window.__writes.push({ path: ref.path, data }); },
     getDocs: async () => ({ docs: [], forEach(){} , empty: true, size: 0 }),
     collection: () => ({}), query: () => ({}), where: () => ({}), addDoc: async () => ({}), deleteDoc: async () => {},
@@ -70,14 +70,14 @@ const FAKE_FB = (count) => `
   window.__currentUser = null;
   window.dispatchEvent(new Event('authStateReady'));`;
 
-async function openApp(query, { near, count = 0 } = {}){
+async function openApp(query, { near, count = 0, slowMs = 0 } = {}){
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York',
     serviceWorkers: 'block', permissions: near ? ['geolocation'] : [], geolocation: near || undefined });
   await ctx.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
   await ctx.route('**/*', async (route) => {
     const u = new URL(route.request().url());
     if(u.origin === BASE){
-      if(u.pathname.endsWith('/firebase.js')) return route.fulfill({ body: FAKE_FB(count), headers: { 'Content-Type': 'application/javascript' } });
+      if(u.pathname.endsWith('/firebase.js')) return route.fulfill({ body: FAKE_FB(count, slowMs), headers: { 'Content-Type': 'application/javascript' } });
       return route.continue();
     }
     return route.abort();
@@ -150,6 +150,35 @@ console.log('rating without an account');
   // The next card opened here leads with "You're here" (until they've rated it).
   const head = await page.evaluate(id => { const l = locationsById[id]; return youAreHere(l) + ' | ' + anonRateHtml(l, { bathroomCount: 2 }, {}).includes('You\u2019re here'); }, ID);
   (head === 'here | true' ? ok : bad)(`"you're here" once the position is known: ${head}`);
+  if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
+  await ctx.close();
+}
+
+{ // Weak signal: the card's buttons work before the community read is back (Dec 30: Directions and
+  // the stars did nothing until it was), and a redraw doesn't kill them or wipe the thanks line.
+  const { ctx, page, errors } = await openApp(`?loc=${ID}`, { near: AT, slowMs: 5000 });
+  await card(page);
+  const early = await page.evaluate(id => {
+    window.__nav = 0; window.openNav = () => { window.__nav++; };
+    document.getElementById('directions-btn-' + id).click();
+    document.querySelector(`#anonrate-${id} [data-anonstar="4"]`).click();
+    return window.__nav;
+  }, ID);
+  (early === 1 ? ok : bad)('Directions works while the community read is still loading');
+  await page.waitForTimeout(8000);
+  const saved = await page.evaluate(id => ({ votes: window.__writes.filter(x => x.path.startsWith('votes')).length, msg: document.querySelector(`#anonrate-${id} .anon-msg`).textContent }), ID);
+  (saved.votes === 1 && /Saved/.test(saved.msg) ? ok : bad)(`an early star is saved, and says so after the redraw: "${saved.msg}"`);
+  const after = await page.evaluate(async id => {
+    const v = { locId: id, bathroom: 4, clientId: 'anon-test' };
+    window.__fb.getDocs = async () => ({ docs: [], empty: false, size: 1, forEach(f){ f({ id: id + '_anon-test', data: () => v }); } });
+    const old = document.getElementById('directions-btn-' + id);
+    await loadAllRatings();
+    const now = document.getElementById('directions-btn-' + id), n = window.__nav;
+    now.click();
+    return { redrawn: now !== old, works: window.__nav === n + 1, msg: document.querySelector(`#anonrate-${id} .anon-msg`).textContent };
+  }, ID);
+  (after.redrawn && after.works ? ok : bad)(`Directions still works after the card is redrawn with their ratings (redrawn: ${after.redrawn})`);
+  (/Saved/.test(after.msg) ? ok : bad)(`the thanks line survives it: "${after.msg}"`);
   if(errors.length) bad('page errors: ' + errors.slice(0, 2).join(' / '));
   await ctx.close();
 }
