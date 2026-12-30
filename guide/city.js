@@ -1,13 +1,14 @@
 (function(){
 var list=document.getElementById('every-list'),say=document.getElementById('city-sort'),empty=document.getElementById('every-list-empty');
 if(!list||!say)return;
+var far=+list.getAttribute('data-far')||25;
 var rows=[].slice.call(list.children).map(function(li,i){
   var g=li.querySelector('.row-dir'),s=li.querySelector('.status'),o=li.getAttribute('data-open');
   return {li:li,i:i,k:li.getAttribute('data-k')||'',lat:g?+g.dataset.lat:null,lng:g?+g.dataset.lng:null,mi:null,
     rank:o==='1'?(s&&s.classList.contains('is-likely')?1:0):o==='0'?3:2};
 });
 var on={near:false,open:false,p:false,d:false},busy=false,btn={};
-function ev(n,p){if(window.gtag)gtag('event',n,Object.assign({page_type:'city'},p));}
+function ev(n,p){if(window.gtag)gtag('event',n,Object.assign({page_type:document.body.dataset.pagetype||'city'},p));}
 function draw(msg){
   rows.sort(function(a,b){
     if(on.near)return (a.rank===3)-(b.rank===3)||(a.mi===null)-(b.mi===null)||a.mi-b.mi||a.i-b.i;
@@ -47,8 +48,8 @@ function locate(tapped){
   busy=true;if(tapped)say.textContent='Finding you\u2026';
   navigator.geolocation.getCurrentPosition(function(p){
     busy=false;var d=place(p.coords.latitude,p.coords.longitude);
-    if(!tapped&&d>25)return;
-    on.near=true;draw(d>25?'Closest first. You look about '+Math.round(d)+' miles from here.':'');
+    if(!tapped&&d>far)return;
+    on.near=true;draw(d>far?'Closest first. You look about '+Math.round(d)+' miles from here.':'');
     ev('guide_closest',{outcome:tapped?'found':'auto'});
   },function(e){
     busy=false;if(!tapped)return;
