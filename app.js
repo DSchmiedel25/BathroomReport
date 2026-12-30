@@ -3226,13 +3226,15 @@ async function loadAggregate(id){
 // Atomically nudge the shared counters by a delta — safe even if others are rating at the same time
 // Personal record of your own vote (per-account if logged in, per-device otherwise)
 async function loadMyVote(id){
+  if(!window.__currentUser) return emptyVote();   // the rules only let people read their own
   try{
     const {db, doc, getDoc} = await fb();
     const snap = await getDoc(doc(db, 'votes', fsId(id) + '_' + getEffectiveId()));
     if(!snap.exists()) return emptyVote();
     return { ...emptyVote(), ...snap.data() };
   }catch(e){
-    console.error('loadMyVote failed', id, e && (e.code || e.message));
+    // The rules read the vote's owner, so a place this person never rated is refused, not "missing".
+    if(!(e && e.code === 'permission-denied')) console.error('loadMyVote failed', id, e && (e.code || e.message));
     return emptyVote();
   }
 }
@@ -4714,7 +4716,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.95.1';
+const BUILD = 'v2.95.2';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5059,6 +5061,32 @@ function popupHtml(loc, agg, myVote){
   </div>`;
 }
 
+/* A card's buttons, connected the moment its HTML is on the page.
+ *
+ * Dec 2026: they were connected only after the community read came back, so on weak signal a tap on
+ * Directions or a star did nothing for as long as that took. And when a person's own ratings landed
+ * while a card was open, the redraw reconnected the stars alone: Directions, Share and Report stayed
+ * dead until the card was reopened. Every setPopupContent on an open card must be followed by
+ * wireCard(); it runs once per drawn card, so calling it twice is harmless. */
+function runCardStep(fn, loc){
+  // Each runs independently: a thrown error in one must not stop the rest.
+  try{
+    const r = fn(loc);
+    if(r && r.catch) r.catch(e => console.error(`${fn.name} failed for ${loc.id}:`, e));
+  }catch(e){ console.error(`${fn.name} failed for ${loc.id}:`, e); }
+}
+function wireCard(loc){
+  const el = document.querySelector(`.popup-inner[data-locid="${loc.id}"]`);
+  if(!el || el.dataset.wired) return;
+  el.dataset.wired = '1';
+  [attachStarHandlers, attachAnonRateHandlers, attachDirectionsHandler, attachShareHandler,
+   attachReportHandler, attachHoursReportHandler, attachAdminAmenityHandlers].forEach(fn => runCardStep(fn, loc));
+}
+// The parts that read from Firestore (tips, amenities, out-of-order) and fill themselves in.
+function loadCardParts(loc){
+  [attachTipHandlers, attachAmenityHandlers, attachStoreFeatureHandlers, attachOooHandlers].forEach(fn => runCardStep(fn, loc));
+}
+
 const markers = {};
 // Keep a separate list of every marker. The ID-keyed `markers` object is useful for lookups,
 // but it can only retain one marker per ID. Filtering the complete list guarantees that
@@ -5095,6 +5123,8 @@ function addMarker(loc){
     // Keep the selected pin centered horizontally and near the bottom of the
     // visible map. The popup then grows upward with maximum available room.
     requestAnimationFrame(() => positionSelectedMarker(marker, false));
+    delete _anonNote[loc.id];   // a fresh open starts clean
+    wireCard(loc);
 
     // On-demand: load just THIS location's aggregate (replaces the old bulk read of every
     // aggregate). One getDoc per opened popup, then refresh the popup content once.
@@ -5110,31 +5140,18 @@ function addMarker(loc){
       }
       if(fresh && Object.keys(fresh).length){
         ratingsCache[loc.id] = { ...emptyAgg(), ...fresh };
-        if(marker.isPopupOpen()){ marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id])); requestAnimationFrame(() => positionSelectedMarker(marker, false)); }
+        if(marker.isPopupOpen()){ marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id])); wireCard(loc); requestAnimationFrame(() => positionSelectedMarker(marker, false)); }
       }
     }catch(e){ /* non-fatal — popup shows the placeholder rating until next open */ }
     // Read finished with nothing to show (no aggregate yet, or the read failed): from here on
     // it really is "nothing reported", so stop saying "Loading".
     if(ratingsCache[loc.id] && ratingsCache[loc.id]._pending){
       ratingsCache[loc.id] = emptyAgg();
-      if(marker.isPopupOpen()) marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id]));
+      if(marker.isPopupOpen()){ marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id])); wireCard(loc); }
     }
 
-    // Each handler runs independently — a thrown error in one must not stop the rest.
-    const safeAttach = (fn) => {
-      try{ fn(loc); }catch(e){ console.error(`${fn.name} failed for ${loc.id}:`, e); }
-    };
-    safeAttach(attachStarHandlers);
-    safeAttach(attachAnonRateHandlers);
-    safeAttach(attachTipHandlers);
-    safeAttach(attachDirectionsHandler);
-    safeAttach(attachShareHandler);
-    safeAttach(attachReportHandler);
-    safeAttach(attachHoursReportHandler);
-    safeAttach(attachAmenityHandlers);
-    safeAttach(attachStoreFeatureHandlers);
-    safeAttach(attachAdminAmenityHandlers);
-    safeAttach(attachOooHandlers);
+    wireCard(loc);
+    loadCardParts(loc);
   });
   markers[loc.id] = marker;
 }
@@ -6108,7 +6125,8 @@ async function loadAllRatings(){
     }
     // Fallback: users who rated before the profile doc existed. Read the per-vote docs once, then
     // backfill the profile doc so their NEXT load is a single read.
-    if(!usedProfileDoc){
+    // Nobody signed in means nothing of theirs to find, and the rules refuse the read anyway.
+    if(!usedProfileDoc && window.__currentUser){
       const mineSnap = await getDocs(query(collection(db, 'votes'), where('clientId', '==', uid)));
       const ratings = {};
       mineSnap.forEach(d => {
@@ -6156,7 +6174,7 @@ async function loadAllRatings(){
     if(marker){
       if(!marker.isPopupOpen()) marker.setIcon(makeIcon(id));
       marker.setPopupContent(popupHtml(loc, agg, myVote));
-      if(marker.isPopupOpen()) attachStarHandlers(loc);
+      if(marker.isPopupOpen()){ wireCard(loc); loadCardParts(loc); }
     }
   });
   _appliedVoteLocIds = currentVoteIds;
@@ -8292,6 +8310,16 @@ function ordinal(n){
   const s = ['th','st','nd','rd'], v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+/* What the no-account stars are saying right now, kept outside the card: the card is redrawn when
+ * its data lands, which used to wipe "Saved, thanks" the moment it appeared. */
+const _anonNote = {};
+function paintAnonNote(id){
+  const box = document.getElementById('anonrate-' + id), n = _anonNote[id];
+  if(!box || !n) return;
+  const msg = box.querySelector('.anon-msg');
+  msg.classList.toggle('err', !!n.err); msg.textContent = n.text;
+  box.querySelectorAll('.anon-stars button').forEach((b, i) => { b.classList.toggle('on', i < n.val); b.disabled = !!n.busy; });
+}
 function attachAnonRateHandlers(loc){
   const box = document.getElementById('anonrate-' + loc.id);
   if(!box || box.dataset.bound) return;
@@ -8315,6 +8343,7 @@ function attachAnonRateHandlers(loc){
     const b = e.target.closest('button[data-anonstar]');
     if(b) anonRate(loc, Number(b.dataset.anonstar), 'card');
   });
+  paintAnonNote(loc.id);
 }
 function rateWhenCardReady(loc, val){
   const started = Date.now();
@@ -8327,13 +8356,12 @@ function rateWhenCardReady(loc, val){
   })();
 }
 async function anonRate(loc, val, source){
-  const box = document.getElementById('anonrate-' + loc.id);
-  if(!box) return false;
-  const msg = box.querySelector('.anon-msg');
-  const stars = [...box.querySelectorAll('.anon-stars button')];
-  const reset = () => stars.forEach(s => s.disabled = false);
-  stars.forEach((s, i) => { s.classList.toggle('on', i < val); s.disabled = true; });
-  msg.classList.remove('err'); msg.textContent = nearbyWaitNote();
+  if(!document.getElementById('anonrate-' + loc.id)) return false;
+  const say = (text, { err = false, stars = 0, busy = false } = {}) => {
+    _anonNote[loc.id] = { text, err, val: stars, busy };
+    paintAnonNote(loc.id);
+  };
+  say(nearbyWaitNote(), { stars: val, busy: true });
   try{
     await ensureRaterUser();
   }catch(err){
@@ -8343,38 +8371,36 @@ async function anonRate(loc, val, source){
       _anonRatingOff = true;
       try{ sessionStorage.setItem('br_anon_off', '1'); }catch(e2){}
       track('anon_rating', { action: 'unavailable' });
-      msg.classList.add('err'); msg.textContent = 'Rating without an account isn\u2019t available right now \u2014 sign in to rate.';
+      say('Rating without an account isn\u2019t available right now \u2014 sign in to rate.', { err: true, stars: val, busy: true });
       return false;
     }
-    msg.classList.add('err'); msg.textContent = 'Could not save \u2014 check your connection and try again.';
-    reset(); return false;
+    say('Could not save \u2014 check your connection and try again.', { err: true, stars: val });
+    return false;
   }
-  if(!myVoteCache[loc.id]) try{ myVoteCache[loc.id] = await loadMyVote(loc.id); }catch(e){}
+  if(!((myVoteCache[loc.id] || {}).bathroom > 0)) try{ myVoteCache[loc.id] = await loadMyVote(loc.id); }catch(e){}
+  const mineBefore = ((myVoteCache[loc.id] || {}).bathroom) || 0;
   const v = await verifyNearby(loc, { recentStopMs: STOP_RATE_WINDOW_MS });
   if(!v.ok){
-    msg.classList.add('err');
-    msg.textContent = verifyFailMessage(v) + ' Ratings only count from people who stopped here.';
-    stars.forEach(s => s.classList.remove('on'));
-    reset();
+    say(verifyFailMessage(v) + ' Ratings only count from people who stopped here.', { err: true, stars: mineBefore });
     track('anon_rating', { action: v.reason === 'no-location' ? 'no_location' : 'too_far', source });
     return false;
   }
   const before = ((ratingsCache[loc.id] || {}).bathroomCount) || 0;
-  const hadMine = ((myVoteCache[loc.id] || {}).bathroom) > 0;
+  const hadMine = mineBefore > 0;
   const ok = await quickRateBathroom(loc, val);
   if(!ok){
-    msg.classList.add('err'); msg.textContent = 'Could not save \u2014 try again.';
-    reset(); return false;
+    say('Could not save \u2014 try again.', { err: true, stars: mineBefore });
+    return false;
   }
   if(isAnonUser()) rememberAnonRating(loc.id);
   if(navigator.vibrate) navigator.vibrate(10);
-  box.querySelector('.g-reviews')?.remove();   // it has a rating now
   const nth = before + (hadMine ? 0 : 1);
-  msg.textContent = hadMine ? `Changed to ${val}/5. Thanks.`
+  say(hadMine ? `Changed to ${val}/5. Thanks.`
     : nth === 1 ? `Saved \u2014 you\u2019re the first to rate it. Thanks, that helps the next person.`
-    : `Saved \u2014 you\u2019re the ${ordinal(nth)} person to rate it. Thanks.`;
-  reset();
-  const keep = box.querySelector('.anon-keep');
+    : `Saved \u2014 you\u2019re the ${ordinal(nth)} person to rate it. Thanks.`, { stars: val });
+  const box = document.getElementById('anonrate-' + loc.id);
+  box?.querySelector('.g-reviews')?.remove();   // it has a rating now
+  const keep = box?.querySelector('.anon-keep');
   if(keep && isAnonUser()){ keep.textContent = keepLabel(anonRatedCount()); keep.hidden = false; }
   track('anon_rating', { action: 'saved', value: val, source, first: nth === 1, here: youAreHere(loc) || 'no' });
   if(val >= 4) try{ offerRatingShare(loc, val); }catch(err){}
@@ -8551,6 +8577,10 @@ function closeRateSignin(){
 async function ensureRaterUser(){
   if(window.__currentUser && window.__currentUser.uid) return window.__currentUser;
   const { auth, signInAnonymously } = await fb();
+  /* A saved sign-in may still be loading. Asking for an anonymous user before it lands would
+   * replace a real account, so wait for it and use whoever it turns out to be. */
+  if(auth.authStateReady) await auth.authStateReady();
+  if(auth.currentUser) return (window.__currentUser = auth.currentUser);
   const cred = await signInAnonymously(auth);
   window.__currentUser = cred.user;   // don't wait for onAuthStateChanged — the write is next
   return cred.user;
@@ -9695,6 +9725,7 @@ function applyOverrideToLocation(loc, data){
   if(marker){
     if(coordsMoved) marker.setLatLng([loc.lat, loc.lng]);
     if(marker.getPopup()) marker.setPopupContent(popupHtml(loc, ratingsCache[loc.id], myVoteCache[loc.id]));
+    if(marker.isPopupOpen()){ wireCard(loc); loadCardParts(loc); }
   }
   return coordsMoved;
 }
