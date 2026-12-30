@@ -22,7 +22,7 @@ try{ const j = JSON.parse(raw); feats = j.features || []; }
 catch{ feats = raw.split('\n').filter(Boolean).map(l => JSON.parse(l)); }
 const off = feats.map(f => {
   const c = (f.geometry || {}).coordinates || [], p = f.properties || {};
-  return { lat: +c[1], lng: +c[0], addr: p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' '), city: p['addr:city'] || '' };
+  return { lat: +c[1], lng: +c[0], ref: String(p.ref || ''), state: p['addr:state'] || '', addr: p['addr:street_address'] || [p['addr:housenumber'], p['addr:street']].filter(Boolean).join(' '), city: p['addr:city'] || '' };
 }).filter(o => isFinite(o.lat) && isFinite(o.lng) && !(o.lat === 0 && o.lng === 0));
 
 const m = (a, b, c, d) => { const R = 6371000, t = x => x * Math.PI / 180;
@@ -75,6 +75,20 @@ const addrMatch = (r, lat, lng) => {
     if(!used.has(o) && addrKey(o.addr) === k && m(lat, lng, o.lat, o.lng) <= ADDR_M) return o;
   return null;
 };
+/* Same store number: still on the list even when the two map spots disagree (Dunkin', Dec 2026: 39
+ * real stores flagged because the list had moved them, up to 385 miles). The number alone isn't
+ * proof, since other sources number stores their own way, so the state must agree too, and either
+ * the street address or a spot within ADDR_M. Such pins are reported: one of the spots is wrong. */
+const byRef = new Map(); off.forEach(o => { if(o.ref) byRef.set(o.ref, o); });
+const refMatch = (r, lat, lng) => {
+  const ref = r.meta && r.meta.store_ref, o = ref && byRef.get(String(ref)); if(!o || used.has(o)) return null;
+  if(o.state && r.state && o.state !== r.state) return null;
+  const street = String(r.addr || '').split(',')[0], k = addrKey(street), d = m(lat, lng, o.lat, o.lng);
+  if(!(k && addrKey(o.addr) === k) && d > ADDR_M) return null;
+  if(d > MATCH_M) spotDiffers.push(`${r.addr}: ${Math.round(d)} m apart`);
+  return o;
+};
+const spotDiffers = [];
 let addrMatched = 0;
 const lines = fs.readFileSync(ourFile, 'utf8').split('\n');
 const today = new Date().toISOString().slice(0, 10);
@@ -90,7 +104,7 @@ for(let i = 0; i < lines.length; i++){
   const before = JSON.stringify(r);
   // A pin whose street address matches an official store within ADDR_M is the same store with a
   // loose pin (Circle K, Dec 2026: hundreds 200-400 m off at the identical address).
-  const am = n && n.d > MATCH_M ? (addrMatch(r, +r.lat, +r.lng) || streetMatch(r, +r.lat, +r.lng)) : null;
+  const am = refMatch(r, +r.lat, +r.lng) || (n && n.d > MATCH_M ? (addrMatch(r, +r.lat, +r.lng) || streetMatch(r, +r.lat, +r.lng)) : null);
   if(am){ matched++; used.add(am); if(r.meta && r.meta.notOnChainList){ delete r.meta.notOnChainList; cleared++; } addrMatched++; }
   else if(n && n.d <= MATCH_M){
     matched++; used.add(n.o);
@@ -102,7 +116,7 @@ for(let i = 0; i < lines.length; i++){
   if(JSON.stringify(r) !== before) lines[i] = lead + JSON.stringify(r) + (comma ? ',' : '');
 }
 const missing = off.filter(o => !used.has(o));
-console.log(`official stores ${off.length}; our pins ${pins}: matched ${matched} (${addrMatched} by street address), not on the official list ${flagged}, flags cleared ${cleared}`);
+console.log(`official stores ${off.length}; our pins ${pins}: matched ${matched} (${addrMatched} by store number or street address), not on the official list ${flagged}, flags cleared ${cleared}`);
 /* By state: a state where most pins are unlisted usually means the official list is missing
  * that region, not that the stores closed. */
 const byState = {};
@@ -110,6 +124,7 @@ for(const line of lines){ const b = line.trim(); if(!b.startsWith('{')) continue
   const st = (r.state || (r.meta || {}).state || '?'); const e = byState[st] || (byState[st] = { pins: 0, flagged: 0 }); e.pins++; if(r.meta && r.meta.notOnChainList === today) e.flagged++; }
 console.log('  states where over half the pins are unlisted: ' + (Object.entries(byState).filter(([, e]) => e.pins >= 10 && e.flagged / e.pins > 0.5).map(([s, e]) => `${s} ${e.flagged}/${e.pins}`).join(', ') || 'none'));
 console.log(`official stores with no pin of ours: ${missing.length}`);
+if(spotDiffers.length){ console.log(`same store, map spots over ${MATCH_M} m apart (one is wrong): ${spotDiffers.length}`); spotDiffers.slice(0, 60).forEach(s => console.log('  check spot: ' + s)); }
 flaggedList.slice(0, 40).forEach(s => console.log('  not listed: ' + s));
 if(flaggedList.length > 40) console.log(`  … and ${flaggedList.length - 40} more`);
 missing.slice(0, 15).forEach(o => console.log(`  missing: ${o.addr}, ${o.city}`));
