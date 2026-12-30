@@ -1444,6 +1444,88 @@ function cityHubFor(loc) {
 const byRatingThenName = (a, b) =>
   ((b.ratingCount > 0 ? b.rating : -1) - (a.ratingCount > 0 ? a.rating : -1)) ||
   String(a.chain).localeCompare(String(b.chain)) || String(a.street).localeCompare(String(b.street));
+/* City pages only, in a file of its own: bumping guide.js would give all 47,000 guide pages a new date.
+ * Runs after guide.js, which has already marked each row open (1), closed (0) or unknown (?).
+ * Order: open now, likely open, unknown, closed. With a position: closest first, closed still last.
+ * The position is asked for only on a tap of Closest; it's used by itself only when this site already
+ * has permission and they're near this town. It never leaves the page. */
+const CITY_JS_VERSION = "1";
+const CITY_TAIL = () => `
+<style>.city-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 6px 0;padding:3px 16px 3px 0;scrollbar-width:none}.city-chips::-webkit-scrollbar{display:none}
+.city-chips .chip-btn{flex:none;min-height:44px;white-space:nowrap}.city-chips .chip-btn[hidden]{display:none}#city-sort{margin:0;min-height:1.5em}#city-sort+.section-label{margin-top:10px}.row-side .mi{color:var(--ink)}</style>
+<script defer src="${esc(S())}/city.js?v=${CITY_JS_VERSION}"></script>`;
+const CITY_JS = `(function(){
+var list=document.getElementById('every-list'),say=document.getElementById('city-sort'),empty=document.getElementById('every-list-empty');
+if(!list||!say)return;
+var rows=[].slice.call(list.children).map(function(li,i){
+  var g=li.querySelector('.row-dir'),s=li.querySelector('.status'),o=li.getAttribute('data-open');
+  return {li:li,i:i,k:li.getAttribute('data-k')||'',lat:g?+g.dataset.lat:null,lng:g?+g.dataset.lng:null,mi:null,
+    rank:o==='1'?(s&&s.classList.contains('is-likely')?1:0):o==='0'?3:2};
+});
+var on={near:false,open:false,p:false,d:false},busy=false,btn={};
+function ev(n,p){if(window.gtag)gtag('event',n,Object.assign({page_type:'city'},p));}
+function draw(msg){
+  rows.sort(function(a,b){
+    if(on.near)return (a.rank===3)-(b.rank===3)||(a.mi===null)-(b.mi===null)||a.mi-b.mi||a.i-b.i;
+    return a.rank-b.rank||a.i-b.i;
+  });
+  var shown=0;
+  rows.forEach(function(r){
+    var hide=(on.open&&r.rank===3)||(on.p&&r.k.indexOf('p')<0)||(on.d&&r.k.indexOf('d')<0);
+    r.li.hidden=hide;if(!hide)shown++;
+    var t=r.li.querySelector('.mi');
+    if(on.near&&r.mi!==null){
+      if(!t){
+        var side=r.li.querySelector('.row-side');
+        if(!side){side=document.createElement('span');side.className='row-side';r.li.querySelector('.row').appendChild(side);}
+        t=document.createElement('small');t.className='mi';side.insertBefore(t,side.firstChild);
+      }
+      t.textContent=(r.mi<0.1?'< 0.1':r.mi<10?r.mi.toFixed(1):Math.round(r.mi))+' mi';
+    }else if(t)t.remove();
+    list.appendChild(r.li);
+  });
+  if(empty)empty.hidden=shown>0;
+  Object.keys(btn).forEach(function(k){btn[k].setAttribute('aria-pressed',on[k]?'true':'false');});
+  var shut=rows.some(function(r){return r.rank===3&&!r.li.hidden;});
+  say.textContent=msg||(on.near?'Closest first':rows.some(function(r){return r.rank<2;})?'Open places first':'Nothing here has confirmed hours showing it open right now')+(shut?', closed ones last.':'.')+(on.open&&rows.some(function(r){return r.rank===2&&!r.li.hidden;})?' Places with unknown hours stay listed.':'');
+}
+function place(lat,lng){
+  rows.forEach(function(r){
+    if(r.lat===null)return;
+    var q=Math.PI/180,x=(r.lng-lng)*q*Math.cos((r.lat+lat)/2*q),y=(r.lat-lat)*q;
+    r.mi=3958.8*Math.sqrt(x*x+y*y);
+  });
+  return Math.min.apply(null,rows.map(function(r){return r.mi===null?1e9:r.mi;}));
+}
+function locate(tapped){
+  if(busy)return;
+  if(!navigator.geolocation){if(tapped)draw('This browser can\\u2019t share a location.');return;}
+  busy=true;if(tapped)say.textContent='Finding you\\u2026';
+  navigator.geolocation.getCurrentPosition(function(p){
+    busy=false;var d=place(p.coords.latitude,p.coords.longitude);
+    if(!tapped&&d>25)return;
+    on.near=true;draw(d>25?'Closest first. You look about '+Math.round(d)+' miles from here.':'');
+    ev('guide_closest',{outcome:tapped?'found':'auto'});
+  },function(e){
+    busy=false;if(!tapped)return;
+    draw(e.code===1?'Location is off for this site. Turn it on in your browser settings to sort by distance.':'Couldn\\u2019t get your location. Try again in a moment.');
+    ev('guide_closest',{outcome:e.code===1?'denied':'failed'});
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+}
+[].slice.call(document.querySelectorAll('[data-city]')).forEach(function(b){
+  var k=b.getAttribute('data-city');btn[k]=b;
+  if(k==='open')b.querySelector('.n').textContent=rows.filter(function(r){return r.rank<2;}).length;
+  b.hidden=false;
+  b.addEventListener('click',function(){
+    if(k==='near'){if(on.near){on.near=false;draw();}else locate(true);return;}
+    on[k]=!on[k];draw();
+    ev(k==='open'?'guide_open_now':'guide_filter',{on:on[k],filter:k==='p'?'public':k==='d'?'24h':'open'});
+  });
+});
+draw();
+if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(function(s){if(s.state==='granted')locate(false);},function(){});
+})();
+`;
 function cityPage(st, city) {
   const url = placesCityUrl(st, city.name);
   const locs = [...city.locs].sort(byRatingThenName);
@@ -1453,7 +1535,6 @@ function cityPage(st, city) {
   /* What a person deciding where to go wants first, counted from this town's own data. Each
    * town's page differs in its numbers and its lists, not just its name. */
   const all24 = locs.filter(known24);
-  const withHours = locs.filter((l) => !l.hoursAssumed && (l.hours === "24/7" || hoursKnownText(l))).length;
   const pub = locs.filter(isPublicSite);
   const sites = city.sites || [], pubN = pub.length + sites.length, total = locs.length + sites.length;
   const cust = locs.filter((l) => l.accessListed === "customer").length;
@@ -1462,18 +1543,6 @@ function cityPage(st, city) {
   const desc = `Find the closest bathroom in ${where}: ${total} place${total === 1 ? "" : "s"}` +
     (all24.length ? `, ${all24.length} open 24 hours` : "") + (pubN ? `, ${pubN} public restroom${pubN === 1 ? "" : "s"}` : "") +
     `. ${chains.slice(0, 3).join(", ")}${chains.length > 3 ? " and more" : ""}, with hours and one-tap directions.`;
-  /* Each "At a glance" number is a jump link to the list it counts (Clarity showed people
-   * tapping these tiles and getting nothing). The 24-hour and public lists show only 6, so
-   * their tiles jump there; the rest go to the full list. */
-  const tile = (target, html) => `<li><a href="#${target}">${html}</a>`;
-  const facts = [
-    tile("every", `<b>${locs.length - pub.length}</b> stores and stops with a restroom`),
-    all24.length ? tile("open-24", `<b>${all24.length}</b> open 24 hours`) : "",
-    pubN ? tile("public", `<b>${pubN}</b> public restroom${pubN === 1 ? "" : "s"} (parks, rest areas, city sites)`) : "",
-    cust ? tile("every", `<b>${cust}</b> usually for customers`) : "",
-    tile("every", `<b>${withHours}</b> with hours on file${withHours < locs.length ? `; ${locs.length - withHours} unknown` : ""}`),
-    rated.length ? tile("every", `<b>${rated.length}</b> rated by people who stopped`) : "",
-  ].filter(Boolean).join("</li>") + "</li>";
   /* Where this town's listings come from and when they were last checked, like the store pages'
    * "What we know" note. Grouped by source; the date is the newest check in that group. Places
    * with no recorded source or date are counted as such, never given one. */
@@ -1495,32 +1564,38 @@ function cityPage(st, city) {
   const sourcesNote = `<p class="sources">Where this comes from: ${esc(srcParts.join("; "))}. Ratings and how-to-get-in answers come from people who stopped.</p>`;
   const nameOf = (l) => (l.name && isPublicSite(l) ? l.name : l.chain);
   const subOf = (l) => (l.street ? streetDisplay(l.street) : where);
-  const short = (list) => list.slice(0, 6).map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
-  const lateNight = all24.length ? `<h2 class="section-label" id="open-24">Open 24 hours</h2><ul class="rows">${short(all24)}</ul>` : "";
   const near = nearbyTowns(st, city, 8);
   const nearHtml = near.length ? `<h2 class="section-label">Nearby towns</h2><ul class="rows">${near.map(({ st: s2, c, d }) =>
     `<li><a class="row row-plain" href="${esc(placesCityUrl(s2, c.name))}"><span class="row-main"><b>${esc(c.name)}, ${esc(s2)}</b><small>${townCount(c)} places</small></span><span class="row-side"><small>${Math.round(d)} mi</small></span></a></li>`).join("")}</ul>` : "";
-  const items = locs.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("");
   const nowBar = `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=city_page&utm_content=${encodeURIComponent(st.toLowerCase() + "-" + slugify(city.name))}${viewParam(locs)}`;
-  /* Parks, rest areas and town restrooms, first: they are what "public restrooms in <town>" asks for. */
-  const shownPub = [...pub].slice(0, SITE_SHOW), shownSites = pickSites(sites, SITE_SHOW - shownPub.length), shownN = shownPub.length + shownSites.length;
-  const publicList = pubN ? `<h2 class="section-label" id="public">Public restrooms in and around ${esc(city.name)}</h2>
-<ul class="rows">${shownPub.map((l) => rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true })).join("")}${shownSites.map(siteRow).join("")}</ul>
-<p class="sources">${shownN < pubN ? `Showing ${shownN} of ${pubN}. <a href="${esc(nowBar.replace("utm_campaign=city_page", "utm_campaign=city_public"))}">See them all on the map</a>. ` : ""}Most of these come from OpenStreetMap and haven&rsquo;t been confirmed by a visitor, so have a backup in mind.</p>` : "";
+  /* One list (Dec 2026). The page used to open with five number boxes, a public list and a 24-hour
+   * list, so on a phone the first bathroom started under the bottom button. As shipped the order is
+   * parks and town restrooms, then stores; city.js puts what's open now on top, or what's closest.
+   * data-k marks what the Public (p) and 24 hours (d) buttons keep. */
+  const row = (l, html) => html.replace("<li>", `<li${isPublicSite(l) || l.chainSlug === "restarea" ? (known24(l) ? ' data-k="pd"' : ' data-k="p"') : known24(l) ? ' data-k="d"' : ""}>`);
+  const shownSites = pickSites(sites, Math.max(0, SITE_SHOW - pub.length));
+  const storeRow = (l) => row(l, rowHtml(l, { title: nameOf(l), sub: subOf(l), dir: true }));
+  const items = pub.map(storeRow).join("") + shownSites.map((s) => siteRow(s).replace("<li>", `<li data-k="${known24(s.l) ? "pd" : "p"}">`)).join("") +
+    locs.filter((l) => !isPublicSite(l)).map(storeRow).join("");
+  const stores = locs.length - pub.length, shownPub = pub.length + shownSites.length, shown24 = all24.length + shownSites.filter((s) => known24(s.l)).length;
+  const more = shownPub < pubN ? `${pubN - shownPub} more public restroom${pubN - shownPub === 1 ? " is" : "s are"} <a href="${esc(nowBar.replace("utm_campaign=city_page", "utm_campaign=city_public"))}">on the map</a>. ` : "";
+  const publicNote = shownSites.length || more ? `<p class="sources">${more}Most public restrooms here come from OpenStreetMap and haven&rsquo;t been confirmed by a visitor, so have a backup in mind.</p>` : "";
+  const lede = (pubN ? `${pubN} public restroom${pubN === 1 ? "" : "s"}${stores ? ` and ${stores} store${stores === 1 ? "" : "s"}` : ""}` : `${stores} store${stores === 1 ? "" : "s"} and stops with a restroom`) +
+    (all24.length ? `, ${all24.length} open 24 hours` : "") + "." + (cust * 2 > stores ? ` ${stores === 1 ? "The store expects" : "Most stores expect"} you to be a customer.` : "");
+  const chip = (key, label, n) => `<button class="chip-btn" type="button" aria-pressed="false" data-city="${key}" hidden>${label}${n === undefined ? "" : ` <span class="n">${n}</span>`}</button>`;
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · <a href="${esc(placesStateUrl(st))}">${esc(STATE_NAMES[st])}</a></nav>
 <h1>Public Restrooms in ${esc(where)}</h1>
-<p class="lede">${pubN ? `${pubN} public restroom${pubN === 1 ? "" : "s"}, plus ${locs.length - pub.length} stores and stops with a restroom` : `${locs.length} places with a restroom${chains.length > 1 ? `, from ${chains.length} chains` : ""}`}. Hours and who can get in.</p>
-<ul class="tiles">${facts}</ul>
-${publicList}
-${lateNight}
-<h2 class="section-label" id="every">${sites.length ? "Stores and stops" : "Every place"} in ${esc(city.name)}</h2>
-<div class="filters"><button class="chip-btn" type="button" aria-pressed="false" data-filter-open="every-list" hidden>Open now <span class="n"></span></button></div>
+<p class="lede">${lede}</p>
+<div class="filters city-chips" role="group" aria-label="Sort and filter">${chip("near", "Closest")}${chip("open", "Open now", "")}${shownPub && stores ? chip("p", "Public", shownPub) : ""}${shown24 ? chip("d", "24 hours", shown24) : ""}</div>
+<p class="sources" id="city-sort" aria-live="polite"></p>
+<h2 class="section-label" id="every">Restrooms in ${esc(city.name)}</h2>
 <ul class="rows" id="every-list">${items}</ul>
-<p class="empty" id="every-list-empty" hidden>Nothing here is known to be open right now. Places with unknown hours stay listed.</p>
+<p class="empty" id="every-list-empty" hidden>Nothing here matches. Tap a button again to clear it.</p>
+${publicNote}
 ${sourcesNote}
 ${nearHtml}
 <div class="foot"><a href="${esc(placesStateUrl(st))}">More cities in ${esc(STATE_NAMES[st])}</a> &middot; <a href="${esc(homeUrl())}">All chains</a></div>`;
-  return { url, html: shell({ title, desc, canonical: url, body, pageType: "city", nowBar }) };
+  return { url, html: shell({ title, desc, canonical: url, body: body + CITY_TAIL(), pageType: "city", nowBar }) };
 }
 // "Best-rated chain bathrooms in <state>": the GasBuddy-style ranking, from this site's own reports.
 function bestChainsHtml(st) {
@@ -1984,6 +2059,7 @@ async function main() {
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
   writeFile(path.join(CONFIG.sectionPath, "guide.js"), guideStartJs() + GUIDE_JS);
+  writeFile(path.join(CONFIG.sectionPath, "city.js"), CITY_JS);
   writeFile(path.join(CONFIG.sectionPath, "qr.svg"), fs.readFileSync(path.join(__dirname, "qr-guide.svg"), "utf8"));
 
   /* SHARE INDEX — id -> page path, so the app's Share button can send a guide URL.
