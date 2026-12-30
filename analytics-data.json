@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T14:03:49.558Z",
+  "generated": "2026-12-30T17:00:15.212Z",
   "ga4": {
     "daily": {
       "2026-10-01": {
@@ -577,10 +577,10 @@
         "engagementSec": 1126
       },
       "2026-12-30": {
-        "activeUsers": 7,
-        "newUsers": 7,
-        "sessions": 7,
-        "pageViews": 7,
+        "activeUsers": 13,
+        "newUsers": 13,
+        "sessions": 14,
+        "pageViews": 14,
         "engagementSec": 27
       }
     },
@@ -593,14 +593,14 @@
       {
         "source": "google",
         "medium": "organic",
-        "sessions": 601,
-        "users": 531
+        "sessions": 603,
+        "users": 532
       },
       {
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 288,
-        "users": 227
+        "sessions": 293,
+        "users": 232
       },
       {
         "source": "address_override",
@@ -1124,17 +1124,17 @@
         "date": "2026-12-30",
         "source": "(direct)",
         "medium": "(none)",
-        "sessions": 5
-      },
-      {
-        "date": "2026-12-30",
-        "source": "bing",
-        "medium": "organic",
-        "sessions": 1
+        "sessions": 10
       },
       {
         "date": "2026-12-30",
         "source": "google",
+        "medium": "organic",
+        "sessions": 3
+      },
+      {
+        "date": "2026-12-30",
+        "source": "bing",
         "medium": "organic",
         "sessions": 1
       }
@@ -1155,20 +1155,20 @@
       {
         "campaign": "(organic)",
         "content": "",
-        "sessions": 72,
+        "sessions": 74,
         "directions": 9
+      },
+      {
+        "campaign": "(direct)",
+        "content": "",
+        "sessions": 37,
+        "directions": 1
       },
       {
         "campaign": "card_v2",
         "content": "(not set)",
         "sessions": 37,
         "directions": 0
-      },
-      {
-        "campaign": "(direct)",
-        "content": "",
-        "sessions": 32,
-        "directions": 1
       },
       {
         "campaign": "(referral)",
@@ -2088,6 +2088,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/starbucks/2698-route-22-e-union-3523": {
+        "sessions": 2,
+        "views": 2,
+        "toApp": 0,
+        "directions": 1
+      },
       "/guide/starbucks/2730-delaware-ave-buffalo-5102": {
         "sessions": 2,
         "views": 2,
@@ -2127,6 +2133,12 @@
       "/guide/wafflehouse/8612-ohio-dr-plano-2604": {
         "sessions": 2,
         "views": 2,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/alltownfresh": {
+        "sessions": 1,
+        "views": 1,
         "toApp": 0,
         "directions": 0
       },
@@ -2713,6 +2725,12 @@
         "directions": 0
       },
       "/guide/places/ar": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/az": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -3564,6 +3582,12 @@
         "toApp": 0,
         "directions": 0
       },
+      "/guide/places/nh": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
       "/guide/places/nh/dover": {
         "sessions": 1,
         "views": 1,
@@ -3760,6 +3784,18 @@
         "sessions": 1,
         "views": 3,
         "toApp": 1,
+        "directions": 0
+      },
+      "/guide/places/ny/wappingers-falls": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/oh": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
         "directions": 0
       },
       "/guide/places/oh/greenville": {
@@ -4069,6 +4105,12 @@
         "directions": 0
       },
       "/guide/places/tx/tomball": {
+        "sessions": 1,
+        "views": 1,
+        "toApp": 0,
+        "directions": 0
+      },
+      "/guide/places/ut": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -4458,12 +4500,6 @@
         "toApp": 0,
         "directions": 1
       },
-      "/guide/starbucks/2698-route-22-e-union-3523": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 1
-      },
       "/guide/starbucks/2701-oswell-st-bakersfield-8043": {
         "sessions": 1,
         "views": 1,
@@ -4477,42 +4513,6 @@
         "directions": 0
       },
       "/guide/starbucks/2980-travis-blvd-fairfield-6300": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/30-rockefeller-plz-new-york-2247": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/303-arsenal-rd-york-0100": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/303-bridge-st-1-clarkston-7864": {
-        "sessions": 1,
-        "views": 2,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/30465-avenida-de-las-flores-santa-margarita-marketplace-d-rancho-santa-margarita": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/320-racetrack-rd-washington-9269": {
-        "sessions": 1,
-        "views": 1,
-        "toApp": 0,
-        "directions": 0
-      },
-      "/guide/starbucks/32240-dyer-st-union-landing-union-city-4751": {
         "sessions": 1,
         "views": 1,
         "toApp": 0,
@@ -4635,6 +4635,10 @@
         "2026-12-17": {
           "visits": 1,
           "any": 0
+        },
+        "2026-12-30": {
+          "visits": 1,
+          "any": 0
         }
       },
       "store": {
@@ -4708,14 +4712,14 @@
           "any": 2,
           "app": 2
         },
+        "2026-12-30": {
+          "visits": 3,
+          "any": 1,
+          "dir": 1
+        },
         "2026-12-15": {
           "visits": 2,
           "any": 0
-        },
-        "2026-12-30": {
-          "visits": 2,
-          "any": 1,
-          "dir": 1
         }
       },
       "highway": {
@@ -4781,8 +4785,8 @@
       {
         "state": "New York",
         "country": "United States",
-        "users": 76,
-        "sessions": 181
+        "users": 77,
+        "sessions": 182
       },
       {
         "state": "Texas",
@@ -4866,7 +4870,7 @@
         "state": "New Jersey",
         "country": "United States",
         "users": 17,
-        "sessions": 19
+        "sessions": 20
       },
       {
         "state": "Washington",
@@ -5055,6 +5059,12 @@
         "sessions": 2
       },
       {
+        "state": "Hunan",
+        "country": "China",
+        "users": 2,
+        "sessions": 2
+      },
+      {
         "state": "Idaho",
         "country": "United States",
         "users": 2,
@@ -5073,19 +5083,13 @@
         "sessions": 2
       },
       {
-        "state": "Sichuan",
+        "state": "Shandong",
         "country": "China",
         "users": 2,
         "sessions": 2
       },
       {
-        "state": "Tangier-Tetouan-Al Hoceima",
-        "country": "Morocco",
-        "users": 2,
-        "sessions": 3
-      },
-      {
-        "state": "Yunnan",
+        "state": "Sichuan",
         "country": "China",
         "users": 2,
         "sessions": 2
