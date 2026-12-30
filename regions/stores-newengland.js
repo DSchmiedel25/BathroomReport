@@ -972,11 +972,11 @@
 {"n":"Public restroom","lat":41.0672463,"lng":-73.7674736,"addr":"","id":"node__13988664712","hrs":"","chain":"nycPublic","metroInfo":{"access":"","hoursRaw":""},"meta":{"srcId":"node/13988664712"}}
 );
 (window.pilotLocations = window.pilotLocations || []).push(
-{"n":"Pilot","lat":"41.237195","lng":"-73.021980","addr":"433 Old Gate Lane, Milford, CT","phone":"+1-203-876-1266","id":"pilot-0009","hrs":"24","meta":{"chain":"Pilot Flying J","city":"Milford","state":"CT","hours_source":"alltheplaces","amenities":{"diesel":"yes","truck_parking":"yes"}},"osm":{"gas":1}},
+{"n":"Pilot","lat":"41.237195","lng":"-73.021980","addr":"433 Old Gate Lane, Milford, CT","phone":"+1-203-876-1266","id":"pilot-0009","hrs":"24","meta":{"chain":"Pilot Flying J","city":"Milford","state":"CT","hours_source":"alltheplaces","amenities":{"diesel":"yes","truck_parking":"yes"}},"osm":{"gas":1,"shower":1}},
 {"n":"Pilot","lat":"43.121804","lng":"-71.480908","addr":"","phone":"","id":"pilot-0016","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"chain_default","notOnChainList":"2026-12-21"},"osm":{"gas":1}},
-{"n":"Pilot","lat":"42.066665","lng":"-72.107339","addr":"400 Haynes Street","phone":"","id":"pilot-0215","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"osm","amenities":{"diesel":"yes","wifi":"yes","restroom":"yes","wheelchair":"yes"}},"osm":{"accessible":1,"gas":1,"wifi":1}},
-{"n":"Sturbridge, MA","lat":42.065296,"lng":-72.108414,"addr":"400 Haynes St, Sturbridge, MA","id":"pilot-osm-222","src":"osm","num":"222","hrs":"24"},
-{"n":"Pilot","lat":"42.165146","lng":"-72.545175","addr":"357 Burnett Rd, Chicopee, MA 01020","id":"pilot-atp-78","hrs":"24","meta":{"chain":"Pilot","city":"Chicopee","state":"MA"},"osm":{"gas":1},"phone":"+1 413-435-4244"}
+{"n":"Pilot","lat":"42.066665","lng":"-72.107339","addr":"400 Haynes Street","phone":"","id":"pilot-0215","hrs":"24","meta":{"chain":"Pilot Flying J","city":"","state":"","hours_source":"osm","amenities":{"diesel":"yes","wifi":"yes","restroom":"yes","wheelchair":"yes"}},"osm":{"accessible":1,"gas":1,"wifi":1,"shower":1}},
+{"n":"Sturbridge, MA","lat":42.065296,"lng":-72.108414,"addr":"400 Haynes St, Sturbridge, MA","id":"pilot-osm-222","src":"osm","num":"222","hrs":"24","osm":{"shower":1}},
+{"n":"Pilot","lat":"42.165146","lng":"-72.545175","addr":"357 Burnett Rd, Chicopee, MA 01020","id":"pilot-atp-78","hrs":"24","meta":{"chain":"Pilot","city":"Chicopee","state":"MA"},"osm":{"gas":1,"shower":1},"phone":"+1 413-435-4244"}
 );
 (window.restareaLocations = window.restareaLocations || []).push(
 {"n":"Interstate 95 Rest Area","lat":42.009224,"lng":-71.279457,"id":"restarea-35","meta":{"chain":"restarea","state":"MA","access":"public","toilets":"assumed","wheelchair":"","drinking_water":"","opening_hours":"","hrsSrc":"assumed_24_7"},"addr":"","hrs":"24"},

@@ -81,5 +81,7 @@ console.log(`  ambiguous (skipped): ${ambiguous}`);
 console.log(`  no match in range  : ${none}`);
 if(sample.length) console.log('  sample: ' + sample.join(' | '));
 if(!WRITE){ console.log('DRY RUN — nothing written.'); process.exit(0); }
-fs.writeFileSync(locFile, header + '[\n' + locs.map(o => '  ' + JSON.stringify(o)).join(',\n') + '\n]' + footer);
+// In the repo's own format, or the file check fails and the diff touches every line.
+const LF = require('./location-files.js'), file = LF.load(locFile);
+fs.writeFileSync(locFile, LF.serialize({ ...file, records: locs }));
 console.log('written.');
