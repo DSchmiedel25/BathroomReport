@@ -320,7 +320,7 @@
     <div class="sidebar-foot">
       <div class="who" id="whoami"></div>
       <button class="btn full" id="signoutBtn">Sign out</button>
-      <div class="panel-version">FlushPanel v2.9 · 2026-12-29</div>
+      <div class="panel-version">FlushPanel v2.10 · 2026-12-30</div>
     </div>
   </aside>
 
@@ -340,6 +340,8 @@
     <!-- Needs you: one count per queue, each a way into it -->
     <section class="page active" data-view="home">
       <div class="home-grid" id="homeGrid"><div class="loading">Loading…</div></div>
+      <!-- Filled from public/status, which the watchSite function writes every 10 minutes -->
+      <div class="sub" id="siteStatus" role="status" style="margin:2px 0 16px"></div>
       <h3 class="card-title" style="margin:6px 0 10px">Other tools</h3>
       <div class="home-links">
         <a href="cardmap.html" target="_blank" rel="noopener">🗺 CardMap</a>
@@ -1136,6 +1138,7 @@ function updateBadges(){
   const places = oooPlaces();
   $('#badgeOoo').textContent = places.length;   // one report counts here: you may want to check it
   renderHome();
+  loadSiteStatus();
 }
 
 /* ================= OUT OF ORDER =================
@@ -1659,6 +1662,21 @@ function renderHome(){
   const total = places.length + pending + allRequests.length;
   $('#badgeHome').textContent = total;
 }
+/* Is the site up? watchSite looks every 10 minutes and mails when something breaks (functions/watch.js). */
+const STATUS_NAMES = { site:'the site won’t open', app:'the app file is broken', stores:'the stores aren’t loading', guide:'the guide won’t open', signin:'sign-in isn’t working',
+  data:'ratings aren’t loading', nightly:'the nightly update failed', guidejob:'the guide isn’t updating', held:'an update is held back by a safety check', supporter:'a Ko-fi supporter may not have their badge' };
+async function loadSiteStatus(){
+  const el = $('#siteStatus');
+  try{
+    const s = await getDoc(doc(db,'public','status'));
+    if(!s.exists()){ el.textContent = ''; return; }
+    const d = s.data(), mins = Math.round((Date.now() - d.at) / 60000), down = Object.keys(d.down || {});
+    const ago = mins < 2 ? 'just now' : mins < 90 ? mins + ' minutes ago' : Math.round(mins / 60) + ' hours ago';
+    el.textContent = mins > 60 ? `⚠️ The site checker last ran ${ago}, so you wouldn’t get an alert right now.`
+      : down.length ? `🔴 Needs a look: ${down.map(k => STATUS_NAMES[k] || k).join('; ')}. Checked ${ago}.` : `🟢 Site, sign-in and ratings are working. Checked ${ago}.`;
+  }catch(e){ el.textContent = ''; }
+}
+
 $('#homeGrid').addEventListener('click', e => {
   const t = e.target.closest('[data-go]');
   if(t) document.querySelector('.nav-link[data-page="' + t.dataset.go + '"]')?.click();

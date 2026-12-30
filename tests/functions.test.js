@@ -12,6 +12,7 @@ const { getFirestore } = require(require.resolve('firebase-admin/firestore', { p
 const { getAuth } = require(require.resolve('firebase-admin/auth', { paths: [F] }));
 const db = getFirestore();
 
+jest.setTimeout(30000);      // the first call wakes the emulators
 const sent = []; let mailUp = true; const realFetch = global.fetch;
 beforeAll(() => { global.fetch = async (url, o) => {
   if (!String(url).includes('api.resend.com')) return realFetch(url, o);
@@ -121,4 +122,99 @@ describe('map summary', () => {
     expect(await pin('node__1')).toBeUndefined();
     expect((await pin('zz.z')).r).toBe(3);                       // everyone else's entry is untouched
   });
+});
+
+/* Ko-fi. Before Dec 29 2026 a payment was counted first and a retry then skipped, so any hiccup in the badge
+ * part cost a paying member their badge; a mail that failed was marked as sent. */
+describe('Ko-fi supporters', () => {
+  const pay = async (id, extra = {}) => {
+    const out = {}; const res = { status: (c) => { out.code = c; return res; }, send: (t) => { out.text = t; return res; } };
+    await fns.kofiWebhook({ method: 'POST', headers: {}, body: { data: JSON.stringify({ verification_token: 'kofi-token', message_id: id, timestamp: new Date().toISOString(),
+      type: 'Subscription', is_subscription_payment: true, amount: '3.00', currency: 'USD', email: 'Sam@x.com', from_name: 'Sam', is_public: true, ...extra }) }, on() {}, get() {} }, Object.assign(res, { on() {}, setHeader() {}, getHeader() {} }));
+    return out;
+  };
+  const month = async () => (await db.collection('supportStats').get()).docs[0]?.data() || {};
+  const payment = async (id) => (await db.doc('kofiPayments/' + id).get()).data();
+  const claim = (uid, m) => fns.claimSupporter.run({ auth: { uid, token: {} }, data: { token: new URL(m.html.match(/href="([^"]+)"/)[1]).searchParams.get('supporter') } });
+  const names = async () => ((await db.doc('public/supporters').get()).data() || {}).names || {};
+  beforeEach(() => db.doc('config/kofi').set({ token: 'kofi-token' }));
+
+  test('the mail fails: Ko-fi is asked to retry, and the retry sends it, counting the money once', async () => {
+    mailUp = false;
+    expect((await pay('m1')).code).toBe(500); expect(await payment('m1')).toMatchObject({ done: false });
+    mailUp = true;
+    expect((await pay('m1')).code).toBe(200); expect(sent).toHaveLength(1); expect(await payment('m1')).toMatchObject({ done: true });
+    expect((await pay('m1')).code).toBe(200); expect(sent).toHaveLength(1);          // a stray third delivery
+    expect(await month()).toMatchObject({ kofiCents: 300, count: 1 });
+  });
+  test('the link gives the badge, once', async () => {
+    const u = await person('sam'); await pay('m1'); await claim(u, sent[0]);
+    expect((await names()).sam).toBeGreaterThan(Date.now() + 30 * 864e5);
+    await expect(claim(u, sent[0])).rejects.toMatchObject({ code: 'not-found' });
+    await pay('m2'); expect(sent).toHaveLength(1);                                    // next month: badge extended, no mail
+  });
+  test('tips, other currencies, old records and wrong tokens', async () => {
+    expect((await pay('t1', { type: 'Donation', is_subscription_payment: false, amount: '5' })).code).toBe(200);
+    expect((await pay('t2', { type: 'Donation', is_subscription_payment: false, amount: '900', currency: 'JPY' })).code).toBe(200);
+    expect(await month()).toMatchObject({ kofiCents: 500, count: 2 });
+    await db.doc('kofiPayments/old').set({ at: 1, cents: 300, sub: true });            // from before `done`
+    expect((await pay('old')).code).toBe(200); expect(sent).toHaveLength(0);
+    expect((await pay('x', { verification_token: 'nope' })).code).toBe(401);
+  });
+});
+
+/* The site watcher, with a pretend internet. */
+describe('watchSite', () => {
+  const W = require('../functions/watch.js'); const H = 3600e3;
+  const TEXT = { '/': '<button id="locateBtn">', '/app.js': 'CHAIN_REGISTRY' + 'x'.repeat(300001), '/store-regions-manifest.js': 'regions/stores-x.js', '/guide/': '</html>' };
+  let t, broken, mails, mailOk, jobs;
+  const fetch = async (url) => {
+    const u = new URL(url), hit = Object.keys(broken).find((k) => url.includes(k));
+    if (hit) { const b = broken[hit]; if (b === 'once') delete broken[hit]; if (b === 'hang') throw new Error('timed out'); return { status: 503, text: async () => '', json: async () => ({}) }; }
+    if (u.host === 'api.github.com') { const j = jobs[u.pathname.split('/')[6]]; return j === 403 ? { status: 403 } : { status: 200, json: async () => ({ workflow_runs: [{ conclusion: 'cancelled', updated_at: new Date(t).toISOString() }, { conclusion: j || 'success', updated_at: new Date(t - 5 * H).toISOString() }] }) }; }
+    if (u.host.startsWith('identity')) return { status: 200, json: async () => ({ authorizedDomains: ['bathroomreport.app'] }) };
+    return { status: 200, text: async () => TEXT[u.pathname] || '' };
+  };
+  const run = (mins = 10) => { t += mins * 60e3; return W.watch({ db, fetch, now: () => t, sleep: async () => {}, mail: async (s, h) => { if (!mailOk) throw new Error('no'); mails.push([s, h]); } }); };
+  beforeEach(async () => { W._reset(); t = Date.parse('2026-12-29T17:00:00Z'); broken = {}; mails = []; mailOk = true; jobs = {}; await run(); });
+
+  test('first run says it is on, then it is quiet; the status is there to read', async () => {
+    expect(mails.map((m) => m[0])).toEqual(['Bathroom Report alerts are on']);
+    for (let i = 0; i < 8; i++) await run();
+    expect(mails).toHaveLength(1);
+    expect((await db.doc('public/status').get()).data()).toEqual({ at: t, down: {} });
+  });
+  test('one hiccup is not an outage; a real one is one mail, a reminder after 6 hours, and one when it is back', async () => {
+    broken = { 'bathroomreport.app/app.js': 'once' }; await run(); expect(mails).toHaveLength(1);
+    broken = { 'bathroomreport.app/app.js': 'hang' }; await run(); await run(); await run();
+    expect(mails).toHaveLength(2); expect(mails[1][0]).toBe('Bathroom Report: the app file is missing or broken');
+    await run(6 * 60 + 1); expect(mails).toHaveLength(3);
+    broken = {}; await run(); await run();
+    expect(mails).toHaveLength(4); expect(mails[3][0]).toMatch(/back to normal/); expect(mails[3][1]).toMatch(/7 hours/);
+  });
+  test('everything down is one mail, and a mail that fails is tried again', async () => {
+    broken = { 'https://bathroomreport.app': 1, identitytoolkit: 1 }; mailOk = false; await run(); mailOk = true; await run();
+    expect(mails).toHaveLength(2); expect(mails[1][0]).toMatch(/site won.t open \(and 4 more\)/); expect(mails[1][1]).toMatch(/Sign-in isn/);
+  });
+  test('the database down: still one mail, not one every 10 minutes', async () => {
+    const down = { doc: () => ({ get: async () => { throw new Error('x'); }, set: async () => { throw new Error('x'); } }), collection: () => { throw new Error('x'); } };
+    broken = { 'firestore.googleapis': 1 };
+    const go = () => { t += 600e3; return W.watch({ db: down, fetch, now: () => t, sleep: async () => {}, mail: async (s, h) => mails.push([s, h]) }); };
+    await go(); await go(); await go(); expect(mails).toHaveLength(2); expect(mails[1][0]).toMatch(/ratings aren.t loading/);
+  });
+  test('a failed nightly job, a held update and a stuck supporter are told once a day; "can\u2019t tell" changes nothing', async () => {
+    jobs = { 'bake.yml': 'failure', 'checks.yml': 'failure' };
+    await db.doc('kofiPayments/s').set({ done: false, seenAt: t - 5 * H });
+    await run(60); expect(mails).toHaveLength(2); for (const w of [/nightly update failed/, /held back/, /Ko-fi supporter/]) expect(mails[1][1]).toMatch(w);
+    jobs = { 'bake.yml': 403, 'checks.yml': 403 }; await run(60); expect(mails).toHaveLength(2);
+    expect(Object.keys((await db.doc('public/status').get()).data().down).sort()).toEqual(['held', 'nightly', 'supporter']);
+    jobs = {}; await db.doc('kofiPayments/s').update({ done: true }); await run(60); expect(mails[2][0]).toMatch(/back to normal/);
+  });
+});
+
+test('a tally that keeps failing is retried for six hours, then dropped', async () => {
+  const snap = { exists: true, data: () => { throw new Error('ran'); } }, ev = (h) => ({ time: new Date(Date.now() - h * 3600e3).toISOString(), params: { voteId: 'v' }, data: { before: snap, after: snap } });
+  await expect(fns.recomputeBathroomAggregate.run(ev(1))).rejects.toThrow('ran');
+  await expect(fns.recomputeBathroomAggregate.run(ev(7))).resolves.toBeUndefined();
+  expect(fns.recomputeBathroomAggregate.__endpoint.eventTrigger.retry).toBe(true);
 });
