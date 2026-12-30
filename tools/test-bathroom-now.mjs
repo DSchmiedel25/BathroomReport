@@ -52,16 +52,26 @@ const bad = (m) => { failed++; console.log('  FAIL  ' + m); };
 const check = (cond, m) => cond ? ok(m) : bad(m);
 
 /* Answers like OSRM's table service: road distance = 1.3 x straight line, 30 mph. */
-const router = { mode: 'ok', calls: 0 };
+/* name: the road the distance table reports; road: what a route from there says, or null for a plain street. */
+const router = { mode: 'ok', calls: 0, name: 'State Street', road: null, asked: [] };
 function pretendRouter(route, u){
   router.calls++;
+  router.asked.push(u.pathname.split('/')[1] + u.search);
   if(router.mode === 'down') return route.fulfill({ status: 503, body: '' });
+  if(u.pathname.startsWith('/route/')){
+    const r = router.road;
+    if(r === 'down') return route.fulfill({ status: 503, body: '' });
+    const steps = [{ ref: (r || {}).ref || '', name: (r || {}).name || 'State Street', maneuver: { type: 'depart', bearing_after: (r || {}).bearing || 0 } },
+      { ref: '', name: '', maneuver: { type: r && !r.street ? 'off ramp' : 'turn' }, ...(r && r.exit ? { exits: r.exit } : {}) }];
+    return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ code: 'Ok', waypoints: [{ distance: (r || {}).snap || 5 }], routes: [{ legs: [{ steps }] }] }) });
+  }
   const pts = u.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number));
   const [x0, y0] = pts[0], rad = Math.PI / 180;
   const metres = pts.map(([x, y]) => Math.hypot((y - y0) * 111320, (x - x0) * 111320 * Math.cos(y0 * rad)) * 1.3);
   const cut = (i) => i > 0 && (router.mode === 'none' || (router.mode === 'first-cut' && i === 1));
   return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-    body: JSON.stringify({ code: 'Ok', sources: [{ name: '' }],
+    body: JSON.stringify({ code: 'Ok', sources: [{ name: router.name }],
       distances: [metres.map((m, i) => cut(i) ? null : m)], durations: [metres.map((m, i) => cut(i) ? null : m / 13.4)] }) });
 }
 
@@ -305,6 +315,55 @@ check(order.many === 'abudvc' && order.open === 'ab', 'the rest stay closest fir
 
 /* Who may use it. Until v2.90.3 any access word the app didn't know counted as public, so dorms and
  * staff rooms were offered, and the answer card never said "customers only". */
+/* On an interstate. The table gives most interstates no name, so until Dec 29 2026 a driver on I-80 at
+ * Cozad, NE was sent to a Casey's 9.5 mi off instead of the rest area 4 mi ahead. */
+console.log('bathroom now: on the highway');
+{
+  // I-40 near Kingman, AZ: the westbound Haviland Rest Area 2 mi ahead, a 24-hour Pilot 3.6 mi off, both open.
+  const I40 = { lat: 34.8195, lng: -114.1107 }, west = { ref: 'I 40;US 66 Hist', bearing: 290 };
+  await page.evaluate(() => Promise.all(storeRegionsNear(34.82, -114.11, 25).map(loadStoreRegion)));
+  const on = async (set, at) => { Object.assign(router, { name: '', road: null, asked: [] }, set); const r = await drive(set.mode || 'ok', at || I40);
+    r.asked = router.asked; r.rest = await page.evaluate(id => !!id && isRestArea(locationsById[id]), r.picked); return r; };
+  const a = await on({ road: west });
+  check(a.rest && /Rest area ahead of you on I-40/.test(a.card), 'no speed, no road name: the router is asked, and the answer is the rest area ahead');
+  const b = await on({ road: null });
+  check(b.picked && !b.rest && !/ahead of you/.test(b.card), 'the same spot on a plain street: the store, not the rest area it cannot reach');
+  const c = await on({ name: 'Plum Creek Parkway' });
+  check(c.picked && !c.rest, 'a street called Parkway is not a highway');
+  const c2 = await on({ road: { ...west, snap: 80 } });
+  check(c2.picked && !c2.rest, 'nor is a parking lot 80 m from one');
+  const c3 = await on({ road: { ref: 'I 40 Business', bearing: 290, street: true } });
+  check(c3.picked && !c3.rest && !/I-40/.test(c3.card), 'nor "I 40 Business", a town street');
+  const d = await on({ road: 'down' });
+  check(d.picked && /min drive/.test(d.card), 'the road lookup fails: still a routed answer');
+  const e = await on({ road: west }, { ...I40, speed: 30, heading: 290 });
+  check(e.rest && e.asked.some(x => /^table.*bearings=290,60;/.test(x)), 'with a heading, the router starts from the right side of the road');
+  const f = await on({ road: { ...west, bearing: 125 } }, { ...I40, speed: 30, heading: 125 });
+  const wrongWay = await page.evaluate(id => /westbound/i.test((locationsById[id] || {}).n || ''), f.picked);
+  check(f.picked && !wrongWay, 'heading east: not the westbound rest area');
+  const g = await on({ mode: 'down', road: west }, { ...I40, speed: 30, heading: 290 });
+  check(g.rest && /straight-line/.test(g.card), 'no signal, heading known: the rest area ahead, marked straight-line');
+  const h = await on({ road: { ref: 'I 90', bearing: 100, exit: '5' } }, { lat: 42.6805, lng: -73.7790 });
+  const exit = await page.waitForFunction(() => /Take exit 5 from I-90/.test((document.getElementById('now-road') || {}).textContent || ''), null, { timeout: 5000 }).then(() => true, () => false);
+  check(h.picked && !h.rest && exit, 'a stop off the highway says which exit to take');
+  await page.evaluate(() => { window.__mode = travelMode; travelMode = 'foot'; });
+  await on({ road: west }, I40); const foot = router.asked.filter(x => x.startsWith('route')).length;
+  await page.evaluate(() => { travelMode = window.__mode; });
+  check(foot === 0, 'on foot nobody asks about highways');
+  const w = await page.evaluate(async () => {
+    const real = navigator.geolocation, at = Date.now(), fix = (lat, ms) => ({ timestamp: at + ms, coords: { latitude: lat, longitude: -99, accuracy: 8, heading: null, speed: null } });
+    const fake = list => Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { clearWatch(){}, watchPosition: ok => { list.forEach(([p, ms]) => setTimeout(() => ok(p), ms)); return 1; } } });
+    const user = { lat: 40, lng: -99, fix: { at, accuracy: 8 } };
+    fake([[fix(40.0001, 500), 20], [fix(39.9994, 2200), 60]]); const moving = await watchHeading(user, 800);
+    fake([[fix(40.00005, 500), 20]]); const parked = await watchHeading(user, 300);
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: real });
+    return { moving, parked };
+  });
+  check(w.moving && Math.abs(w.moving.heading - 180) < 1 && w.moving.speed > 20, 'a moving car with no heading is watched for a moment: south, at highway speed');
+  check(w.parked === null, 'and a parked one has none');
+  Object.assign(router, { name: 'State Street', road: null, mode: 'ok' });
+}
+
 console.log('bathroom now: who may use it');
 const who = await page.evaluate(async () => {
   const mk = (access, extra) => ({ id: 't-' + access, n: 'Test', lat: 42.6527, lng: -73.7563, chain: 'usPublic', metroInfo: { access }, osm: {}, meta: {}, hrs: '24', ...extra });

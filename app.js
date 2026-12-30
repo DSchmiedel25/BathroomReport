@@ -4714,7 +4714,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.94.0';
+const BUILD = 'v2.95.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -12597,7 +12597,13 @@ async function getRoutedOptions(user,candidates){
   const url=`${base}/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
   // No connection: skip the router straight away and fall back to straight-line distance.
   if(navigator.onLine === false) throw new Error('Offline');
-  const response=await fetchWithTimeout(url,6000); if(!response.ok) throw new Error('Routing unavailable');
+  /* On a highway the two directions are separate roads a few metres apart, and the router starts from
+   * whichever is nearer the fix. The heading settles it; without one it is left to the router. */
+  const facing = !walking && Number.isFinite(user.heading) && looksOnHighway(user)
+    ? `&bearings=${Math.round(user.heading) % 360},60${';'.repeat(candidates.length)}` : '';
+  let response=await fetchWithTimeout(url+facing,6000);
+  if(!response.ok && facing) response=await fetchWithTimeout(url,6000);   // no road there runs that way
+  if(!response.ok) throw new Error('Routing unavailable');
   const data=await response.json();
   // The road the router put the person on — read by restAreaFirstOk to tell a highway from a local road.
   user.roadName = (data.sources && data.sources[0] && data.sources[0].name) || '';
@@ -12623,7 +12629,118 @@ const REST_AREA_DETOUR_MILES = 10;
 const HIGHWAY_ROAD_RE = /\b(I-?\s?\d+|Interstate|Thruway|Turnpike|Tpke|Expressway|Expwy|Freeway|Fwy|Parkway|Pkwy|Tollway|Motorway|Northway)\b/i;
 function looksOnHighway(user){
   if(Number.isFinite(user.speed) && user.speed >= 18) return true; // about 40 mph
+  if(user.road) return user.road.highway;                          // the router was asked (askRoad)
   return !!(user.roadName && HIGHWAY_ROAD_RE.test(user.roadName));
+}
+/* Which road is this? The distance call above only returns a road's NAME, and most interstates have
+ * none, just a number ("I 80"), so about 98% of interstate miles did not look like a highway and a
+ * driver on I-80 was sent to a store 9.5 mi off instead of the rest area 4 mi ahead. A route from the
+ * same spot does say the number, and which way that side of the road runs. Asked only when the first
+ * answer leaves room for doubt: no name, or a highway-ish one ("Plum Creek Parkway" is a street). */
+const INTERSTATE_REF_RE = /(?:^|;)\s*I[- ]?(\d+[A-Z]?)\s*(?=;|$|Express|Toll)/;     // not "I 80 Business", a town street
+const TOLL_REF_RE = /(?:^|;)\s*(NJTP|GSP)\s*(?:;|$)/;
+const ROAD_SNAP_M = 25;       // further than this from the road, the fix is beside the highway, not on it
+function roadInDoubt(user){
+  if(travelMode === 'foot' || addressSearchOverridePos || navigator.onLine === false) return false;
+  if(Number.isFinite(user.speed) && user.speed >= 18) return true;
+  return typeof user.roadName === 'string' && (!user.roadName || HIGHWAY_ROAD_RE.test(user.roadName) || /\b(high?way|hwy|memorial)\b/i.test(user.roadName));
+}
+async function routeSteps(user, loc, ms){
+  const facing = Number.isFinite(user.heading) ? `&bearings=${Math.round(user.heading) % 360},60;` : '';
+  const r = await fetchWithTimeout(`https://router.project-osrm.org/route/v1/driving/${user.lng},${user.lat};${loc.lng},${loc.lat}?steps=true&overview=false${facing}`, ms);
+  if(!r.ok) throw new Error('No route');
+  const d = await r.json();
+  return { steps: d.routes[0].legs[0].steps, snap: d.waypoints[0].distance };
+}
+async function askRoad(user, loc){
+  try{
+    const { steps, snap } = await routeSteps(user, loc, 3000), here = steps[0];
+    const ref = String(here.ref || ''), name = String(here.name || '');
+    const num = ref.match(INTERSTATE_REF_RE), toll = ref.match(TOLL_REF_RE);
+    // A state or US route counts when the first thing on the way is an exit ramp: that is a freeway.
+    const ramp = steps[1] && steps[1].maneuver && steps[1].maneuver.type === 'off ramp';
+    const highway = snap <= ROAD_SNAP_M && !!(num || toll || ramp);
+    return { highway, bearing: here.maneuver.bearing_after,
+      label: !highway ? '' : num ? 'I-' + num[1] : toll ? { NJTP: 'the NJ Turnpike', GSP: 'the Garden State Parkway' }[toll[1]] : name || ref.split(';')[0].trim() };
+  }catch(e){ return null; }
+}
+/* Which way is a moving car going, when the phone gave one fix and no heading: watch it for a moment.
+ * At 65 mph it covers 40 m in under a second and a half. Null when it isn't moving. */
+function watchHeading(user, ms){
+  if(!user.fix || !navigator.geolocation) return Promise.resolve(null);
+  return new Promise(resolve => {
+    let id = null;
+    const end = v => { clearTimeout(t); if(id !== null) navigator.geolocation.clearWatch(id); resolve(v); };
+    const t = setTimeout(() => end(null), ms);
+    id = navigator.geolocation.watchPosition(pos => {
+      const c = pos.coords;
+      if(Number.isFinite(c.heading) && c.speed > 3) return end({ heading: c.heading, speed: c.speed });
+      const m = milesBetween(user.lat, user.lng, c.latitude, c.longitude) * 1609.344;
+      if(m >= 40 && (c.accuracy || 0) <= 30 && (user.fix.accuracy || 0) <= 30)
+        end({ heading: bearingTo(user, { lat: c.latitude, lng: c.longitude }), speed: m / Math.max(1, (pos.timestamp - user.fix.at) / 1000) });
+    }, () => end(null), { enableHighAccuracy: true, maximumAge: 0, timeout: ms });
+  });
+}
+function bearingTo(a, b){
+  const r = x => x * Math.PI / 180, la1 = r(+a.lat), la2 = r(+b.lat), dl = r(b.lng - a.lng);
+  return (Math.atan2(Math.sin(dl) * Math.cos(la2), Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl)) * 180 / Math.PI + 360) % 360;
+}
+const turnBetween = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+/* Ahead of a moving car: within a wide cone, because roads bend. Null without a heading. */
+function isAhead(user, loc){ return Number.isFinite(user.heading) ? turnBetween(user.heading, bearingTo(user, loc)) <= 80 : null; }
+/* The closest places as the crow flies are often in the town just passed. On a highway, also look at the
+ * next few rest areas and stops up the road; the router then says which is really closest. */
+const HWY_LOOK_MI = 45;
+function placesAhead(user, sorted, have){
+  if(!looksOnHighway(user) || !Number.isFinite(user.heading)) return [];
+  const got = new Set(have.map(l => l.id)), rest = [], stops = [];
+  for(const loc of sorted){                                     // nearest first
+    if(rest.length >= 5 && stops.length >= 5) break;
+    if(milesBetween(user.lat, user.lng, loc.lat, loc.lng) > HWY_LOOK_MI) break;
+    if(got.has(loc.id) || !isAhead(user, loc)) continue;
+    if(isRestArea(loc)){
+      const b = restAreaBearing(loc);
+      if(rest.length < 5 && !(b != null && turnBetween(user.heading, b) > 100)) rest.push(loc);
+    } else if(stops.length < 5) stops.push(loc);
+  }
+  return [...rest, ...stops];
+}
+async function withoutBroken(list){
+  if(!list.length) return list;
+  try{
+    const hard = await Promise.race([window.oooHardIds(list.map(l => l.id)), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), OOO_LOOKUP_MS))]);
+    return list.filter(l => !hard.has(l.id));
+  }catch(e){ return []; }        // can't vouch for them, and the closest ones are already in hand
+}
+/* No route to go by (a dead zone), but the car's direction is known. Going back to a place behind means
+ * the next exit and a turn: about 8 miles more on average at 45 interstate spots measured by road. So
+ * a place behind counts as that much further, rather than being ruled out: back 1 mile still beats 25
+ * ahead. Applied within what `list` already prefers (open before unknown). */
+const TURN_BACK_MI = 8;
+function aheadFirst(user, list){
+  if(!looksOnHighway(user) || !Number.isFinite(user.heading) || list.length < 2) return list;
+  const cost = x => x.distanceMiles + (x.distanceMiles > 0.3 && turnBetween(user.heading, bearingTo(user, x.loc)) > 100 ? TURN_BACK_MI : 0);
+  const state = x => isLocationOpenNow(x.loc) === true ? 0 : isLocationOpenNow(x.loc) === null ? 1 : 2, top = state(list[0]);
+  return [...list].sort((a, b) => Math.max(0, state(a) - top) - Math.max(0, state(b) - top) || cost(a) - cost(b));
+}
+var _bnRoad = null;   // the highway the last answer was worked out for, read by bathroomNowCard
+function roadNoteHtml(result){
+  if(!_bnRoad) return '';
+  const { user, label } = _bnRoad, on = label ? ' on ' + escapeHtml(label) : '';
+  const t = isRestArea(result.loc) && isAhead(user, result.loc) ? `Rest area ahead of you${on}` : result.exit ? `Take exit ${escapeHtml(result.exit)}${on ? ' from ' + escapeHtml(label) : ''}` : '';
+  return `<div class="now-road" id="now-road"${t ? '' : ' hidden'}>${t}</div>`;
+}
+/* The exit number for a stop off the highway, from the route itself. Filled in after the card is up. */
+async function fillExit(result){
+  if(!_bnRoad || isRestArea(result.loc) || result.exit !== undefined) return;
+  const road = _bnRoad; result.exit = '';
+  try{
+    const { steps } = await routeSteps(road.user, result.loc, 4000);
+    const off = steps.find(x => x.maneuver && x.maneuver.type === 'off ramp');
+    if(off && off.exits) result.exit = String(off.exits).split(';')[0].trim();
+  }catch(e){ return; }
+  const el = document.getElementById('now-road');
+  if(result.exit && el && _bnRoad === road && _bnRun && _bnRun.list[_bnRun.i] === result) el.outerHTML = roadNoteHtml(result);
 }
 /* Which way the person is travelling, in degrees (0 = north), or null. The phone's own heading
  * when it gives one while moving; otherwise the bearing from the last fix if that was recent and
@@ -12633,11 +12750,7 @@ function travelHeading(pos, prev){
   if(Number.isFinite(c.heading) && Number.isFinite(c.speed) && c.speed > 3) return c.heading;
   if(prev && prev.ts && Date.now() - prev.ts < 3 * 60000){
     const moved = milesBetween(prev.lat, prev.lng, c.latitude, c.longitude) * 1609.344;
-    if(moved >= 150){
-      const r = x => x * Math.PI / 180, la1 = r(prev.lat), la2 = r(c.latitude), dl = r(c.longitude - prev.lng);
-      const y = Math.sin(dl) * Math.cos(la2), x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl);
-      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-    }
+    if(moved >= 150) return bearingTo(prev, { lat: c.latitude, lng: c.longitude });
   }
   return null;
 }
@@ -12659,8 +12772,7 @@ function demoteWrongWayRestAreas(user, list){
     if(!isRestArea(loc)) return false;
     const b = restAreaBearing(loc);
     if(b == null) return false;
-    const diff = Math.abs(((user.heading - b) % 360 + 540) % 360 - 180);
-    return diff > 100;
+    return turnBetween(user.heading, b) > 100;
   };
   const bad = list.filter(wrong);
   return bad.length ? [...list.filter(x => !wrong(x)), ...bad] : list;
@@ -12791,7 +12903,7 @@ function bathroomNowCard(result,fallback=false){
     searchOriginNote + (first ? oooNoteHtml() : '') + needsNoteHtml(loc) + chainNote + hiddenNote + partial +
     `<div class="now-status">${nowStatusHtml(loc, open)}</div>` + oooOneNoteHtml(loc, !!next && !last) + holidayNoteHtml('now-access') +
     `<button type="button" class="now-place" id="bathroom-now-place" aria-label="Open details for ${escapeHtml(loc.n)}">${nowPlaceHtml(loc)}</button>` +
-    `<div class="now-dist">${distance}</div>` +
+    `<div class="now-dist">${distance}</div>` + roadNoteHtml(result) +
     nowAccessHtml(loc, open) + noStoreNoteHtml(loc) + rating + (first ? preferredNoteHtml() + nightNoteHtml(loc, open) : '') +
     `<div class="now-actions"><button type="button" class="btn btn-primary" id="bathroom-now-directions">🧭 Get Directions</button>${next}<button type="button" class="btn btn-secondary" id="bathroom-now-view">Details</button></div></div>`;
 }
@@ -13168,6 +13280,7 @@ function showBathroomNowResult(result,fallback=false){
     else map.setView([result.loc.lat,result.loc.lng],16,{animate:false});  // marker not built yet — center the map anyway
   };
   document.getElementById('bathroom-now-view').onclick=openNowDetails;
+  if(!fallback) fillExit(result);
   /* The place's name and chain badge open details too. A Clarity recording (Dec 17) showed a
    * visitor tapping "Dunkin'" on this card several times with nothing happening before finding
    * the Details button. */
@@ -13222,6 +13335,7 @@ locateBtn.addEventListener('click',()=>{
     const prevFix = lastKnownPos;
     const user={lat:pos.coords.latitude,lng:pos.coords.longitude};lastKnownPos={...user,ts:Date.now()};currentListPosition=lastKnownPos;
     user.heading = travelHeading(pos, prevFix);
+    user.fix = { at: pos.timestamp || Date.now(), accuracy: pos.coords.accuracy };   // this device, just now: see watchHeading
     // Speed (m/s, often null on a one-shot fix) is one of the two signs that someone is on the highway.
     if(Number.isFinite(pos.coords.speed)) user.speed = pos.coords.speed;
     rememberStoreRegion(user.lat,user.lng);
@@ -13464,7 +13578,30 @@ async function runBathroomNowFor(user){
      * emptied its own list ("options.length = 0" on the array it was about to copy from), so most
      * answers threw away a good route and fell back to straight-line without anyone noticing. */
     let options = null;
-    try{ options = await getRoutedOptions(user, candidates); }
+    _bnRoad = null;
+    // Known to be moving at highway speed: look up the road ahead from the start.
+    candidates = [...candidates, ...await withoutBroken(placesAhead(user, sortedEligible, candidates))];
+    try{
+      const early = roadInDoubt(user) ? askRoad(user, candidates[0]) : null;
+      options = await getRoutedOptions(user, candidates);
+      const road = await (early || (roadInDoubt(user) ? askRoad(user, candidates[0]) : null));
+      if(road) user.road = road;
+      if(road && road.highway){
+        const facing = user.heading;
+        if(!Number.isFinite(user.heading)){
+          const m = await watchHeading(user, 2500);
+          if(m){ user.heading = m.heading; user.speed = m.speed; }
+          else user.heading = road.bearing;          // not moving, or can't tell: the side of the road they are on
+        }
+        const more = await withoutBroken(placesAhead(user, sortedEligible, candidates));
+        // Ask again only if there is something new to ask: more places, or the car is on the other side.
+        if(more.length || (!Number.isFinite(facing) && turnBetween(user.heading, road.bearing) > 90)){
+          const all = [...candidates, ...more];
+          try{ options = await getRoutedOptions(user, all); candidates = all; }catch(e){ /* keep the first answer */ }
+        }
+      }
+      if(looksOnHighway(user)) _bnRoad = { user, label: road ? road.label : '' };
+    }
     catch(e){ console.warn('Bathroom Now: no route, using straight-line distance', e && e.message); }
     const routed = !!(options && options.length);
     if(!routed){
@@ -13477,12 +13614,12 @@ async function runBathroomNowFor(user){
         return;
       }
     }
-    const ranked = rank(options), best = ranked[0];
+    const ranked = routed ? rank(options) : aheadFirst(user, rank(options)), best = ranked[0];
     _bnRun = { list: [best, ...ranked.slice(1).filter(x => isLocationOpenNow(x.loc) !== false)], i: 0, fallback: !routed };
     showBathroomNowResult(best, !routed);
     // routed:false is still a result, but straight-line: the routing service failed or was offline.
     /* The chain, not the store: its street plus the miles to it would tell analytics where they are. */
-    track('bathroom_now',{outcome:'found',chain:best.loc.chain||DEFAULT_CHAIN_KEY,miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
+    track('bathroom_now',{outcome:'found',chain:best.loc.chain||DEFAULT_CHAIN_KEY,miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),on_highway:!!_bnRoad,pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
     noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(best.loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
