@@ -5,9 +5,9 @@
  *
  *   1. SYNTAX      every .js/.mjs in the repo, every inline script in every page, every JSON file.
  *                  The old list named nine files, so firebase.js or access-checks.js could ship broken.
- *   2. REFERENCES  every local file index.html, sw.js and the two region manifests point at exists.
+ *   2. REFERENCES  every local file index.html, sw.js and the three region manifests point at exists.
  *   3. CHAINS      every chain in app.js has places, from a file the app really loads. Delete a store
- *                  file, or drop its <script> tag, and the chain is gone from the map with no error.
+ *                  file and the chain is gone from the map with no error.
  *
  * guide/ is left out: it is generated, and the generator's own run checks it.
  */
@@ -73,7 +73,7 @@ if(shellFiles.length < 5) bad('sw.js', 'could not read APP_SHELL');
 shellFiles.forEach(u => need('sw.js', u));
 const w = {};
 const run = f => { try{ new Function('window', read(f))(w); return true; }catch(e){ bad(f, 'does not load: ' + e.message); return false; } };
-for(const [f, v] of [['public-toilets-manifest.js', 'publicToiletManifest'], ['cafe-regions-manifest.js', 'cafeRegionManifest']]){
+for(const [f, v] of [['public-toilets-manifest.js', 'publicToiletManifest'], ['cafe-regions-manifest.js', 'cafeRegionManifest'], ['store-regions-manifest.js', 'storeRegionManifest']]){
   if(!fs.existsSync(f) || !run(f) || !Array.isArray(w[v]) || !w[v].length){ bad(f, 'missing or empty'); continue; }
   w[v].forEach(e => need(f, e.file));
 }

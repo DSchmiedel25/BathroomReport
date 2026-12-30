@@ -25,7 +25,7 @@ function trimTiles(){
   }, 5000);
 }
 
-const CACHE_NAME = 'bathroomreport-v447';
+const CACHE_NAME = 'bathroomreport-v448';
 
 // CORE SHELL ONLY — deliberately does NOT precache the chain data files.
 // Precaching all ~5.6 MB of location data forced a full re-download on every cache
@@ -48,6 +48,9 @@ const APP_SHELL = [
   './firebase.js',
   './pilot-access.js',
   './access-checks.js',
+  './store-regions-manifest.js',    // which region files exist; without them the app finds no stores
+  './cafe-regions-manifest.js',
+  './public-toilets-manifest.js',
   './app.js',
   './hours-osm.js',
   // Vendored map plugins. Same-origin now, so they can be precached — as unpkg URLs they were

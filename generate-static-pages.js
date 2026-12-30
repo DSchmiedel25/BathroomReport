@@ -37,9 +37,12 @@ const CONFIG = {
   // guide pages. Set to "" to omit Clarity from generated pages.
   clarityProjectId: process.env.CLARITY_PROJECT_ID || "xrq6arvfpv",
   // Deep link into the live map, tagged so GA4 attributes the session to the
-  // guide page it came from. The app reads ?loc= and zooms to that pin.
+  // guide page it came from. The app reads ?loc= and zooms to that pin; &at= is the place's area,
+  // so the app fetches that one region instead of looking through the whole country.
+  appLink: (loc) => `${CONFIG.appUrl}/?loc=${encodeURIComponent(loc.id)}` +
+    (loc.lat && loc.lng ? `&at=${Number(loc.lat).toFixed(2)},${Number(loc.lng).toFixed(2)}` : ""),
   appDeepLink: (loc) =>
-    `${CONFIG.appUrl}/?loc=${encodeURIComponent(loc.id)}` +
+    CONFIG.appLink(loc) +
     `&utm_source=guide&utm_medium=organic&utm_campaign=location_page` +
     `&utm_content=${encodeURIComponent(chainSlug(loc))}`,
   siteName: "BathroomReport",
@@ -1415,7 +1418,7 @@ function siteWhere({ l, by, byD }) {
 }
 function siteRow(s) {
   const l = s.l, hours = Boolean(is24(l) || hoursKnownText(l)), open = /^(yes|permissive|public)$/.test(l.accessRaw) || l.chainSlug === "restarea";
-  return rowHtml(l, { href: `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}&utm_source=guide&utm_medium=organic&utm_campaign=city_public`, nofollow: true,
+  return rowHtml(l, { href: `${CONFIG.appLink(l)}&utm_source=guide&utm_medium=organic&utm_campaign=city_public`, nofollow: true,
     title: l.name && !GENERIC_NAME.test(l.name) ? l.name : l.portable ? "Portable restroom" : "Public restroom", sub: siteWhere(s),
     // Most have no hours: one line for both facts, instead of a status row that only says "unknown".
     status: hours, note: hours ? (open ? "Listed as public" : "Access not confirmed") : open ? "Listed as public. Hours unknown" : "Hours and access not confirmed", pill: false, dir: true });
@@ -1678,7 +1681,7 @@ function highwayPage(h) {
   const li = items.map(({ l, kind }) => {
     const label = kind === "rest" ? (l.name || "Rest area") : `${l.chain}`;
     const sub = kind === "rest" ? "Rest area" : `${l.street ? streetDisplay(l.street) + ", " : ""}${cityDisplay(l.city || "")}`;
-    const href = kind === "rest" ? `${CONFIG.appUrl}/?loc=${encodeURIComponent(l.id)}` : locUrl(l);
+    const href = kind === "rest" ? CONFIG.appLink(l) : locUrl(l);
     return rowHtml(l, { href, title: label, sub, dir: true, nofollow: kind === "rest" });
   }).join("");
   const others = [...HWY.values()].filter((x) => x.num === h.num && x.st !== h.st).sort((a, b) => STATE_NAMES[a.st].localeCompare(STATE_NAMES[b.st]));
@@ -1815,7 +1818,8 @@ function slim(html) {
 }
 function writePage(url, html) {
   writeFile(path.join(relFromUrl(url), "index.html"), slim(html));
-  PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html).digest("hex").slice(0, 12));
+  // The area in an app link is plumbing, not content: it must not give a page a new date.
+  PAGE_HASH.set(url, require("crypto").createHash("sha1").update(html.replace(/(&amp;|&)at=-?[\d.]+,-?[\d.]+/g, "")).digest("hex").slice(0, 12));
 }
 
 /* ============================================================

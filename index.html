@@ -39,59 +39,28 @@
 <script src="leaflet-doubletapdrag.js" defer></script>
 <script src="leaflet-doubletapdragzoom.js" defer></script>
 <script type="module" src="firebase.js"></script>
-<script defer src="stewarts-locations.js"></script>
-<script defer src="cumberland-farms-locations.js"></script>
-<script defer src="wawa-locations.js"></script>
-<script defer src="fastrac-locations.js"></script>
-<script defer src="alltownfresh-locations.js"></script>
-<script defer src="byrne-dairy-locations.js"></script>
-<script defer src="parkers-locations.js"></script>
-<script defer src="sheetz-locations.js"></script>
-<script defer src="racetrac-locations.js"></script>
-<script defer src="pilot-locations.js"></script>
-<script defer src="maverik-locations.js"></script>
-<script defer src="quiktrip-locations.js"></script>
-<script defer src="loves-locations.js"></script>
-<script defer src="bucees-locations.js"></script>
-<script defer src="caseys-locations.js"></script>
-<script defer src="kwiktrip-locations.js"></script>
-<script defer src="royalfarms-locations.js"></script>
-<script defer src="rutters-locations.js"></script>
-<script defer src="speedway-locations.js"></script>
-<!-- Expansion chains: files 404 harmlessly until uploaded; each must set the global noted in app.js's CHAIN_REGISTRY dataVar -->
-<script defer src="circle-k-locations.js"></script>
-<script defer src="travelcenters-locations.js"></script>
-<script defer src="holiday-locations.js"></script>
-<script defer src="jacksons-locations.js"></script>
-<script defer src="plaid-pantry-locations.js"></script>
-<script defer src="getgo-locations.js"></script>
-<script defer src="quickchek-locations.js"></script>
-<script defer src="thorntons-locations.js"></script>
-<script defer src="kwikfill-locations.js"></script>
-<script defer src="hucks-locations.js"></script>
-<script defer src="familyexpress-locations.js"></script>
-<script defer src="allsupsyesway-locations.js"></script>
-<script defer src="mapco-locations.js"></script>
-<script defer src="wafflehouse-locations.js"></script>
-<script defer src="stinker-locations.js"></script>
-<script defer src="town-pump-locations.js"></script>
-<script defer src="restarea-locations.js"></script>
-<!-- National Dunkin' and Starbucks load by region, on demand (8.6 MB raw if loaded here).
-     Only the manifest ships with the page; app.js fetches regions/cafe-*.js as needed.
-     dunkin-locations.js / starbucks-locations.js stay the source the bake edits;
-     tools/build-cafe-regions.js regenerates the regions from them. -->
+<!-- Stores load by region: only the manifests ship with the page, and app.js fetches regions/*.js as it
+     needs them. The page used to load all 47 store files, about 1.6 MB, before the first pin.
+     The *-locations.js files stay the source the bakes and FlushPanel edit; tools/build-regions.js
+     makes the regions from them, and picks up a new chain's file by itself. Don't add store files here. -->
+<!-- Start the likely region's download now, alongside app.js, so the first pins don't wait for a second
+     trip: where the map opens (Albany), and the region this phone last used the app in. A link that
+     says where its place is (&at=) needs neither. app.js takes over these downloads (loadStoreRegion). -->
+<script>try{(function(){
+  if(/[?&]at=/.test(location.search)) return;
+  var want=['midatlantic'], last=localStorage.getItem('brRegion');
+  if(/^[a-z]+$/.test(last||'') && last!==want[0]) want.push(last);
+  window.__storeFirst={};
+  want.forEach(function(r){
+    var o=window.__storeFirst[r]={state:'loading'}, s=document.createElement('script');
+    s.async=true; s.src='regions/stores-'+r+'.js';
+    s.onload=function(){ o.state='loaded'; if(o.done) o.done(); };
+    s.onerror=function(){ o.state='failed'; if(o.failed) o.failed(); };
+    document.head.appendChild(s);
+  });
+})();}catch(e){}</script>
+<script defer src="store-regions-manifest.js"></script>
 <script defer src="cafe-regions-manifest.js"></script>
-<script defer src="nyc-starbucks-locations.js"></script>
-<script defer src="nyc-gregorys-locations.js"></script>
-<script defer src="bos-tatte-locations.js"></script>
-<script defer src="bos-starbucks-locations.js"></script>
-<script defer src="bos-pavement-locations.js"></script>
-<script defer src="msp-dogwood-locations.js"></script>
-<script defer src="bos-flour-locations.js"></script>
-<script defer src="bos-nero-locations.js"></script>
-<script defer src="bos-public-locations.js"></script>
-<script defer src="nyc-public-locations.js"></script>
-<script defer src="ny-public-locations.js"></script>
 <!-- Nationwide public restrooms. ONLY the manifest loads here (46 KB): file names, counts and
      occupied grid cells for ten regions. The region files themselves total 18 MB and are
      fetched at runtime by maybeLoadPublicRegions() when the layer is on AND the viewport is
@@ -278,6 +247,13 @@
 </div>
 <button id="whereAmIBtn" aria-label="Show my current location on the map"><svg class="map-control-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path><circle cx="12" cy="12" r="8"></circle></svg><span>Where Am I?</span></button>
 <button id="locateBtn" aria-label="Find the closest bathroom">Find me the closest bathroom</button>
+<!-- A tap before app.js is ready is remembered and carried out when it is (end of app.js). -->
+<script>(function(){
+  var b=document.getElementById('locateBtn'), t=window.__earlyTap={tapped:false};
+  function early(){ t.tapped=true; b.textContent='Getting ready\u2026'; }
+  b.addEventListener('click', early);
+  t.off=function(){ b.removeEventListener('click', early); };
+})();</script>
 <div id="nearestInfo"></div>
 <button id="missingBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"></use></svg> Add a place</button>
 <!-- Location leads. Standing outside the place is the common case, and one tap beats typing an
@@ -597,7 +573,7 @@ This is tracked on this device only. Log in to sync it across devices.
 </div>
 </div>
 </div>
-<!-- To add a chain: <script src="<chain>-locations.js"></script> here, then register it in app.js's CHAIN_REGISTRY -->
+<!-- To add a chain: add <chain>-locations.js, register it in app.js's CHAIN_REGISTRY, run tools/build-regions.js -->
 <!-- Menu drawer (Stage 1 chrome) -->
 
 <!-- ============================================================
@@ -827,7 +803,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.93.4">v2.93.4 · 2026-12-29</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.94.0">v2.94.0 · 2026-12-29</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>

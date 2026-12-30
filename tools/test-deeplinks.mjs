@@ -153,7 +153,7 @@ for(const [name, q, max] of [
   if(name.startsWith('shared')){
     const made = await page.evaluate(id => [mapLinkFor(locationsById[id]), mapLinkFor(locationsById['albany-delawareave'])], PUB.seattle[0]);
     check(made[0].endsWith(`&at=${PUB_AT}`), `Share writes the area into the link (${made[0].split('?')[1]})`);
-    check(!/at=/.test(made[1]), 'and leaves it off for a store that loads with the page');
+    check(/&at=42\.\d\d,-73\.\d\d$/.test(made[1]), 'and for a store, so its link opens without looking through the country');
   }
   if(errors.length) bad(`${name}: page errors: ${errors.slice(0, 2).join(' / ')}`);
   await ctx.close();
