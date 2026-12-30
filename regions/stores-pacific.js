@@ -266,7 +266,7 @@
 {"n":"Tumwater, WA","lat":46.951817,"lng":-122.940685,"addr":"2725 93rd Avenue Southwest, Tumwater, WA 98512","id":"pilot-osm-1169","src":"osm","num":"1169","osm":{"gas":1,"shower":1},"hrs":"24"},
 {"n":"Flying J","lat":47.663354,"lng":-117.315544,"addr":"Flying J","id":"pilot-osm-4766341173155","src":"osm","osm":{"gas":1},"meta":{"notOnChainList":"2026-12-21"}},
 {"n":"Pilot","lat":"45.669773","lng":"-120.831879","addr":"91558 Biggs Rufus Highway, Wasco, OR 97065","id":"pilot-atp-4","hrs":"24","meta":{"chain":"Pilot","city":"Wasco","state":"OR"},"osm":{"gas":1},"phone":"+1 541-739-2069"},
-{"n":"Pilot","lat":"45.292051","lng":"-118.033831","addr":"63276 OR-203, La Grande, OR 97850","id":"pilot-atp-17","hrs":"24","meta":{"chain":"Pilot","city":"La Grande","state":"OR","notOnChainList":"2026-12-21"},"osm":{"gas":1},"phone":"+1 541-625-4997"},
+{"n":"Pilot","lat":"45.296977","lng":"-118.043595","addr":"63276 OR-203, La Grande, OR 97850","id":"pilot-atp-17","hrs":"24","meta":{"chain":"Pilot","city":"La Grande","state":"OR","notOnChainList":"2026-12-21"},"osm":{"gas":1,"shower":1},"phone":"+1 541-625-4997"},
 {"n":"Pilot","lat":"44.555344","lng":"-123.05791","addr":"33380 OR-34, Albany, OR 97322","id":"pilot-atp-18","hrs":"24","meta":{"chain":"Pilot","city":"Albany","state":"OR"},"osm":{"gas":1,"shower":1},"phone":"+1 458-246-1037"}
 );
 (window.plaidPantryLocations = window.plaidPantryLocations || []).push(

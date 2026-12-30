@@ -1943,8 +1943,17 @@ const ADDR_ABBR = { street:"st", avenue:"ave", av:"ave", road:"rd", drive:"dr", 
   one:"1", plaza:"plz", center:"ctr", mount:"mt", saint:"st", fort:"ft" };
 // Chain folders that were merged or renamed; their old store URLs look for a match in the new folder.
 const FOLDER_ALIAS = { "nyc-dunkin": ["dunkin"], "bos-dunkin": ["dunkin"], "travel-centers-of-america": ["travelcenters"], "pilot": ["pilot-flying-j"] };
+/* Pages whose old address was cut off or wrong ("1100", "485 4855"), so the word match below cannot
+ * find the store. Old page folder -> store id. */
+const MOVED_BY_ID = {
+  "pilot-flying-j/2930-lenwood-road-barstow-92311-614": "pilot-osm-614",
+  "loves/1100-5800": "loves-way-226285800",
+  "loves/1262-2840": "loves-way-1222942840",
+  "loves/485-4855-3821": "loves-node-8522473821",
+  "loves/747-747-lee-road-36877-0317": "loves-node-10134120317",
+};
 const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
-function writeMovedStubs() {
+function writeMovedStubs(locations) {
   const section = CONFIG.sectionPath;
   const live = (rel) => fs.existsSync(path.join(CONFIG.outDir, rel, "index.html")) && !STUBS.has(rel);
   // Index the store pages that exist now: folder + first address word (usually the street number).
@@ -1977,11 +1986,16 @@ function writeMovedStubs() {
   };
   const old = new Set([...Object.keys(PREV_MOVED), ...Object.keys(PREV_LASTMOD)]);
   const next = {};
+  const byHand = new Map(Object.entries(MOVED_BY_ID).map(([from, id]) => {
+    const l = locations.find((x) => x.id === id);
+    return [`${section}/${from}`, l ? relFromUrl(locUrl(l)) : null];
+  }));
   let toStore = 0, toChain = 0;
   for (const rel of [...old].sort()) {
     if (!rel.startsWith(section + "/") || live(rel)) continue;   // still a real page: nothing to do
     const prevTarget = PREV_MOVED[rel];
-    let target = prevTarget && live(prevTarget) && prevTarget.split("/").length === 3 ? prevTarget : match(rel);
+    const hand = byHand.get(rel);
+    let target = hand && live(hand) ? hand : prevTarget && live(prevTarget) && prevTarget.split("/").length === 3 ? prevTarget : match(rel);
     if (target) toStore++; else { target = homeFor(rel.split("/")[1]); toChain++; }
     next[rel] = target;
   }
@@ -2253,7 +2267,7 @@ ${list.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${lastmodFor(u)}</lastmod
 
   const today = today0;
   writeFile(path.join(CONFIG.sectionPath, "lastmod.json"), JSON.stringify(nextMod));
-  writeMovedStubs();
+  writeMovedStubs(locations);
   writeFile("sitemap-index.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${esc(CONFIG.baseUrl)}/sitemap.xml</loc></sitemap>
