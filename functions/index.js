@@ -21,6 +21,16 @@ function fsId(id) {
   return String(id == null ? '' : id).replace(/\//g, '__');
 }
 
+/* A trigger that fails is run again by Google, with growing pauses, instead of being dropped: before this a
+ * rating whose tally failed stayed missing until someone else rated that place. Safe because each of
+ * these works its answer out from what is stored, so running twice gives the same result. After six
+ * hours it is not a hiccup, so stop. */
+const RETRY_FOR_MS = 6 * 60 * 60 * 1000;
+const onWrite = (document, handler) => onDocumentWritten({ document, retry: true }, async (event) => {
+  if (Date.now() - Date.parse(event.time) > RETRY_FOR_MS) { console.error('gave up after 6 hours of retries', event.type, event.document); return; }
+  return handler(event);
+});
+
 /* Amenity and store-feature answer tallies.
  *
  * The client has always read aggregates/{locId}.amen and the comment here claimed this function
@@ -144,7 +154,7 @@ function reduceVotes(docs) {
   return out;
 }
 
-exports.recomputeBathroomAggregate = onDocumentWritten('votes/{voteId}', async (event) => {
+exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => {
   const before = event.data.before.exists ? event.data.before.data() : null;
   const after  = event.data.after.exists  ? event.data.after.data()  : null;
   const locId  = (after && after.locId) || (before && before.locId);
@@ -377,7 +387,7 @@ async function isAdminUid(uid){
   catch(e){ return false; }
 }
 
-exports.recomputeHourStatus = onDocumentWritten('hourReports/{storeId}/submissions/{uid}', async (event) => {
+exports.recomputeHourStatus = onWrite('hourReports/{storeId}/submissions/{uid}', async (event) => {
   const storeId = event.params.storeId;
   // storeId comes from the hourReports path, which app.js already sanitises — normalise anyway
   // so a document written by any other path cannot produce an odd-segment path here.
@@ -800,7 +810,7 @@ async function setCredit(uid, creditId, granted, payload) {
  *
  * Triggered on reportHistory rather than reports because resolving MOVES the document: the
  * live collection holds only pending items. */
-exports.creditResolvedReport = onDocumentWritten('reportHistory/{id}', async (event) => {
+exports.creditResolvedReport = onWrite('reportHistory/{id}', async (event) => {
   const after = event.data.after.exists ? event.data.after.data() : null;
   const before = event.data.before.exists ? event.data.before.data() : null;
   const uid = (after && after.reporterId) || (before && before.reporterId);
@@ -817,7 +827,7 @@ exports.creditResolvedReport = onDocumentWritten('reportHistory/{id}', async (ev
  *
  * Only submissions carrying a uid can ever be credited. Anything sent before that field existed,
  * or sent by someone with no account, has nothing tying it to a person and never will. */
-exports.creditResolvedPlace = onDocumentWritten('missingReports/{id}', async (event) => {
+exports.creditResolvedPlace = onWrite('missingReports/{id}', async (event) => {
   const after = event.data.after.exists ? event.data.after.data() : null;
   const before = event.data.before.exists ? event.data.before.data() : null;
   const uid = (after && after.uid) || (before && before.uid);
@@ -839,7 +849,7 @@ exports.creditResolvedPlace = onDocumentWritten('missingReports/{id}', async (ev
  * Who was credited is recorded in hourCredits/{storeId}, NOT on the hourStatus document. Writing
  * it back to hourStatus would re-fire this very trigger — an infinite loop that costs money until
  * somebody notices. */
-exports.creditVerifiedHours = onDocumentWritten('hourStatus/{storeId}', async (event) => {
+exports.creditVerifiedHours = onWrite('hourStatus/{storeId}', async (event) => {
   const storeId = event.params.storeId;
   const after = event.data.after.exists ? event.data.after.data() : null;
 
@@ -903,7 +913,8 @@ exports.creditVerifiedHours = onDocumentWritten('hourStatus/{storeId}', async (e
  *                            console for shirt profit or Cash App, which Ko-fi never sees).
  *    kofiSupporters/{hash}   server only. Keyed by sha256 of the lower-cased email, so the
  *                            address itself is never stored.
- *    kofiPayments/{msgId}    server only. Dedupe: Ko-fi retries with the same message_id.
+ *    kofiPayments/{msgId}    server only. Dedupe: Ko-fi retries with the same message_id. done:
+ *                            false until the badge part is finished, so a retry picks it up.
  *    public/supporters       public read. {names: {usernameLower: untilMillis}} — the one small
  *                            document the app reads to put a badge beside a supporter's name.
  *
@@ -1024,29 +1035,45 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
   const cents = Math.max(0, Math.round(parseFloat(d.amount) * 100) || 0);
   const isSub = d.is_subscription_payment === true || d.is_subscription_payment === 'true' || d.type === 'Subscription';
 
-  // Count each Ko-fi message exactly once, however often it is retried.
-  const fresh = await db.runTransaction(async (tx) => {
+  /* Count each Ko-fi message exactly once, however often it is retried. The badge part below is
+   * separate: it used to be skipped on a retry because the payment was already counted, so one
+   * hiccup after this line cost a paying member their badge. The meter is in dollars, so a payment in
+   * another currency is counted as a payment but not added to it. */
+  const usd = !d.currency || /^usd$/i.test(String(d.currency));
+  const finished = await db.runTransaction(async (tx) => {
     const seen = await tx.get(payRef);
-    if (seen.exists) return false;
-    tx.set(payRef, {at: paidAt, cents, currency: d.currency || null, type: d.type || null, sub: isSub});
+    if (seen.exists) return seen.get('done') !== false;     // records from before `done` existed count as finished
+    tx.set(payRef, {at: paidAt, seenAt: Date.now(), cents, currency: d.currency || null, type: d.type || null, sub: isSub, done: !isSub});
     tx.set(db.doc(`supportStats/${monthKey(paidAt)}`), {
-      kofiCents: FieldValue.increment(cents),
+      kofiCents: FieldValue.increment(usd ? cents : 0),
       count: FieldValue.increment(1),
       updatedAt: Date.now(),
     }, {merge: true});
-    return true;
+    return !isSub;
   });
-  if (!fresh || !isSub) { res.status(200).send('ok'); return; }
+  if (finished) { res.status(200).send('ok'); return; }
+  try {
+    await recordMember(d, paidAt, cents);
+    await payRef.update({done: true});
+    res.status(200).send('ok');
+  } catch (e) {
+    // Anything but 200 makes Ko-fi send it again. If it never works, watchSite tells Dave.
+    console.error('kofi: supporter not finished, asking Ko-fi to retry', e && e.message);
+    res.status(500).send('try again');
+  }
+});
 
+/* One membership payment: the thank-you list, then the badge, or the mail with the link that claims it.
+ * Throws when any of it fails, and is safe to run again. */
+async function recordMember(d, paidAt, cents) {
   const email = typeof d.email === 'string' ? d.email.trim().toLowerCase() : '';
   const until = paidAt + SUPPORTER_GRACE_MS;
   const isPublic = !(d.is_public === false || d.is_public === 'false');
   const shownName = typeof d.from_name === 'string' ? d.from_name.trim() : '';
   if (cents >= THANKS_MIN_CENTS && isPublic && shownName) {
-    try { await setPublicThanks(hashToken(email || shownName.toLowerCase()).slice(0, 16), shownName, until, paidAt); }
-    catch (e) { console.error('thanks list update failed', e && e.message); }
+    await setPublicThanks(hashToken(email || shownName.toLowerCase()).slice(0, 16), shownName, until, paidAt);
   }
-  if (!looksLikeEmail(email)) { res.status(200).send('ok'); return; }
+  if (!looksLikeEmail(email)) return;
   const supRef = db.doc(`kofiSupporters/${hashToken(email)}`);
   const snap = await supRef.get();
   const cur = snap.exists ? snap.data() : {};
@@ -1057,7 +1084,6 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
     await supRef.set(patch, {merge: true});
     const name = await usernameForUid(cur.claimedUid);
     if (name) await setPublicSupporter(name, patch.until, patch.firstPaidAt);
-    res.status(200).send('ok');
     return;
   }
 
@@ -1067,24 +1093,22 @@ exports.kofiWebhook = onRequest({secrets: [RESEND_API_KEY]}, async (req, res) =>
     const token = crypto.randomBytes(24).toString('base64url');
     patch.claimHash = hashToken(token);
     patch.claimExpires = Date.now() + CLAIM_TTL_MS;
-    patch.claimMailedAt = Date.now();
     await supRef.set(patch, {merge: true});
     const name = escapeHtml(String(d.from_name || 'there').slice(0, 60));
     const link = `${SITE}/?supporter=${encodeURIComponent(token)}`;
-    try {
-      await sendMail(RESEND_API_KEY.value(), email, 'Thanks for keeping Bathroom Report free',
-        `<p>Hi ${name},</p>
+    await sendMail(RESEND_API_KEY.value(), email, 'Thanks for keeping Bathroom Report free',
+      `<p>Hi ${name},</p>
          <p>Thank you for becoming a monthly supporter. It goes straight into checking addresses and keeping the map right.</p>
          <p>Want the supporter badge next to your name in the app? Open this link on the phone you use Bathroom Report on, signed in to your account:</p>
          <p><a href="${link}">${link}</a></p>
          <p>The link works for 30 days. The badge stays as long as your membership does.</p>
          <p>— Dave, Bathroom Report</p>`);
-    } catch (e) { /* logged in sendMail; the payment is still counted */ }
+    // Only now: written before the send, a mail that failed was not tried again until next month.
+    await supRef.set({claimMailedAt: Date.now()}, {merge: true});
   } else {
     await supRef.set(patch, {merge: true});
   }
-  res.status(200).send('ok');
-});
+}
 
 exports.claimSupporter = onCall({cors: true}, async (req) => {
   const uid = req.auth && req.auth.uid;
@@ -1098,9 +1122,11 @@ exports.claimSupporter = onCall({cors: true}, async (req) => {
   const ref = q.docs[0].ref;
   const sup = q.docs[0].data();
   if (!(sup.claimExpires > Date.now())) throw new HttpsError('deadline-exceeded', 'This link has expired');
-  await ref.set({claimedUid: uid, claimedAt: Date.now(), claimHash: FieldValue.delete(), claimExpires: FieldValue.delete()}, {merge: true});
+  await ref.set({claimedUid: uid, claimedAt: Date.now()}, {merge: true});
   const name = await usernameForUid(uid);
   if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until, sup.firstPaidAt || sup.lastPaidAt || Date.now());
+  // The link is used up last: if showing the badge failed, opening it again finishes the job.
+  await ref.set({claimHash: FieldValue.delete(), claimExpires: FieldValue.delete()}, {merge: true});
   return {ok: true, until: sup.until || 0};
 });
 
@@ -1148,4 +1174,12 @@ async function updateRaterStats(uid) {
 exports.rebuildDerived = onCall({ cors: true, timeoutSeconds: 300, memory: '512MiB' }, async (req) => {
   if (!req.auth || !(await isAdminUid(req.auth.uid))) throw new HttpsError('permission-denied', 'Admins only.');
   return await derived.rebuildAll(db);
+});
+
+/* Is the site up? Every 10 minutes; mails Dave when something stops working (watch.js). */
+const {onSchedule} = require('firebase-functions/v2/scheduler');
+const ALERT_TO = 'dave@bathroomreport.app';
+exports.watchSite = onSchedule({schedule: 'every 10 minutes', timeZone: 'America/New_York', secrets: [RESEND_API_KEY],
+  maxInstances: 1, timeoutSeconds: 180, memory: '256MiB'}, async () => {
+  await require('./watch').watch({db, fetch, mail: (subject, html) => sendMail(RESEND_API_KEY.value(), ALERT_TO, subject, html)});
 });

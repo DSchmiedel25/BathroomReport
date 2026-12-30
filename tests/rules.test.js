@@ -844,6 +844,12 @@ describe('missingReports — the sender can see their own request', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+test('public/status (is the site up): anyone reads it, nobody but the server writes it', async () => {
+  await assertSucceeds(getDoc(doc(asAnon(), 'public', 'status')));
+  await assertFails(setDoc(doc(asAdmin(), 'public', 'status'), { at: 1, down: {} }));
+  await assertFails(getDoc(doc(asAdmin(), 'monitor', 'site')));
+});
+
 /* public/overrides — the one-document summary of the overrides collection. Anyone reads it;
  * only an admin writes it, and only its two keys. */
 describe('public/overrides — summary of admin fixes', () => {

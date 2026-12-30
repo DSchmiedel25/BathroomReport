@@ -54,7 +54,10 @@ jobs:
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
           TARGET: ${{ steps.only.outputs.target }}
-        run: npx firebase deploy --only "$TARGET" --project stewarts-map --non-interactive
+        # --force answers "these functions will be retried when they fail, is that OK?", which otherwise
+        # stops a deploy that can't ask. Only with named functions: with 'all' it would also delete
+        # live functions that aren't in the repo.
+        run: npx firebase deploy --only "$TARGET" --project stewarts-map --non-interactive $([ "$TARGET" = functions ] || echo --force)
       - name: Remove key
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"

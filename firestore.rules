@@ -1043,7 +1043,8 @@ service cloud.firestore {
     }
     match /public/{docId} {
       // pins: the map summary (score dots + filter facts), written only by the rating trigger.
-      allow read: if docId in ['supporters', 'thanks', 'pins'];
+      // status: when the site was last checked and what is down, written only by watchSite.
+      allow read: if docId in ['supporters', 'thanks', 'pins', 'status'];
       // An admin may take a name off the thank-you list (FlushPanel ▸ Supporters). Removal only:
       // the update may touch nothing but `names`, and may not add a key that was not there.
       allow update: if isAdmin() && docId == 'thanks'

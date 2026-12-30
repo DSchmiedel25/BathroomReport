@@ -150,3 +150,16 @@ jobs:
             exit 1
           fi
           echo "All bake steps succeeded."
+
+  # Google checks the site every 10 minutes and mails Dave (functions/watch.js). This is the check on the
+  # checker: if its last visit is more than two hours old, this job goes red.
+  watcher:
+    name: Is the watcher alive
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS --retry 3 "https://firestore.googleapis.com/v1/projects/stewarts-map/databases/(default)/documents/public/status" -o status.json
+          node -e '
+            const at = Number(JSON.parse(require("fs").readFileSync("status.json", "utf8")).fields.at.integerValue), h = (Date.now() - at) / 3600e3;
+            console.log("Last site check " + h.toFixed(1) + " hours ago");
+            if (!(h < 2)) { console.log("::error::The site watcher (watchSite) has stopped, so nobody would be told about an outage."); process.exit(1); }'
