@@ -2853,10 +2853,8 @@
 {"n":"Pilot Travel Center","lat":39.369351,"lng":-94.373227,"addr":"600 W MO-92, Kearney, MO 64060","id":"pilot-osm-252","src":"osm","num":"252","osm":{"gas":1,"shower":1},"hrs":"24","state":"MO"},
 {"n":"Pilot Travel Center","lat":37.835376,"lng":-94.325315,"addr":"2424 E Austin Blvd, Nevada, MO 64772","id":"pilot-osm-167","src":"osm","num":"167","hrs":"24","state":"MO","osm":{"shower":1}},
 {"n":"Alexandria","lat":45.861395,"lng":-95.422578,"addr":"3181 Evergreen Lane, Alexandria, MN 56308","id":"pilot-osm-590","src":"osm","num":"590","hrs":"24","osm":{"shower":1}},
-{"n":"Pilot Travel Center","lat":40.830267,"lng":-98.382398,"addr":"Pilot Travel Center","id":"pilot-osm-902","src":"osm","num":"902","hrs":"24"},
 {"n":"Pilot Travel Center","lat":39.156307,"lng":-94.476314,"addr":"8801 NE Birmingham Rd, Kansas City, MO 64161","id":"pilot-osm-1126","src":"osm","num":"1126","hrs":"24","state":"MO","osm":{"shower":1}},
 {"n":"Pilot Travel Center","lat":40.982512,"lng":-91.539653,"addr":"1300 N Grand Ave, Mount Pleasant, IA 52641","id":"pilot-osm-1012","src":"osm","num":"1012","hrs":"24","state":"IA"},
-{"n":"Flying J Travel Center","lat":41.660084,"lng":-93.499785,"addr":"Flying J Travel Center","id":"pilot-osm-913","src":"osm","num":"913","hrs":"24","osm":{"shower":1}},
 {"n":"Fargo, ND","lat":46.833549,"lng":-96.844111,"addr":"3150 39th Street Southwest, Fargo, ND 58103","id":"pilot-osm-685","src":"osm","num":"685","osm":{"gas":1,"shower":1},"hrs":"24"},
 {"n":"Big Springs, NE","lat":41.052284,"lng":-102.068944,"addr":"109 Circle Road, Big Springs, NE 69122","id":"pilot-osm-904","src":"osm","num":"904","hrs":"24","osm":{"gas":1}},
 {"n":"Flying J Travel Center","lat":41.091522,"lng":-96.255158,"addr":"15010 NE-31, Gretna, NE 68028","id":"pilot-osm-686","src":"osm","num":"686","hrs":"24","osm":{"shower":1}},
@@ -2881,12 +2879,12 @@
 {"n":"Pilot","lat":"46.829433","lng":"-100.729286","addr":"3936 Miriam Ave, Bismarck, ND 58501","id":"pilot-atp-9","hrs":"24","meta":{"chain":"Pilot","city":"Bismarck","state":"ND"},"osm":{"gas":1,"shower":1},"phone":"+1 701-289-6786"},
 {"n":"Pilot","lat":"46.889646","lng":"-96.835513","addr":"3500 12th Ave N, Fargo, ND 58102","id":"pilot-atp-12","hrs":"24","meta":{"chain":"Pilot","city":"Fargo","state":"ND"},"osm":{"gas":1,"shower":1},"phone":"+1 701-298-3500"},
 {"n":"Pilot","lat":"41.643884","lng":"-91.148778","addr":"2086 Atalissa Rd, Atalissa, IA 52720","id":"pilot-atp-75","hrs":"24","meta":{"chain":"Pilot","city":"Atalissa","state":"IA"},"osm":{"gas":1,"shower":1},"phone":"+1 563-946-3761"},
-{"n":"Pilot","lat":"41.659028","lng":"-93.501056","addr":"3231 Adventureland Dr, Altoona, IA 50009","id":"pilot-atp-76","hrs":"24","meta":{"chain":"Pilot","city":"Altoona","state":"IA"},"osm":{"gas":1,"shower":1},"phone":"+1 515-967-7878"},
+{"n":"Pilot","lat":"41.660084","lng":"-93.499785","addr":"3231 Adventureland Dr, Altoona, IA 50009","id":"pilot-atp-76","hrs":"24","meta":{"chain":"Pilot","city":"Altoona","state":"IA"},"osm":{"shower":1,"gas":1},"phone":"+1 515-967-7878"},
 {"n":"Pilot","lat":"38.476104","lng":"-90.850779","addr":"3324 MO-100, Villa Ridge, MO 63089","id":"pilot-atp-80","hrs":"24","meta":{"chain":"Pilot","city":"Villa Ridge","state":"MO"},"osm":{"gas":1,"shower":1},"phone":"+1 636-451-5569"},
 {"n":"Pilot","lat":"38.284847","lng":"-90.405772","addr":"8915 Weier Rd, Pevely, MO 63070","id":"pilot-atp-81","hrs":"24","meta":{"chain":"Pilot","city":"Pevely","state":"MO"},"osm":{"gas":1},"phone":"+1 636-475-7403"},
 {"n":"Pilot","lat":"36.518737","lng":"-89.601725","addr":"917 E Elm St, Marston, MO 63866","id":"pilot-atp-84","hrs":"24","meta":{"chain":"Pilot","city":"Marston","state":"MO"},"osm":{"gas":1},"phone":"+1 573-643-2320"},
 {"n":"Pilot","lat":"38.818267","lng":"-90.954285","addr":"11 State Hwy W, Foristell, MO 63348","id":"pilot-atp-85","hrs":"24","meta":{"chain":"Pilot","city":"Foristell","state":"MO"},"osm":{"gas":1},"phone":"+1 636-673-1011"},
-{"n":"Pilot","lat":"40.830409","lng":"-98.380094","addr":"3335 W Wood River Rd, Grand Island, NE 68801","id":"pilot-atp-86","hrs":"24","meta":{"chain":"Pilot","city":"Grand Island","state":"NE","notOnChainList":"2026-12-21"},"osm":{"gas":1},"phone":"+1 308-382-2288"},
+{"n":"Pilot","lat":"40.830409","lng":"-98.380094","addr":"3335 W Wood River Rd, Grand Island, NE 68801","id":"pilot-atp-86","hrs":"24","meta":{"chain":"Pilot","city":"Grand Island","state":"NE"},"osm":{"gas":1},"phone":"+1 308-382-2288"},
 {"n":"Pilot","lat":"40.692474","lng":"-99.381206","addr":"5085 Buffalo Creek Rd, Elm Creek, NE 68836","id":"pilot-atp-87","hrs":"24","meta":{"chain":"Pilot","city":"Elm Creek","state":"NE"},"osm":{"gas":1,"shower":1},"phone":"+1 308-856-4330"}
 );
 (window.quiktripLocations = window.quiktripLocations || []).push(

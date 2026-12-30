@@ -1951,6 +1951,13 @@ const MOVED_BY_ID = {
   "loves/1262-2840": "loves-way-1222942840",
   "loves/485-4855-3821": "loves-node-8522473821",
   "loves/747-747-lee-road-36877-0317": "loves-node-10134120317",
+  "pilot-flying-j/8221-south-us-highway-287-rhome-0351": "pilot-atp-29",
+  "pilot-flying-j/7530-tn-222-stanton-0090": "pilot-atp-20",
+  // These four carried the address of the Pilot across the road, so the word match would pick that one.
+  "pilot-flying-j/3624-roy-messer-highway-white-pine-0111": "pilot-0111",
+  "pilot-flying-j/650-carrollton-street-temple-0026": "pilot-0026",
+  "pilot-flying-j/7735-oh-37-sunbury-0047": "pilot-0047",
+  "pilot-flying-j/11-old-highway-70-lordsburg-0162": "pilot-0162",
 };
 const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
 function writeMovedStubs(locations) {
