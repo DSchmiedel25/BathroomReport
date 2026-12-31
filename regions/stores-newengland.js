@@ -1298,7 +1298,6 @@
 {"n":"1st St, Swanton","lat":"44.921002","lng":"-73.115130","addr":"97 1st St, Swanton, VT 05488","id":"swanton-1stst","hrs":"0530-2200"},
 {"n":"Main St, West Rutland","lat":"43.593797","lng":"-73.042702","addr":"232 Main St, West Rutland, VT 05777","id":"westrutland-mainst","hrs":"0430-2300","osm":{"gas":1}},
 {"n":"Strongs Avenue, Rutland","lat":"43.599309","lng":"-72.970968","addr":"140 Strongs Avenue, Rutland, VT 05701","id":"rutland-strongsave","hrs":"0500-2300"},
-{"n":"Stewart's","lat":43.600852,"lng":-73.263479,"addr":"Stewart's","id":"stewarts-osm-436009732635","src":"osm","osm":{"gas":1},"hrs":"0500-2300"},
 {"n":"Stewart's Shops","lat":"44.79513","lng":"-73.07253","addr":"711 Fairfax Road, Saint Albans City, VT 05478","id":"stewarts-atp-3","hrs":"24","meta":{"chain":"Stewart's Shops","city":"Saint Albans City","state":"VT"},"osm":{"gas":1},"phone":"+1 802-527-0104"},
 {"n":"Stewart's Shops","lat":"43.62484","lng":"-72.9515","addr":"351 U.S. 4, Rutland, VT 05701","id":"stewarts-atp-4","hrs":"0600-2200","meta":{"chain":"Stewart's Shops","city":"Rutland","state":"VT"},"osm":{"gas":1},"phone":"+1 802-747-0294"},
 {"n":"Stewart's Shops","lat":"43.61433","lng":"-72.98287","addr":"129 Grove Street, Rutland, VT 05701","id":"stewarts-atp-5","hrs":"0600-2200","meta":{"chain":"Stewart's Shops","city":"Rutland","state":"VT"},"osm":{"gas":1},"phone":"+1 802-773-6919"},
@@ -1313,8 +1312,7 @@
 (window.travelCentersOfAmericaLocations = window.travelCentersOfAmericaLocations || []).push(
 {"n":"Greenland","lat":43.042744,"lng":-70.818426,"addr":"108 Ocean Road, Greenland, NH 03840","id":"ta-way-220503075","chain":"travelCentersOfAmerica","num":"0211","phone":"+1 603-436-3636","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"},"state":"NH"},
 {"n":"New Haven","lat":41.296891,"lng":-72.760953,"addr":"New Haven","id":"ta-way-220525828","chain":"travelCentersOfAmerica","num":"0171","phone":"+1 203-481-0301","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"}},
-{"n":"Southington","lat":41.565173,"lng":-72.909721,"addr":"1875 Meriden-Waterbury Turnpike, Milldale, CT 06467","id":"ta-way-220525339","chain":"travelCentersOfAmerica","num":"0154","phone":"+1 860-621-0106","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"},"state":"CT"},
+{"n":"Southington","lat":41.5647,"lng":-72.9102,"addr":"1875 Meriden-Waterbury Turnpike, Milldale, CT 06467","id":"ta-way-220525339","chain":"travelCentersOfAmerica","num":"0154","phone":"+1 860-621-0106","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"},"state":"CT"},
 {"n":"Travel Center","lat":41.608803,"lng":-71.664099,"addr":"849 Victory Hwy West, West Greenwich, RI 02817","id":"ta-node-9611841064","chain":"travelCentersOfAmerica","num":"0253","phone":"+1 401-397-7774","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"},"state":"RI"},
-{"n":"TravelCenters of America","lat":41.564573,"lng":-72.909358,"addr":"1875 Meriden-Waterbury Turnpike, Milldale, CT 06467","id":"ta-way-220525336","chain":"travelCentersOfAmerica","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"},"state":"CT"},
 {"n":"Willington","lat":41.916834,"lng":-72.262529,"addr":"Willington","id":"ta-way-220524031","chain":"travelCentersOfAmerica","num":"0022","phone":"+1 860-684-0499","hrs":"","osm":{"gas":1},"meta":{"chain":"TravelCenters of America"}}
 );
