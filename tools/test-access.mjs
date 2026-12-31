@@ -135,6 +135,14 @@ console.log('without an account');
     applyAuthVisibility(); out.stays = hideInaccessible; return out; });
   check(r.theme, 'dark mode works, and is remembered'); check(r.steps && r.closed && r.stays, 'Hide step-only and Hide closed work'); check(r.chips === 'open,wheelchair,changing,showers' && r.only === 'open', 'Filter offers Open now, Wheelchair, Changing table and Showers'); await ctx.close();
 }
+console.log('nothing sits on the Find button');
+for(const [name, o] of [['phone', {}], ['small phone', { view: { width: 320, height: 568 } }], ['computer', { desk: true, view: { width: 1280, height: 800 } }]]){
+  const { ctx, page } = await open(o);
+  const r = await page.evaluate(async () => { const b = document.getElementById('installBanner'); b.classList.add('show'); await new Promise(r => setTimeout(r, 300)); const q = locateBtn.getBoundingClientRect();
+    const clear = [.1, .3, .5, .7, .9].every(x => [.15, .5, .85].every(y => locateBtn.contains(document.elementFromPoint(q.left + q.width * x, q.top + q.height * y)))); const c = b.querySelector('.closeBtn').getBoundingClientRect(), h = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); return { seen: b.offsetHeight > 0, clear, close: !!h && !!h.closest('.closeBtn') }; });
+  if(process.env.SHOTS && name === 'phone') await page.screenshot({ path: process.env.SHOTS + '/install.png' });
+  check(r.seen && r.clear && r.close, `${name}: with the Add to Home Screen note showing, the whole button can still be tapped`); await ctx.close();
+}
 console.log('sizes');
 for(const [name, o] of [['small phone', { view: { width: 320, height: 568 } }], ['small phone, text at 150%', { view: { width: 320, height: 568 }, scale: 150 }], ['phone, text at 200%', { view: { width: 390, height: 844 }, scale: 200 }], ['phone on its side', { view: { width: 740, height: 360 } }], ['tablet on its side', { view: { width: 1180, height: 820 } }]]){
   const { ctx, page } = await open(o);
