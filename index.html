@@ -28,6 +28,13 @@
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster-1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="vendor/markercluster-1.5.3/MarkerCluster.Default.css">
+<script>/* A browser set to block all cookies throws on any use of localStorage, which stopped the app before the
+     map drew. There it gets a stand-in that lasts until the page closes. First script on purpose. */
+(function(){['localStorage','sessionStorage'].forEach(function(k){try{window[k].getItem('x');return}catch(e){}
+  var m={},s={getItem:function(i){i=String(i);return Object.prototype.hasOwnProperty.call(m,i)?m[i]:null},setItem:function(i,v){m[String(i)]=String(v)},removeItem:function(i){delete m[String(i)]},clear:function(){m={}},key:function(n){return Object.keys(m)[n]||null}};
+  Object.defineProperty(s,'length',{get:function(){return Object.keys(m).length}});
+  try{Object.defineProperty(window,k,{value:s,configurable:true})}catch(e){}
+})})();</script>
 <script defer src="vendor/leaflet-1.9.4/leaflet.js"></script>
 <script defer src="vendor/markercluster-1.5.3/leaflet.markercluster.js"></script>
 <!-- Vendored 2026-07-30 from unpkg: leaflet-doubletapdrag@0.1.2 and
@@ -130,6 +137,7 @@
        `typeof gtag === 'function'`, so with no loader on the page it silently did
        nothing and every guide->app arrival went unrecorded. Same measurement ID the
        generated /guide/ pages use, so the two are one property and one funnel. -->
+  <script>/* Our own devices aren't counted: FlushPanel sets this when an admin signs in. */try{if(localStorage.getItem('brNoStats')==='1')window['ga-disable-G-P30WFPVB80']=window.brNoStats=true}catch(e){}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -138,7 +146,7 @@
     gtag('config', 'G-P30WFPVB80');
   </script>
   <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
+    if(!window.brNoStats)(function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
@@ -808,7 +816,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.98.1">v2.98.1 · 2026-12-31</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.99.0">v2.99.0 · 2026-12-31</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -1011,7 +1019,7 @@ This is tracked on this device only. Log in to sync it across devices.
 <p>We never mark a place closed on a guess.</p>
 </section>
 <section><h3>Accounts &amp; privacy</h3><p>Signing in is optional. The whole map works without an account. Sign in to rate, add tips, build your Passport, filter places, choose your default directions app, and switch appearance, all synced across your devices. Like most sites, Bathroom Report also uses basic analytics to understand overall usage; it doesn’t identify you personally. <a href="/privacy.html">Read the privacy policy</a>.</p></section>
-<section><h3>Not affiliated</h3><p>Bathroom Report is an independent, community-created project. It isn’t affiliated with or endorsed by any business listed. &copy; 2025&ndash;2026 Bathroom Report. All rights reserved. Map data &copy; OpenStreetMap contributors.</p></section>
+<section><h3>Not affiliated</h3><p>Bathroom Report is an independent, community-created project. It isn’t affiliated with or endorsed by any business listed. &copy; 2025&ndash;2026 Bathroom Report. All rights reserved. Map data <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>. <a target="_blank" rel="noopener" href="data.html">Where our information comes from</a>.</p></section>
 <section class="hiw-support">
   <h3>Keep Bathroom Report free</h3>
   <p><b>No ads, ever.</b> Not banners, not sponsored pins, not a chain paying to look cleaner than it is. Hosting the map is nearly free; keeping 108,000+ places up to date isn&rsquo;t.</p>

@@ -35,7 +35,7 @@
   --font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;
   --accent:#2ea1aa;          /* logo teal */
-  --accent-deep:#26828a;
+  --accent-deep:#1f727a;
   --accent-ink:#04211f;
   --green:#0F6B4C;           /* signage green */
   --chrome:#141619;          /* app header */
@@ -95,8 +95,8 @@ p{margin:0 0 14px}
 .btn{display:inline-block;font-weight:700;padding:12px 20px;border-radius:12px;
   background:var(--green);color:#fff;font-size:.95rem}
 .btn:hover{background:#0C5A3F;text-decoration:none}
-.btn.teal{background:var(--accent)}
-.btn.teal:hover{background:var(--accent-deep)}
+.btn.teal{background:var(--accent);color:#04211f}
+.btn.teal:hover{background:#45b4bc}
 .btn.quiet{background:transparent;color:var(--accent-ink);border:1px solid var(--line);padding:11px 19px}
 .btn.quiet:hover{border-color:var(--accent);background:transparent}
 .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -169,6 +169,7 @@ html[data-theme="dark"] .stamp{color:#5fdcae;border-color:#5fdcae}
 <!-- Analytics. Same GA4 property and Clarity project as the app, so a visit here is the
      same session as the map — this page is where the shop and tip links live, and without a
      tag on it there was no way to tell whether anybody ever reached them. -->
+<script>/* Our own devices aren't counted: FlushPanel sets this when an admin signs in. */try{if(localStorage.getItem('brNoStats')==='1')window['ga-disable-G-P30WFPVB80']=window.brNoStats=true}catch(e){}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P30WFPVB80"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -177,7 +178,7 @@ html[data-theme="dark"] .stamp{color:#5fdcae;border-color:#5fdcae}
   gtag('config', 'G-P30WFPVB80');
 </script>
 <script type="text/javascript">
-  (function(c,l,a,r,i,t,y){
+  if(!window.brNoStats)(function(c,l,a,r,i,t,y){
       c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
       t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
       y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
@@ -359,7 +360,7 @@ html[data-theme="dark"] .stamp{color:#5fdcae;border-color:#5fdcae}
 <div class="foot">
   Bathroom Report is an independent, community-created project. It isn&rsquo;t affiliated with or endorsed by any business listed.<br>
   Questions? <a href="mailto:dave@bathroomreport.app">dave@bathroomreport.app</a><br>
-  &copy; 2025&ndash;2026 Bathroom Report. Map data &copy; OpenStreetMap contributors.
+  &copy; 2025&ndash;2026 Bathroom Report. Map data <a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>. <a href="data.html">Where our information comes from</a>.
 </div>
 
 </main>

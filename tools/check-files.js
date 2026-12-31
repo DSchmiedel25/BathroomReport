@@ -78,6 +78,18 @@ for(const [f, v] of [['public-toilets-manifest.js', 'publicToiletManifest'], ['c
   w[v].forEach(e => need(f, e.file));
 }
 
+/* Nothing on the site may ask for a file that is left out of it (tools/not-published.txt). Comments don't count. */
+const left = read('tools/not-published.txt').split('\n').map(l => l.trim()).filter(l => l && l[0] !== '#');
+const code = src => src.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+const siteFiles = tracked.filter(f => /\.(html|m?js|css|webmanifest)$/.test(f) && !/-locations\.js$/.test(f) && !left.some(l => f === l || f.startsWith(l + '/')));
+for(const l of left){
+  if(!fs.existsSync(l)){ bad('tools/not-published.txt', `lists ${l}, which is not there`); continue; }
+  const esc = l.replace(/[.]/g, '\\.'), dir = fs.statSync(l).isDirectory();
+  const asks = new RegExp(dir ? `["'\`(](?:\\./|/)?${esc}/` : `["'\`(/]${esc}["'\`)?#]`);
+  for(const f of siteFiles) if(asks.test(code(read(f)))) bad(f, `points at ${l}, which is left out of the site (tools/not-published.txt)`);
+}
+for(const f of loaded) if(left.some(l => f === l || f.startsWith(l + '/'))) bad('the app', `loads ${f}, which is left out of the site`);
+
 /* 3. Chains: only files the app loads count, so an orphaned file does not hide a lost chain. */
 const dataFiles = [...loaded].filter(f => (/-locations\.js$/.test(f) || /^regions\/.+\.js$/.test(f)) && fs.existsSync(f));
 dataFiles.forEach(run);

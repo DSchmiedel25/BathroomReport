@@ -159,5 +159,17 @@ for(const [name, o] of [['small phone', { view: { width: 320, height: 568 } }], 
   const r = await page.evaluate(() => { const b = document.getElementById('onboardingClose'); if(!b || !b.getClientRects().length) return 'none'; b.scrollIntoView({ block: 'nearest' }); const q = b.getBoundingClientRect(), h = document.elementFromPoint(q.left + 20, q.top + q.height / 2); return b === h || b.contains(h); });
   check(r === true || r === 'none', 'first visit on a small phone: "just show the map" can be reached'); await ctx.close();
 }
+console.log('a browser that blocks all storage');
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['geolocation'], geolocation: { latitude: 42.6526, longitude: -73.7562 } });
+  await ctx.addInitScript(() => { for(const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { configurable: true, get(){ throw new DOMException('denied', 'SecurityError'); } }); });
+  await ctx.route('**/*', (route) => new URL(route.request().url()).origin === BASE ? route.continue() : route.abort());
+  const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(BASE + '/');
+  const up = await page.waitForFunction(() => typeof BUILD !== 'undefined' && document.querySelectorAll('.leaflet-marker-icon').length > 2, null, { timeout: 30000 }).then(() => true, () => false);
+  check(up && !errors.length, 'the map still loads' + (errors.length ? ': ' + errors[0] : ''));
+  if(up){ await page.evaluate(async () => { await runBathroomNowFor({ lat: 42.6526, lng: -73.7562 }); }); check(await page.locator('#bathroom-now-directions').count() > 0, 'and finds the closest bathroom'); }
+  await ctx.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} failed` : '\nall access checks passed'); process.exit(failed ? 1 : 0);

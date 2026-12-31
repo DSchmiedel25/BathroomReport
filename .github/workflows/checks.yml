@@ -147,17 +147,6 @@ jobs:
             echo "allowed by commit message"; exit 0; fi
           node tools/check-field-drops.js --base origin/live
 
-      # The generator asserts on an unresolvable slug collision, so running it is a real check —
-      # two locations that would overwrite each other's page fail the build here instead of one
-      # page quietly disappearing.
-      - name: SEO generator dry run
-        run: |
-          if [ -f generate-static-pages.js ]; then
-            OUT_DIR=$(mktemp -d) node generate-static-pages.js > /tmp/seo.log 2>&1 || {
-              echo "::error::SEO generator failed"; tail -30 /tmp/seo.log; exit 1; }
-            grep -iE "collision|Usable" /tmp/seo.log || true
-          fi
-
   # The Firestore rules suite (tests/rules.test.js) against the real emulator. It used to run only
   # on the Mac (`npm run test:rules`), so a rules change could be pushed untested. Now every push
   # that touches the rules or the tests runs it here, and a red check means "do not deploy".
@@ -218,18 +207,39 @@ jobs:
       - name: Continue with Google
         run: node tools/test-google.mjs
 
+  # The guide has its own job because it must not hold up a fix to the app: if this fails, the run goes
+  # red, and the app goes live with the guide pages visitors already have.
+  # The generator asserts on an unresolvable slug collision, so running it is a real check: two
+  # locations that would overwrite each other's page fail here instead of one quietly disappearing.
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Guide pages can be built
+        run: |
+          OUT_DIR="$RUNNER_TEMP/guide-site" node generate-static-pages.js > /tmp/seo.log 2>&1 || {
+            echo "::error::SEO generator failed"; tail -30 /tmp/seo.log; exit 1; }
+          grep -iE "collision|Usable" /tmp/seo.log || true
+      - name: Install Playwright (pinned)
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
       # City guide pages (most people from Google land on one): open first, closest first, filters.
       - name: City guide pages sort and filter
         run: |
-          OUT_DIR="$RUNNER_TEMP/guide-site" node generate-static-pages.js > /tmp/seo.log 2>&1 || { tail -30 /tmp/seo.log; exit 1; }
           GUIDE_ROOT="$RUNNER_TEMP/guide-site" node tools/test-guide-city.mjs
           GUIDE_ROOT="$RUNNER_TEMP/guide-site" node tools/test-guide-showers.mjs
 
-  # Everything passed: put this commit live. The copy leaves out .github, because GitHub does not let
-  # a workflow push changes to workflow files, and visitors have no use for them.
+  # Everything passed: put this commit live. The copy leaves out what isn't part of the website
+  # (tools/not-published.txt); .github has to go, because GitHub does not let a workflow push those.
   live:
-    needs: [audit, rules, deeplinks]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [audit, rules, deeplinks, guide]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      needs.audit.result == 'success' && needs.rules.result == 'success' && needs.deeplinks.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -239,13 +249,26 @@ jobs:
       - name: The server side this version needs is live
         run: node tools/check-backend.js
       - name: Copy main to live
+        env:
+          GUIDE: ${{ needs.guide.result }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git rm -rq --cached .github
-          tree=$(git write-tree)
+          grep -v '^#' tools/not-published.txt | xargs git rm -rq --cached --ignore-unmatch --
           parent=""
-          if git fetch -q --depth=1 origin live:refs/remotes/origin/live; then
+          git fetch -q --depth=1 origin live:refs/remotes/origin/live || true
+          if [ "$GUIDE" != "success" ] && git rev-parse -q --verify origin/live:guide > /dev/null; then
+            echo "::warning::The guide checks failed, so the guide pages stay as they were. The app still goes out."
+            git rm -rq --cached guide
+            git read-tree --prefix=guide/ origin/live:guide
+          fi
+          tree=$(git write-tree)
+          # GitHub Pages stops at 1 GB. Stop first, while the site is still up.
+          mb=$(git ls-tree -r -l "$tree" | awk '{s+=$4} END {print int(s/1048576)}')
+          echo "The site is $mb MB"
+          [ "$mb" -gt 850 ] && echo "::warning::The site is $mb MB. GitHub Pages allows 1,000."
+          [ "$mb" -gt 950 ] && { echo "::error::The site is $mb MB, too close to the 1,000 GitHub Pages allows. Not published."; exit 1; }
+          if git rev-parse -q --verify origin/live > /dev/null; then
             [ "$(git rev-parse 'origin/live^{tree}')" = "$tree" ] && { echo "live already has this"; exit 0; }
             parent="-p $(git rev-parse origin/live)"
           fi

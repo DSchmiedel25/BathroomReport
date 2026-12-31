@@ -219,7 +219,8 @@ async function pullGA4(token, propertyId) {
   const KEEP = new Set(["sign_up", "login", "share", "shop_click", "guide_cta_click",
     "deeplink_open", "rating_submit", "bathroom_now", "visit_check", "rate_signin",
     "install_prompt", "page_404", "list_range", "my_reports", "cant_wait", "anon_rating", "where_inside",
-    "directions_open", "google_reviews", "guide_closest", "guide_open_now", "guide_filter"]);
+    "directions_open", "google_reviews", "guide_closest", "guide_open_now", "guide_filter",
+    "got_in", "correction", "trip_plan"]);
   out.events = {};
   for (const r of rows(events)) if (KEEP.has(r.dims[0])) out.events[r.dims[0]] = r.mets[0];
 
@@ -269,6 +270,23 @@ async function pullGA4(token, propertyId) {
   } catch (e) {
     console.warn("  ! bathroom_now outcome breakdown unavailable — register `outcome` under Admin → Custom definitions");
     out.bathroomNow = null;
+  }
+
+  /* 5c2. What happened at the restroom, as told by people who were there: the "Did you get in?" question
+   *      (visit_check after directions, got_in on the card) and corrections sent. Opening directions is
+   *      not an answer, so it is never counted here. */
+  try {
+    const an = await runReport(token, propertyId, {
+      dateRanges: dateRange(GA4_LOOKBACK_DAYS),
+      dimensions: [{ name: "eventName" }, { name: "customEvent:action" }, { name: "customEvent:outcome" }],
+      metrics: [{ name: "eventCount" }],
+      dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: ["visit_check", "got_in", "correction"] } } },
+      limit: 200,
+    });
+    out.answers = rows(an).map((r) => ({ event: r.dims[0], action: r.dims[1], outcome: r.dims[2], count: r.mets[0] }));
+  } catch (e) {
+    console.warn("  ! answers breakdown unavailable — register `action` and `outcome` under Admin → Custom definitions");
+    out.answers = null;
   }
 
   /* 5d. Where Bathroom Now came up empty: the "nothing nearby" and "all nearby out of order"
@@ -675,6 +693,85 @@ async function pullClarity(existingDaily) {
 }
 
 /* ============================================================
+ * SEARCH CONSOLE
+ * ==========================================================*/
+/* Google leaves rare searches out of any report that asks for the words, to protect whoever typed them.
+ * Up to Dec 31, 2026 the only report here asked for search + page + device together, so the rows added up
+ * to about 1% of the times we were shown and page totals built from them were far too low. Now:
+ *   totals  the whole site, no breakdown           true
+ *   pages   by page only                           true per page; Google keeps the top rows only
+ *   kinds   by kind of page, each its own filter   true per kind
+ *   queries by search only                         named searches; queryShare says how much that covers
+ *   rows    search + page + device                 examples to show under a page, never to be added up  */
+const GUIDE_KINDS = {
+  city: "/guide/places/[^/]+/[^/]+/?$",
+  state: "/guide/places/[^/]+/?$",
+  showers: "/guide/showers(/.*)?$",
+  highway: "/guide/highways(/.*)?$",
+  chain: "/guide/[^/]+/?$",
+  store: "/guide/[^/]+/[^/]+/?$",
+};
+function guideKind(p) {
+  if (!p.startsWith("/guide/")) return "app";
+  if (/^\/guide\/((places|index.html)\/?)?$/.test(p)) return "guide home";
+  for (const [k, re] of Object.entries(GUIDE_KINDS)) if (new RegExp("^" + re).test(p)) return k;
+  return "other";
+}
+async function pullSearchConsole(token, site, day, prev) {
+  const url = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
+  // One report, every page of it: 25,000 rows a request until a short one comes back.
+  const ask = async (dimensions, from, to, extra = {}, max = 100000) => {
+    const all = [];
+    for (let startRow = 0; startRow < max; startRow += 25000) {
+      const res = await request(url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ startDate: from, endDate: to, dimensions, rowLimit: 25000, startRow, ...extra }),
+      });
+      if (res.status !== 200) throw new Error(`${res.status}: ${res.body.slice(0, 300)}`);
+      const got = JSON.parse(res.body).rows || [];
+      all.push(...got);
+      if (got.length < 25000) break;
+    }
+    return all;
+  };
+  const from = day(30), to = day(2), short = (u) => u.replace(/^https?:\/\/[^/]+/, "");
+  const nums = (r) => ({ clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10 });
+  const add = (list) => { const t = list.reduce((a, r) => (a.clicks += r.clicks, a.impressions += r.impressions, a.w += r.position * r.impressions, a), { clicks: 0, impressions: 0, w: 0 });
+    return { clicks: t.clicks, impressions: t.impressions, position: t.impressions ? Math.round(t.w / t.impressions * 10) / 10 : 0 }; };
+  const whole = await ask([], from, to);
+  const totals = whole[0] ? nums(whole[0]) : { clicks: 0, impressions: 0, position: 0 };
+  const pages = (await ask(["page"], from, to)).map((r) => ({ page: short(r.keys[0]), ...nums(r) }));
+  const queries = (await ask(["query"], from, to)).map((r) => ({ query: r.keys[0], ...nums(r) }));
+  const joined = (await ask(["query", "page", "device"], from, to, {}, 25000)).map((r) => ({ query: r.keys[0], page: short(r.keys[1]), device: r.keys[2], ...nums(r) }));
+  const daily = {};
+  for (const r of await ask(["date"], day(92), to)) daily[r.keys[0]] = { clicks: r.clicks, impressions: r.impressions };
+  const kinds = {};
+  for (const p of pages) { const k = kinds[guideKind(p.page)] || (kinds[guideKind(p.page)] = []); k.push(p); }
+  for (const k of Object.keys(kinds)) kinds[k] = { pages: kinds[k].length, ...add(kinds[k]) };
+  /* By day for each kind of guide page, 90 days: before and after a change, with the others to compare.
+   * "store" also matches the pages the other kinds own, so those are taken away again. */
+  const NOT_STORE = "/guide/(places|highways|showers)/";
+  const kindDaily = {};
+  for (const k of ["city", "showers", "highway", "chain", "store"]) {
+    const filters = [{ dimension: "page", operator: "includingRegex", expression: "^https?://[^/]+" + GUIDE_KINDS[k] }];
+    if (k === "store") filters.push({ dimension: "page", operator: "excludingRegex", expression: NOT_STORE });
+    if (k === "chain") filters.push({ dimension: "page", operator: "excludingRegex", expression: "/guide/(places|highways|showers)/?$" });
+    kindDaily[k] = {};
+    for (const r of await ask(["date"], day(92), to, { dimensionFilterGroups: [{ filters }] })) kindDaily[k][r.keys[0]] = [r.clicks, r.impressions];
+  }
+  const by = (a, b) => b.clicks - a.clicks || b.impressions - a.impressions;
+  const named = queries.reduce((a, r) => a + r.impressions, 0);
+  const topPages = pages.slice().sort(by).slice(0, 400), keep = new Set(topPages.slice(0, 60).map((p) => p.page));
+  return { site, from, to, totals, kinds, kindDaily,
+    pageCount: pages.length, pages: topPages,
+    queryCount: queries.length, queryShare: totals.impressions ? Math.round(named / totals.impressions * 1000) / 1000 : 0,
+    queries: queries.sort(by).slice(0, 300),
+    rows: joined.filter((r) => keep.has(r.page)).sort(by).slice(0, 1000),
+    daily: Object.keys(daily).length ? daily : (prev && prev.daily) || {} };
+}
+
+/* ============================================================
  * MAIN
  * ==========================================================*/
 function loadExisting() {
@@ -721,28 +818,10 @@ async function main() {
       const token = await googleAccessToken(JSON.parse(rawKey), "https://www.googleapis.com/auth/webmasters.readonly");
       const site = process.env.GSC_SITE || "sc-domain:bathroomreport.app";
       const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
-      const res = await request(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ startDate: day(30), endDate: day(2), dimensions: ["query", "page", "device"], rowLimit: 1000 }),
-      });
-      if (res.status !== 200) throw new Error(`${res.status}: ${res.body.slice(0, 300)}`);
-      const rowsSc = (JSON.parse(res.body).rows || []).map((r) => ({
-        query: r.keys[0], page: r.keys[1].replace(/^https?:\/\/[^/]+/, ""), device: r.keys[2],
-        clicks: r.clicks, impressions: r.impressions, position: Math.round(r.position * 10) / 10,
-      }));
-      // Clicks and impressions per day, 90 days, for the page's day picker.
-      const resD = await request(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ startDate: day(92), endDate: day(2), dimensions: ["date"], rowLimit: 200 }),
-      });
-      const dailySc = {};
-      if (resD.status === 200) for (const r of JSON.parse(resD.body).rows || []) dailySc[r.keys[0]] = { clicks: r.clicks, impressions: r.impressions };
-      else next.errors.push(`searchConsole daily: ${resD.status}`);
-      next.searchConsole = { site, from: day(30), to: day(2), rows: rowsSc,
-        daily: Object.keys(dailySc).length ? dailySc : (prev.searchConsole && prev.searchConsole.daily) || {} };
-      console.log(`Search Console: ok — ${rowsSc.length} search/page rows`);
+      next.searchConsole = await pullSearchConsole(token, site, day, prev.searchConsole);
+      const t = next.searchConsole.totals;
+      console.log(`Search Console: ok — ${t.clicks} clicks, ${t.impressions} shown; ${next.searchConsole.pageCount} pages, ` +
+        `${next.searchConsole.queryCount} searches (${Math.round(next.searchConsole.queryShare * 100)}% of times shown have the search named)`);
     } catch (e) {
       console.error("Search Console failed:", e.message);
       next.errors.push(/\b403\b|PERMISSION_DENIED|forbidden/i.test(e.message)

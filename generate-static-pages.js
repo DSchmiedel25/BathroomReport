@@ -377,7 +377,7 @@ function jsonLd(loc, url) {
 const STYLES = `
 :root{--accent:#2ea1aa;--accent-deep:#26828a;--accent-ink:#04211f;--accent-text:#1b6a71;
 --bg:#eef3f5;--card:#ffffff;--card2:#f6f9fa;--ink:#0b192a;--muted:#5a6b7a;--line:#dfe6ea;
---dir:#0d47a1;--dir-ink:#ffffff;--good:#1f7a35;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
+--dir:#0d47a1;--dir-ink:#ffffff;--good:#1b6e2f;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
 --shadow:0 1px 2px rgba(11,25,42,.06),0 6px 20px rgba(11,25,42,.07);--radius:16px;
 --font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 --font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:light}
@@ -497,6 +497,11 @@ min-height:72px;color:var(--muted);text-decoration:none;font-size:.85rem;line-he
 .tiles a:hover{border-color:var(--accent)}
 .tiles b{font-family:var(--font-display);font-size:1.7rem;font-weight:700;color:var(--accent-text);line-height:1}
 .sources{color:var(--muted);font-size:.8rem;margin:10px 0 0}
+.towns{border-bottom:1px solid var(--line)}
+.towns summary{cursor:pointer;padding:13px 2px;min-height:44px;box-sizing:border-box}
+.towns summary small{color:var(--muted)}
+.towns ul{list-style:none;margin:0;padding:0 0 12px;columns:2;column-gap:18px}
+.towns li{break-inside:avoid;padding:7px 0;color:var(--muted);font-size:.9rem}
 
 /* Open now filter — the app's control */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -646,13 +651,14 @@ ${analyticsSnippet()}
 </div></header>
 <main class="wrap">
 ${withPhoneAside(body)}
+<p class="sources">Some places and details are from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). <a href="/data.html">Where our information comes from</a>.</p>
 </main>
 ${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bathroom</a>` : ""}
 </body>
 </html>`;
 }
 // Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
-const GUIDE_ASSET_VERSION = "8";
+const GUIDE_ASSET_VERSION = "9";
 
 /* ============================================================
  * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
@@ -955,7 +961,8 @@ const PHONE_ASIDE = () => `<aside class="phone-aside" aria-label="Get it on your
  * can report; skipped when a page saved in the browser still carries its own copy. */
 function guideStartJs() {
   const ga = CONFIG.ga4Id, cl = CONFIG.clarityProjectId;
-  let js = "";
+  let js = `try{if(localStorage.getItem('brNoStats')==='1')window['ga-disable-'+${scriptJson(ga || "")}]=window.brNoStats=true}catch(e){}   // our own devices (FlushPanel sets it)
+`;
   if (ga) js += `if(!window.gtag){
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){dataLayer.push(arguments);};
@@ -963,7 +970,7 @@ function guideStartJs() {
   (function(s){s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+${scriptJson(ga)};document.head.appendChild(s);})(document.createElement('script'));
 }
 `;
-  if (cl) js += `if(!window.clarity){
+  if (cl) js += `if(!window.clarity&&!window.brNoStats){
   window.clarity=function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
   (function(s){s.async=true;s.src='https://www.clarity.ms/tag/'+${scriptJson(cl)};document.head.appendChild(s);})(document.createElement('script'));
 }
@@ -982,10 +989,13 @@ function guideStartJs() {
 const SIZE_WARN_MB = 850, SIZE_STOP_MB = 950, SIZE_LIMIT_MB = 1000;
 function checkSiteSize(root) {
   let bytes = 0, files = 0, guide = 0;
+  let left = new Set();   // in the repository, not on the site
+  try { left = new Set(fs.readFileSync(path.join(__dirname, "tools", "not-published.txt"), "utf8").split("\n").filter((l) => l && l[0] !== "#")); } catch (e) { /* count everything */ }
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.name === ".git" || e.name === "node_modules") continue;
       const p = path.join(dir, e.name);
+      if (left.has(path.relative(root, p).split(path.sep).join("/"))) continue;
       if (e.isDirectory()) walk(p);
       else if (e.isFile()) { const n = fs.statSync(p).size; bytes += n; files++; if (path.relative(root, p).startsWith(CONFIG.sectionPath + path.sep)) guide += n; }
     }
@@ -1243,16 +1253,58 @@ ${nearbyHtml(loc)}
   return { url, html: shell({ title, desc, canonical: url, body, jsonLdStr: jsonLd(loc, url), chain: loc.chain, locId: loc.id, pageType: "location", ogImage: ogImageFor(loc), noindex: isThin(loc) }) };
 }
 
+const CHAIN_LIST_ALL = 150;   // up to this many stores, the chain page lists each one
+/* "Does Dunkin' have a public bathroom?", in words we can stand behind. A chain is only on the map if its
+ * stores usually have a restroom (DATA-SOURCES.txt); who may use it is the store's call. */
+function chainAnswer(chain, locs) {
+  if (locs.filter((l) => l.accessListed === "customer").length > locs.length / 2)
+    return `Usually yes, for customers. Most ${chain} locations have a restroom, but each one sets its own rules, so you may need to buy something or ask for a key. We haven\u2019t confirmed every location.`;
+  return `Usually yes. ${chain} is on this map because its locations usually have a restroom, but each one sets its own rules, and some may ask you to buy something or use a key. We haven\u2019t confirmed every location.`;
+}
+// What the records say, counted. Nothing here is an estimate.
+function chainFacts(chain, locs) {
+  const N = (n) => n.toLocaleString("en-US"), c = (f) => locs.filter(f).length, out = [];
+  const known = c((l) => is24(l) || hoursKnownText(l)), all = c((l) => is24(l) && !l.hoursAssumed);
+  if (all) out.push(`<b>${N(all)}</b> list 24-hour service, out of ${N(known)} with known hours`);
+  const step = c((l) => l.stepFree === "yes" || l.stepFree === "community");
+  if (step) out.push(`<b>${N(step)}</b> are listed as wheelchair accessible. That can mean the building, not the restroom`);
+  const sh = c((l) => l.shower);
+  if (sh) out.push(`<b>${N(sh)}</b> list showers`);
+  const said = c((l) => l.entryReported);
+  if (said) out.push(`Visitors have told us how they got in at <b>${N(said)}</b>`);
+  return out.length ? `<ul class="facts">${out.map((t) => `<li><span class="i" aria-hidden="true">\u2022</span><span>${t}.</span></li>`).join("")}</ul>` : "";
+}
+
 function chainPage(chainKey, locs) {
   const chain = locs[0].chain;                       // display name from the registry
   const url = `${S()}/${chainKey}/`;                 // URL from the pinned slug
   // Answers the question people search: "does Speedway have a bathroom".
-  const title = `Does ${chain} have a public bathroom? Ratings at ${locs.length.toLocaleString("en-US")} locations`;
-  const rated = locs.filter((l) => l.ratingCount > 0).length;
-  const desc = `${chain} bathrooms at ${locs.length.toLocaleString("en-US")} locations: hours, who can use them and community ratings${rated ? ` (${rated} rated so far)` : ""}. Find the closest open one.`;
+  const N = (n) => n.toLocaleString("en-US");
+  const isPublic = locs.every(isPublicSite);
+  const title = isPublic ? `${chain}: ${N(locs.length)} public restrooms, by town` : `Does ${chain} have a public bathroom? ${N(locs.length)} locations`;
+  const ratedLocs = locs.filter((l) => l.ratingCount > 0), rated = ratedLocs.length;
+  const answer = isPublic ? "" : chainAnswer(chain, locs);
+  const desc = isPublic ? `${chain} at ${N(locs.length)} places, by town, with hours where known and directions. Find the closest open one.`
+    : `${answer.split(". ")[0]}. ${N(locs.length)} ${chain} locations by town, with hours and directions${rated ? `, ${N(rated)} rated by visitors` : ""}.`;
   const byState = groupBy(locs, (l) => l.state || "Other");
   let sections = "";
-  for (const st of Object.keys(byState).sort()) {
+  if (locs.length > CHAIN_LIST_ALL) {
+    /* A big chain: towns, not stores. Listing every Dunkin' made one page of 3 MB that phones struggled
+     * with. Each town links to its own page, which has every store there; a town too small for a page
+     * links straight to its store, so nothing loses its link. */
+    if (rated) sections += `<h2 class="section-label">Rated by people who stopped</h2><ul class="rows">${ratedLocs.sort((a, b) => b.ratingCount - a.ratingCount || b.rating - a.rating).slice(0, 20).map((l) =>
+      rowHtml(l, { title: l.street ? streetDisplay(l.street) : l.chain, sub: `${cityDisplay(l.city || "")}${l.state ? ", " + l.state : ""}`, status: false })).join("")}</ul>`;
+    const states = Object.keys(byState).sort((a, b) => (STATE_NAMES[a] || "~" + a).localeCompare(STATE_NAMES[b] || "~" + b));
+    sections += `<h2 class="section-label">Pick a state</h2>` + states.map((st) => {
+      const cities = PLACES && PLACES.get(st), towns = groupBy(byState[st], (l) => slugify(l.city || "") || "other");
+      const links = Object.keys(towns).sort().map((k) => {
+        const here = towns[k], c = cities && !here.some((l) => l.otherTown) && cities.get(k), name = here[0].city ? cityDisplay(here[0].city) : "Other";
+        if (c) return `<li><a href="${esc(placesCityUrl(st, c.name))}">${esc(c.name)}</a>${here.length > 1 ? ` ${here.length}` : ""}</li>`;
+        return here.map((l) => `<li><a href="${esc(locUrl(l))}">${esc(name)}${here.length > 1 && l.street ? ", " + esc(streetDisplay(l.street)) : ""}</a></li>`).join("");
+      }).join("");
+      return `<details class="towns"><summary><b>${esc(STATE_NAMES[st] || st)}</b> <small>${N(byState[st].length)}</small></summary><ul>${links}</ul></details>`;
+    }).join("");
+  } else for (const st of Object.keys(byState).sort()) {
     const byCity = groupBy(byState[st], (l) => l.city || "Other");
     sections += Object.keys(byCity).sort().map((city) => {
       // No live status here: the biggest chain pages list thousands of stores, and the city
@@ -1264,14 +1316,15 @@ function chainPage(chainKey, locs) {
   }
   const sc = CHAIN_SCORES && CHAIN_SCORES[chainKey];
   const tilesHtml = `<ul class="tiles">
-<li><a href="#list"><b>${locs.length.toLocaleString("en-US")}</b> locations mapped</a></li>
+<li><a href="#list"><b>${N(locs.length)}</b> locations mapped</a></li>
 ${sc ? `<li><a href="#list"><b>${sc.avg.toFixed(1)}★</b> average bathroom, ${sc.count} reports</a></li>` : ""}
 ${rated ? `<li><a href="#list"><b>${rated}</b> rated by people who stopped</a></li>` : ""}
 </ul>`;
   const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="${esc(homeUrl())}">Guide</a> · Chains</nav>
-<h1 class="place-title"><span class="chain-badge" style="${colorVars(locs[0])}">${esc(chain)}</span><span class="place-kicker">Bathroom ratings</span></h1>
-<p class="lede">Every ${esc(chain)} we have mapped, sorted by bathroom rating within each town.</p>
+<h1 class="place-title"><span class="chain-badge" style="${colorVars(locs[0])}">${esc(chain)}</span><span class="place-kicker">${isPublic ? "By town" : "Does it have a public bathroom?"}</span></h1>
+<p class="lede">${isPublic ? `Every one we have mapped in ${esc(chain)}, by town.` : esc(answer)}</p>
 ${tilesHtml}
+${chainFacts(chain, locs)}
 <span id="list"></span>
 ${sections}<div class="foot"><a href="${esc(homeUrl())}">← All chains</a></div>`;
   return { url, html: shell({ title, desc, canonical: url, body, chain, pageType: "chain", nowBar: `${CONFIG.appUrl}/?utm_source=guide&utm_medium=organic&utm_campaign=chain_page&utm_content=${encodeURIComponent(chainKey)}` }) };
@@ -1288,7 +1341,7 @@ ${sections}<div class="foot"><a href="${esc(homeUrl())}">← All chains</a></div
  * A city gets a page only with PLACES_MIN_PER_CITY or more places, so no hub is a one-line page.
  * The "places" folder can't collide with a chain: chain folders come from *-locations.js names.
  * ==========================================================*/
-const PLACES_MIN_PER_CITY = 2;
+const PLACES_MIN_PER_CITY = 2, SAME_TOWN_MI = 35;
 const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",
   DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",
   IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",
@@ -1316,6 +1369,14 @@ function buildPlaces(locations) {
     if (!cities.has(key)) cities.set(key, { name: cityDisplay(l.city), locs: [] });
     cities.get(key).locs.push(l);
   }
+  /* Two towns in one state can share a name (Springfield and Milton do). The page is for the one with most of
+   * the stores: a store SAME_TOWN_MI or more from the middle of them is in the other town, and keeps its own page. */
+  const mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  for (const cities of byState.values()) for (const c of cities.values()) {
+    if (c.locs.length < 2) continue;
+    const at = { lat: mid(c.locs.map((l) => l.lat)), lng: mid(c.locs.map((l) => l.lng)) };
+    c.locs = c.locs.filter((l) => !(l.otherTown = milesApart(l, at) > SAME_TOWN_MI));
+  }
   for (const cities of byState.values())
     for (const [k, c] of cities) if (c.locs.length < PLACES_MIN_PER_CITY) cities.delete(k);
   for (const [st, cities] of byState) if (!cities.size) byState.delete(st);
@@ -1338,6 +1399,8 @@ const isSite = (l) => /(^|-)public(-|$)|^restarea$/.test(l.chainSlug || "");
 // KEEP IN STEP WITH ACCESS_RESTRICTED in app.js: dorms, staff rooms, hotel guests' restrooms.
 const SITE_RESTRICTED = /^(private|no)$|resident|student|employee|staff|faculty|guest|member|passenger|school|restricted/;
 const GENERIC_NAME = /^\W*(public|men'?s|women'?s|family|unisex)?\W*(restrooms?|toilets?|bathrooms?|washrooms?|\d+)\W*$/i;
+let SITE_TOWNS = {};
+try { SITE_TOWNS = JSON.parse(fs.readFileSync(path.join(__dirname, "tools", "data", "site-towns.json"), "utf8")); } catch (e) { /* nearest stores only */ }
 function assignSites(held) {
   const grid = new Map(), CELL = 0.05, key = (a, b) => `${a},${b}`;
   for (const [st, cities] of PLACES) for (const c of cities.values()) {
@@ -1348,7 +1411,7 @@ function assignSites(held) {
       grid.get(k).push({ l, c, st });
     }
   }
-  let placed = 0;
+  let placed = 0, byLine = 0;
   for (const p of held) {
     if (!isSite(p) || SITE_RESTRICTED.test(p.accessRaw) || p.hrsCode === "closed" || p.noRestroomReported) continue;
     const y = Math.floor(p.lat / CELL), x = Math.floor(p.lng / CELL), near = [];
@@ -1361,12 +1424,16 @@ function assignSites(held) {
     near.sort((a, b) => a.d - b.d);
     const votes = new Map();
     for (const e of near.slice(0, 5)) votes.set(e.c, (votes.get(e.c) || 0) + 1 / (e.d + 0.1));
-    const town = [...votes].sort((a, b) => b[1] - a[1])[0][0];
+    let town = [...votes].sort((a, b) => b[1] - a[1])[0][0];
+    /* The nearest stores can be over the line in the next town. Where the official boundary says so and
+     * that town has a page, the restroom goes there (tools/build-site-towns.py). */
+    const inTown = SITE_TOWNS[p.id] && PLACES.get(placeState(p) || near[0].st) && PLACES.get(placeState(p) || near[0].st).get(SITE_TOWNS[p.id]);
+    if (inTown && inTown !== town) { town = inTown; byLine++; }
     const by = near.find((e) => e.l.street) || near[0];
     town.sites.push({ l: p, by: by.l, byD: by.d, d: milesApart(p, town.center) });
     placed++;
   }
-  console.log(`Public sites on city pages: ${placed} of ${held.filter(isSite).length} placed, in ${[...PLACES.values()].reduce((n, m) => n + [...m.values()].filter((c) => c.sites.length).length, 0)} towns`);
+  console.log(`Public sites on city pages: ${placed} of ${held.filter(isSite).length} placed, in ${[...PLACES.values()].reduce((n, m) => n + [...m.values()].filter((c) => c.sites.length).length, 0)} towns; ${byLine} moved to the town whose limits they are in`);
 }
 /* The few to list: open to the public on record, named, or with known hours first; then closest in. At
  * least SITE_APART_MI apart, or one park's ten buildings would be the whole list. */
@@ -1410,6 +1477,7 @@ function nearbyTowns(st, city, max) {
 }
 // The city hub a store page should link up to, if its city has one.
 function cityHubFor(loc) {
+  if (loc.otherTown) return null;                    // same name, different town
   const st = placeState(loc);
   const c = PLACES && PLACES.get(st) && PLACES.get(st).get(slugify(loc.city || ""));
   return c ? { url: placesCityUrl(st, c.name), name: c.name, st } : null;

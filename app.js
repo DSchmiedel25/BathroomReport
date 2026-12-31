@@ -1149,7 +1149,7 @@ map.on('popupclose', () => {
 // the same reliability problem as the CARTO dark tiles did earlier — Esri increasingly
 // requires a developer account/API key for consistent free access.)
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap contributors',
+  attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a>',
   maxZoom: 19
 }).on('tileerror', () => { if(isOffline() && !_tilesMissing){ _tilesMissing = true; syncOfflineBar(); } }).addTo(map);
 
@@ -3484,6 +3484,7 @@ async function addTip(id, text){
     });
     (_myNewTips[id] = _myNewTips[id] || []).push(text);
     logActivity('tip', { locId: id, text });
+    track('correction', { action:'tip', outcome:'saved' });
     markTipWritten(id);
     return true;
   }catch(e){
@@ -3541,6 +3542,7 @@ async function saveHoursReport(locId, value, kind){
     const safeId = fsId(locId);
     await setDoc(doc(db, 'hourReports', safeId, 'submissions', uid),
       { uid, value, kind, submittedAt: Date.now(), schemaVersion: 1 });
+    track('correction', { action:'hours', outcome:'saved' });
     markHoursReported(locId);
     invalidateServerImprovements();   // this account's contribution set just changed
     return true;
@@ -4794,7 +4796,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.98.1';
+const BUILD = 'v2.99.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -5725,6 +5727,7 @@ async function logReport(loc, reason){
     await setDoc(doc(db, 'reports', reportDocId(loc.id, uid)), reportDoc, { merge: false });
     markReportedLocally(loc.id, true);
     invalidateServerImprovements();   // this account's contribution set just changed
+    track('correction', { action:'report', outcome:'saved' });
     return true;
   }catch(e){
     /* A rules rejection is NOT necessarily a duplicate.
@@ -5766,6 +5769,7 @@ async function logMissingLocation(description, coords){
      * forged value is refused rather than credited to someone else. */
     if(isLoggedIn()) docData.uid = window.__currentUser.uid;
     const ref = await addDoc(collection(db, 'missingReports'), docData);
+    track('correction', { action:'missing_place', outcome:'saved' });
     invalidateServerImprovements();   // this account's contribution set just changed
     if(isLoggedIn()) rememberMyPlace(ref.id, description);
     return ref.id;
@@ -7339,6 +7343,7 @@ async function reportOutOfOrder(loc){
     reporterId: (window.__currentUser && window.__currentUser.uid) || getClientId(),
     ts: Date.now(), cleared: false
   });
+  track('correction', { action:'out_of_order', outcome:'saved' });
   await settleOoo(loc.id, true);
 }
 
@@ -7348,6 +7353,7 @@ async function clearOutOfOrder(loc){
     locId: loc.id, reporterId: (window.__currentUser && window.__currentUser.uid) || getClientId(),
     ts: Date.now(), cleared: true
   });
+  track('correction', { action:'working_again', outcome:'saved' });
   await settleOoo(loc.id, false);
 }
 let lastKnownPos = null; // cached briefly so every star tap doesn't re-prompt GPS
