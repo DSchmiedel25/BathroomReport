@@ -63,7 +63,7 @@
 {"n":"S DEARBORN ST, SEATTLE","lat":"47.595597","lng":"-122.326620","addr":"511 S DEARBORN ST, SEATTLE, WA","id":"circlek-seattle-sdearbornst","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"AURORA AVE N, SHORELINE","lat":"47.777093","lng":"-122.346285","addr":"20409 AURORA AVE N, SHORELINE, WA","id":"circlek-shoreline-auroraaven","hrs":"24","osm":{"restroomUnconfirmed":1}},
 {"n":"MCCLAINE ST, SILVERTON","lat":"45.005656","lng":"-122.793801","addr":"737 MCCLAINE ST, SILVERTON, OR","id":"circlek-silverton-mcclainest","hrs":"","hours":{"mon":"0500-2300","tue":"0500-2300","wed":"0500-2300","thu":"24","fri":"24","sat":"24","sun":"0500-2300"},"osm":{"restroomUnconfirmed":1}},
-{"n":"N DIVISION, SPOKANE","lat":"47.745459","lng":"-117.410674","addr":"9620 N DIVISION, SPOKANE, WA","id":"circlek-spokane-ndivision","hrs":"24","osm":{"restroomConfirmed":1}},
+{"n":"N DIVISION, SPOKANE","lat":"47.745459","lng":"-117.410674","addr":"9620 N DIVISION, SPOKANE, WA","id":"circlek-spokane-ndivision","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"N HAMILTON ST, SPOKANE","lat":"47.683084","lng":"-117.397487","addr":"2667 N HAMILTON ST, SPOKANE, WA","id":"circlek-spokane-nhamiltonst","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"W US HWY 2, SPOKANE","lat":"47.643610","lng":"-117.538770","addr":"9208 W US HWY 2, SPOKANE, WA","id":"circlek-spokane-wushwy2","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"E CATALDO AVE, SPOKANE VALLEY","lat":"47.667320","lng":"-117.153189","addr":"18723 E CATALDO AVE, SPOKANE VALLEY, WA","id":"circlek-spokanevalley-ecataldoave","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
@@ -93,7 +93,6 @@
 );
 (window.holidayLocations = window.holidayLocations || []).push(
 {"n":"Holiday Stationstores","lat":47.661083,"lng":-117.24071,"addr":"Holiday Stationstores","id":"holiday-way-406113072","chain":"holiday","hrs":"24","osm":{"gas":1},"meta":{"chain":"Holiday Stationstores"}},
-{"n":"Holiday Stationstores","lat":47.745445,"lng":-117.410573,"addr":"Holiday Stationstores","id":"holiday-way-675551580","chain":"holiday","hrs":"24","osm":{"gas":1},"meta":{"chain":"Holiday Stationstores"}},
 {"n":"887 Nevitt Road, Burlington","lat":48.468889,"lng":-122.344745,"addr":"887 Nevitt Road, Burlington 98233","id":"holiday-way-952089289","chain":"holiday","hrs":"","osm":{"gas":1},"meta":{"chain":"Holiday Stationstores","city":"Burlington"}},
 {"n":"Holiday","lat":60.557469,"lng":-151.240427,"addr":"10671 Kenai Spur Hwy, Kenai, AK 99611","id":"holiday-ck-2746636","hrs":"24","meta":{"chain":"Holiday","city":"","state":"AK"},"osm":{"gas":1,"restroomConfirmed":1},"phone":"+19072838130"},
 {"n":"Holiday","lat":60.48814,"lng":-151.053718,"addr":"43883 Sterling Hwy, Soldotna, AK 99669","id":"holiday-ck-2746635","hrs":"24","meta":{"chain":"Holiday","city":"","state":"AK"},"osm":{"gas":1,"restroomConfirmed":1},"phone":"+19072604670"},

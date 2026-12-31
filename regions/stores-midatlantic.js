@@ -160,11 +160,8 @@
 {"n":"STATE RT 15 N, WHARTON","lat":"40.913611","lng":"-74.577267","addr":"401 STATE RT 15 N, WHARTON, NJ","id":"circlek-wharton-statert15n","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"STATE RT 13, WILLIAMSTOWN","lat":"43.421630","lng":"-75.885120","addr":"461 STATE RT 13, WILLIAMSTOWN, NY","id":"circlek-williamstown-statert13","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"1700-B New Butler Rd, New Castle","lat":"40.986767","lng":"-80.314120","addr":"1700-B New Butler Rd, New Castle, PA 16101","id":"circle-k-2743741","hrs":"","state":"PA","meta":{"city":"New Castle","state":"PA","storeNumber":"2743741"}},
-{"n":"Nicholson Rd, Sewickley","lat":"40.613620","lng":"-80.099527","addr":"2620 Nicholson Rd, Sewickley, PA 15143","id":"circle-k-2743046","hrs":"0700-2000","phone":"+1 878-332-6010","state":"PA","meta":{"city":"Sewickley","state":"PA","storeNumber":"2743046"}},
 {"n":"US Rte 30 E, Latrobe","lat":"40.284778","lng":"-79.385515","addr":"3903 US Rte 30 E, Latrobe, PA 15650","id":"circle-k-2743723","hrs":"","phone":"+1 724-941-0722","state":"PA","meta":{"city":"Latrobe","state":"PA","storeNumber":"2743723"}},
-{"n":"Lincoln Hwy, North Versailles","lat":"40.368271","lng":"-79.782006","addr":"1810 Lincoln Hwy, North Versailles, PA 15137","id":"circle-k-2743026","hrs":"0700-2000","phone":"+1 412-317-5386","state":"PA","meta":{"city":"North Versailles","state":"PA","storeNumber":"2743026"}},
-{"n":"Frankstown Rd, Pittsburgh","lat":"40.460457","lng":"-79.843487","addr":"10525 Frankstown Rd, Pittsburgh, PA 15235","id":"circle-k-2743719","hrs":"","phone":"+1 412-243-0439","state":"PA","meta":{"city":"Pittsburgh","state":"PA","storeNumber":"2743719"}},
-{"n":"Library Rd, Pittsburgh","lat":"40.373320","lng":"-80.006444","addr":"3107 Library Rd, Pittsburgh, PA 15234","id":"circle-k-2743020","hrs":"0700-2000","phone":"+1 412-207-1067","state":"PA","meta":{"city":"Pittsburgh","state":"PA","storeNumber":"2743020"}}
+{"n":"Frankstown Rd, Pittsburgh","lat":"40.460457","lng":"-79.843487","addr":"10525 Frankstown Rd, Pittsburgh, PA 15235","id":"circle-k-2743719","hrs":"","phone":"+1 412-243-0439","state":"PA","meta":{"city":"Pittsburgh","state":"PA","storeNumber":"2743719"}}
 );
 (window.cumberlandFarmsLocations = window.cumberlandFarmsLocations || []).push(
 {"n":"Duanesburg Rd, Schenectady","lat":"42.78656","lng":"-73.99781","addr":"511 Duanesburg Rd, Schenectady, NY 12306","id":"schenectady-duanesburgrd","hrs":"24","osm":{"gas":1}},
@@ -212,7 +209,6 @@
 {"n":"Broadway, Whitehall","lat":"43.546694","lng":"-73.405866","addr":"191 Broadway, Whitehall, NY, 12887","id":"node-8395303078","hrs":"","osm":{"gas":1}},
 {"n":"United States Route 9, Queensbury","lat":"43.339910","lng":"-73.680532","addr":"966 United States Route 9, Queensbury, NY, 12804","id":"node-8449928362","hrs":"","osm":{"gas":1}},
 {"n":"Windermere Avenue, Greenwood Lake","lat":"41.225358","lng":"-74.292278","addr":"109 Windermere Avenue, Greenwood Lake, NY, 10925","id":"node-8788894185","hrs":"","osm":{"gas":1}},
-{"n":"Paterson-Hamburg Turnpike, Wayne","lat":"40.960889","lng":"-74.241142","addr":"1150 Paterson-Hamburg Turnpike, Wayne, NJ, 07470","id":"node-5621221632","hrs":"","meta":{"notOnChainList":"2026-12-21"}},
 {"n":"Miller Hill Road, Averill Park","lat":"42.637624","lng":"-73.541388","addr":"Miller Hill Road, Averill Park, NY","id":"way-62255024","hrs":"24","osm":{"gas":1}},
 {"n":"Cumberland Farms","lat":"42.704154","lng":"-73.658677","id":"way-66208908","addr":"Pawling Avenue, City of Troy, NY 12180","hrs":"","osm":{"gas":1}},
 {"n":"Cumberland Farms","lat":"42.248294","lng":"-73.650904","id":"node-709097173","addr":"Elm Street, Village of Philmont, NY 12565","hrs":"","osm":{"gas":1,"airPump":1}},
