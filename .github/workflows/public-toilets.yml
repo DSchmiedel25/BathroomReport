@@ -84,10 +84,16 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public-*-locations.js public-toilets-manifest.js osm-data/public-toilets-*.json
+          node tools/public-fixes.js --check   # every correction people made still holds
+          node tools/build-regions.js          # which ids are on the map, and where old ones went
+          NUM=$(grep -oE "bathroomreport-v[0-9]+" sw.js | head -1 | grep -oE "[0-9]+$")
+          sed -i "s/bathroomreport-v$NUM/bathroomreport-v$((NUM+1))/g" sw.js
+          # The raw downloads (osm-data/public-toilets-*.json) stay out: everything here is published.
+          git add public-*-locations.js public-toilets-manifest.js regions/ sw.js
           # Refuse to commit a file that quietly lost hours, seasonal flags, closed marks or
           # changing tables (tools/check-field-drops.js; the Jul 29 2026 NYC loss).
           node tools/check-field-drops.js
           git diff --staged --quiet && echo "no changes" && exit 0
           git commit -m "Public toilets: ${{ inputs.mode }} $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
           git push

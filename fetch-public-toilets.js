@@ -99,6 +99,8 @@ async function run() {
 
     try {
       const json = await askOverpass(st, COUNT_ONLY);
+      // Overpass answers 200 with half a list when it runs out of time or memory, and says so here.
+      if (json.remark && /error|timed out|memory/i.test(json.remark)) throw new Error('cut short: ' + json.remark);
 
       if (COUNT_ONLY) {
         const t = (json.elements && json.elements[0] && json.elements[0].tags) || {};
@@ -119,6 +121,7 @@ async function run() {
   console.log(`\nfetched ${fetched}, skipped ${skipped}, failed ${failed.length}`);
   if (failed.length) console.log(`retry with:  node fetch-public-toilets.js ${failed.join(' ')}`);
   if (!COUNT_ONLY && fetched) console.log('next:  node build-public-toilets.js');
+  if (failed.length) process.exitCode = 1;
 }
 
 run();

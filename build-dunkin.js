@@ -28,6 +28,13 @@ const OsmHours = require('./hours-osm.js');
 
 const SRC = process.argv[2] || 'dunkin_us_1.geojson';
 const OUT = 'dunkin-locations.js';
+/* The file this writes has had months of corrections since it was first built (hours, addresses, merged and
+ * removed pins), and this starts it from nothing. Compare the new list with it instead. */
+if (require('fs').existsSync(OUT) && !process.argv.includes('--overwrite')) {
+  console.error(OUT + ' is already there, with corrections this would undo. Work on a copy, or pass --overwrite.');
+  process.exit(1);
+}
+
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 // US bounding box, generous enough for HI and AK.

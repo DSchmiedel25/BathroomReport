@@ -108,6 +108,8 @@ jobs:
         run: |
           node tools/location-files.js --check
           node tools/test-bakes.js
+          node tools/test-rebuild.js
+          node tools/public-fixes.js --check
 
       # The app gets every store from regions/*.js, not from the *-locations.js files. Edit a store
       # file without re-running the splitter and the change never reaches anyone — this turns that
