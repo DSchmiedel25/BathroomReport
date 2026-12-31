@@ -116,6 +116,9 @@ function main(){
     loaded[f] = parsed;
     parsed.records.forEach(r => { if(r && r.id) byId[r.id] = { file: f, record: r }; });
   }
+  // A public restroom that got a new id in a rebuild: fixes saved under the old one still belong to it.
+  for(const f of Object.keys(loaded)) if(loaded[f].append) for(const r of loaded[f].records)
+    for(const old of (r.meta && r.meta.mergedFrom) || []) if(!byId[old]) byId[old] = { file: f, record: r };
   if(skipped.length) console.log('Skipped non-data file(s): ' + skipped.join(', '));
   console.log('Indexed ' + Object.keys(byId).length + ' locations across ' + files.length + ' file(s).');
 
@@ -145,6 +148,14 @@ function main(){
     return best;
   };
 
+  /* Fixes to the nationwide public restrooms are remembered with their position, so a rebuild of those
+   * files from OpenStreetMap keeps them (tools/public-fixes.js). Before anything below moves a pin. */
+  const PF = require('./tools/public-fixes.js');
+  if(fs.existsSync(path.join(dir, 'tools', 'data')))
+    PF.remember(dir, overrides, id => byId[id] && loaded[byId[id].file].append ? byId[id].record : null);
+
+  const remembered = PF.read(dir).fixes;
+
   // Apply.
   const changedFiles = new Set();
   const unmatched = [];
@@ -156,6 +167,7 @@ function main(){
     // entirely (bad OSM data, not-a-real-location, permanently closed). Permanent = permanent.
     if(ov && ov.remove === true){
       const hit = byId[id];
+      if(hit && hit.record.id !== id){ console.log('  (remove ' + id + ' — already replaced by ' + hit.record.id + ')'); continue; }
       if(hit){
         removedIds.add(id);
         changedFiles.add(hit.file);
@@ -166,6 +178,8 @@ function main(){
       continue;
     }
     const hit = byId[id];
+    const since = remembered[id] && remembered[id].now;
+    if(!hit && since && overrides[since] && overrides[since].remove === true) continue;   // removed later, under its new id
     if(!hit){
       // No existing record — treat as a NEW store if the override tells us its chain.
       const file = fileFor(ov);

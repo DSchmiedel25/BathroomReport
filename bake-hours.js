@@ -46,7 +46,8 @@ for (const file of locPaths){
     /* Canonical id first. Fall back to meta.srcId so a hourStatus document written BEFORE the
      * Phase 1 rename — keyed by the record's old slashed id — still matches its record instead
      * of looking absent and triggering a revert. */
-    const key = verified[rec.id] ? rec.id : (rec.meta && rec.meta.srcId && verified[rec.meta.srcId]) ? rec.meta.srcId : null;
+    const key = verified[rec.id] ? rec.id : (rec.meta && rec.meta.srcId && verified[rec.meta.srcId]) ? rec.meta.srcId
+      : parsed.append ? [].concat((rec.meta && rec.meta.mergedFrom) || []).find(old => verified[old]) || null : null;   // new id since a rebuild
     const st = key ? verified[key] : undefined;
     const meta = rec.meta || {};
     const isCommunity = meta.hrsSrc === 'community_verified' || meta.hrsSrc === 'admin_override';

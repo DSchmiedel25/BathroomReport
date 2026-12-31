@@ -93,7 +93,7 @@ function accessAllowed(tags) {
   const a = (tags.access || '').toLowerCase();
   // permissive and yes are open to the public; blank is unknown and kept, since most nodes
   // carry no access tag at all and dropping them would discard the bulk of the data.
-  if (['private', 'customers', 'permit', 'no'].includes(a)) return false;
+  if (a && a.split(';').every(x => ['private', 'customers', 'permit', 'no'].includes(x.trim()))) return false;   // "customers;private" too
   // Free text: dorms, staff rooms and hotel guests' restrooms. KEEP IN STEP WITH ACCESS_RESTRICTED in app.js.
   return !/resident|student|employee|staff|faculty|guest|member|passenger|school|restricted/.test(a);
 }
@@ -374,6 +374,26 @@ function main() {
     DROP.mergedSameFacility += m.merged;
     genderSeededTotal += m.genderSeeded;
     byRegion[key] = m.out;
+  }
+  /* ---- what people corrected ---- (tools/public-fixes.js) */
+  const before = Object.keys(REGIONS).map(k => `public-${k}-locations.js`).filter(f => fs.existsSync(f)).flatMap(loadWindowFile);
+  const movedFile = path.join('regions', 'moved-ids.json');
+  const fixes = require('./tools/public-fixes.js').applyFixes(byRegion, before, fs.existsSync(movedFile) ? JSON.parse(fs.readFileSync(movedFile, 'utf8')) : {}, '.');
+  console.log('\ncorrections');
+  const kinds = {}; for (const l of fixes.log) { const k = l.split(':')[0]; (kinds[k] = kinds[k] || []).push(l); }
+  for (const list of Object.values(kinds)) { list.slice(0, 15).forEach(l => console.log('  ' + l)); if (list.length > 15) console.log(`  … and ${list.length - 15} more like that`); }
+  if (!fixes.log.length) console.log('  none to put back');
+  /* A state that didn't download, or came back cut short, must not wipe its restrooms off the map. */
+  const perState = (list) => { const c = {}; for (const r of list) { const s = r.meta && r.meta.state; if (s) c[s] = (c[s] || 0) + 1; } return c; };
+  const had = perState(before), have = perState(Object.values(byRegion).flat());
+  const short = Object.keys(had).filter(s => (have[s] || 0) < had[s] * 0.8 && had[s] - (have[s] || 0) >= 10);
+  if (short.length) {
+    console.error(`\n::error::far fewer restrooms than now in ${short.map(s => `${s} (${had[s]} -> ${have[s] || 0})`).join(', ')}, so nothing was written. Usually a download that failed: fetch those states again.`);
+    process.exit(1);
+  }
+  if (fixes.lost.length) {
+    console.error(`\n::error::${fixes.lost.length} correction(s) could not be put back, so nothing was written: ${fixes.lost.join(', ')}`);
+    process.exit(1);
   }
   console.log(`  merged same-facility duplicates: ${DROP.mergedSameFacility}` );
   console.log(`  gender answers seeded by male+female room pairs: ${genderSeededTotal}`);

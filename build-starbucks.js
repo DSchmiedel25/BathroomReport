@@ -31,6 +31,13 @@ const OsmHours = require('./hours-osm.js');
 
 const SRC = process.argv[2] || 'starbucks_us.geojson';
 const OUT = 'starbucks-locations.js';
+/* The file this writes has had months of corrections since it was first built (hours, addresses, merged and
+ * removed pins), and this starts it from nothing. Compare the new list with it instead. */
+if (require('fs').existsSync(OUT) && !process.argv.includes('--overwrite')) {
+  console.error(OUT + ' is already there, with corrections this would undo. Work on a copy, or pass --overwrite.');
+  process.exit(1);
+}
+
 const METRO_FILES = ['nyc-starbucks-locations.js', 'bos-starbucks-locations.js'];
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const OSM_DAYS = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6 };

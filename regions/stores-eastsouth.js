@@ -1,6 +1,3 @@
-(window.allsupsyeswayLocations = window.allsupsyeswayLocations || []).push(
-{"n":"Calle Lorca, Santa Fe","lat":"35.658573","lng":"-105.963837","addr":"2007 Calle Lorca, Santa Fe, AL 87505","id":"allsupsyesway-4496","chain":"allsupsyesway","hrs":"24","phone":"+1 505-510-5085","state":"AL","meta":{"city":"Santa Fe","state":"AL","storeNumber":"4496"}}
-);
 (window.buceesLocations = window.buceesLocations || []).push(
 {"n":"Athens, AL","lat":34.729813,"lng":-86.9324,"addr":"2328 Lindsay Lane South, Athens, AL 35613","id":"bucees-57","hrs":"24","num":"57","osm":{"gas":1},"meta":{"chain":"Buc-ee's","city":"Athens","state":"AL"}},
 {"n":"Auburn, AL","lat":32.552031,"lng":-85.526139,"addr":"2500 Buc-ee's Boulevard, Auburn, AL 36832","id":"bucees-58","hrs":"24","num":"58","osm":{"gas":1}},

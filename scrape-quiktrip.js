@@ -378,6 +378,12 @@ function toAppRecord(r) {
 
   // write chain file (one record per line, matching the other *-locations.js files)
   const body = records.map((r) => JSON.stringify(r)).join(',\n');
+  // The file on the map has had corrections since; this starts it from nothing.
+  if (fs.existsSync('quiktrip-locations.js') && !process.argv.includes('--overwrite')) {
+    fs.writeFileSync('quiktrip-locations.json', JSON.stringify(records, null, 2));
+    console.error('quiktrip-locations.js is already there, with corrections this would undo: wrote quiktrip-locations.json only. Pass --overwrite to replace it.');
+    process.exit(1);
+  }
   fs.writeFileSync('quiktrip-locations.js', `window.quiktripLocations = [\n${body}\n];\n`);
   fs.writeFileSync('quiktrip-locations.json', JSON.stringify(records, null, 2));
 

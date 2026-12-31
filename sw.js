@@ -89,7 +89,7 @@ async function moveInData(oldCaches){
   }
 }
 
-const CACHE_NAME = 'bathroomreport-v464';
+const CACHE_NAME = 'bathroomreport-v466';
 
 // The app itself, not the places: those are 20 MB for the whole country and are kept as they are used
 // (DATA_CACHE above).
