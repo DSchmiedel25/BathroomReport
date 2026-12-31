@@ -88,8 +88,9 @@ async function openApp(query, rewrite, seen, block){
       if(seen) seen.push(u.pathname);
       if(block && block.test(u.pathname)) return route.abort();
       if(rewrite && u.pathname.endsWith('.js')){
-        const resp = await route.fetch();
-        const body = await resp.text();
+        let resp, body;
+        try{ resp = await route.fetch(); body = await resp.text(); }catch(e){ return; }   // the page closed while a region was still loading
+
         if(body.includes(`"id":"${rewrite.id}"`)){
           return route.fulfill({ response: resp, body: withHours(body, rewrite.id, rewrite.state) });
         }

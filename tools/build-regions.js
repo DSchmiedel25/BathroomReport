@@ -184,11 +184,63 @@ for (const layer of LAYERS) {
     + '\n];\n';
 }
 
+/* regions/place-ids.bin: a 32-bit FNV-1a hash of every place id on the map, sorted. The rating function
+ * reads it (placeKnown in functions/index.js) so a rating for a made-up id never reaches the summary
+ * every visitor downloads. Same hash there; the id is written the way the database keys it (/ is __). */
+{
+  const hash = id => { let h = 0x811c9dc5; for (const b of Buffer.from(id, 'utf8')) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+  const ids = new Set();
+  for (const layer of LAYERS) for (const p of layer.placed) ids.add(hash(String(p.rec.id).replace(/\//g, '__')));
+  for (const f of fs.readdirSync(ROOT).filter(f => /^public-.*-locations\.js$/.test(f))) for (const r of load(path.join(ROOT, f)).records) ids.add(hash(String(r.id).replace(/\//g, '__')));
+  const buf = Buffer.alloc(ids.size * 4);
+  [...ids].sort((a, b) => a - b).forEach((h, i) => buf.writeUInt32LE(h, i * 4));
+  files['regions/place-ids.bin'] = buf;
+
+  /* regions/moved-ids.json: {old id: id of the pin that took its place}. When two pins for one store are
+   * merged, the one dropped is noted on the survivor (mergedFrom). Shared links and saved places that use
+   * the old id open the survivor (app.js), and ratings left on it move over (repairAll). Merges that
+   * weren't noted on the record go in tools/data/moved-ids.json. */
+  const all = [], moved = {}, now = new Set();
+  for (const layer of LAYERS) for (const p of layer.placed) all.push(p.rec);
+  for (const f of fs.readdirSync(ROOT).filter(f => /^public-.*-locations\.js$/.test(f))) all.push(...load(path.join(ROOT, f)).records);
+  for (const r of all) now.add(String(r.id));
+  const add = (from, to) => { if (typeof from === 'string' && /^[\w.:+/-]{1,200}$/.test(from) && !now.has(from) && now.has(to)) moved[from] = to; };
+  for (const r of all) for (const v of [r.mergedFrom, r.merged_from, r.meta && r.meta.mergedFrom, r.meta && r.meta.merged_from]) for (const x of [].concat(v || [])) add(x && typeof x === 'object' ? x.id : x, String(r.id));
+  // Written down by hand: MERGED_PINS in app.js (opens at once, no download) and tools/data/moved-ids.json.
+  const listed = (fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/MERGED_PINS = \{([\s\S]*?)\n\};/) || [])[1] || '';
+  for (const m of listed.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)) add(m[1], m[2]);
+  for (const [from, to] of Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/data/moved-ids.json'), 'utf8')))) add(from, to);
+  files['regions/moved-ids.json'] = JSON.stringify(Object.fromEntries(Object.entries(moved).sort()), null, 0).replace(/","/g, '",\n"') + '\n';
+}
+
+/* What hours most of a chain's stores keep ("0500-2300", "24"), for the hint on a store with none listed.
+ * Counted here over every store: the app used to count the ones it had loaded, so the hint depended on
+ * which part of the country came first. Hours that were assumed don't count, and a store whose hours vary
+ * by day counts against any single answer. */
+{
+  const MIN_KNOWN = 20, MIN_SHARE = 0.9, out = {}, by = {};
+  for (const layer of LAYERS) for (const { src, rec } of layer.placed) {
+    const m = rec.meta || {};
+    if (src.chain === 'restarea' || /public/i.test(src.chain) || m.hrsSrc === 'assumed_24_7' || m.hours_source === 'chain_default') continue;
+    const t = by[src.chain] || (by[src.chain] = { known: 0, n: {} });
+    if (rec.hours && typeof rec.hours === 'object' && Object.keys(rec.hours).length) { t.known++; continue; }
+    const v = rec.hrs == null ? '' : String(rec.hrs);
+    if (!v) continue;
+    t.known++;
+    if (v === '24' || /^\d{4}-\d{4}$/.test(v)) t.n[v] = (t.n[v] || 0) + 1;
+  }
+  for (const [chain, t] of Object.entries(by)) {
+    const top = Object.entries(t.n).sort((a, b) => b[1] - a[1])[0];
+    if (t.known >= MIN_KNOWN && top && top[1] / t.known >= MIN_SHARE) out[chain] = top[0];
+  }
+  files['store-regions-manifest.js'] += `window.chainUsualHoursData = ${JSON.stringify(out)};\n`;
+}
+
 // ---- check mode: compare, write nothing ----
 if (CHECK) {
   const stale = Object.entries(files).filter(([rel, body]) => {
     const p = path.join(ROOT, rel);
-    return !fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== body;
+    return !fs.existsSync(p) || !fs.readFileSync(p).equals(Buffer.from(body));
   }).map(([rel]) => rel);
   if (stale.length) {
     console.error('✗ region files are out of date with the source files: ' + stale.join(', '));

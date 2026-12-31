@@ -149,20 +149,16 @@ function reduceVotes(docs) {
    * an unordered query, so "recent" would otherwise mean "whatever Firestore returned first". */
   for (const t of RATING_TYPES) {
     out[t + 'Recent'].sort((a, b) => b.t - a.t);
-    out[t + 'Recent'] = out[t + 'Recent'].slice(0, RECENT_MAX);
+    out[t + 'Recent'] = out[t + 'Recent'].slice(0, RECENT_MAX).map((x) => ({ v: x.v, t: derived.dayStart(x.t) }));
   }
+  // Totals are public, so they say which day, not what time (derived.dayStart).
+  if (out.lastRatedAt) out.lastRatedAt = derived.dayStart(out.lastRatedAt);
   return out;
 }
 
-exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => {
-  const before = event.data.before.exists ? event.data.before.data() : null;
-  const after  = event.data.after.exists  ? event.data.after.data()  : null;
-  const locId  = (after && after.locId) || (before && before.locId);
-  if (!locId) return;
-
+/* A place's totals, from its votes. Safe to run any number of times. */
+async function recomputeTotals(locId) {
   const ref = db.doc(`aggregates/${fsId(locId)}`);
-  let pinTotals = null, pinChanged = false;
-
   /* One transaction that READS every vote for this location and writes the exact totals.
    *
    * The previous version computed a delta from this single event and incremented. That is atomic
@@ -174,7 +170,8 @@ exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => 
    * deliveries in any order converge on the same answer. It also removes the need for the clamp:
    * a computed count cannot go negative. */
   await db.runTransaction(async (tx) => {
-    const votesSnap = await tx.get(db.collection('votes').where('locId', '==', locId));
+    // Votes from before the ids were cleaned up hold the slash form of the same id.
+    const votesSnap = await tx.get(db.collection('votes').where('locId', 'in', [...new Set([locId, fsId(locId), fsId(locId).replace(/__/g, '/')])]));
     const totals = reduceVotes(votesSnap.docs.map((d) => d.data()));
     const curSnap = await tx.get(ref);
     const cur = curSnap.exists ? (curSnap.data() || {}) : {};
@@ -225,7 +222,7 @@ exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => 
       || (cur.lastRatedAt || 0) !== (totals.lastRatedAt || 0)
       || (cur.lastRatedBy || null) !== (totals.lastRatedBy || null)
       || JSON.stringify(cur.amen || {}) !== JSON.stringify(totals.amen || {});
-    if (changed || !curSnap.exists) patch.lastUpdated = Date.now();
+    if (changed || !curSnap.exists) patch.lastUpdated = derived.dayStart(Date.now());
 
     /* The whole document is written, NOT merged.
      *
@@ -240,42 +237,79 @@ exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => 
      * this function owns, with amen replaced outright. Fields written by anything else are
      * preserved by the spread rather than by merge semantics, which is the same guarantee stated
      * out loud instead of assumed. */
-    pinTotals = totals; pinChanged = changed || !curSnap.exists;
     const next = { ...cur, ...patch, amen: totals.amen || {} };
     /* A full set cannot carry a delete sentinel — an absent value simply must not be present. */
     if (!next.lastRatedAt) delete next.lastRatedAt;
     if (!next.lastRatedBy) delete next.lastRatedBy;
     tx.set(ref, next);
   });
+}
 
-  /* The map summary (public/pins) and the leaderboard. Both outside the transaction and both
-   * non-fatal: they are derived views, and the aggregate above is the record that matters.
-   * A failure here is repaired by the next vote at that place, or by tools/rebuild-derived.js. */
-  if (pinTotals && pinChanged) {
-    try {
-      const entry = derived.pinEntry(pinTotals);
-      /* update() at this place's own path, so its entry is REPLACED. A merge walks into the entry and
-       * keeps whatever the new one lacks: a withdrawn rating left its stars on the map for as long as
-       * anyone's answer about the door kept the entry alive. (Same trap as amen, above.) */
-      const pins = db.doc('public/pins'), at = new FieldPath('l', fsId(locId));
-      try {
-        await pins.update(at, entry || FieldValue.delete(), 'updatedAt', Date.now());
-      } catch (e) {
-        if (e.code !== 5) throw e;                         // 5: no summary yet, so make one
-        if (entry) await pins.set({ l: { [fsId(locId)]: entry }, updatedAt: Date.now() }, { merge: true });
-      }
-    } catch (e) {
-      console.warn('pins summary update failed (non-fatal)', locId, e && e.message);
-    }
+/* This place's entry in the map summary (public/pins), from its stored totals.
+ *
+ * Read and written in one transaction, so of two ratings a moment apart the later totals always win.
+ * update() names this one entry, so it is REPLACED: a merge walks into the entry and keeps
+ * whatever the new one lacks, which left a withdrawn rating's stars on the map. Also why a failure can
+ * be retried: it works from what is stored, not from whether this run changed anything. */
+async function writePin(locId) {
+  const id = fsId(locId);
+  const known = await placeKnown(id);
+  const pins = db.doc('public/pins');
+  const write = () => db.runTransaction(async (tx) => {
+    const agg = await tx.get(db.doc('aggregates/' + id));
+    const entry = known ? derived.pinEntry(agg.exists ? agg.data() : null) : null;
+    tx.update(pins, new FieldPath('l', id), entry || FieldValue.delete(), 'updatedAt', derived.dayStart(Date.now()));
+  });
+  try { await write(); } catch (e) {
+    if (e.code !== 5) throw e;                                   // 5: no summary yet, so make one
+    await pins.set({ l: {} }, { merge: true });
+    await write();
   }
+}
+
+/* Is there such a place? A vote names a place by id, and rules can't look one up, so a script could
+ * rate thousands of made-up ids and swell the summary every visitor downloads. Those never reach it now.
+ * place-ids.bin is published with the site (tools/build-regions.js): sorted 32-bit FNV-1a hashes of
+ * every id. An id that isn't there sends us back for a fresh copy, so a new store works at once. If the
+ * list can't be read the rating counts: a hiccup must not lose a real one. */
+let _places = null, _placesAt = 0;
+function placeHash(id) { let h = 0x811c9dc5; for (const b of Buffer.from(id, 'utf8')) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+async function loadPlaces() {
+  _placesAt = Date.now();
+  const r = await fetch(SITE + '/regions/place-ids.bin', { signal: AbortSignal.timeout(8000) });
+  if (r.status !== 200) throw new Error('place list answered ' + r.status);
+  const b = Buffer.from(await r.arrayBuffer());
+  if (b.length < 4 * 50000) throw new Error('place list is too short');
+  const set = new Set(); for (let i = 0; i + 4 <= b.length; i += 4) set.add(b.readUInt32LE(i));
+  _places = set;
+}
+async function placeKnown(id) {
+  const has = () => !_places || _places.has(placeHash(id));
+  try {
+    if (!_places) { if (Date.now() - _placesAt > 60000) await loadPlaces(); }
+    else if (!has() && Date.now() - _placesAt > 5 * 60000) await loadPlaces();
+  } catch (e) { console.warn('place list unavailable', e && e.message); if (!_places) return true; }
+  return has();
+}
+
+exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => {
+  const before = event.data.before.exists ? event.data.before.data() : null;
+  const after  = event.data.after.exists  ? event.data.after.data()  : null;
+  const locId  = (after && after.locId) || (before && before.locId);
+  if (!locId) return;
+  const failed = [];          // steps that did not finish; thrown at the end so Google runs this again
+  const step = async (name, fn) => { try { await fn(); } catch (e) { console.error(name + ' failed, will retry', locId, e && e.message); failed.push(name); } };
+
+  await recomputeTotals(locId);
+  await step('map summary', () => writePin(locId));
+
   /* Only a change to the overall rating moves a count. Answering an amenity question writes a
    * vote too, and recounting someone's ratings for that would be wasted reads. */
   const bBefore = before ? (before.bathroom || 0) : 0;
   const bAfter  = after  ? (after.bathroom  || 0) : 0;
   const rater = (after && after.clientId) || (before && before.clientId);
   if (rater && ((bBefore > 0) !== (bAfter > 0))) {
-    try { await updateRaterStats(rater); }
-    catch (e) { console.warn('leaderboard update failed (non-fatal)', rater, e && e.message); }
+    await step('leaderboard', () => updateRaterStats(rater));
   }
 
   /* When a vote is DELETED, remove the activity entries it backed.
@@ -286,19 +320,113 @@ exports.recomputeBathroomAggregate = onWrite('votes/{voteId}', async (event) => 
    * named person had been. Closing that read is only safe if something else keeps the activity
    * log honest, so the cleanup moves here where it belongs: the server owns derived state.
    *
-   * Best-effort and deliberately non-fatal. A stale activity entry is cosmetic; failing the
-   * aggregate write over one would not be. */
+   * Runs after the totals are saved, so a failure here only means this runs again. */
   if (!event.data.after.exists) {
-    try {
-      const stale = await db.collection('activity')
-        .where('sourceId', '==', event.params.voteId).get();
+    await step('activity cleanup', async () => {
+      const stale = await db.collection('activity').where('sourceId', '==', event.params.voteId).get();
       await Promise.all(stale.docs.map((d) => d.ref.delete()));
-      if (stale.size) console.log(`removed ${stale.size} activity entr(ies) for deleted vote ${event.params.voteId}`);
-    } catch (e) {
-      console.warn('activity cleanup failed (non-fatal)', event.params.voteId, e && e.message);
-    }
+    });
   }
+  if (failed.length) throw new Error('not finished: ' + failed.join(', '));
 });
+
+
+// ============================================================
+//  What the public sees of the community records
+// ============================================================
+/* What the app shows of activity, tips and out-of-order reports, without account ids or times of day:
+ *
+ *   public/recent   { items: [{l: place, n: name, d: day}], days: {'2026-12-31': {r, t, o}}, totals: {r, t, o}, v }
+ *                   the newest ten ratings and daily counts (header line, weekly recap, analytics page)
+ *   tips/{place}    { list: ['text', ...] }        the newest eight tips, no author and no date
+ *   public/ooo      { l: {place: [times]} }        reports still standing, to ten minutes, no reporter
+ *
+ * v is BACKEND below. The release check compares it with what app.js needs, so an app that depends on
+ * these can't go live before they are running. */
+const BACKEND = 2;
+const RECENT_DOC = 'public/recent';
+const cnt = async (q) => (await q.count().get()).data().count;
+
+async function publishRecent(times) {
+  const act = db.collection('activity');
+  const [r, t] = await Promise.all([cnt(act.where('type', '==', 'rating')), cnt(act.where('type', '==', 'tip'))]);
+  await db.runTransaction(async (tx) => {
+    const newest = await tx.get(act.orderBy('ts', 'desc').limit(40));
+    const days = {};
+    for (const ms of times) {
+      const q = await tx.get(act.where('ts', '>=', derived.dayStart(ms)).where('ts', '<', derived.dayEnd(ms)));
+      const c = { r: 0, t: 0 };
+      q.forEach((d) => { const a = d.data(); if (a.deleted === true) return; if (a.type === 'rating') c.r++; else if (a.type === 'tip') c.t++; });
+      days[derived.dayKey(ms)] = c;
+    }
+    tx.set(db.doc(RECENT_DOC), { items: derived.recentItems(newest.docs.map((d) => d.data())), days, totals: { r, t }, v: BACKEND }, { merge: true });
+  });
+}
+const goodTime = (ms) => typeof ms === 'number' && ms > 1.7e12 && ms < Date.now() + 864e5;
+const bothTimes = (event) => [event.data.before, event.data.after].map((s) => (s.exists ? s.get('ts') : null)).filter(goodTime);
+
+exports.publishActivity = onWrite('activity/{id}', async (event) => {
+  const times = bothTimes(event);
+  await publishRecent(times.filter((t, i) => times.findIndex((x) => derived.dayKey(x) === derived.dayKey(t)) === i));
+});
+
+async function publishTips(locId) {
+  const ref = db.doc('tips/' + locId);
+  await db.runTransaction(async (tx) => {
+    const list = derived.tipList((await tx.get(ref.collection('entries'))).docs.map((d) => d.data()));
+    const cur = await tx.get(ref);
+    if (list.length) tx.set(ref, { list }, { merge: true });
+    else if (cur.exists && Object.keys(cur.data()).every((k) => k === 'list')) tx.delete(ref);   // nothing left, and no old-style tips either
+    else if (cur.exists) tx.update(ref, { list: FieldValue.delete() });
+  });
+}
+exports.publishTip = onWrite('tips/{locId}/entries/{id}', (event) => publishTips(event.params.locId));
+
+const OOO_PLACES_MAX = 3000;
+async function publishOooPlace(locId) {
+  const ref = db.doc('public/ooo'), now = Date.now(), id = fsId(locId);
+  await db.runTransaction(async (tx) => {
+    const rows = await tx.get(db.collection('outOfOrder').where('locId', '==', locId));
+    const cur = await tx.get(ref), l = {};
+    for (const [k, v] of Object.entries((cur.exists && cur.get('l')) || {})) {
+      const live = (Array.isArray(v) ? v : []).filter((t) => now - t < 24 * 3600e3);
+      if (live.length && k !== id) l[k] = live;
+    }
+    const mine = derived.standingOoo(rows.docs.map((d) => d.data()), now);
+    if (mine.length && Object.keys(l).length < OOO_PLACES_MAX) l[id] = mine;
+    tx.set(ref, { l });
+  });
+}
+async function publishOooDay(times) {
+  const col = db.collection('outOfOrder'), days = {};
+  for (const ms of times) days[derived.dayKey(ms)] = { o: await cnt(col.where('ts', '>=', derived.dayStart(ms)).where('ts', '<', derived.dayEnd(ms))) };
+  await db.doc(RECENT_DOC).set({ days, totals: { o: await cnt(col) }, v: BACKEND }, { merge: true });
+}
+exports.publishOutOfOrder = onWrite('outOfOrder/{id}', async (event) => {
+  const d = event.data.after.exists ? event.data.after.data() : event.data.before.data();
+  if (d && typeof d.locId === 'string' && d.locId) await publishOooPlace(d.locId);
+  await publishOooDay(bothTimes(event));
+});
+
+/* All three from scratch: the first run, and part of the repair below. */
+const RECENT_DAYS = 75;
+async function publishAll() {
+  const now = Date.now(), since = derived.dayStart(now - RECENT_DAYS * 864e5);
+  const act = db.collection('activity'), days = {};
+  const day = (ms) => (days[derived.dayKey(ms)] = days[derived.dayKey(ms)] || { r: 0, t: 0, o: 0 });
+  (await act.where('ts', '>=', since).get()).forEach((d) => { const a = d.data(); if (a.deleted === true || !goodTime(a.ts)) return; if (a.type === 'rating') day(a.ts).r++; else if (a.type === 'tip') day(a.ts).t++; });
+  const ooo = await db.collection('outOfOrder').where('ts', '>=', since).get();
+  const live = new Set();
+  ooo.forEach((d) => { const o = d.data(); if (!goodTime(o.ts)) return; day(o.ts).o++; if (now - o.ts < 24 * 3600e3 && o.locId) live.add(o.locId); });
+  const newest = await act.orderBy('ts', 'desc').limit(40).get();
+  await db.doc(RECENT_DOC).set({ items: derived.recentItems(newest.docs.map((d) => d.data())), days, v: BACKEND,
+    totals: { r: await cnt(act.where('type', '==', 'rating')), t: await cnt(act.where('type', '==', 'tip')), o: await cnt(db.collection('outOfOrder')) } });
+  await db.doc('public/ooo').set({ l: {} });
+  for (const id of live) await publishOooPlace(id);
+  const places = new Set((await db.collectionGroup('entries').select().get()).docs.map((d) => d.ref.parent.parent && d.ref.parent.parent.path).filter((p) => p && p.startsWith('tips/')));
+  (await db.collection('tips').select('list').get()).forEach((d) => { if (d.get('list')) places.add('tips/' + d.id); });
+  for (const p of places) await publishTips(p.slice(5));
+}
 
 
 // ============================================================
@@ -352,8 +480,8 @@ async function eligible(uid){
     const u = await getAuth().getUser(uid);
     if (u.metadata && u.metadata.creationTime &&
         Date.now() - new Date(u.metadata.creationTime).getTime() >= 7*24*3600*1000) return true;
-  } catch(e){ /* ignore */ }
-  try {
+  } catch(e){ if (e.code !== 'auth/user-not-found') throw e; return false; }   // a hiccup is not "not eligible": retry
+  {
     /* Count RATINGS, not vote documents.
      *
      * count() counted every vote doc for this uid — but a vote document exists as soon as someone
@@ -370,7 +498,7 @@ async function eligible(uid){
       if (typeof b === 'number' && b > 0) ratings++;
     }
     if (ratings >= 10) return true;
-  } catch(e){ /* ignore */ }
+  }
   return false;
 }
 
@@ -383,8 +511,8 @@ async function eligible(uid){
  * Two sources of truth for who is an administrator is worse than either answer alone. */
 // Is this uid an admin? admins/{uid} with enabled == true. Admin SDK bypasses rules.
 async function isAdminUid(uid){
-  try { const d = await db.doc('admins/' + uid).get(); return d.exists && d.data().enabled === true; }
-  catch(e){ return false; }
+  const d = await db.doc('admins/' + uid).get();
+  return d.exists && d.data().enabled === true;
 }
 
 exports.recomputeHourStatus = onWrite('hourReports/{storeId}/submissions/{uid}', async (event) => {
@@ -428,8 +556,8 @@ exports.recomputeHourStatus = onWrite('hourReports/{storeId}/submissions/{uid}',
    * Auth plus a votes query. */
   const uids = [...new Set(valid.map((v) => v.uid).filter(Boolean))];
   const [adminFlags, eligibleFlags] = await Promise.all([
-    Promise.all(uids.map((u) => isAdminUid(u).catch(() => false))),
-    Promise.all(uids.map((u) => eligible(u).catch(() => false))),
+    Promise.all(uids.map((u) => isAdminUid(u))),
+    Promise.all(uids.map((u) => eligible(u))),
   ]);
   const isAdminBy = new Map(uids.map((u, i) => [u, adminFlags[i]]));
   const isEligibleBy = new Map(uids.map((u, i) => [u, eligibleFlags[i]]));
@@ -637,26 +765,35 @@ exports.setRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, async
   }
 
   const token = crypto.randomBytes(32).toString('hex');
-  const now = Date.now();
-  const keep = prev.verified === true && prev.email;
-  await ref.set({
-    pendingEmail: email,
-    // With no confirmed address to protect, show the new one as the address, not yet confirmed.
-    ...(keep ? {} : {email, verified: false}),
-    tokenHash: hashToken(token),
-    tokenExpires: now + VERIFY_TTL_MS,
-    lastSentAt: now,
-    updatedAt: now,
-  }, {merge: true});
+  /* Read again inside the transaction: a link tapped a moment ago may have just confirmed an address,
+   * and deciding from the earlier copy would mark it unconfirmed again. The new address and its token
+   * are always written together, so a link can only ever confirm the address it was mailed to. */
+  await db.runTransaction(async (tx) => {
+    const cur = (await tx.get(ref)).data() || {}, now = Date.now();
+    if (cur.lastSentAt && now - cur.lastSentAt < 60000) throw new HttpsError('resource-exhausted', 'Just sent one — give it a minute.', {limit: 'minute'});
+    const keep = cur.verified === true && cur.email;
+    tx.set(ref, {
+      pendingEmail: email,
+      // With no confirmed address to protect, show the new one as the address, not yet confirmed.
+      ...(keep ? {} : {email, verified: false}),
+      tokenHash: hashToken(token),
+      tokenExpires: now + VERIFY_TTL_MS,
+      lastSentAt: now,
+      updatedAt: now,
+    }, {merge: true});
+  });
 
   // No name in the mail: whoever types the address chose that name, and this may reach a stranger.
   const link = `${SITE}/verify.html?uid=${encodeURIComponent(uid)}&t=${token}`;
-  await sendMail(RESEND_API_KEY.value(), email, 'Confirm your Bathroom Report recovery email', `
+  try { await sendMail(RESEND_API_KEY.value(), email, 'Confirm your Bathroom Report recovery email', `
     <p>Hi,</p>
     <p>Confirm this address so you can recover your Bathroom Report account if you ever forget your password.</p>
     <p><a href="${link}">Confirm my email</a></p>
     <p>This link expires in 24 hours. If you didn't ask for this, ignore it — nothing changes until the link is used.</p>
-  `);
+  `); } catch (e) {
+    await ref.set({lastSentAt: 0}, {merge: true}).catch(() => {});      // nothing went out, so no need to wait a minute
+    throw new HttpsError('unavailable', 'Could not send the mail.');
+  }
   return {ok: true};
 });
 
@@ -671,30 +808,31 @@ exports.confirmRecoveryEmail = onCall({secrets: [RESEND_API_KEY], cors: true}, a
   if (!uid || !token) throw new HttpsError('invalid-argument', 'Bad link.');
 
   const ref = db.collection('recovery').doc(uid);
-  const snap = await ref.get();
-  if (!snap.exists) throw new HttpsError('not-found', 'That link is no longer valid.');
-  const d = snap.data() || {};
-
-  // timingSafeEqual over the hashes, so a wrong token cannot be narrowed by how long the
-  // comparison takes. Both sides are fixed-length hex, so the lengths always match.
-  const expected = Buffer.from(String(d.tokenHash || ''), 'utf8');
   const got = Buffer.from(hashToken(token), 'utf8');
-  const match = expected.length === got.length && crypto.timingSafeEqual(expected, got);
-  if (!match || !d.tokenExpires || d.tokenExpires < Date.now()) {
-    throw new HttpsError('permission-denied', 'That link has expired or already been used.');
-  }
-
-  // Token cleared on use: single-use, so an old mail in an inbox is inert.
-  const email = d.pendingEmail || d.email;       // no pendingEmail: a link sent before Dec 29 2026
-  const old = d.verified === true && d.email && d.email !== email ? d.email : null;
-  await ref.set({
-    email,
-    pendingEmail: FieldValue.delete(),
-    verified: true,
-    verifiedAt: Date.now(),
-    tokenHash: FieldValue.delete(),
-    tokenExpires: FieldValue.delete(),
-  }, {merge: true});
+  /* One transaction: the token is checked and used up together, so two taps can't both use it, and an
+   * address changed in between can't be confirmed by the link for the previous one. */
+  const old = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError('not-found', 'That link is no longer valid.');
+    const d = snap.data() || {};
+    // timingSafeEqual over the hashes, so a wrong token cannot be narrowed by how long the
+    // comparison takes. Both sides are fixed-length hex, so the lengths always match.
+    const expected = Buffer.from(String(d.tokenHash || ''), 'utf8');
+    const match = expected.length === got.length && crypto.timingSafeEqual(expected, got);
+    if (!match || !d.tokenExpires || d.tokenExpires < Date.now()) {
+      throw new HttpsError('permission-denied', 'That link has expired or already been used.');
+    }
+    const email = d.pendingEmail || d.email;       // no pendingEmail: a link sent before Dec 29 2026
+    tx.update(ref, {
+      email,
+      pendingEmail: FieldValue.delete(),
+      verified: true,
+      verifiedAt: Date.now(),
+      tokenHash: FieldValue.delete(),
+      tokenExpires: FieldValue.delete(),
+    });
+    return d.verified === true && d.email && d.email !== email ? d.email : null;
+  });
   /* Tell the address that was replaced. If someone else got into the account, this is the one
    * place the owner would hear about it. Never fails the confirmation. */
   if (old) {
@@ -800,7 +938,7 @@ async function setCredit(uid, creditId, granted, payload) {
   if (granted) {
     await ref.set({ ...payload, grantedAt: Date.now() }, { merge: true });
   } else {
-    await ref.delete().catch(() => {});   // already absent is the desired end state
+    await ref.delete();   // deleting one that isn't there is not an error
   }
 }
 
@@ -851,45 +989,32 @@ exports.creditResolvedPlace = onWrite('missingReports/{id}', async (event) => {
  * somebody notices. */
 exports.creditVerifiedHours = onWrite('hourStatus/{storeId}', async (event) => {
   const storeId = event.params.storeId;
-  const after = event.data.after.exists ? event.data.after.data() : null;
-
-  let winners = [];
-  if (after && after.verified === true && after.value !== undefined && after.value !== null) {
-    /* Re-read the submissions rather than trusting a list passed along: this trigger can fire
-     * long after the status was computed, and the submissions are the source of truth. */
-    const target = JSON.stringify(after.value);
-    const subs = await db.collection('hourReports/' + storeId + '/submissions').get();
-    const seen = new Set();
-    for (const doc of subs.docs) {
-      const s = doc.data();
-      const canon = canonicalize(s.value, s.kind);
-      if (!canon || !s.uid) continue;
-      if (JSON.stringify(canon.value) !== target) continue;
-      if (seen.has(s.uid)) continue;
-      seen.add(s.uid);
-      winners.push(s.uid);
-    }
-  }
-
+  /* Everything is read as it is NOW, in one transaction, not from the event: two changes a moment
+   * apart can arrive in either order, and the older one must not hand out (or take back) credits. */
   const ledgerRef = db.doc('hourCredits/' + storeId);
-  const ledger = await ledgerRef.get();
-  const previous = (ledger.exists && Array.isArray(ledger.data().uids)) ? ledger.data().uids : [];
-
-  const nowSet = new Set(winners);
-  const wasSet = new Set(previous);
-  const creditId = CREDIT_TYPES.HOURS + '_' + storeId;
-
-  /* Diffed rather than rewritten so an unchanged verification does no writes at all. A store
-   * whose hours are re-confirmed weekly would otherwise churn every contributor's credit. */
-  const toGrant = winners.filter((u) => !wasSet.has(u));
-  const toRevoke = previous.filter((u) => !nowSet.has(u));
-  if (!toGrant.length && !toRevoke.length) return;
-
-  await Promise.all([
-    ...toGrant.map((u) => setCredit(u, creditId, true, { type: CREDIT_TYPES.HOURS, storeId })),
-    ...toRevoke.map((u) => setCredit(u, creditId, false)),
-  ]);
-  await ledgerRef.set({ uids: winners, updatedAt: Date.now() }, { merge: true });
+  await db.runTransaction(async (tx) => {
+    const status = await tx.get(db.doc('hourStatus/' + storeId));
+    const ledger = await tx.get(ledgerRef);
+    const cur = status.exists ? status.data() : null;
+    let winners = [];
+    if (cur && cur.verified === true && cur.value !== undefined && cur.value !== null) {
+      const target = JSON.stringify(cur.value);
+      const subs = await tx.get(db.collection('hourReports/' + storeId + '/submissions'));
+      winners = [...new Set(subs.docs.map((d) => d.data()).filter((s) => {
+        const canon = s.uid && canonicalize(s.value, s.kind);
+        return canon && JSON.stringify(canon.value) === target;
+      }).map((s) => s.uid))];
+    }
+    const previous = (ledger.exists && Array.isArray(ledger.data().uids)) ? ledger.data().uids : [];
+    const credit = (u) => db.doc('userStats/' + u + '/credits/' + CREDIT_TYPES.HOURS + '_' + storeId);
+    /* Diffed rather than rewritten so an unchanged verification does no writes at all. */
+    const toGrant = winners.filter((u) => !previous.includes(u));
+    const toRevoke = previous.filter((u) => !winners.includes(u));
+    if (!toGrant.length && !toRevoke.length) return;
+    toGrant.forEach((u) => tx.set(credit(u), { type: CREDIT_TYPES.HOURS, storeId, grantedAt: Date.now() }, { merge: true }));
+    toRevoke.forEach((u) => tx.delete(credit(u)));
+    tx.set(ledgerRef, { uids: winners, updatedAt: Date.now() }, { merge: true });
+  });
 });
 
 /* ===========================================================================
@@ -1075,27 +1200,29 @@ async function recordMember(d, paidAt, cents) {
   }
   if (!looksLikeEmail(email)) return;
   const supRef = db.doc(`kofiSupporters/${hashToken(email)}`);
-  const snap = await supRef.get();
-  const cur = snap.exists ? snap.data() : {};
-  const patch = {until: Math.max(until, cur.until || 0), tier: d.tier_name || cur.tier || null, lastPaidAt: paidAt,
-    firstPaidAt: cur.firstPaidAt || paidAt};
-
-  if (cur.claimedUid) {
-    await supRef.set(patch, {merge: true});
-    const name = await usernameForUid(cur.claimedUid);
-    if (name) await setPublicSupporter(name, patch.until, patch.firstPaidAt);
+  const token = crypto.randomBytes(24).toString('base64url');
+  /* What to do is decided and written in one transaction, so the same payment delivered twice at once
+   * can't send two mails, the second of which would kill the first one's link. */
+  const todo = await db.runTransaction(async (tx) => {
+    const cur = (await tx.get(supRef)).data() || {}, now = Date.now();
+    const patch = {until: Math.max(until, cur.until || 0), tier: d.tier_name || cur.tier || null, lastPaidAt: Math.max(paidAt, cur.lastPaidAt || 0),
+      firstPaidAt: Math.min(paidAt, cur.firstPaidAt || paidAt)};
+    // Not linked to an app account yet: (re)send the one-tap link, at most once a week.
+    const mail = !cur.claimedUid && now - (cur.claimMailedAt || 0) > 7 * 24 * 60 * 60 * 1000;
+    if (mail && now - (cur.claimMailingAt || 0) < 2 * 60000) throw new Error('another delivery is sending this mail');
+    if (mail) Object.assign(patch, {claimHash: hashToken(token), claimExpires: now + CLAIM_TTL_MS, claimMailingAt: now});
+    tx.set(supRef, patch, {merge: true});
+    return {mail, uid: cur.claimedUid || null, until: patch.until, since: patch.firstPaidAt};
+  });
+  if (todo.uid) {
+    const name = await usernameForUid(todo.uid);
+    if (name) await setPublicSupporter(name, todo.until, todo.since);
     return;
   }
-
-  // Not linked to an app account yet: (re)send the one-tap link, at most once a week.
-  const lastMail = cur.claimMailedAt || 0;
-  if (Date.now() - lastMail > 7 * 24 * 60 * 60 * 1000) {
-    const token = crypto.randomBytes(24).toString('base64url');
-    patch.claimHash = hashToken(token);
-    patch.claimExpires = Date.now() + CLAIM_TTL_MS;
-    await supRef.set(patch, {merge: true});
-    const name = escapeHtml(String(d.from_name || 'there').slice(0, 60));
-    const link = `${SITE}/?supporter=${encodeURIComponent(token)}`;
+  if (!todo.mail) return;
+  const name = escapeHtml(String(d.from_name || 'there').slice(0, 60));
+  const link = `${SITE}/?supporter=${encodeURIComponent(token)}`;
+  try {
     await sendMail(RESEND_API_KEY.value(), email, 'Thanks for keeping Bathroom Report free',
       `<p>Hi ${name},</p>
          <p>Thank you for becoming a monthly supporter. It goes straight into checking addresses and keeping the map right.</p>
@@ -1103,11 +1230,12 @@ async function recordMember(d, paidAt, cents) {
          <p><a href="${link}">${link}</a></p>
          <p>The link works for 30 days. The badge stays as long as your membership does.</p>
          <p>— Dave, Bathroom Report</p>`);
-    // Only now: written before the send, a mail that failed was not tried again until next month.
-    await supRef.set({claimMailedAt: Date.now()}, {merge: true});
-  } else {
-    await supRef.set(patch, {merge: true});
+  } catch (e) {
+    await supRef.set({claimMailingAt: 0}, {merge: true});      // so Ko-fi's next try can send it
+    throw e;
   }
+  // Only now: written before the send, a mail that failed was not tried again until next month.
+  await supRef.set({claimMailedAt: Date.now()}, {merge: true});
 }
 
 exports.claimSupporter = onCall({cors: true}, async (req) => {
@@ -1117,12 +1245,16 @@ exports.claimSupporter = onCall({cors: true}, async (req) => {
   }
   const token = req.data && typeof req.data.token === 'string' ? req.data.token : '';
   if (!token || token.length > 100) throw new HttpsError('invalid-argument', 'Bad link');
-  const q = await db.collection('kofiSupporters').where('claimHash', '==', hashToken(token)).limit(1).get();
-  if (q.empty) throw new HttpsError('not-found', 'This link has already been used or is not valid');
-  const ref = q.docs[0].ref;
-  const sup = q.docs[0].data();
-  if (!(sup.claimExpires > Date.now())) throw new HttpsError('deadline-exceeded', 'This link has expired');
-  await ref.set({claimedUid: uid, claimedAt: Date.now()}, {merge: true});
+  /* Taken in one transaction: of two accounts opening the same link at once, the first gets it. The
+   * same account may open it again, which finishes a claim that failed half way. */
+  const {ref, sup} = await db.runTransaction(async (tx) => {
+    const q = await tx.get(db.collection('kofiSupporters').where('claimHash', '==', hashToken(token)).limit(1));
+    const cur = q.empty ? null : q.docs[0].data();
+    if (!cur || (cur.claimedUid && cur.claimedUid !== uid)) throw new HttpsError('not-found', 'This link has already been used or is not valid');
+    if (!(cur.claimExpires > Date.now())) throw new HttpsError('deadline-exceeded', 'This link has expired');
+    tx.update(q.docs[0].ref, {claimedUid: uid, claimedAt: Date.now()});
+    return {ref: q.docs[0].ref, sup: cur};
+  });
   const name = await usernameForUid(uid);
   if (name && sup.until > Date.now()) await setPublicSupporter(name, sup.until, sup.firstPaidAt || sup.lastPaidAt || Date.now());
   // The link is used up last: if showing the badge failed, opening it again finishes the job.
@@ -1141,19 +1273,18 @@ exports.claimSupporter = onCall({cors: true}, async (req) => {
  * vote. A board entry is keyed by that name; if someone renames, their old entry is dropped
  * when the name on file no longer matches (see placeInList's caller below). */
 async function updateRaterStats(uid) {
-  const snap = await db.collection('votes').where('clientId', '==', uid)
-    .select('bathroom', 'ratedAt', 'lastUpdated', 'username').get();
-  const stats = derived.countRatings(snap.docs.map(d => d.data()), Date.now());
-  let name = null;
-  try { const u = await db.doc('users/' + uid).get(); if (u.exists && u.get('username')) name = String(u.get('username')).slice(0, 40); }
-  catch (e) { /* fall back below */ }
-  name = name || stats.voteName;
-  if (!name) return;   // nothing public to show
   const statsRef = db.doc('userStats/' + uid);
   const boardRef = db.doc('leaderboard/top');
+  // The votes are read inside the transaction: counted outside it, the slower of two runs could put an
+  // older count back.
   await db.runTransaction(async (tx) => {
-    const [prevSnap, boardSnap] = await Promise.all([tx.get(statsRef), tx.get(boardRef)]);
+    const votes = await tx.get(db.collection('votes').where('clientId', '==', uid).select('bathroom', 'ratedAt', 'lastUpdated', 'username'));
+    const [user, prevSnap, boardSnap] = await Promise.all([tx.get(db.doc('users/' + uid)), tx.get(statsRef), tx.get(boardRef)]);
+    const stats = derived.countRatings(votes.docs.map((d) => d.data()), Date.now());
     const prevName = prevSnap.exists ? prevSnap.get('username') : null;
+    // prevName last: a deleted account has no profile and no votes left, and must still come off the board.
+    const name = (user.exists && user.get('username') && String(user.get('username')).slice(0, 40)) || stats.voteName || prevName;
+    if (!name) return;   // nothing public to show
     const board = boardSnap.exists ? (boardSnap.data() || {}) : {};
     let all = board.all || [];
     let month = (board.month && board.month.key === stats.month) ? (board.month.list || []) : [];
@@ -1163,8 +1294,9 @@ async function updateRaterStats(uid) {
     }
     all = derived.placeInList(all, name, stats.count);
     month = derived.placeInList(month, name, stats.monthCount);
-    tx.set(statsRef, { username: name, count: stats.count, month: stats.month, monthCount: stats.monthCount, updatedAt: Date.now() });
-    tx.set(boardRef, { all, month: { key: stats.month, list: month }, updatedAt: Date.now() });
+    if (stats.count) tx.set(statsRef, { username: name, count: stats.count, month: stats.month, monthCount: stats.monthCount, updatedAt: Date.now() });
+    else tx.delete(statsRef);
+    tx.set(boardRef, { all, month: { key: stats.month, list: month }, updatedAt: derived.dayStart(Date.now()) });
   });
 }
 
@@ -1173,7 +1305,108 @@ async function updateRaterStats(uid) {
  * work can be done from Cloud Shell with tools/rebuild-derived.js. */
 exports.rebuildDerived = onCall({ cors: true, timeoutSeconds: 300, memory: '512MiB' }, async (req) => {
   if (!req.auth || !(await isAdminUid(req.auth.uid))) throw new HttpsError('permission-denied', 'Admins only.');
-  return await derived.rebuildAll(db);
+  return await repairAll();
+});
+
+/* Everything the public sees that is worked out from other records: totals, map summary, leaderboard,
+ * recent list, tips, out-of-order. Each is rebuilt from the records themselves, so whatever a failed
+ * trigger left wrong is right again afterwards. FlushPanel's button, and nightly below. */
+async function repairAll() {
+  await placeKnown('');                      // loads the list of real places, if it can be read
+  await moveVotes();
+  return derived.rebuildAll(db, { recompute: recomputeTotals, known: (id) => !_places || _places.has(placeHash(id)), community: publishAll });
+}
+
+/* Ratings left on a pin that was merged into another one follow it. regions/moved-ids.json says where
+ * each old id went. Someone who rated both keeps the newer rating. */
+async function moveVotes() {
+  let moved;
+  try {
+    const r = await fetch(SITE + '/regions/moved-ids.json', { signal: AbortSignal.timeout(8000) });
+    if (r.status !== 200) return;
+    moved = await r.json();
+  } catch (e) { console.warn('moved ids unavailable', e && e.message); return; }
+  const to = {}; for (const [a, b] of Object.entries(moved)) to[fsId(a)] = b;
+  const votes = await db.collection('votes').select('locId').get();
+  for (const d of votes.docs) {
+    const next = to[fsId(d.get('locId'))];
+    if (!next) continue;
+    await db.runTransaction(async (tx) => {
+      const old = await tx.get(d.ref); if (!old.exists) return;
+      const v = old.data(), ref = db.doc('votes/' + fsId(next) + '_' + v.clientId), there = await tx.get(ref);
+      if (!there.exists || (there.get('lastUpdated') || 0) < (v.lastUpdated || 0)) tx.set(ref, { ...v, locId: next });
+      tx.delete(d.ref);
+    });
+    console.log('moved a rating', d.get('locId'), '->', next);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ *  deleteMyAccount — everything tied to the caller, then the account itself.
+ *
+ *  Proof is a sign-in within the last five minutes (the app asks for the password, or Google, right
+ *  before calling), so a phone left unlocked isn't enough, and neither is knowing a public username.
+ *  The account goes LAST: if a step fails the person is still signed in and can press it again, and every
+ *  step is safe to repeat. Totals, leaderboard, recent list and tips follow through their triggers.
+ *
+ *  Kept: payment records, with their link to the account cut. They hold a scrambled email and an amount.
+ * ------------------------------------------------------------------------- */
+const FRESH_SIGN_IN_S = 5 * 60;
+exports.deleteMyAccount = onCall({cors: true, timeoutSeconds: 120, memory: '512MiB'}, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid || req.auth.token.firebase?.sign_in_provider === 'anonymous') throw new HttpsError('unauthenticated', 'Sign in first.');
+  if (!(Date.now() / 1000 - (req.auth.token.auth_time || 0) < FRESH_SIGN_IN_S)) throw new HttpsError('failed-precondition', 'Confirm your password first.');
+  if (!req.data || req.data.confirm !== 'DELETE') throw new HttpsError('invalid-argument', 'Not confirmed.');
+
+  const gone = async (q) => {            // in pages, so a prolific account can't hit the batch limit
+    for (;;) {
+      const s = await q.limit(300).get(); if (s.empty) return;
+      const b = db.batch(); s.docs.forEach((d) => b.delete(d.ref)); await b.commit();
+      if (s.size < 300) return;
+    }
+  };
+  const owner = await db.doc('usernameOwners/' + uid).get();
+  const name = (owner.exists && owner.get('name')) || String(await usernameForUid(uid) || '').toLowerCase();
+
+  // Visits: each rating, and the activity entry made with it. sourceId is <place>_<uid>.
+  const votes = await db.collection('votes').where('clientId', '==', uid).select().get();
+  for (const v of votes.docs) await gone(db.collection('activity').where('sourceId', '==', v.id));
+  // Tips carry the uid; the activity entry beside each one does not, only place, text and name.
+  const tips = (await db.collectionGroup('entries').select('uid', 'text').get()).docs.filter((d) => d.get('uid') === uid && d.ref.path.startsWith('tips/'));
+  for (const t of tips) {
+    const acts = await db.collection('activity').where('locId', 'in', [t.ref.parent.parent.id, t.ref.parent.parent.id.replace(/__/g, '/')]).get();
+    await Promise.all(acts.docs.filter((a) => a.get('type') === 'tip' && a.get('text') === t.get('text')).map((a) => a.ref.delete()));
+    await t.ref.delete();
+  }
+  if (name) {                            // entries left by ratings that were withdrawn since
+    const acts = await db.collection('activity').select('username').get();
+    await Promise.all(acts.docs.filter((a) => String(a.get('username') || '').toLowerCase() === name).map((a) => a.ref.delete()));
+  }
+  await gone(db.collection('votes').where('clientId', '==', uid));
+  await gone(db.collection('outOfOrder').where('reporterId', '==', uid));
+  await gone(db.collection('reports').where('reporterId', '==', uid));
+  await gone(db.collection('reportHistory').where('reporterId', '==', uid));
+  await gone(db.collection('missingReports').where('uid', '==', uid));
+  await gone(db.collection('partnerClaims').where('uid', '==', uid));
+  const hours = (await db.collectionGroup('submissions').select('uid').get()).docs.filter((d) => d.get('uid') === uid || d.id === uid);
+  await Promise.all(hours.map((d) => d.ref.delete()));
+  for (const h of (await db.collection('hourCredits').where('uids', 'array-contains', uid).get()).docs) await h.ref.update({uids: FieldValue.arrayRemove(uid)});
+
+  for (const s of (await db.collection('kofiSupporters').where('claimedUid', '==', uid).get()).docs) await s.ref.update({claimedUid: FieldValue.delete(), claimedAt: FieldValue.delete()});
+  if (name) {
+    await db.runTransaction(async (tx) => {
+      const ref = db.doc('public/supporters'), s = await tx.get(ref);
+      if (s.exists && s.get('names') && name in s.get('names')) tx.update(ref, new FieldPath('names', name), FieldValue.delete(), new FieldPath('since', name), FieldValue.delete());
+    });
+  }
+  await updateRaterStats(uid);           // no votes left: comes off the leaderboard
+  await Promise.all(['users', 'settings', 'achievements', 'recovery', 'reporters'].map((c) => db.doc(c + '/' + uid).delete()));
+  await db.recursiveDelete(db.doc('userStats/' + uid));
+  await Promise.all(['verify-u-', 'reset-u-'].map((k) => db.doc('mailLimits/' + k + uid).delete()));
+  if (owner.exists) { await db.doc('usernames/' + owner.get('name')).delete(); await owner.ref.delete(); }
+  await getAuth().deleteUser(uid).catch((e) => { if (e.code !== 'auth/user-not-found') throw e; });
+  console.log('account deleted by its owner');
+  return {ok: true};
 });
 
 /* Is the site up? Every 10 minutes; mails Dave when something stops working (watch.js). */
@@ -1182,4 +1415,10 @@ const ALERT_TO = 'dave@bathroomreport.app';
 exports.watchSite = onSchedule({schedule: 'every 10 minutes', timeZone: 'America/New_York', secrets: [RESEND_API_KEY],
   maxInstances: 1, timeoutSeconds: 180, memory: '256MiB'}, async () => {
   await require('./watch').watch({db, fetch, mail: (subject, html) => sendMail(RESEND_API_KEY.value(), ALERT_TO, subject, html)});
+});
+
+/* Rebuild the public summaries every night, so a trigger that never finished can't leave the map or
+ * the leaderboard wrong for longer than a day. */
+exports.repairNightly = onSchedule({schedule: '20 4 * * *', timeZone: 'America/New_York', maxInstances: 1, timeoutSeconds: 540, memory: '512MiB', retryCount: 2}, async () => {
+  console.log('nightly repair', JSON.stringify(await repairAll()));
 });

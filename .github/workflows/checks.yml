@@ -115,6 +115,15 @@ jobs:
       - name: Region files match the store files
         run: node tools/build-regions.js --check
 
+      - name: The app and the functions in this commit agree
+        run: node tools/check-backend.js --source
+
+      - name: FlushPanel's security policy matches its scripts
+        run: node tools/csp-hash.js --check
+
+      - name: Hours, time zones and past midnight
+        run: TZ=America/New_York node tools/test-hours.js && TZ=UTC node tools/test-hours.js
+
       - name: UI and data audit
         run: node tools/audit-ui.js
 
@@ -194,8 +203,14 @@ jobs:
         run: node tools/test-deeplinks.mjs
       - name: Bathroom Now skips places reported out of order
         run: node tools/test-bathroom-now.mjs
+      - name: Offline after an update
+        run: node tools/test-offline.mjs
       - name: Stores load by region, nearest first
         run: node tools/test-regions.mjs
+      - name: Community summaries, old links and deleting an account
+        run: node tools/test-community.mjs
+      - name: Keyboard, screen reader, large text, no account
+        run: node tools/test-access.mjs
       - name: Rating without an account
         run: node tools/test-anon-rating.mjs
       - name: Continue with Google
@@ -218,6 +233,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      # An app that needs a server change can't go out before that change is running.
+      - name: The server side this version needs is live
+        run: node tools/check-backend.js
       - name: Copy main to live
         run: |
           git config user.name "github-actions[bot]"

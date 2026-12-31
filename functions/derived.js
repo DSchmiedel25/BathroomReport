@@ -60,6 +60,64 @@ function pinEntry(t) {
   return Object.keys(e).length ? e : null;
 }
 
+/* Anything published says which DAY, never what time: a name, a place and a time together are a
+ * record of where someone was. The start of that day in New York, in ms. */
+const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function nyParts(ms) { const o = {}; for (const p of NY.formatToParts(new Date(ms))) o[p.type] = p.value; return o; }
+function dayKey(ms) { const p = nyParts(ms); return `${p.year}-${p.month}-${p.day}`; }
+function dayStart(ms) {
+  const key = dayKey(ms), p = nyParts(ms);
+  let t = ms - ((+p.hour) * 3600 + (+p.minute) * 60 + (+p.second)) * 1000 - (((ms % 1000) + 1000) % 1000);
+  // A clock change earlier that day leaves this an hour off either way.
+  if (dayKey(t) !== key) t += 3600e3;
+  else if (dayKey(t - 3600e3) === key) t -= 3600e3;
+  return t;
+}
+function dayEnd(ms) { return dayStart(dayStart(ms) + 30 * 3600e3); }
+
+/* Out-of-order reports still standing at one place: one time per person. Same rule as
+ * resolveOooReports in app.js used to apply to the raw reports; it runs here now so the app never
+ * needs to see who reported. Your own clear withdraws your report; someone else's takes as many
+ * different people as there are reports standing; an admin's clear ends them all. */
+const OOO_MS = 24 * 3600e3;
+function standingOoo(rows, now) {
+  const ok = (r) => r && typeof r.ts === 'number' && r.ts <= now + 60000;
+  const reports = new Map(), clears = new Map(); let adminClear = 0;
+  for (const r of rows) if (ok(r) && r.cleared && r.adminClear === true && r.ts > adminClear) adminClear = r.ts;
+  for (const r of rows) {
+    if (!ok(r) || (!r.cleared && r.ts <= adminClear)) continue;
+    const who = r.reporterId || '(anon)', m = r.cleared ? clears : reports;
+    if (!m.has(who) || r.ts > m.get(who)) m.set(who, r.ts);
+  }
+  const mine = (who, ts) => clears.has(who) && clears.get(who) >= ts;
+  const outstanding = [...reports].filter(([w, t]) => !mine(w, t)).length;
+  const live = [];
+  for (const [who, ts] of reports) {
+    if (mine(who, ts) || now - ts >= OOO_MS) continue;
+    if ([...clears].filter(([k, t]) => k !== who && t >= ts).length >= outstanding) continue;
+    live.push(Math.floor(ts / 6e5) * 6e5);          // to ten minutes: enough for "3 hours ago"
+  }
+  return live.sort((a, b) => b - a);
+}
+
+/* The newest ratings for the header line: place, name, day. No ids, no times. */
+const RECENT_ITEMS = 10;
+function recentItems(rows) {
+  const out = [], seen = new Set();
+  for (const a of rows) {
+    if (!a || a.type !== 'rating' || a.deleted === true || typeof a.locId !== 'string' || typeof a.ts !== 'number' || seen.has(a.locId)) continue;
+    seen.add(a.locId);
+    out.push({ l: a.locId, d: dayStart(a.ts), ...(a.username ? { n: String(a.username).slice(0, 40) } : {}) });
+    if (out.length === RECENT_ITEMS) break;
+  }
+  return out;
+}
+
+/* The place's public tips, oldest first, newest eight. Text only. */
+function tipList(rows) {
+  return rows.filter(r => r && typeof r.text === 'string' && r.text).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-8).map(r => r.text);
+}
+
 function monthKey(ms) {
   // New York time, so a month turns over at local midnight for the app's home region rather
   // than at 7pm on the last day.
@@ -98,13 +156,22 @@ function placeInList(list, name, count) {
 }
 
 /* Rebuild public/pins and the leaderboard from scratch (admin callable and Cloud Shell tool). */
-async function rebuildAll(dbh) {
+async function rebuildAll(dbh, opts = {}) {
   const now = Date.now();
+  // With recompute given, every place's totals first, from the votes themselves: a place that has votes
+  // or has a total. This is what repairs one whose trigger never finished.
+  if (opts.recompute) {
+    const ids = new Set();
+    (await dbh.collection('votes').select('locId').get()).forEach(d => { const l = d.get('locId'); if (l) ids.add(fsId(l)); });
+    (await dbh.collection('aggregates').select().get()).forEach(d => ids.add(d.id));
+    const list = [...ids];
+    for (let i = 0; i < list.length; i += 10) await Promise.all(list.slice(i, i + 10).map(opts.recompute));
+  }
   // Map summary from the aggregates (already exact — the trigger recomputes them from votes).
   const aggs = await dbh.collection('aggregates').get();
   const l = {};
-  aggs.forEach(d => { const e = pinEntry(d.data()); if (e) l[d.id] = e; });
-  await dbh.doc('public/pins').set({ l, updatedAt: now, rebuiltAt: now });
+  aggs.forEach(d => { const e = module.exports.pinEntry(d.data()); if (e && (!opts.known || opts.known(d.id))) l[d.id] = e; });
+  await dbh.doc('public/pins').set({ l, updatedAt: dayStart(now), rebuiltAt: now });
   // Leaderboard from every vote.
   const votes = await dbh.collection('votes').select('clientId', 'bathroom', 'ratedAt', 'lastUpdated', 'username').get();
   const byUid = {};
@@ -125,7 +192,8 @@ async function rebuildAll(dbh) {
     writes.push(dbh.doc('userStats/' + uid).set({ username: name, count: st.count, month: st.month, monthCount: st.monthCount, updatedAt: now }));
   }
   await Promise.all(writes);
-  await dbh.doc('leaderboard/top').set({ all, month: { key: mk, list: month }, updatedAt: now, rebuiltAt: now });
+  await dbh.doc('leaderboard/top').set({ all, month: { key: mk, list: month }, updatedAt: dayStart(now), rebuiltAt: now });
+  if (opts.community) await opts.community();
   return { places: Object.keys(l).length, people };
 }
 
@@ -140,5 +208,5 @@ function hasSeal(entry, nowMs) {
   return recent.reduce((a, x) => a + x[0], 0) / recent.length >= SEAL_AVG;
 }
 
-module.exports = { SEAL_MIN, SEAL_AVG, SEAL_DAYS, hasSeal, PIN_KEYS, BOARD_SIZE, fsId, leadingState, pinEntry, monthKey, countRatings, placeInList, rebuildAll };
+module.exports = { dayKey, dayStart, dayEnd, standingOoo, recentItems, tipList, SEAL_MIN, SEAL_AVG, SEAL_DAYS, hasSeal, PIN_KEYS, BOARD_SIZE, fsId, leadingState, pinEntry, monthKey, countRatings, placeInList, rebuildAll };
 

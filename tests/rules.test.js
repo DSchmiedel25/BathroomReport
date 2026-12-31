@@ -283,6 +283,49 @@ describe('tips — RB-02, per-entry ownership', () => {
   });
 });
 
+describe('what the public can see of who was where', () => {
+  const seed = (path, data) => testEnv.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), ...path.split('/')), data));
+  test('the summaries are readable signed out, and nobody writes them', async () => {
+    for (const d of ['recent', 'ooo']) {
+      await assertSucceeds(getDoc(doc(asAnon(), 'public', d)));
+      for (const db of [asMe(), asAdmin()]) await assertFails(setDoc(doc(db, 'public', d), { l: {} }));
+    }
+    await assertSucceeds(getDoc(doc(asAnon(), 'tips', 'loc1')));
+  });
+  test('totals can be read one place at a time, not listed', async () => {
+    await assertSucceeds(getDoc(doc(asAnon(), 'aggregates', 'loc1')));
+    await assertFails(getDocs(collection(asAnon(), 'aggregates')));
+    await assertFails(getDocs(collection(asMe(), 'aggregates')));
+  });
+  test('hours reports: your own, not other people\'s', async () => {
+    await seed(`hourReports/loc1/submissions/${THEM}`, { uid: THEM });
+    await assertSucceeds(getDoc(doc(asMe(), 'hourReports', 'loc1', 'submissions', ME)));
+    await assertFails(getDoc(doc(asMe(), 'hourReports', 'loc1', 'submissions', THEM)));
+    await assertFails(getDocs(collection(asMe(), 'hourReports', 'loc1', 'submissions')));
+    await assertSucceeds(getDocs(collection(asAdmin(), 'hourReports', 'loc1', 'submissions')));
+  });
+  test('admin corrections (which name the admin) and old check-ins are admin only', async () => {
+    for (const c of ['overrides', 'checkins']) {
+      await assertFails(getDocs(collection(asAnon(), c))); await assertFails(getDoc(doc(asMe(), c, 'x')));
+      await assertSucceeds(getDocs(collection(asAdmin(), c)));
+    }
+  });
+  test('a muted account cannot leave tips, out-of-order reports or hours', async () => {
+    const tip = () => addDoc(collection(asMe(), 'tips', 'loc1', 'entries'), { text: 'hi', uid: ME, ts: Date.now() });
+    const ooo = () => addDoc(collection(asMe(), 'outOfOrder'), { locId: 'loc1', reporterId: ME, ts: Date.now(), cleared: false });
+    const hrs = () => setDoc(doc(asMe(), 'hourReports', 'loc1', 'submissions', ME), { uid: ME, value: '0500-2300', kind: 'single', submittedAt: Date.now(), schemaVersion: 1 });
+    await seed('reporters/' + ME, { muted: true, mutedUntil: 0 });
+    for (const f of [tip, ooo, hrs]) await assertFails(f());
+    await seed('reporters/' + ME, { muted: true, mutedUntil: Date.now() - 1000 });       // it ran out
+    for (const f of [tip, ooo, hrs]) await assertSucceeds(f());
+  });
+  test('an achievements record can\'t be used as storage', async () => {
+    const many = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['a' + i, true]));
+    await assertSucceeds(setDoc(doc(asMe(), 'achievements', ME), { achievements: many(200) }));
+    await assertFails(setDoc(doc(asMe(), 'achievements', ME), { achievements: many(201) }));
+  });
+});
+
 describe('activity — type-specific fields', () => {
   const base = { ts: Date.now(), locId: 'loc1', username: 'dave' };
 

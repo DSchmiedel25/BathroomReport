@@ -29,7 +29,8 @@ async function main(){
 
   const snap = await db.collection('overrides').get();
   const l = {};
-  snap.forEach(d => { l[d.id] = d.data(); });
+  // Everyone can read the summary, so who made the change (an email address) stays out of it.
+  snap.forEach(d => { const { removedByAdmin, updatedByAdmin, ...pub } = d.data(); l[d.id] = pub; });
 
   const before = await db.doc('public/overrides').get();
   const had = before.exists ? Object.keys((before.data() || {}).l || {}).length : 0;
@@ -37,10 +38,8 @@ async function main(){
   console.log(`overrides: ${snap.size}  summary had: ${had}  size: ${(bytes / 1024).toFixed(1)} KiB`);
 
   if(bytes > MAX_BYTES){
-    // Too big for one document. Remove the summary so the app falls back to reading the
-    // collection, rather than leaving a stale one it would trust.
-    console.error('✗ summary would exceed the safe size — removing it so the app reads the collection. Prune baked overrides (Prune overrides workflow).');
-    if(!DRY && before.exists) await db.doc('public/overrides').delete();
+    // Too big for one document. Keep the last good summary: visitors can't read the collection.
+    console.error('✗ summary would exceed the safe size, so it was not updated. Prune baked overrides (Prune overrides workflow).');
     process.exit(1);
   }
   if(DRY){ console.log('dry run — nothing written'); return; }

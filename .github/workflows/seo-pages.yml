@@ -17,6 +17,7 @@ on:
     paths:
       - "*-locations.js"
       - "generate-static-pages.js"
+      - "hours.js"
       - "tools/indexnow.js"
       - "og/**"
 
