@@ -4716,7 +4716,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.97.3';
+const BUILD = 'v2.97.4';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -9383,7 +9383,8 @@ const MERGED_PINS = {
   'ta-way-229347705':'travelcenters-atp-83', 'ta-way-217812360':'travelcenters-atp-84',
   'wawa-atp-42':'node-4635115802', 'wawa-osm-402230742676':'wawa-atp-146',
   'wawa-osm-279386823110':'wawa-atp-74', 'wawa-osm-5440':'wawa-atp-8', 'wawa-atp-166':'way-1300119640',
-  'wawa-atp-38':'way-250979944', 'wawa-atp-32':'way-775315667', 'wawa-atp-39':'way-98965836'
+  'wawa-atp-38':'way-250979944', 'wawa-atp-32':'way-775315667', 'wawa-atp-39':'way-98965836',
+  'latham-wellness':'latham-loudonN'
 };
 (function(){
   const params = new URLSearchParams(window.location.search);

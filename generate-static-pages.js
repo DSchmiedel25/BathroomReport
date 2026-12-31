@@ -1986,6 +1986,7 @@ const MOVED_BY_ID = {
   "travelcenters/8836-north-clinton-landing-road-lake-point-4879": "ta-way-38847076",
   "travelcenters/975-state-route-173-bloomsbury-0378": "ta-way-220547359",
   "wawa/26508-hwy-19-n-clearwater-p-32": "way-775315667",
+  "stewarts/2-wellness-wy-latham-ness": "latham-loudonN",
 };
 const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
 function writeMovedStubs(locations) {

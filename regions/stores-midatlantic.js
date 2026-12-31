@@ -4724,7 +4724,6 @@
 {"n":"Loudon Rd, Latham (N)","lat":"42.766430","lng":"-73.755090","addr":"956 Loudon Rd, Latham, NY 12110","id":"latham-loudonN","hrs":"0430-2400"},
 {"n":"Loudon Rd, Latham (S)","lat":"42.729203","lng":"-73.759902","addr":"605 Loudon Rd, Latham, NY 12110","id":"latham-loudonS","hrs":"0430-2400"},
 {"n":"Troy-Schenectady Rd, Latham (W)","lat":"42.772525","lng":"-73.824694","addr":"1218 Troy-Schenectady Rd, Latham, NY 12110","id":"latham-troyschdyW","hrs":"0430-2400","osm":{"gas":1}},
-{"n":"Wellness Way, Latham","lat":"42.766741","lng":"-73.755036","addr":"2 Wellness Wy, Latham, NY 12110","id":"latham-wellness","hrs":"0430-2400"},
 {"n":"US-9W, Ravena","lat":"42.468648","lng":"-73.816452","addr":"2457 US-9W, Ravena, NY 12143","id":"ravena-us9w","hrs":"0430-2300","osm":{"gas":1}},
 {"n":"Western Ave, Altamont","lat":"42.707657","lng":"-73.922963","addr":"2446 Western Ave, Altamont, NY 12009","id":"altamont-western","hrs":"0430-2400","osm":{"gas":1}},
 {"n":"Mill Hill Ct, Slingerlands","lat":"42.682920","lng":"-73.903948","addr":"1 Mill Hill Ct, Slingerlands, NY 12159","id":"slingerlands-millhill","hrs":"0430-2300","osm":{"gas":1}},
