@@ -13,6 +13,72 @@ if(window.matchMedia&&matchMedia('(min-width:900px)').matches&&!document.querySe
   if(foot)foot.insertAdjacentHTML('beforebegin',"\u003caside class=\"phone-aside\" aria-label=\"Get it on your phone\">\n\u003cimg src=\"/guide/qr.svg\" width=\"120\" height=\"120\" alt=\"QR code that opens bathroomreport.app on your phone\" loading=\"lazy\">\n\u003cdiv>\u003cp class=\"section-label\">Best on your phone\u003c/p>\n\u003cp>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.\u003c/p>\n\u003cp class=\"phone-how\">\u003cb>iPhone:\u003c/b> Safari &rarr; Share &rarr; Add to Home Screen. \u003cb>Android:\u003c/b> Chrome &rarr; &#8942; &rarr; Add to Home screen.\u003c/p>\u003c/div>\n\u003c/aside>");
   else if(main)main.insertAdjacentHTML('beforeend',"\u003caside class=\"phone-aside\" aria-label=\"Get it on your phone\">\n\u003cimg src=\"/guide/qr.svg\" width=\"120\" height=\"120\" alt=\"QR code that opens bathroomreport.app on your phone\" loading=\"lazy\">\n\u003cdiv>\u003cp class=\"section-label\">Best on your phone\u003c/p>\n\u003cp>Scan to open BathroomReport on your phone, then add it to your home screen. Free, no app store, no account.\u003c/p>\n\u003cp class=\"phone-how\">\u003cb>iPhone:\u003c/b> Safari &rarr; Share &rarr; Add to Home Screen. \u003cb>Android:\u003c/b> Chrome &rarr; &#8942; &rarr; Add to Home screen.\u003c/p>\u003c/div>\n\u003c/aside>");
 }
+/* The rules below are hours.js, shared with the app. */
+(function (root) {
+  'use strict';
+  var GRID = null;
+
+  var cells = null;
+  function zoneAt(lat, lng) {
+    lat = Number(lat); lng = Number(lng);
+    if (!isFinite(lat) || !isFinite(lng) || !GRID) return '';
+    if (!cells) {
+      cells = GRID.rows.map(function (r) {
+        var out = [];
+        r.split('.').forEach(function (p) { for (var n = parseInt(p.slice(1), 36), k = p.charCodeAt(0) - 97; n > 0; n--) out.push(k); });
+        return out;
+      });
+    }
+    var row = cells[Math.floor((lat - GRID.lat) / GRID.g)], k = row && row[Math.floor((lng - GRID.lng) / GRID.g)];
+    return k >= 0 ? GRID.zones[k] : '';
+  }
+
+  /* The date and time in a zone, kept for the minute: the map asks for thousands of places at once.
+   * No zone: this device's own clock. */
+  var fmt = {}, kept = {};
+  var DAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  function clock(zone, ms) {
+    var min = Math.floor(ms / 60000), key = zone || 'device', c = kept[key];
+    if (c && c.min === min) return c.v;
+    var v;
+    if (!zone) {
+      var t = new Date(ms);
+      v = { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), day: t.getDay(), hm: t.getHours() * 100 + t.getMinutes() };
+    } else {
+      var f = fmt[zone] || (fmt[zone] = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }));
+      var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
+      v = { y: +o.year, m: +o.month, d: +o.day, day: DAY[o.weekday], hm: (+o.hour % 24) * 100 + +o.minute };
+    }
+    kept[key] = { min: min, v: v };
+    return v;
+  }
+
+  function span(code) {
+    var m = /^(\d{4})-(\d{4})$/.exec(code == null ? '' : String(code));
+    if (!m) return null;
+    var o = +m[1], c = +m[2];
+    return { o: o, c: c === 0 ? 2400 : c };          // "to 0000" is midnight tonight
+  }
+
+  function verdict(codeOn, at) {
+    var was = span(codeOn(-1));
+    // Still inside last night's hours: Friday 10 PM to 2 AM, at 1 AM on Saturday.
+    if (was && was.c < was.o && at.hm < was.c) return { open: true, code: codeOn(-1), until: was.c, late: true };
+    var code = codeOn(0);
+    if (code == null || code === '') return { open: null, code: null };
+    if (code === '24') return { open: true, code: code };
+    if (code === 'closed') return { open: false, code: code };
+    var s = span(code);
+    if (!s) return { open: null, code: code };
+    if (s.o === s.c) return { open: true, code: code };           // the same time twice: all day
+    if (at.hm >= s.o && (s.c < s.o || at.hm < s.c)) return { open: true, code: code, until: s.c };
+    return { open: false, code: code, opens: at.hm < s.o ? s.o : null };
+  }
+
+  var api = { zoneAt: zoneAt, clock: clock, verdict: verdict, span: span };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.BRHours = api;
+})(typeof window !== 'undefined' ? window : globalThis);
   /* Directions on a store page open the same maps app the app itself would: the one the visitor
    * picked in the app (same site, so its saved choice is readable here), else Apple Maps on Apple
    * devices and Google Maps elsewhere. The href is a Google Maps link for anyone without JS. */
@@ -47,47 +113,26 @@ if(window.matchMedia&&matchMedia('(min-width:900px)').matches&&!document.querySe
     }
   });
 (function(){
-var DAYS=['mon','tue','wed','thu','fri','sat','sun'];
 function t12(v){var h=Math.floor(v/100)%24,m=v%100;return (h%12||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');}
-function nowIn(tz){
-  try{
-    var p=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-    var o={};p.forEach(function(x){o[x.type]=x.value;});
-    var d=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(o.weekday);
-    if(d<0)return null;
-    return {day:d,mins:(parseInt(o.hour,10)%24)*100+parseInt(o.minute,10)};
-  }catch(e){return null;}
-}
-function span(c){var m=/^(\d{4})-(\d{4})$/.exec(c||'');return m?{o:+m[1],c:+m[2]}:null;}
-/* -> {open:true|false|null, until:'', next:''} */
+/* h is one code, or seven for Mon..Sun; the date and time are the place's own. */
+function codeAt(h,at,off){return h.indexOf(',')<0?h:h.split(',')[(at.day+13+off)%7];}
 function verdict(h,tz){
   if(!h)return {open:null};
-  var codes=h.indexOf(',')>=0?h.split(','):null;
-  if(!codes&&h==='24')return {open:true,allDay:true};
+  if(h==='24')return {open:true,allDay:true};
   if(!tz)return {open:null};
-  var n=nowIn(tz);if(!n)return {open:null};
-  var today=codes?codes[n.day]:h, yest=codes?codes[(n.day+6)%7]:h;
-  var ys=span(yest);
-  if(ys&&ys.c<ys.o&&n.mins<ys.c)return {open:true,until:t12(ys.c)};
-  if(today==='24')return {open:true,allDay:true};
-  if(today==='closed')return {open:false,todayClosed:true};
-  var ts=span(today);
-  if(!ts)return {open:null};
-  if(ts.c>ts.o){
-    if(n.mins>=ts.o&&n.mins<ts.c)return {open:true,until:t12(ts.c)};
-    return {open:false,next:n.mins<ts.o?t12(ts.o):''};
-  }
-  if(n.mins>=ts.o)return {open:true,until:t12(ts.c)};
-  return {open:false,next:t12(ts.o)};
+  var at=BRHours.clock(tz,Date.now()),v=BRHours.verdict(function(off){return codeAt(h,at,off);},at);
+  if(v.open===true)return {open:true,allDay:v.code==='24',until:v.until!=null?t12(v.until):''};
+  if(v.open===false)return {open:false,todayClosed:v.code==='closed',next:v.opens!=null?t12(v.opens):''};
+  return {open:null};
 }
 function todayText(h,tz){
   if(h.indexOf(',')<0)return '';
-  var n=tz?nowIn(tz):null;if(!n)return '';
-  var c=h.split(',')[n.day];
+  if(!tz)return '';
+  var c=codeAt(h,BRHours.clock(tz,Date.now()),0);
   if(!c)return 'Hours unknown today';
   if(c==='24')return 'Open 24 hours today';
   if(c==='closed')return 'Closed today';
-  var s=span(c);return s?'Today '+t12(s.o)+' \u2013 '+t12(s.c):'';
+  var s=BRHours.span(c);return s?'Today '+t12(s.o)+' \u2013 '+t12(s.c):'';
 }
 var counts={open:0};
 document.querySelectorAll('.status[data-h]').forEach(function(el){
