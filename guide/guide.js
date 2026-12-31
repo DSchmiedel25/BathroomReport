@@ -1,10 +1,11 @@
+try{if(localStorage.getItem('brNoStats')==='1')window['ga-disable-'+"G-P30WFPVB80"]=window.brNoStats=true}catch(e){}   // our own devices (FlushPanel sets it)
 if(!window.gtag){
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){dataLayer.push(arguments);};
   gtag('js',new Date());gtag('config',"G-P30WFPVB80");
   (function(s){s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+"G-P30WFPVB80";document.head.appendChild(s);})(document.createElement('script'));
 }
-if(!window.clarity){
+if(!window.clarity&&!window.brNoStats){
   window.clarity=function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};
   (function(s){s.async=true;s.src='https://www.clarity.ms/tag/'+"xrq6arvfpv";document.head.appendChild(s);})(document.createElement('script'));
 }
