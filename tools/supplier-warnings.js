@@ -13,11 +13,46 @@
 const QUARANTINE = {
   'dunkin-358735': 'store finder address says "DO NOT USE THIS STORE" (False Pass, AK)',
   'dunkin-359053': 'store finder address says "DO NOT USE THIS STORE" (False Pass, AK)',
+  // Circle K's store finder also lists its own offices and warehouses (no services, no fuel, no phone):
+  'circle-k-2790014': 'company office or warehouse, not a store (Tampa, FL)',
+  'circle-k-2790016': 'company office or warehouse, not a store (Cary, NC)',
+  'circle-k-2790018': 'company office or warehouse, not a store (Irving, TX)',
+  'circle-k-2790173': 'company office or warehouse, not a store (San Antonio, TX)',
+  'circle-k-2790331': 'company office or warehouse, not a store (Irving, TX)',
+  'circle-k-2790333': 'company office or warehouse, not a store (Tampa, FL)',
+  'circle-k-2790337': 'company office or warehouse, not a store (Cary, NC)',
+  'circle-k-2790475': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-2790478': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-2790483': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-2791450': 'company office or warehouse, not a store (Sarasota, FL)',
+  'circle-k-2791600': 'company office or warehouse, not a store (Cary, NC)',
+  'circle-k-2793512': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-2793513': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-2794112': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-2794113': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-2794212': 'company office or warehouse, not a store (Lockbourne, OH)',
+  'circle-k-2799051': 'company office or warehouse, not a store (Pittsburgh, PA)',
+  'circle-k-2799052': 'company office or warehouse, not a store (Pittsburgh, PA)',
+  'circle-k-2799053': 'company office or warehouse, not a store (Pittsburgh, PA)',
+  'circle-k-2799054': 'company office or warehouse, not a store (Lockbourne, OH)',
+  'circle-k-2799055': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-2799056': 'company office or warehouse, not a store (Pittsburgh, PA)',
+  'circle-k-2799087': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-2799088': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-2799089': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-4790045': 'company office or warehouse, not a store (Columbus, IN)',
+  'circle-k-4790440': 'company office or warehouse, not a store (Akron, OH)',
+  'circle-k-4790471': 'company office or warehouse, not a store (Tempe, AZ)',
+  'circle-k-4794107': 'company office or warehouse, not a store (Columbus, IN)',
+  'circle-k-4794113': 'company office or warehouse, not a store (Hazelwood, MO)',
+  'circle-k-4794205': 'company office or warehouse, not a store (Akron, OH)',
+  'circle-k-4794207': 'company office or warehouse, not a store (Akron, OH)',
 };
 
 /* Each needs words that only a note about the record would use: "Test Drive" and "Brake Test Rest
  * Area" are real places, and "TBD" on a second address line is a missing suite number. */
 const WARNINGS = [
+  /^\s*P\.?\s?O\.?\s+Box\s+\d+\s*(,|$)/i,   // a whole address that is only a PO box; "8361 Hwy 31 N/PO Box 135" is a real store
   /\bdo\s*n[o'’]?t\s+(use|publish|display|list|visit|show)\b/i,
   /\b(test|dummy|fake|sample|training|demo)\s+(store|location|record|restaurant|site|entry|address)\b/i,
   /\b(invalid|duplicate|not\s+a\s+(real|valid))\s+(store|location|record|restaurant|site|entry|address)\b/i,
