@@ -82,7 +82,7 @@
    * days and keeping the one whose LOCAL date matches fixes it in both directions and costs
    * nothing.
    */
-  function solarMinutes(word, date, lat, lng) {
+  function solarMinutes(word, date, lat, lng, clock) {
     if (!isFinite(lat) || !isFinite(lng)) return null;
     var rise = (word === 'sunrise' || word === 'dawn');
     // Civil twilight for dawn/dusk (sun 6 deg below horizon); standard refraction for sun up/down.
@@ -90,6 +90,12 @@
     var ts = solarUTC(date, lat, lng, zenith, rise);
     if (ts == null) return null;
     for (var k = -1; k <= 1; k++) {
+      // With the place's own clock (hours.js) the times are right from anywhere; without it, the device's.
+      if (clock) {
+        var c = clock(ts + k * 86400000);
+        if (c.y === date.getFullYear() && c.m === date.getMonth() + 1 && c.d === date.getDate()) return Math.floor(c.hm / 100) * 60 + c.hm % 100;
+        continue;
+      }
       var d = new Date(ts + k * 86400000);
       if (d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth() &&
           d.getDate() === date.getDate()) {
@@ -112,7 +118,7 @@
      * an Albany sunset renders as 00:13 to a browser set to UTC, and that then gets displayed.
      * So solar resolves only when the caller confirms the device is genuinely near the location.
      */
-    if (SOLAR[tok]) return ctx.solarOk ? solarMinutes(tok, ctx.date, ctx.lat, ctx.lng) : null;
+    if (SOLAR[tok]) return ctx.solarOk ? solarMinutes(tok, ctx.date, ctx.lat, ctx.lng, ctx.clock) : null;
     var m = /^(\d{1,2}):(\d{2})$/.exec(tok);
     if (!m) return null;
     var h = +m[1], min = +m[2];
@@ -329,7 +335,7 @@
 
   /* ---- public entry point ----
    * raw  : the metroInfo.hoursRaw string
-   * opts : { date, lat, lng, solarOk }
+   * opts : { date, lat, lng, solarOk, clock }   clock(ms) -> { y, m, d, hm } where the place is
    *        date    defaults to now
    *        lat/lng the location's coordinates, needed for solar words
    *        solarOk true only when the caller has confirmed the device is near the location
@@ -349,7 +355,8 @@
       date: opts.date || new Date(),
       lat: Number(opts.lat),
       lng: Number(opts.lng),
-      solarOk: !!opts.solarOk
+      solarOk: !!opts.solarOk,
+      clock: opts.clock || null
     };
 
     // Strip quoted comments. A value that is ENTIRELY a comment ("closed in winter") carries no

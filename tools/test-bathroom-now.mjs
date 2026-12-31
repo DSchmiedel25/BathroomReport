@@ -25,12 +25,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 let chromium;
 try{ ({ chromium } = await import('playwright')); }
 catch(e){ ({ chromium } = await import('playwright-core')); }
 
 const ROOT = process.env.APP_ROOT ? path.resolve(process.env.APP_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { standingOoo } = createRequire(import.meta.url)(path.join(ROOT, 'functions/derived.js'));
 const TYPES = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -69,9 +71,11 @@ function pretendRouter(route, u){
   const pts = u.pathname.split('/').pop().split(';').map(p => p.split(',').map(Number));
   const [x0, y0] = pts[0], rad = Math.PI / 180;
   const metres = pts.map(([x, y]) => Math.hypot((y - y0) * 111320, (x - x0) * 111320 * Math.cos(y0 * rad)) * 1.3);
-  const cut = (i) => i > 0 && (router.mode === 'none' || (router.mode === 'first-cut' && i === 1));
+  const cut = (i) => i > 0 && (router.mode === 'none' || (router.mode === 'first-cut' && i === 1) || (router.mode === 'island' && router.calls === 1));
+  // How far each place is from the nearest road the router knows.
+  const snap = (i) => i === 1 && router.gap ? router.gap : 5;
   return route.fulfill({ status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-    body: JSON.stringify({ code: 'Ok', sources: [{ name: router.name }],
+    body: JSON.stringify({ code: 'Ok', sources: [{ name: router.name }], destinations: metres.map((m, i) => ({ distance: snap(i) })),
       distances: [metres.map((m, i) => cut(i) ? null : m)], durations: [metres.map((m, i) => cut(i) ? null : m / 13.4)] }) });
 }
 
@@ -151,14 +155,15 @@ const rh = await run('hang');
 check(rh.picked && /Couldn.t check/.test(rh.card) && Date.now() - t0 < 8000, `lookup never answers: answers after the time limit (${((Date.now()-t0)/1000).toFixed(1)}s)`);
 
 console.log('out of order: two people to skip a place');
+await page.evaluate(src => { window.__standing = rows => eval('(' + src + ')')(rows, Date.now()); }, `(rows, now) => { const OOO_MS = 24 * 3600e3; ${standingOoo.toString()}; return standingOoo(rows, now); }`);
 const two = await page.evaluate(async () => {
   const now = Date.now(), H = 3600000, realFb = window.fb, realIds = window.__realOooIds;
   const rows = {}; const rep = (who, h, cleared) => ({ reporterId: who, ts: now - h * H, cleared: !!cleared });
-  // The app's own lookup, over a pretend outOfOrder collection.
-  window.fb = async () => ({ db: 0, collection: () => 0, where: (f, op, v) => v, query: (c, v) => v,
-    getDocs: async v => { const ids = Array.isArray(v) ? v : [v], docs = ids.flatMap(id => (rows[id] || []).map(r => ({ data: () => ({ ...r, locId: id }) }))); return { docs, forEach: f => docs.forEach(f) }; } });
+  // The app's own lookup over public/ooo, written the way the server writes it (standingOoo, functions/derived.js).
+  const summary = () => Object.fromEntries(Object.entries(rows).map(([id, r]) => [fsId(id), window.__standing(r)]).filter(([, t]) => t.length));
+  window.fb = async () => ({ db: 0, doc: (db, ...p) => p.join('/'), getDoc: async p => ({ exists: () => p === 'public/ooo', data: () => ({ l: summary() }) }) });
   window.oooHardIds = realIds;
-  const u = { lat: 42.6526, lng: -73.7562 }, go = async () => { window.__picked = null; await runBathroomNowFor(u); return { id: window.__picked, card: document.getElementById('nearestInfo').innerText, next: !!document.getElementById('bathroom-now-next') }; };
+  const u = { lat: 42.6526, lng: -73.7562 }, go = async () => { window.__picked = null; await oooSummary(true); await runBathroomNowFor(u); return { id: window.__picked, card: document.getElementById('nearestInfo').innerText, next: !!document.getElementById('bathroom-now-next') }; };
   const base = await go(), id = base.id;
   rows[id] = [rep('a', 2)]; const one = await go();
   rows[id] = [rep('a', 2), rep('a', 1), rep('a', 0.1)]; const sameMan = await go();
@@ -168,8 +173,8 @@ const two = await page.evaluate(async () => {
   rows[id] = [rep('a', 2), rep('b', 1), rep('b', 0.5, true)]; const took = await go();
   rows[id] = [rep('a', 2), rep('c', 1, true)]; const works = await go();
   const loc = locationsById[id];
-  const popup = r => { oooCache[id] = resolveOooReports(r); const h = ratingSectionInnerHtml(loc, emptyAgg(), emptyVote()); return { stars: /rate-stack/.test(h), still: h.includes('ooo-stillbroken-'), works: h.includes('ooo-working-'), text: h.replace(/<[^>]+>/g, ' ') }; };
-  const top = r => { oooCache[id] = resolveOooReports(r); const h = popupHtml(loc, emptyAgg(), emptyVote()); return (h.match(/data-ooo-top[^>]*>(.*?)<\/div>/s) || [])[1].replace(/<[^>]+>/g, '').trim(); };
+  const popup = r => { oooCache[id] = window.__standing(r); const h = ratingSectionInnerHtml(loc, emptyAgg(), emptyVote()); return { stars: /rate-stack/.test(h), still: h.includes('ooo-stillbroken-'), works: h.includes('ooo-working-'), text: h.replace(/<[^>]+>/g, ' ') }; };
+  const top = r => { oooCache[id] = window.__standing(r); const h = popupHtml(loc, emptyAgg(), emptyVote()); return (h.match(/data-ooo-top[^>]*>(.*?)<\/div>/s) || [])[1].replace(/<[^>]+>/g, '').trim(); };
   const t = [top([]), top([rep('a', 2)]), top([rep('a', 2), rep('b', 1)])];
   const p0 = popup([]), p1 = popup([rep('a', 2)]), p2 = popup([rep('a', 2), rep('b', 1)]);
   delete oooCache[id]; window.fb = realFb; window.oooHardIds = async () => new Set();
@@ -246,24 +251,6 @@ check(ad.asUser.saved === 0 && !ad.asUser.checked, "a regular user's answer stay
 check(/schdy-erie","access","key"/.test(ad.asAdmin.saved) && /"state":"key"/.test(ad.asAdmin.checked), "an admin's answer counts as checked at once");
 check(/"access",""/.test(ad.removed.last) && !ad.removed.checked, "removing it clears the check");
 
-console.log("out-of-order: an admin's Working again");
-const oc = await page.evaluate(() => {
-  const now = Date.now(), H = 3600000;
-  const three = [1, 2, 3].map(i => ({ reporterId: 'u' + i, ts: now - i * H, cleared: false }));
-  return {
-    plain: resolveOooReports(three).length,
-    oneClear: resolveOooReports([...three, { reporterId: 'x', ts: now - 60000, cleared: true }]).length,
-    adminClear: resolveOooReports([...three, { reporterId: 'adm', ts: now - 60000, cleared: true, adminClear: true }]).length,
-    afterAdmin: resolveOooReports([...three, { reporterId: 'adm', ts: now - 90 * 60000, cleared: true, adminClear: true },
-      { reporterId: 'u9', ts: now - 60000, cleared: false }]).length,
-    fakeAdmin: resolveOooReports([...three, { reporterId: 'x', ts: now - 60000, cleared: false, adminClear: true }]).length,
-  };
-});
-check(oc.plain === 3 && oc.oneClear === 3, "one person's clear does not overrule three reports");
-check(oc.adminClear === 0, "an admin clear ends all three");
-check(oc.afterAdmin === 2, "reports filed after an admin clear still count (u1 and u9)");
-check(oc.fakeAdmin === 4, "adminClear on a report that is not a clear ends nothing (it is just a 4th report)");
-
 console.log('bathroom now: the driving route');
 const drive = async (mode, at) => {
   router.mode = mode; router.calls = 0;
@@ -288,7 +275,15 @@ for(const [name, at] of Object.entries(CITIES)){
 const cut = await drive('first-cut', ALBANY);
 check(cut.picked && cut.picked !== cut.sent[0] && !/\b0\.0 mi · 0 min/.test(cut.card), 'a place no road reaches is never the answer at "0.0 mi"');
 const none = await drive('none', ALBANY);
-check(none.picked && /straight-line/.test(none.card), 'no road to any of them: a place within 5 miles is still shown, marked straight-line');
+check(none.picked && /in a straight line. We found no road to it/.test(none.card) && !/min drive/.test(none.card), 'no road to any of them: one within a mile is shown, saying there is no road to it');
+const island = await drive('island', ALBANY);
+check(island.picked && island.calls === 2 && /min drive/.test(island.card), 'no road to the ten closest, but one to the next: that one is the answer');
+const bay = await drive('none', { lat: 42.70, lng: -73.42 });
+check(!bay.picked || /in a straight line/.test(bay.card), 'no road and more than a mile off: not offered as a drive');
+router.gap = 400; const trail = await drive('ok', ALBANY); router.gap = 1500; const far = await drive('ok', ALBANY); router.gap = 0;
+const plain = await drive('ok', ALBANY);
+check(far.picked !== far.sent[0] && plain.picked === far.sent[0], 'the road stops nearly a mile short of the closest: another one is the answer');
+check(!!trail.picked, 'and 400 m on foot from the road just counts as part of the way');
 const sea = await drive('none', { lat: 41.9, lng: -69.3 });   // off Cape Cod
 check(!sea.picked && /reach by road/.test(sea.card) && sea.search && sea.button === false, 'no road and nothing close: says so and offers a search');
 const london = await drive('ok', { lat: 51.5072, lng: -0.1276 });
@@ -302,9 +297,8 @@ const order = await page.evaluate(() => {
   const out = { city: ids([o('u', .1, null), o('a', .6, true)]), cityFar: ids([o('u', .05, null), o('a', 1, true)]),
     rural: ids([o('u', 2, null), o('a', 4, true)]), ruralFar: ids([o('u', 8, null), o('a', 14, true)]),
     many: ids([o('c', .05, false), o('b', 2.4, true), o('u', 1, null), o('a', 2, true), o('v', 8, null), o('d', 6, true)]), open: ids([o('b', 40, true), o('a', 30, true)]) };
-  const hr = Date.prototype.getHours;
-  Date.prototype.getHours = () => 6; out.dawn = ids([o('u', .05, null), o('a', 1.9, true)]); out.dawnFar = ids([o('u', .05, null), o('a', 3, true)]);
-  Date.prototype.getHours = hr;
+  const hr = window.hourAt; window.hourAt = () => 6; out.dawn = ids([o('u', .05, null), o('a', 1.9, true)]); out.dawnFar = ids([o('u', .05, null), o('a', 3, true)]);
+  window.hourAt = hr;
   window.isLocationOpenNow = real; return out;
 });
 check(order.city === 'au' && order.rural === 'au', 'a known-open place goes ahead of unknown hours for a sensible detour');
@@ -498,8 +492,36 @@ check(!first.before.includes('mountain'), 'the area is not loaded before the tap
 check(first.pub > 0 && first.sent > 0, `the first answer weighs public restrooms (${first.pub} of ${first.sent})`);
 check(!/still loading/.test(first.card), 'and has nothing left to wait for');
 const slow = await fresh(MOAB, 9000);
-check(slow.ms < 6500 && /Public restrooms nearby are still loading/.test(slow.card), `slow connection: answers in ${(slow.ms / 1000).toFixed(1)}s and says they are still loading`);
+check(slow.ms < 6500 && /Public restrooms near here are still loading/.test(slow.card), `slow connection: answers in ${(slow.ms / 1000).toFixed(1)}s and says they are still loading`);
 check(slow.again && !/still loading/.test(slow.again), 'a second tap once they arrive is complete');
+
+/* Part of the map doesn't arrive: whatever it is, the answer says so. Only slow public restrooms used to. */
+console.log('nearby data that does not load');
+const missing = async (block) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'America/New_York', serviceWorkers: 'block' });
+  await c.addInitScript(() => { try{ localStorage.setItem('onboardingSeen', '1'); }catch(e){} });
+  let on = true;
+  await c.route('**/*', async (route) => { const u = new URL(route.request().url());
+    if(u.origin === BASE) return on && block && block.test(u.pathname) ? route.abort() : route.continue().catch(() => {});
+    if(u.hostname === 'router.project-osrm.org'){ router.mode = 'ok'; return pretendRouter(route, u); }
+    return route.abort(); });
+  const p = await c.newPage(); p.on('pageerror', e => errors.push(String(e)));
+  await p.clock.install({ time: new Date('2026-12-16T13:00:00-05:00') }); await p.goto(`${BASE}/`);
+  await p.waitForFunction(() => typeof runBathroomNowFor === 'function' && typeof markers !== 'undefined');
+  const go = () => p.evaluate(async (u) => { window.isNightNow = () => false; window.noteVisitCheck = () => {}; window.oooHardIds = async () => new Set();
+    await runBathroomNowFor(u); const card = document.getElementById('nearestInfo').textContent;
+    _listTab = 'near'; addressSearchOverridePos = { ...u, label: 'Denver, CO' }; currentListPosition = null; await buildListView(); addressSearchOverridePos = null;
+    return { card, list: document.getElementById('listViewItems').textContent.slice(0, 200), rows: document.querySelectorAll('#listViewItems .list-item').length, all: document.getElementById('listViewItems').textContent }; }, { lat: 39.7392, lng: -104.9903 });
+  const a = await go(); on = false; const b = await go(); await c.close(); return { a, b };
+};
+for(const [name, re, word] of [['public restrooms', /public-mountain/, /Public restrooms/], ['coffee shops', /cafe-mountain/, /Coffee shops/]]){
+  const m = await missing(re), say = new RegExp(word.source + ' (near|around) here didn.t load. There may be somewhere closer');
+  check(/Directions/.test(m.a.card) && say.test(m.a.card) && say.test(m.a.list) && m.a.rows > 0, name + ' fail: still an answer and a list, and both say so');
+  check(!/didn.t load/.test(m.b.card) && !/didn.t load/.test(m.b.list), name + ': trying again gets them, and the note goes');
+}
+const all = await missing(null);
+check(!/didn.t load|still loading/.test(all.a.card + all.a.list), 'everything there: no note');
+check(/local time/.test(all.a.card + all.a.all) && /🟢 Open|🔴 Closed/.test(all.a.all) && !/🕐/.test(all.a.all), 'Denver from a phone in New York: open or closed by Denver time, and the hours say local time');
 
 /* The card itself (rebuilt in v2.91.0). */
 console.log('bathroom now: the answer card');

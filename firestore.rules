@@ -389,7 +389,10 @@ service cloud.firestore {
     // privileges bypass rules). No client may write them — they're derived from vote docs
     // server-side, so they can't be forged or tampered with.
     match /aggregates/{id} {
-      allow read: if true;
+      // One place at a time, which is all the app asks for. Listing them all would hand over who last
+      // rated every place in the country in one go.
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if false;
     }
 
@@ -423,7 +426,7 @@ service cloud.firestore {
      * a new entry — so there is no update path to abuse. */
     match /tips/{locId}/entries/{entryId} {
       allow read: if true;
-      allow create: if signedIn()
+      allow create: if signedIn() && notMutedFromReporting()
         && plainId(locId) && autoId(entryId)
         && request.resource.data.keys().hasOnly(['text','uid','ts'])
         && request.resource.data.uid == request.auth.uid
@@ -506,10 +509,12 @@ service cloud.firestore {
       allow read: if signedIn() && id == request.auth.uid;
       allow create: if signedIn() && id == request.auth.uid
         && request.resource.data.keys().hasOnly(['achievements'])
-        && request.resource.data.achievements is map;
+        && request.resource.data.achievements is map
+        && request.resource.data.achievements.size() <= 200;       // the app has about 70
       allow update: if signedIn() && id == request.auth.uid
         && touchedKeys().hasOnly(['achievements'])
-        && touchedIsMap('achievements');
+        && touchedIsMap('achievements')
+        && request.resource.data.achievements.size() <= 200;
       // Owners could always delete their own doc; keep that unchanged.
       allow delete: if signedIn() && id == request.auth.uid;
     }
@@ -562,7 +567,7 @@ service cloud.firestore {
     // The app no longer creates check-ins. Reads stay open for any legacy path; all new
     // writes are blocked.
     match /checkins/{id} {
-      allow read: if true;
+      allow read: if isAdmin();
       allow write: if false;
     }
 
@@ -579,7 +584,7 @@ service cloud.firestore {
     // { locId, reporterId, ts, cleared:true }.
     match /outOfOrder/{id} {
       allow read:   if true;
-      allow create: if signedIn()
+      allow create: if signedIn() && notMutedFromReporting()
         && request.resource.data.reporterId == request.auth.uid
         && autoId(id)
         && plainId(request.resource.data.locId)
@@ -615,7 +620,8 @@ service cloud.firestore {
     // The public app reads these to apply corrected hours/addresses/coordinates.
     // Only admins (FlushPanel) may create or change them.
     match /overrides/{id} {
-      allow read: if true;
+      // The app reads the summary, public/overrides. These also say which admin made the change.
+      allow read: if isAdmin();
       allow write: if isAdmin();
     }
 
@@ -901,12 +907,13 @@ service cloud.firestore {
     // are shape-validated here; the recomputeHourStatus Cloud Function is the real validator and
     // the only writer of verified state (in hourStatus). No client can forge "verified".
     match /hourReports/{storeId}/submissions/{uid} {
-      allow read: if signedIn();
+      // Each one ties an account to a place and a time. Only the consensus (hourStatus) is public.
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       /* `value` was accepted as ANY type and submittedAt as any number. A single-window report is
        * a short string ("0500-2300" or "24"); a per-day report is a small map. submittedAt is
        * clamped to a sane window so a far-future stamp can't outrank real submissions in the
        * consensus the Cloud Function derives. */
-      allow create, update: if signedIn()
+      allow create, update: if signedIn() && notMutedFromReporting()
         && plainId(storeId)
         && request.auth.uid == uid
         && request.resource.data.uid == uid
@@ -1043,8 +1050,10 @@ service cloud.firestore {
     }
     match /public/{docId} {
       // pins: the map summary (score dots + filter facts), written only by the rating trigger.
+      // recent, ooo: what the app shows of activity and outOfOrder, with no account ids (publishRecent
+      //         and publishOooPlace in functions/index.js).
       // status: when the site was last checked and what is down, written only by watchSite.
-      allow read: if docId in ['supporters', 'thanks', 'pins', 'status'];
+      allow read: if docId in ['supporters', 'thanks', 'pins', 'status', 'recent', 'ooo'];
       // An admin may take a name off the thank-you list (FlushPanel ▸ Supporters). Removal only:
       // the update may touch nothing but `names`, and may not add a key that was not there.
       allow update: if isAdmin() && docId == 'thanks'

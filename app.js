@@ -71,7 +71,7 @@ perfMark('app.js execute start');
  * Colour is never the only cue: every row and popup carries the name. */
 const CHAIN_REGISTRY = {
   stewarts: { name: "Stewart's Shops", color: '#581E1C', textColor: '#ffffff', dataVar: 'stewartsLocations' },
-  cumberlandFarms: { name: "Cumberland Farms", color: '#8DBB39', textColor: '#ffffff', dataVar: 'cumberlandFarmsLocations' },
+  cumberlandFarms: { name: "Cumberland Farms", color: '#8DBB39', textColor: '#1c1c1e', dataVar: 'cumberlandFarmsLocations' },
   wawa: { name: "Wawa", color: '#BD2C34', textColor: '#ffffff', dataVar: 'wawaLocations' },
   fastrac: { name: "Fastrac", color: '#D72E20', textColor: '#ffffff', dataVar: 'fastracLocations' },
   alltownFresh: { name: "Alltown Fresh", color: '#215056', textColor: '#ffffff', dataVar: 'alltownFreshLocations' },
@@ -116,7 +116,7 @@ const CHAIN_REGISTRY = {
    * It DOES keep group:'metro', because that flag buys three things this chain needs: the
    * restroom-only popup and question list (a customer restroom, not a destination), and the
    * zoom-12 gate, without which nine thousand pins would render at national zoom. */
-  dunkin: { name: "Dunkin'", color: '#ff6e0c', textColor: '#ffffff', dataVar: 'dunkinLocations', group: 'metro', layer: 'customer' },
+  dunkin: { name: "Dunkin'", color: '#ff6e0c', textColor: '#1c1c1e', dataVar: 'dunkinLocations', group: 'metro', layer: 'customer' },
   /* National Starbucks, company-operated stores only (build-starbucks.js). Same treatment as
    * Dunkin' above. The NYC and Boston sets below stay alongside it — their records keep their ids
    * (ratings and /guide/ pages key on them) and the national file leaves those stores out, so
@@ -265,7 +265,6 @@ function ingestCafeRecords(entry){
   });
   if(!added.length) return;
   added.forEach(loc => addMarker(loc));
-  _chainUsualHours = null;   // worked out from the loaded stores
   // applyFilters decides what is drawn, and batches viewport-first, so a few thousand new pins
   // fill in progressively rather than freezing the map.
   applyFilters();
@@ -423,7 +422,8 @@ function ensureCafeRegionsNear(lat, lng, miles, ms){
   return cafeWait(loads, ms || 4000);
 }
 
-// Load the store and coffee regions a set of points touches (a trip route, resampled).
+/* Load the regions a set of points touches (a trip route, resampled): stores, coffee shops and, unless
+ * they are switched off or the connection is on data saver, public restrooms. */
 function ensureStopRegionsForPoints(points, ms){
   if(!points.length) return Promise.resolve();
   const loads = [];
@@ -433,6 +433,7 @@ function ensureStopRegionsForPoints(points, ms){
     points.forEach(p => cafeCellsAround(p.lat, p.lng, 3, manifest[0].grid).forEach(c => cells.add(c)));
     manifest.filter(e => e.cells.some(c => cells.has(c))).forEach(e => loads.push(fetchIt(e)));
   });
+  if(!disabledChains.has('usPublic') && !connectionIsConstrained()) points.forEach(p => publicRegionsNear(p.lat, p.lng, 3).forEach(e => loads.push(loadPublicRegion(e, true))));
   return cafeWait(loads, ms || 8000);
 }
 
@@ -470,13 +471,40 @@ function ensureRegionsNear(lat, lng, miles, ms, force){
   return Promise.all(loads);
 }
 var STORE_WAIT_MS = 20000;
-// Stores around a point that have not arrived (very slow connection, or it dropped).
-function storesMissingNear(lat, lng, miles){
-  return storeRegionsNear(lat, lng, miles).some(e => _storeRegionState[e.region] !== 'loaded');
+/* What is missing from the picture around a point, or along a list of points: which layers have a
+ * region there that isn't here, and whether it is still coming or didn't make it. null when everything
+ * that should count is loaded. An answer built on less than everything always says so (gapNoteHtml),
+ * because "closest" quietly means "closest of what loaded". */
+function regionGaps(points, miles){
+  const need = { stores: new Set(), coffee: new Set(), public: new Set() };
+  for(const p of [].concat(points)){
+    (miles < 25 ? regionsTouching(storeManifest(), p, miles) : storeRegionsNear(p.lat, p.lng, miles)).forEach(e => need.stores.add(e.region));
+    regionsTouching(cafeManifest(), p, miles).forEach(e => need.coffee.add(e.region));
+    if(!disabledChains.has('usPublic')) publicRegionsNear(p.lat, p.lng, miles).forEach(e => need.public.add(e.region));
+  }
+  const state = { stores: _storeRegionState, coffee: _cafeRegionState, public: publicRegionState };
+  const out = { failed: [], loading: [] };
+  for(const k in need){
+    const left = [...need[k]].filter(r => state[k][r] !== 'loaded');
+    if(left.length) out[left.some(r => state[k][r] === 'loading') ? 'loading' : 'failed'].push(k);
+  }
+  return out.failed.length || out.loading.length ? out : null;
 }
-// Public restrooms around a point that have not arrived (slow connection): the answer says so.
-function publicStillLoadingNear(lat, lng, miles){
-  return publicRegionsNear(lat, lng, miles).some(e => publicRegionState[e.region] === 'loading');
+function regionsTouching(manifest, p, miles){
+  if(!manifest.length || !isFinite(p.lat) || !isFinite(p.lng)) return [];
+  const cells = cafeCellsAround(Number(p.lat), Number(p.lng), miles, manifest[0].grid);
+  return manifest.filter(e => e.cells.some(c => cells.has(c)));
+}
+const GAP_WORDS = { stores: 'stores', coffee: 'coffee shops', public: 'public restrooms' };
+function gapText(gaps, where){
+  const list = k => { const w = gaps[k].map(x => GAP_WORDS[x]); return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]; };
+  const cap = t => t[0].toUpperCase() + t.slice(1);
+  if(gaps.failed.length) return isOffline() ? `You\u2019re offline, and the ${list('failed')} ${where} aren\u2019t saved on this phone. There may be somewhere closer.`
+    : `${cap(list('failed'))} ${where} didn\u2019t load. There may be somewhere closer.`;
+  return `${cap(list('loading'))} ${where} are still loading.`;
+}
+function gapNoteHtml(gaps, where, button){
+  return gaps ? `<div class="nearest-alert"><span>${escapeHtml(gapText(gaps, where))} ${button}</span></div>` : '';
 }
 /* Ids alone. A coffee-shop id names its chain. Any other id may be a store that hasn't arrived, and
  * an OpenStreetMap id may also be a nationwide public restroom. */
@@ -509,8 +537,15 @@ async function ensurePlacesLoaded(ids, ms){
     if(publicRegionState[e.region] !== 'loaded') await cafeWait([loadPublicRegion(e, true)], left);
   }
 }
+/* Two pins for one store get merged, and links, saved places and guide pages can still name the one that
+ * went. regions/moved-ids.json ({old id: new id}, tools/build-regions.js) is fetched only when an id
+ * isn't found. */
+let _movedP = null;
 /* The map link for a place. It carries the place's area, to about half a mile, so whoever opens it
  * fetches that one region. It is the place's position, never the sender's. */
+function movedIds(){
+  return _movedP || (_movedP = fetch('regions/moved-ids.json').then(r => r.ok ? r.json() : {}).catch(() => { _movedP = null; return {}; }));
+}
 function mapLinkFor(loc){
   const at = loc.lat && loc.lng && isFinite(loc.lat) && isFinite(loc.lng) ? `&at=${Number(loc.lat).toFixed(2)},${Number(loc.lng).toFixed(2)}` : '';
   return `${location.origin}${location.pathname}?loc=${encodeURIComponent(loc.id)}${at}`;
@@ -560,38 +595,9 @@ seedLocations.forEach(loc => { locationsById[loc.id] = loc; });
 perfMark('location data merged (' + seedLocations.length + ' locations)');
 
 /* A chain's usual hours, for a HINT on its stores that have no hours of their own: "Hours unknown ·
- * most Speedway stores are open 24/7". Display only — the store's own hours stay unknown, so it
- * never counts as open in Open now or Bathroom Now. A chain qualifies when at least
- * CHAIN_USUAL_MIN_SHARE of its stores with known hours (and at least CHAIN_USUAL_MIN_KNOWN of them)
- * share one daily window; assumed hours don't count as known. Worked out from the loaded data the
- * first time it's needed, so it follows the data with no list to maintain. Public restrooms and
- * rest areas are not chains and never get a hint. */
-const CHAIN_USUAL_MIN_SHARE = 0.9;
-const CHAIN_USUAL_MIN_KNOWN = 20;
-let _chainUsualHours = null;
-function chainUsualHours(chainKey){
-  if(!_chainUsualHours){
-    _chainUsualHours = {};
-    const tally = {};
-    seedLocations.forEach(loc => {
-      const key = loc.chain;
-      if(!key || isPublicRestroomChain(key) || key === 'restarea' || hoursAssumed(loc)) return;
-      const t = tally[key] || (tally[key] = { known: 0, counts: {} });
-      if(hasPerDayHours(loc)){ t.known++; return; }        // varies by day: counts against any one window
-      const v = loc.hrs == null ? '' : String(loc.hrs);
-      if(!v) return;
-      t.known++;
-      if(v === '24' || /^\d{4}-\d{4}$/.test(v)) t.counts[v] = (t.counts[v] || 0) + 1;
-    });
-    Object.keys(tally).forEach(key => {
-      const t = tally[key];
-      if(t.known < CHAIN_USUAL_MIN_KNOWN) return;
-      const top = Object.entries(t.counts).sort((a, b) => b[1] - a[1])[0];
-      if(top && top[1] / t.known >= CHAIN_USUAL_MIN_SHARE) _chainUsualHours[key] = top[0];
-    });
-  }
-  return _chainUsualHours[chainKey] || null;
-}
+ * most Speedway stores are open 24/7". Display only: the store's own hours stay unknown, so it never
+ * counts as open. Counted over every store in the country by tools/build-regions.js, which has the rule. */
+function chainUsualHours(chainKey){ return (window.chainUsualHoursData || {})[chainKey] || null; }
 /* "most Speedway stores are open 24/7", or null. Only for a place with no hours at all. */
 function usualHoursHint(loc){
   if(!loc || todayHrsString(loc) || hasPerDayHours(loc)) return null;
@@ -691,7 +697,6 @@ function applyTheme(theme){
    * switch, nothing to mirror. */
 }
 document.getElementById('themeToggle').addEventListener('click', () => {
-  if(!isLoggedIn()) return;                       // gated: anonymous keeps the default theme
   const current = document.documentElement.getAttribute('data-theme') || 'dark';
   const next = current === 'light' ? 'dark' : 'light';
   localStorage.setItem('theme', next);
@@ -844,6 +849,29 @@ const map = L.map('map', {
 //  - disableClusteringAtZoom: at close zoom pins render individually, skipping the spiderfy /
 //    zoomToShowLayer code paths that caused races
 //  - spiderfy disabled and animations off for stability on older devices
+/* A name for every pin and every bubble. Leaflet makes them focusable buttons but leaves them unnamed, so a
+ * screen reader said "button, button, button". Set as each one is drawn, since a redraw makes a new
+ * element. The spoken line is the one a sighted person gets: what, where, open or not, how it rates. */
+function markerLabel(m){
+  if(typeof m.getChildCount === 'function'){ const n = m.getChildCount(); return `${n} bathrooms here. Zoom in`; }
+  const loc = m.locationData;
+  if(!loc) return m._brLabel || '';
+  const chain = (CHAIN_REGISTRY[loc.chain] || {}).name || '', name = loc.n && loc.n !== chain && !(loc.addr || '').startsWith(loc.n.split(',')[0]) ? loc.n : '';
+  const state = pinOpenState(loc), sc = pinScore(loc.id);
+  return [chain || 'Bathroom', name, loc.addr, state === 'closed' ? 'closed now' : state === 'unknown' ? 'hours unknown' : hoursAssumed(loc) ? 'likely open' : isLocationOpenNow(loc) === true ? 'open now' : '',
+    sc ? `rated ${sc.r.toFixed(1)} of 5` : ''].filter(Boolean).join(', ');
+}
+{
+  const draw = L.Marker.prototype._initIcon;
+  L.Marker.include({ _initIcon(){
+    draw.call(this);
+    const el = this._icon;
+    if(!el || !this.options.keyboard) return;
+    let t = ''; try{ t = markerLabel(this); }catch(e){}       // the first pins are drawn before all of this file has run
+    if(t) el.setAttribute('aria-label', t);
+    else el.addEventListener('focus', () => { try{ el.setAttribute('aria-label', markerLabel(this) || 'Bathroom'); }catch(e){} });
+  } });
+}
 const markerCluster = L.markerClusterGroup({
   maxClusterRadius: 55,
   disableClusteringAtZoom: 16,
@@ -960,6 +988,77 @@ function zoomToMarker(marker){
   setTimeout(openWhenReady, 0);
 }
 
+/* ---------- Keyboard and screen reader ---------- */
+/* One polite line for things that change without focus moving: a search under way, a list that filled in. */
+function say(text){
+  const el = document.getElementById('srStatus');
+  if(!el) return;
+  el.textContent = '';
+  setTimeout(() => { el.textContent = text; }, 60);       // the same words twice in a row are still news
+}
+/* The place card. Opened from the keyboard it takes focus, so the next Tab is inside it, and closing it
+ * goes back to the pin or list it came from. Opened by touch nothing moves. */
+var _focusCardFrom = null, _lastKeyAt = 0;
+document.addEventListener('keydown', () => { _lastKeyAt = Date.now(); }, true);
+document.addEventListener('pointerdown', () => { _lastKeyAt = 0; }, true);
+map.on('popupopen', e => {
+  const box = e.popup.getElement(), src = e.popup._source;
+  if(!box || !src || !src.locationData) return;
+  box.setAttribute('role', 'group'); box.setAttribute('aria-label', markerLabel(src)); box.tabIndex = -1;
+  if(!_focusCardFrom && Date.now() - _lastKeyAt < 1500) _focusCardFrom = document.activeElement === src._icon ? src : document.activeElement;
+  if(_focusCardFrom) setTimeout(() => box.isConnected && box.focus({ preventScroll: true }), 60);
+});
+map.on('popupclose', e => {
+  const back = _focusCardFrom; _focusCardFrom = null;
+  if(!back) return;
+  setTimeout(() => {
+    const at = document.activeElement;
+    if(at && at !== document.body && at.isConnected && !at.closest('.leaflet-popup')) return;     // they went somewhere themselves
+    const el = back._icon || (back.isConnected ? back : null);
+    (el && el.offsetParent !== null ? el : document.getElementById('listViewToggle')).focus({ preventScroll: true });
+  }, 0);
+});
+/* Windows that cover the app: Tab stays inside, Escape closes, and focus goes in on opening and back on
+ * closing. The settings sheet has its own (ssTrapTab), older than this. */
+const MODALS = { accountPanel: '#accountClose', phoneCard: '#phoneClose', claimOverlay: '#claimClose', onboardingCard: '#onboardingClose', cardDropPrompt: null };
+const shown = el => !!el && !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+const tabbable = el => [...el.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && shown(x) && !x.closest('[inert]'));
+for(const id of Object.keys(MODALS)){
+  const el = document.getElementById(id); if(!el) continue;
+  let open = shown(el), from = null;
+  const watch = new MutationObserver(() => {
+    const now = shown(el);
+    if(now === open) return;
+    open = now;
+    if(now){
+      from = document.activeElement;
+      setTimeout(() => { if(shown(el) && !el.contains(document.activeElement)){ el.tabIndex = -1; el.focus({ preventScroll: true }); } }, 80);
+    } else if(from && from.isConnected && (document.activeElement === document.body || el.contains(document.activeElement))) from.focus({ preventScroll: true });
+  });
+  // The card itself, or the backdrop around it: either one can be what is shown and hidden.
+  for(const x of [el, el.parentElement]) if(x && x !== document.body) watch.observe(x, { attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-hidden'] });
+}
+document.addEventListener('keydown', e => {
+  if(e.defaultPrevented || (e.key !== 'Tab' && e.key !== 'Escape')) return;
+  const sheet = document.getElementById('settingsSheet');
+  if(shown(sheet) || shown(document.getElementById('cantWait'))) return;
+  const id = Object.keys(MODALS).reverse().find(k => shown(document.getElementById(k)));
+  if(id){
+    const el = document.getElementById(id);
+    if(e.key === 'Escape'){ const x = MODALS[id] && el.querySelector(MODALS[id]); if(x){ e.preventDefault(); x.click(); } return; }
+    const list = tabbable(el); if(!list.length) return;
+    const first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if(e.shiftKey ? at === first || at === el || !el.contains(at) : at === last || !el.contains(at)){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    return;
+  }
+  if(e.key !== 'Escape' || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+  // What is on top, one at a time: the place card, the answer card, the list.
+  if(document.querySelector('.leaflet-popup')){ map.closePopup(); return; }
+  const now = document.getElementById('bathroom-now-close');
+  if(shown(now)){ now.click(); return; }
+  if(document.body.classList.contains('list-open')){ document.getElementById('listViewClose').click(); document.getElementById('listViewToggle').focus({ preventScroll: true }); }
+});
+
 // Register the service worker — required by Android/Chrome for "Add to Home Screen" to
 // actually offer full app-like installation (not just a bookmark shortcut)
 if('serviceWorker' in navigator){
@@ -986,13 +1085,19 @@ async function warmOfflineCache(){
     }
     const name = (await caches.keys()).filter(k => /^bathroomreport-v\d+$/.test(k)).sort((a, b) => parseInt(b.split('-v')[1], 10) - parseInt(a.split('-v')[1], 10))[0];
     if(!name) return;
-    const cache = await caches.open(name);
+    const cache = await caches.open(name), data = await caches.open('bathroomreport-data-v1');   // DATA_CACHE in sw.js
     const urls = [...new Set(performance.getEntriesByType('resource').map(e => e.name)
-      .filter(u => u.startsWith(location.origin) && /(-locations\.js|\/regions\/[^/]+\.js|-(regions|toilets)-manifest\.js|hours-osm\.js)(\?|$)/.test(u)))];
+      .filter(u => u.startsWith(location.origin) && /(-locations\.js|\/regions\/[^/]+\.js|-(regions|toilets)-manifest\.js|hours(-osm)?\.js)(\?|$)/.test(u)))];
     for(const u of urls){
-      if(!(await cache.match(u))){
-        try{ await cache.add(u); }catch(e){ /* offline or gone — next visit */ }
-      }
+      const path = new URL(u).pathname, isData = /-manifest\.js$|hours/.test(path) === false;
+      const box = isData ? data : cache;
+      if(await box.match(isData ? path : u)) continue;
+      try{
+        const r = await fetch(u);
+        if(r.status !== 200) continue;
+        await box.put(isData ? path : u, r);
+        if(isData) await box.put('/__at' + path, new Response(String(Date.now())));
+      }catch(e){ /* offline, gone, or the phone is full: next visit */ }
     }
   }catch(e){ /* best effort */ }
 }
@@ -1046,7 +1151,7 @@ map.on('popupclose', () => {
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors',
   maxZoom: 19
-}).addTo(map);
+}).on('tileerror', () => { if(isOffline() && !_tilesMissing){ _tilesMissing = true; syncOfflineBar(); } }).addTo(map);
 
 function setMapTilesForTheme(theme){
   const mapEl = document.getElementById('map');
@@ -1081,9 +1186,8 @@ const MUST_HAVES = [
   { key:'good',       label:'4\u2605 and up' },
 ];
 let mustHaves = new Set();
-/* The two that work signed out. Everything else in the row needs an account, like the rest of
- * the Filter panel. */
-const MUST_HAVES_PUBLIC = new Set(['wheelchair', 'changing', 'showers']);
+/* These work signed out: they are needs. The rest of the row comes with an account. */
+const MUST_HAVES_PUBLIC = new Set(['open', 'wheelchair', 'changing', 'showers']);
 function activeMustHaves(){
   if(isLoggedIn()) return [...mustHaves];
   return [...mustHaves].filter(k => MUST_HAVES_PUBLIC.has(k));
@@ -1135,8 +1239,8 @@ const _iconCache = {};
 
 /* What a pin says about opening hours. Colour and shape stay the chain's; this only picks one
  * of three treatments on top (styles in shell.css, .br-pin--*):
- *   'open'    — open now, or a timed window the app won't judge because the place is over
- *               OPEN_NOW_CONFIDENT_MILES away. Solid, exactly as before. The far case is solid
+ *   'open'    — open now, or a timed window the app won't judge (no time zone, and the phone is over
+ *               OPEN_NOW_CONFIDENT_MILES away). Solid, exactly as before. The far case is solid
  *               on purpose: fading it would read as "no hours" for every pin in another state.
  *   'unknown' — no usable hours for today. Faded, dashed ring.
  *   'closed'  — closed now. Dimmed with a slash; normally filtered off by "Hide confirmed closed".
@@ -2646,10 +2750,18 @@ async function probeNet(){
   }catch(e){ markNet(false); return false; }
 }
 
+/* Map pictures are kept only where someone has looked. Where there are none the map is a plain background
+ * with pins on it, which looks broken unless something says what still works. */
+var _tilesMissing = false;
 function syncOfflineBar(){
   const bar = document.getElementById('offlineBar');
   if(!bar) return;
   bar.hidden = !isOffline();
+  if(!isOffline()) _tilesMissing = false;
+  const t = bar.querySelector('.ob-text');
+  if(t) t.textContent = _tilesMissing
+    ? 'Offline \u2014 no map pictures saved here, but the pins, Closest list and Bathroom Now still work.'
+    : 'Offline \u2014 showing what you\u2019ve already loaded. Ratings and tips will upload when you\u2019re back.';
 }
 
 /* The events are still worth listening to — 'offline' is reliable when it fires, and 'online'
@@ -3347,30 +3459,21 @@ const MAX_TIP_LENGTH = 50;
  * step. The legacy array is now admin-write-only, so it can only shrink from here; once it is
  * confirmed empty the legacy read below can go, saving one read per popup. */
 async function loadTips(id){
-  const out = [];
-  const {db, doc, getDoc, collection, getDocs} = await fb();
-  // legacy: the shared array, if this location still has one
+  /* One read: tips/{place} holds the public list ({list: ['text', …]}, kept by the publishTip
+   * function) and, where they still exist, tips from the old shared array. The tips themselves carry
+   * their author's account id, so only the author and an admin can read those. */
+  let shown = [];
   try{
+    const {db, doc, getDoc} = await fb();
     const snap = await getDoc(doc(db, 'tips', fsId(id)));
-    if(snap.exists()){
-      (snap.data().tips || []).forEach(t => {
-        if(typeof t === 'string' && t) out.push({ text: t, ts: 0 });
-      });
-    }
-  }catch(e){ console.error('loadTips legacy failed', id, e && (e.code || e.message)); }
-  // current: one document per tip
-  try{
-    const snap = await getDocs(collection(db, 'tips', fsId(id), 'entries'));
-    snap.forEach(d => {
-      const r = d.data();
-      if(r && typeof r.text === 'string' && r.text) out.push({ text: r.text, ts: r.ts || 0, id: d.id });
-    });
-  }catch(e){ console.error('loadTips entries failed', id, e && (e.code || e.message)); }
-  // Oldest first so the newest sit at the bottom, as before. Legacy entries carry ts 0 and
-  // therefore stay above anything written since the change, which is the right order for them.
-  out.sort((a, b) => a.ts - b.ts);
-  return out.slice(-8).map(t => t.text);   // show up to the 8 most recent
+    const d = snap.exists() ? (snap.data() || {}) : {};
+    shown = [...(Array.isArray(d.tips) ? d.tips : []), ...(Array.isArray(d.list) ? d.list : [])].filter(t => typeof t === 'string' && t);
+  }catch(e){ console.error('loadTips failed', id, e && (e.code || e.message)); }
+  // Yours shows at once; the public list catches up a few seconds later.
+  for(const t of _myNewTips[id] || []) if(!shown.includes(t)) shown.push(t);
+  return shown.slice(-8);
 }
+const _myNewTips = {};
 async function addTip(id, text){
   try{
     const {db, collection, addDoc} = await fb();
@@ -3379,6 +3482,7 @@ async function addTip(id, text){
     await addDoc(collection(db, 'tips', fsId(id), 'entries'), {
       text, uid, ts: Date.now()
     });
+    (_myNewTips[id] = _myNewTips[id] || []).push(text);
     logActivity('tip', { locId: id, text });
     markTipWritten(id);
     return true;
@@ -3601,51 +3705,25 @@ async function logActivity(type, extra){
   }
 }
 
+/* public/recent: the newest ratings (place, name, day) and how many of everything per day, kept by the
+ * publishActivity function. Read once, shared by the weekly line and the header ticker. */
+const BACKEND_NEEDED = 2;        // the server version this app relies on; tools/check-backend.js holds a release back until it is running
+let _recentP = null;
+function communityRecent(){
+  return _recentP || (_recentP = (async () => {
+    const {db, doc, getDoc} = await fb();
+    const snap = await getDoc(doc(db, 'public', 'recent'));
+    return snap.exists() ? (snap.data() || {}) : {};
+  })().catch(e => { _recentP = null; throw e; }));
+}
 async function loadWeeklyRecap(){
   try{
-    const {db, collection, query, where, getDocs, doc, getDoc} = await fb();
-    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const q = query(collection(db, 'activity'), where('ts', '>=', cutoff));
-    const snap = await getDocs(q);
-
-    // Live-verify each entry against the actual current votes/tips data, rather than
-    // trusting the activity log's raw count — this way, if a review or tip gets deleted
-    // (individually, or via a location reset), it stops counting immediately instead of
-    // needing an admin to run a separate cleanup step.
-    const checks = [];
-    snap.forEach(d => {
-      const item = d.data();
-      if(item.deleted === true) return;
-      if(item.type === 'rating' && item.sourceId){
-        /* Trusted without re-reading the vote. That read required permission to see OTHER
-         * people's vote documents, and a vote carries the raw uid, the location and the
-         * timestamp — so a publicly readable `votes` collection let anyone reconstruct where a
-         * named person had been. The collection is now owner-only, and recomputeBathroomAggregate
-         * deletes the activity entry when its vote is deleted, so the log stays honest without
-         * every client being able to audit it. */
-        checks.push(Promise.resolve('rating'));
-      } else if(item.type === 'tip' && item.locId && typeof item.text === 'string'){
-        /* Trusted, like the rating branch above.
-         *
-         * This used to re-read tips/{locId} and look for the text in the `tips` array — which
-         * stopped working the moment RB-02 moved tips into a per-entry subcollection: a new tip
-         * is not in the legacy array, so every one of them failed the check and would have
-         * counted as zero. Reading the subcollection instead would be a second read PER ENTRY,
-         * which is what got this feature disabled in the first place.
-         *
-         * Instead the log is kept honest at the point of deletion: FlushPanel removes the
-         * matching activity entry when an admin removes a tip, and the aggregate function does
-         * the same when a vote is deleted. One query for the week, no per-entry reads. */
-        checks.push(Promise.resolve('tip'));
-      }
-      // Entries missing the fields needed to verify them (e.g. logged before this check
-      // existed) are silently skipped rather than counted as either — safer than risking
-      // a stale/incorrect count.
-    });
-
-    const results = await Promise.all(checks);
+    const days = (await communityRecent()).days || {};
     let ratings = 0, tips = 0;
-    results.forEach(r => { if(r === 'rating') ratings++; else if(r === 'tip') tips++; });
+    for(let i = 0; i < 7; i++){
+      const d = days[nyDay(Date.now() - i * 864e5)];
+      if(d){ ratings += d.r || 0; tips += d.t || 0; }
+    }
 
     const el = document.getElementById('weeklyRecap');
     if(el){
@@ -4637,7 +4715,7 @@ function metroPopupHtml(loc, agg, myVote){
    * makes it official with no admin in the loop. The handler already attaches by element id
    * for every popup, so sharing the markup is the entire change. */
   const hoursReport = hoursReportBlockHtml(loc, shown || raw);
-  const recency = agg ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
+  const recency = agg ? ratedAgo(agg.lastRatedAt || agg.lastUpdated) : '';
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
   const seasonalLine = seasonalNoteHtml(loc) + holidayNoteHtml() + oooTopHtml(loc);
   // A doubted store shows the caveat until the community settles it either way.
@@ -4716,7 +4794,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.97.8';
+const BUILD = 'v2.98.0';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -4988,7 +5066,7 @@ function popupHtml(loc, agg, myVote){
       ${isLoggedIn() ? '<span class="status-hours">Know them? Report hours below.</span>' : ''}
     </div>`;
   }
-  const recency = relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated);
+  const recency = ratedAgo(agg.lastRatedAt || agg.lastUpdated);
   const recencyLine = (recency ? `<div class="hours-line">${ico('pencil')} Last rated ${recency}${ratedByHtml(agg)}</div>` : '') + latelyLineHtml(agg);
   hoursLine += seasonalNoteHtml(loc) + holidayNoteHtml() + oooTopHtml(loc);
   if(restroomDoubted(loc) && !(loc.conf && loc.conf.hasRestroom)
@@ -7092,27 +7170,21 @@ async function updateMostRecentBadge(){
   const el = document.getElementById('mostRecentBadge');
   if(!el || _mostRecentLoaded) return;
   try{
-    const {db, collection, query, orderBy, limit, getDocs, doc, getDoc} = await fb();
-    /* The newest few entries of any kind, then the ratings among them. Ordering by ts alone needs
-     * no composite index. The old version filtered by type as well; that index never existed, and
-     * orderBy/limit were not exposed by firebase.js, so every visit fell through to a fallback
-     * that downloaded every rating ever made. There is no fallback now: no answer, no ticker. */
-    const snap = await getDocs(query(collection(db, 'activity'), orderBy('ts', 'desc'), limit(10)));
-    const candidates = [];
-    snap.forEach(d => { const v = d.data(); if(v && v.type === 'rating') candidates.push(v); });
+    const {db, doc, getDoc} = await fb();
+    const candidates = (await communityRecent()).items || [];
     /* Only credit a rating the location actually shows.
      *
-     * The activity log is a side record, written by the client after the vote. If the vote is
+     * The recent list comes from a side record, written by the client after the vote. If the vote is
      * later gone, or the aggregate never picked it up, the entry lingers — and the ticker said
      * "amanda rated Stewart's Shops · Selkirk" while that very card said "No ratings yet". One
      * public aggregate read per candidate (at most five, usually one) makes the two agree: an
      * entry whose location has no counted overall rating is skipped for the next newest. */
     let rec = null;
     for(const c of candidates){
-      if(!c || c.deleted === true || !c.locId) continue;
+      if(!c || !c.l) continue;
       try{
-        const a = await getDoc(doc(db, 'aggregates', fsId(c.locId)));
-        if(a.exists() && (a.data().bathroomCount || 0) > 0){ rec = c; break; }
+        const a = await getDoc(doc(db, 'aggregates', fsId(c.l)));
+        if(a.exists() && (a.data().bathroomCount || 0) > 0){ rec = { locId: c.l, username: c.n, ts: c.d }; break; }
       }catch(e){ /* unreadable — treat as unverified and keep looking */ }
     }
     if(!rec || !rec.locId){ el.textContent = ''; refreshStatTicker(); return; }
@@ -7151,7 +7223,7 @@ async function updateMostRecentBadge(){
     const who = rec.username ? String(rec.username).slice(0, 40) : '';
     try{ await supportersReady; }catch(e){}
     const credit = who ? `${escapeHtml(who)}${supporterBadge(who)} rated` : 'Just rated:';
-    el.innerHTML = `${credit} ${escapeHtml(headline)} — ${relativeTimeFromNow(rec.ts)}`
+    el.innerHTML = `${credit} ${escapeHtml(headline)} — ${ratedAgo(rec.ts)}`
       + (tappable ? ` ${ico('arrow')}` : '');
     el.classList.toggle('is-tappable', tappable);
     _mostRecentLoaded = true;   // lock only after a real, successful write
@@ -7208,7 +7280,7 @@ function verifyRadiusMiles(accuracyMetres){
 //   • Cleared: past 24h from the newest report.
 // One report used to be enough to hide a place for 12 hours, so a single mistaken tap, or one
 // account going down a street, could steer everyone away from restrooms that work (Dec 29 2026).
-// resolveOooReports returns one entry per person, so reporting twice never confirms yourself.
+// The server keeps one entry per person, so reporting twice never confirms yourself.
 const OOO_CONFIRM  = 2;
 const OOO_TOTAL_MS = 24 * 3600 * 1000;
 
@@ -7223,77 +7295,41 @@ function oooStatus(reports, now){
   return { phase: active.length >= OOO_CONFIRM ? 'hard' : 'soft', since: active[0], reportCount: active.length };
 }
 
-// Lazy per-popup read of a location's out-of-order reports (mirrors the aggregate read pattern —
-// one query when a pin's popup opens, cached). "Cleared" reports (cleared:true) are ignored, so an
-// "It's working now" tap ends the cycle without waiting for the 24h timer.
-/* Which out-of-order reports are still live, given every document for one location.
- *
- * One clear used to cancel EVERYONE's reports. Three people report a broken bathroom, one account
- * taps "it's working now", and all three vanish — with nothing stopping the same account doing it
- * again the moment they are re-filed.
- *
- * The rules cannot fix this. They cannot tell whether someone is present, whether the restroom is
- * genuinely restored, or whose report is whose. So the authority model lives here, and it is
- * deliberately asymmetric:
- *
- *   YOUR OWN report        one clear from you cancels it. You are withdrawing your own
- *                          statement, which needs nobody else's agreement.
- *   SOMEONE ELSE'S report  cancelling it takes as many DISTINCT clearers as there are
- *                          outstanding reporters. One account cannot overrule three people.
- *
- * Server-derived consensus is the better long-term answer. This is the part that works without
- * one, and it removes the "a single account suppresses everything" case entirely.
- *
- * Shared by the popup and by Bathroom Now's filter. Those were two separate implementations of
- * the same rule, and only one of them got fixed the first time. */
-function resolveOooReports(rows){
-  // A future timestamp cannot be trusted: the whole lifecycle is derived from them, and documents
-  // written before the rules clamped ts are still out there. 60s absorbs ordinary clock skew.
-  const notFuture = (t) => typeof t === 'number' && t <= Date.now() + 60000;
-  const reportsBy = new Map();   // reporterId -> newest report ts
-  const clearsBy  = new Map();   // reporterId -> newest clear ts
-  /* An admin's "Working again" (FlushPanel; the rules let only an admin set adminClear) ends
-   * every report filed up to that moment, however many people filed them. A report filed after
-   * it starts a new cycle as usual. */
-  let adminClearTs = 0;
-  for(const r of (rows || [])){
-    if(r && r.cleared && r.adminClear === true && notFuture(r.ts) && r.ts > adminClearTs) adminClearTs = r.ts;
-  }
-  for(const r of (rows || [])){
-    if(!r || !notFuture(r.ts)) continue;
-    if(!r.cleared && r.ts <= adminClearTs) continue;
-    const who = typeof r.reporterId === 'string' && r.reporterId ? r.reporterId : '(anon)';
-    const bucket = r.cleared ? clearsBy : reportsBy;
-    if(!bucket.has(who) || r.ts > bucket.get(who)) bucket.set(who, r.ts);
-  }
-  const outstanding = [...reportsBy.keys()].filter(k => {
-    const c = clearsBy.get(k);
-    return !(c && c >= reportsBy.get(k));
-  }).length;
-  const live = [];
-  for(const [who, ts] of reportsBy){
-    const ownClear = clearsBy.get(who);
-    if(ownClear && ownClear >= ts) continue;                 // withdrawn by its author
-    // The author's own clear never counts toward overruling anyone else.
-    const overrules = [...clearsBy.entries()].filter(([k, t]) => k !== who && t >= ts).length;
-    if(overrules >= outstanding) continue;
-    live.push(ts);
-  }
-  return live;
-}
-
+/* Which reports still stand is worked out on the server now (standingOoo in functions/derived.js: one
+ * per person, your own "it works" takes yours back, someone else's needs as many people as reported it,
+ * an admin's ends them all). public/ooo is one
+ * small document for the whole map, {l: {place: [times]}}, times to ten minutes and no names, shared by
+ * the place card and Bathroom Now. */
 const oooCache = {};
+const OOO_FRESH_MS = 60000;
+let _oooDoc = null;
+async function oooSummary(fresh){
+  if(!fresh && _oooDoc && Date.now() - _oooDoc.at < OOO_FRESH_MS) return _oooDoc.l;
+  if(isOffline()) throw new Error('offline');
+  const {db, doc, getDoc} = await fb();
+  const snap = await getDoc(doc(db, 'public', 'ooo'));
+  if(!snap.exists()) throw new Error('no out-of-order summary');       // can't tell, which is not the same as none
+  _oooDoc = { l: snap.data().l || {}, at: Date.now() };
+  return _oooDoc.l;
+}
+const oooTimes = (l, id) => (Array.isArray(l[fsId(id)]) ? l[fsId(id)] : []).filter(t => typeof t === 'number' && t <= Date.now() + 60000);
 async function loadOoo(locId){
   try{
-    const {db, collection, query, where, getDocs} = await fb();
-    const snap = await getDocs(query(collection(db, 'outOfOrder'), where('locId', '==', locId)));
-    // The authority rule and the future-timestamp guard both live in resolveOooReports,
-    // so the popup and Bathroom Now cannot drift apart again.
-    const live = resolveOooReports(Array.from(snap.docs, d => d.data() || {}));
-    oooCache[locId] = live;
+    oooCache[locId] = oooTimes(await oooSummary(), locId);
     refreshOooTop({ id: locId });
-    return live;
+    return oooCache[locId];
   }catch(e){ console.error('loadOoo failed', e); return []; }
+}
+/* After your own report or "it works": the summary follows within a few seconds, so look again a few
+ * times. If it is slow, a report still counts here at once. */
+async function settleOoo(locId, reported){
+  const before = JSON.stringify(oooCache[locId] || []);
+  for(let i = 0; i < 5; i++){
+    await new Promise(r => setTimeout(r, i ? 1200 : 700));
+    try{ await oooSummary(true); }catch(e){ continue; }
+    if(JSON.stringify(oooTimes(_oooDoc.l, locId)) !== before) return;
+  }
+  if(reported && _oooDoc && !oooTimes(_oooDoc.l, locId).length) _oooDoc.l[fsId(locId)] = [Date.now()];
 }
 
 async function reportOutOfOrder(loc){
@@ -7303,15 +7339,16 @@ async function reportOutOfOrder(loc){
     reporterId: (window.__currentUser && window.__currentUser.uid) || getClientId(),
     ts: Date.now(), cleared: false
   });
+  await settleOoo(loc.id, true);
 }
 
 async function clearOutOfOrder(loc){
   const {db, collection, addDoc} = await fb();
-  // A "cleared" marker with the current time — loadOoo drops any report at/older than it.
   await addDoc(collection(db, 'outOfOrder'), {
     locId: loc.id, reporterId: (window.__currentUser && window.__currentUser.uid) || getClientId(),
     ts: Date.now(), cleared: true
   });
+  await settleOoo(loc.id, false);
 }
 let lastKnownPos = null; // cached briefly so every star tap doesn't re-prompt GPS
 
@@ -9223,11 +9260,11 @@ function maybeQrIntro(){
   return true;
 }
 const _arrivedForOnePlace = (() => { try{ return !!new URLSearchParams(location.search).get('loc'); }catch(e){ return false; } })();
-if(!_arrivedForOnePlace && !isDesktop() && maybeQrIntro()){ /* the QR intro is the prompt this visit */ }
+if(!_arrivedForOnePlace && !isComputer() && maybeQrIntro()){ /* the QR intro is the prompt this visit */ }
 else if(!_arrivedForOnePlace){
   /* A first visit on a computer gets the desktop welcome (what this is, and how to put it on a
    * phone) instead of the location prompt. */
-  if(isDesktop()){ if(localStorage.getItem('deskWelcomeSeen') !== '1') openPhoneCard('welcome'); }
+  if(isComputer()){ if(localStorage.getItem('deskWelcomeSeen') !== '1') openPhoneCard('welcome'); }
   else if(localStorage.getItem('onboardingSeen') !== '1') openOnboarding();
 }
 document.getElementById('onboardingInfoBtn')?.addEventListener('click', openOnboarding);
@@ -9509,7 +9546,7 @@ const MERGED_PINS = {
   // those links keep resolving; meta.srcId holds the original if it is ever needed.
   const rawTarget = params.get('loc');
   const asked = rawTarget ? fsId(rawTarget) : rawTarget;
-  const targetId = Object.hasOwn(MERGED_PINS, asked || '') ? MERGED_PINS[asked] : asked;
+  let targetId = Object.hasOwn(MERGED_PINS, asked || '') ? MERGED_PINS[asked] : asked;
   if(!targetId) return;
 
   // Attribution: where did this deep link come from? ("guide" = an SEO page,
@@ -9551,9 +9588,12 @@ const MERGED_PINS = {
   const hasAt = at.length === 2 && at.every(Number.isFinite) && at[0] >= 17 && at[0] <= 72 && at[1] >= -180 && at[1] <= -60;
   const find = async (ms) => {
     if(hasAt) await ensureRegionsNear(at[0], at[1], 3, ms, true);
+    if(!locationsById[targetId]) await followMove();
     if(!locationsById[targetId]) await ensurePlacesLoaded([targetId], ms);
   };
-  if(!mayBeUnloaded(targetId)) open();
+  const followMove = async () => { const to = (await movedIds())[targetId]; if(typeof to === 'string') targetId = to; };
+  if(locationsById[targetId]) open();
+  else if(!mayBeUnloaded(targetId)) followMove().then(() => mayBeUnloaded(targetId) ? find(15000) : null).then(() => open(false));
   else {
     if(hasAt) try{ map.setView(at, 14, { animate: false }); }catch(e){}
     showHideToast('Finding that place\u2026');
@@ -9632,16 +9672,29 @@ map.on('zoomend', () => {
 const HRS_DAY_KEYS = ['sun','mon','tue','wed','thu','fri','sat'];
 // A location may carry per-day hours (loc.hours) which take precedence over the single
 // loc.hrs window. Each day's value is "24", "HHMM-HHMM", "closed", or missing (unknown).
-function todayHrsString(loc){
-  if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length){
-    const v = loc.hours[HRS_DAY_KEYS[new Date().getDay()]];
-    if(v === 'solar') return solarHrs(loc, new Date()).value;
-    return (v === undefined || v === null) ? null : v;
-  }
-  if(loc && loc.hrs === 'solar') return solarHrs(loc, new Date()).value;
-  if(loc && loc.hrs === 'season') return seasonHrs(loc, new Date()).value;
-  return (loc && loc.hrs != null) ? loc.hrs : null;
+/* What is open is worked out in one place, hours.js, on the PLACE's clock: its time zone comes from where
+ * it is. Beside a zone boundary the zone isn't known; there this phone's clock stands in, if the phone is
+ * near enough for that to be fair (openNowConfident). */
+const BRH = window.BRHours || { zoneAt: () => '', clock: () => ({ y: 2000, m: 1, d: 1, day: 0, hm: 0 }), verdict: () => ({ open: null, code: null }) };
+function placeZone(loc){ return loc._zone === undefined ? (loc._zone = BRH.zoneAt(loc.lat, loc.lng)) : loc._zone; }
+// Noon on the place's own date, `days` from today: a date whose day, month and year are the place's.
+function placeDate(loc, ms, days){ const c = BRH.clock(placeZone(loc), ms === undefined ? Date.now() : ms); return new Date(c.y, c.m - 1, c.d + (days || 0), 12); }
+// A place's hours code for one date: per-day hours win over the single window.
+function hrsCodeOn(loc, date){
+  let v = loc.hrs;
+  if(loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length) v = loc.hours[HRS_DAY_KEYS[date.getDay()]];
+  if(v === 'solar') return solarHrs(loc, date).value;
+  if(v === 'season') return seasonHrs(loc, date).value;
+  return v === undefined || v === null ? null : v;
 }
+function placeVerdict(loc, ms){
+  if(!loc) return { open: null, code: null };
+  if(!hasPerDayHours(loc) && (loc.hrs === '24' || loc.hrs === 'closed' || !loc.hrs)) return { open: loc.hrs ? loc.hrs === '24' : null, code: loc.hrs || null };   // most places; no clock needed
+  const at = BRH.clock(placeZone(loc), ms);
+  return BRH.verdict(days => hrsCodeOn(loc, new Date(at.y, at.m - 1, at.d + days, 12)), at);
+}
+// The hours that count right now: today's, or last night's while they still run (10 PM to 2 AM, at 1 AM).
+function todayHrsString(loc){ return placeVerdict(loc, Date.now()).code || null; }
 
 /* Sunrise-to-sunset style hours (hrs "solar", from OpenStreetMap text like "sunrise-sunset" or
  * "08:00-sunset"). The times move every day, so they are worked out for the date and the place's
@@ -9656,7 +9709,7 @@ function seasonHrs(loc, date){
   return { value: 'closed', label: null, outOfSeason: true };
 }
 function seasonReopens(loc){
-  const d = new Date(); d.setHours(12, 0, 0, 0);
+  const d = placeDate(loc);
   for(let i = 1; i <= 366; i++){
     d.setDate(d.getDate() + 1);
     const v = solarHrs(loc, d).value;
@@ -9667,7 +9720,7 @@ function seasonReopens(loc){
 const _solarCache = new Map();
 function isSolarToday(loc){
   if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length)
-    return loc.hours[HRS_DAY_KEYS[new Date().getDay()]] === 'solar';
+    return loc.hours[HRS_DAY_KEYS[placeDate(loc).getDay()]] === 'solar';
   return !!loc && loc.hrs === 'solar';
 }
 function solarHrs(loc, date){
@@ -9676,7 +9729,7 @@ function solarHrs(loc, date){
   const key = loc.id + '|' + date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
   let r = _solarCache.get(key);
   if(!r){
-    try{ r = window.OsmHours.todayDetail(raw, { date, lat: Number(loc.lat), lng: Number(loc.lng), solarOk: true }); }
+    try{ r = window.OsmHours.todayDetail(raw, { date, lat: Number(loc.lat), lng: Number(loc.lng), solarOk: true, clock: ms => BRH.clock(placeZone(loc), ms) }); }
     catch(e){ r = null; }
     r = r && r.value ? r : { value: null, label: null };
     if(_solarCache.size > 2000) _solarCache.clear();
@@ -9685,54 +9738,26 @@ function solarHrs(loc, date){
   return r;
 }
 
-/* How far away a location can be before we stop claiming to know whether it's open.
- *
- * A store's hours are in ITS local time, but the comparison below uses the DEVICE clock. Looking
- * at a New York store from California, "Closed now" was computed three hours early — silently,
- * and on the app's primary question. No record carries a timezone, so the honest fix is to stop
- * asserting a verdict once the device clock stops being a reasonable proxy.
- *
- * 150 miles keeps every normal use intact — Bathroom Now, the nearest list, and browsing your own
- * area are all well inside it — while removing the coast-to-coast error. A zone boundary can sit
- * inside 150 miles, so this isn't a guarantee; it caps a possible error at roughly an hour instead
- * of three, and only where the app was already guessing. */
+/* Only for the 1 place in 80 beside a time zone boundary, where the zone isn't known (placeZone). Within
+ * this distance the phone's clock is a fair stand-in, at worst an hour off; past it, say nothing. */
 const OPEN_NOW_CONFIDENT_MILES = 150;
 // Everything isLocationOpenNow() reads is defined from here on; see pinOpenState().
 _pinStatesReady = true;
 setTimeout(refreshPinOpenStates, 0);
 
-// True when the device clock is a fair stand-in for the location's local time. With no position
-// fix we have nothing better to go on, so the device clock stays the best available guess rather
-// than blanking the verdict for every first-time visitor.
+// Do we know what time it is there? With no position fix the device clock is the best guess available.
 function openNowConfident(loc){
-  if(!lastKnownPos) return true;
+  if(placeZone(loc) || !lastKnownPos) return true;
   return milesBetween(lastKnownPos.lat, lastKnownPos.lng, Number(loc.lat), Number(loc.lng))
          <= OPEN_NOW_CONFIDENT_MILES;
 }
 
-// Open-now calculation — effective hours string is "24", "HHMM-HHMM", "closed", or unknown.
-// Locations with no known hours are "unknown" and are never hidden by the open-now filter.
-function isLocationOpenNow(loc){
-  const hrs = todayHrsString(loc);
-  if(!hrs) return null; // unknown — we don't have hours data for this one yet
-  // 'closed' and '24' hold in every timezone, so they stay definite at any distance.
-  if(hrs === 'closed') return false;
-  if(hrs === '24') return true;
-  const parts = hrs.split('-');
-  if(parts.length !== 2) return null;
-  const open = parseInt(parts[0], 10);
-  const close = parseInt(parts[1], 10);
-  if(isNaN(open) || isNaN(close)) return null;
-  // Only a timed window depends on which clock we read, so only it needs the distance guard.
-  if(!openNowConfident(loc)) return null;
-  const now = new Date();
-  const nowVal = now.getHours() * 100 + now.getMinutes();
-  if(close > open){
-    return nowVal >= open && nowVal < close;
-  } else {
-    // overnight closing (e.g. closes 1am) — open spans midnight
-    return nowVal >= open || nowVal < close;
-  }
+// true, false, or null for unknown. Unknown is never hidden by the open-now filter.
+function isLocationOpenNow(loc){ return isLocationOpenAt(loc, Date.now()); }
+function isLocationOpenAt(loc, when){
+  const v = placeVerdict(loc, +when);
+  // 'closed' and '24' hold in every time zone; only a window depends on the clock.
+  return v.open === null || v.code === '24' || v.code === 'closed' || openNowConfident(loc) ? v.open : null;
 }
 
 // Turns "0430-2400" into "4:30 AM – 12:00 AM", or "24" into "Open 24 hours"
@@ -9832,7 +9857,7 @@ function formatHrsDisplay(loc){
   if(!hrs) return null;
   // "Sunrise to sunset · today 7:18 AM – 4:22 PM": the rule, then what it means today.
   if(loc.hrs === 'season'){
-    const t = seasonHrs(loc, new Date());
+    const t = seasonHrs(loc, placeDate(loc));
     if(t.value === 'closed'){
       // Closed for more than a week ahead (out of season, or an explicit "Oct-May off") reads as a season.
       const back = seasonReopens(loc);
@@ -9840,14 +9865,13 @@ function formatHrsDisplay(loc){
       return 'Closed today · seasonal hours';
     }
     if(t.value === '24') return 'Open 24 hours · seasonal hours';
-    // Sun times are worked out on the phone's clock; far from the place, say the rule, not times.
     if(t.label && !openNowConfident(loc)) return t.label + ' · seasonal hours';
     const q = String(t.value).split('-').map(n => parseInt(n, 10));
     return `${t.label ? t.label + ' · today ' : ''}${formatTime12h(q[0])} – ${formatTime12h(q[1])} · seasonal hours`;
   }
   if(isSolarToday(loc)){
-    const d = solarHrs(loc, new Date()), p = String(d.value).split('-').map(n => parseInt(n, 10));
-    if(!openNowConfident(loc)) return d.label || 'Daylight hours';   // phone clock too far away for times
+    const d = solarHrs(loc, placeDate(loc)), p = String(d.value).split('-').map(n => parseInt(n, 10));
+    if(!openNowConfident(loc)) return d.label || 'Daylight hours';   // no time zone, and the phone is far away
     return `${d.label || 'Daylight hours'} · today ${formatTime12h(p[0])} – ${formatTime12h(p[1])}`;
   }
   if(hrs === 'closed') return 'Closed today';
@@ -9857,7 +9881,12 @@ function formatHrsDisplay(loc){
   const open = parseInt(parts[0], 10);
   const close = parseInt(parts[1], 10);
   if(isNaN(open) || isNaN(close)) return null;
-  return `${formatTime12h(open)} – ${formatTime12h(close)}`;
+  return `${formatTime12h(open)} – ${formatTime12h(close)}${otherClock(loc) ? ' local time' : ''}`;
+}
+// Is it a different time there than on this phone?
+function otherClock(loc){
+  const z = placeZone(loc), now = Date.now();
+  return !!z && BRH.clock(z, now).hm !== BRH.clock('', now).hm;
 }
 
 // Admin corrections (hours, address, coordinates, phone) live in the Firestore
@@ -9866,25 +9895,14 @@ function formatHrsDisplay(loc){
 // static data still works. Reads are public per the security rules.
 /* One read: public/overrides holds every live override in one map (FlushPanel keeps it in step;
  * tools/sync-override-summary.js rebuilds it nightly). Reading the collection cost one read per
- * override per visit. If the summary is missing or unreadable — e.g. before it is first built —
- * fall back to the collection, so nothing is ever lost. */
+ * override per visit, and says which admin made each one, so only admins can read it. */
 async function loadOverrides(){
   try{
-    const {db, collection, getDocs, doc, getDoc} = await fb();
+    const {db, doc, getDoc} = await fb();
     const entries = [];
-    let fromSummary = false;
-    try{
-      const sum = await getDoc(doc(db, 'public', 'overrides'));
-      const l = sum.exists() && sum.data().l;
-      if(l && typeof l === 'object'){
-        for(const [id, data] of Object.entries(l)) entries.push([id, data]);
-        fromSummary = true;
-      }
-    }catch(e){ /* fall through to the collection */ }
-    if(!fromSummary){
-      const snap = await getDocs(collection(db, 'overrides'));
-      snap.forEach(docSnap => entries.push([docSnap.id, docSnap.data()]));
-    }
+    const sum = await getDoc(doc(db, 'public', 'overrides'));
+    const l = sum.exists() && sum.data().l;
+    if(l && typeof l === 'object') for(const [id, data] of Object.entries(l)) entries.push([id, data]);
     let coordsMoved = false;
     entries.forEach(([id, data]) => {
       const loc = locationsById[id];
@@ -9917,7 +9935,7 @@ function applyOverrideToLocation(loc, data){
   let coordsMoved = false;
   if(typeof data.lat === 'number' && typeof data.lng === 'number'){
     coordsMoved = (data.lat !== loc.lat || data.lng !== loc.lng);
-    loc.lat = data.lat; loc.lng = data.lng;
+    loc.lat = data.lat; loc.lng = data.lng; loc._zone = undefined;
   }
   const marker = markers[loc.id];
   if(marker){
@@ -9929,6 +9947,17 @@ function applyOverrideToLocation(loc, data){
 }
 
 // "2 days ago" style formatting for showing when a location was last rated
+/* The day in New York, as '2026-12-31'. The server publishes which day a rating was made, not the time
+ * (a name, a place and a time together say where someone was), counted in this zone. */
+const _nyDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+function nyDay(ts){ return _nyDay.format(new Date(ts)); }
+function ratedAgo(ts){
+  if(!ts) return null;
+  const days = Math.max(0, Math.round((Date.parse(nyDay(Date.now())) - Date.parse(nyDay(ts))) / 864e5));
+  if(days === 0) return 'today';
+  if(days === 1) return 'yesterday';
+  return days < 30 ? `${days} days ago` : relativeTimeFromNow(ts);
+}
 function relativeTimeFromNow(ts){
   if(!ts) return null;
   const diffMs = Date.now() - ts;
@@ -10050,7 +10079,7 @@ function chainScoreLineHtml(loc){
  * match — "Wheelchair" means somebody has said it is accessible, not that nobody said it isn't
  * (the drawer's accessibility switch is the lenient version: hide only confirmed no).
  *
- * Signed in, all of them. Signed out, only Wheelchair and Changing table (MUST_HAVES_PUBLIC);
+ * Signed in, all of them. Signed out, the ones in MUST_HAVES_PUBLIC;
  * the others are hidden and simply do not apply, so a visitor is never left with a filter
  * they cannot see or clear. */
 function yesFrom(loc, key, staticYes){
@@ -10964,7 +10993,6 @@ renderNavPref();
   sync();
   window.syncOpenNowToggle = sync;
   t.addEventListener('click', () => {
-    if(!isLoggedIn()) return;                     // gated: anonymous keeps the defaults
     showAllLocations = !showAllLocations;
     sync();
     applyFilters();
@@ -10984,7 +11012,6 @@ renderNavPref();
   sync();
   window.syncAccessibleToggle = sync;
   t.addEventListener('click', () => {
-    if(!isLoggedIn()) return;                     // gated: anonymous keeps the defaults
     hideInaccessible = !hideInaccessible;
     sync();
     applyFilters();
@@ -11092,25 +11119,6 @@ function tripDurText(min){
   if(min < 60) return min + ' min';
   const h = Math.floor(min / 60), m = min % 60;
   return h + ' hr' + (m ? ' ' + m + ' min' : '');
-}
-/* isLocationOpenNow, but for a given moment. Same rules, same per-day hours, phone's clock. */
-function isLocationOpenAt(loc, when){
-  let hrs = null;
-  if(loc && loc.hours && typeof loc.hours === 'object' && Object.keys(loc.hours).length){
-    const v = loc.hours[HRS_DAY_KEYS[when.getDay()]];
-    hrs = v === 'solar' ? solarHrs(loc, when).value : (v === undefined || v === null) ? null : v;
-  } else if(loc && loc.hrs === 'solar') hrs = solarHrs(loc, when).value;
-  else if(loc && loc.hrs === 'season') hrs = seasonHrs(loc, when).value;
-  else if(loc && loc.hrs != null) hrs = loc.hrs;
-  if(!hrs) return null;
-  if(hrs === 'closed') return false;
-  if(hrs === '24') return true;
-  const parts = String(hrs).split('-');
-  if(parts.length !== 2) return null;
-  const open = parseInt(parts[0], 10), close = parseInt(parts[1], 10);
-  if(isNaN(open) || isNaN(close)) return null;
-  const t = when.getHours() * 100 + when.getMinutes();
-  return close > open ? (t >= open && t < close) : (t >= open || t < close);
 }
 function tripStopScore(st){
   let sc = 0;
@@ -11254,7 +11262,9 @@ async function planTrip(query, status){
     const scale = cum > 0 ? totalMi / cum : 1;          // geometry length vs router's own distance
     // Stops along the way can sit in regions this session never looked at.
     // One sample every ~5 miles is plenty for region lookup (cells are ~17 miles across).
-    await ensureStopRegionsForPoints(samples.filter((_, i) => i % 20 === 0 || i === samples.length - 1), 8000);
+    const along = samples.filter((_, i) => i % 20 === 0 || i === samples.length - 1);
+    await ensureStopRegionsForPoints(along, 12000);
+    const gaps = regionGaps(along, 3);
     const CELL = 0.05;
     const grid = new Map();
     const key = (la, ln) => Math.floor(la / CELL) + ':' + Math.floor(ln / CELL);
@@ -11286,7 +11296,7 @@ async function planTrip(query, status){
     stops.sort((a, b) => a.atMi - b.atMi);
     clearTrip();
     const { line, layer } = drawTripLine(coords);
-    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer, line, coords };
+    _trip = { to, from, miles: totalMi, mins: totalMin, startAt, stops, picks: [], layer, line, coords, gaps };
     tripRepick();
     saveTrip();
     track('trip_plan', { outcome:'ok', miles: Math.round(totalMi), stops: stops.length });
@@ -11323,7 +11333,7 @@ function tripRowHtml(st, n){
   const score = sc ? `<span class="trip-score trip-score--${sc.r >= 4 ? 'good' : sc.r >= 3 ? 'ok' : 'poor'}">${sc.r.toFixed(1)}★</span>` : '';
   const open = st.open === true ? '<span class="trip-open">Open then</span>' : st.open === false ? '<span class="trip-shut">Closed then</span>' : '<span>Hours unknown</span>';
   const off = st.off < 0.15 ? 'on the route' : `${st.off.toFixed(1)} mi off`;
-  return `<div class="list-item trip-item" data-locid="${escapeHtml(String(loc.id))}">` +
+  return `<div class="list-item trip-item" role="button" tabindex="0" data-locid="${escapeHtml(String(loc.id))}">` +
     (n ? `<span class="trip-num">${n}</span>` : '') + chip +
     `<div class="list-item-name">${escapeHtml(loc.addr || (ch && loc.n === ch.name ? '' : (loc.n || '')))}</div>` +
     `<div class="list-item-meta"><span>Mile ${Math.round(st.atMi)}</span><span>~${tripClockText(st.arrive)}</span>${open}${score}<span>${off}</span></div></div>`;
@@ -11338,6 +11348,7 @@ function renderTripTab(container){
   const picks = t.picks;
   const shown = _tripShowAll ? t.stops.slice(0, 300) : [];
   container.innerHTML =
+    (t.gaps ? `<div class="nearest-alert"><span>${escapeHtml(gapText(t.gaps, 'on part of this route').replace('There may be somewhere closer.', 'Some stops may be missing.'))} Plan the trip again to include them.</span></div>` : '') +
     `<div class="trip-summary"><b>${Math.round(t.miles)} mi &middot; ${tripDurText(t.mins)}</b> to ${escapeHtml(t.to.label)}<br>${t.stops.length} place${t.stops.length === 1 ? '' : 's'} within a mile of the road</div>` +
     `<label class="trip-kids"><input type="checkbox" id="tripKids"${_tripKids ? ' checked' : ''}> Stopping more often (kids, pets) &mdash; every hour instead of 90 min</label>` +
     (picks.length
@@ -11346,7 +11357,7 @@ function renderTripTab(container){
     `<button type="button" class="trip-all-btn" id="tripAll">${_tripShowAll ? 'Hide' : 'Show'} all ${t.stops.length} along the way</button>` +
     shown.map(st => tripRowHtml(st, 0)).join('') +
     (_tripShowAll && t.stops.length > 300 ? `<div class="list-empty">Showing the first 300.</div>` : '') +
-    `<div class="trip-foot">Times are estimates from the route and your phone's clock. Public restrooms show only in areas you've viewed on the map.</div>` +
+    `<div class="trip-foot">Times are estimates from the route. Open or closed is for when you'd get there.</div>` +
     `<button type="button" class="trip-all-btn" id="tripChange">Change destination</button>` +
     `<button type="button" class="trip-clear" id="tripClear">Clear trip</button>`;
 }
@@ -11367,13 +11378,18 @@ document.getElementById('listViewItems')?.addEventListener('click', (e) => {
 });
 
 async function buildSavedList(container){
-  const ids = [...savedSpots].reverse();   // newest first until we know where you are
+  let ids = [...savedSpots].reverse();   // newest first until we know where you are
   document.getElementById('listViewHeader').querySelector('span').textContent = 'Saved places';
   if(!ids.length){
     container.innerHTML = `<div class="list-empty">Nothing saved yet. Open a place and tap <b>${ico('star')} Save</b> to keep it here &mdash; handy for the stops you use every week.</div>`;
     return;
   }
   // A saved public restroom, Dunkin' or Starbucks may be in a region this session hasn't downloaded.
+  if(ids.some(id => !locationsById[id])){
+    const moved = await movedIds();
+    ids.forEach((id, i) => { if(!locationsById[id] && typeof moved[id] === 'string') ids[i] = moved[id]; });
+    if(_listTab !== 'saved') return;
+  }
   if(ids.some(mayBeUnloaded)){
     container.innerHTML = '<div style="padding:16px;color:#999;">Loading your saved places…</div>';
     await ensurePlacesLoaded(ids, 10000);
@@ -11381,6 +11397,7 @@ async function buildSavedList(container){
   }
   const pos = (lastKnownPos && Date.now() - lastKnownPos.ts < 15 * 60 * 1000) ? lastKnownPos
             : (currentListPosition && !currentListPosition.mapCenter ? currentListPosition : null);
+  ids = [...new Set(ids)];
   let rows = ids.map(id => locationsById[id]).filter(Boolean).map(loc => ({ loc, dist: pos ? milesBetween(pos.lat, pos.lng, loc.lat, loc.lng) : null }));
   if(pos) rows.sort((a, b) => a.dist - b.dist);
   const missing = ids.length - rows.length;
@@ -11453,21 +11470,24 @@ async function buildListView(){
     const more = sorted.length > nearest.length && sorted[nearest.length] && sorted[nearest.length].dist <= range;
     header.textContent = `Within ${range} mi` + (nearest.length ? ` \u00b7 ${nearest.length}${more ? '+' : ''}` : '');
   }
+  const gapNote = gapNoteHtml(regionGaps(currentListPosition, 25), 'around here', '<button type="button" class="now-again" data-list-again>Try again</button>');
   if(range && !nearest.length){
     // An empty radius is still an answer: say how far the nearest one is and offer it.
     const first = sorted[0];
-    container.innerHTML = needsNote + `<div class="list-empty">Nothing within ${range} mi${needs.length ? ' is confirmed for this' : ''}` +
+    container.innerHTML = needsNote + gapNote + `<div class="list-empty">Nothing within ${range} mi${needs.length ? ' is confirmed for this' : ''}` +
       (first ? `. The closest is ${first.dist.toFixed(1)} mi away.<br><button type="button" class="list-widen" data-range-reset>Show the closest</button>` : '.') +
       `</div>`;
     return;
   }
   if(needs.length && !nearest.length){
-    container.innerHTML = needsNote + `<div class="list-empty">Nothing within ${MAX_NOW_MILES} miles is confirmed for this yet. Some places may have it, but nobody has said so.</div>`;
+    container.innerHTML = needsNote + gapNote + `<div class="list-empty">Nothing within ${MAX_NOW_MILES} miles is confirmed for this yet. Some places may have it, but nobody has said so.</div>`;
     return;
   }
-  container.innerHTML = needsNote + nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
+  container.innerHTML = needsNote + gapNote + nearest.map(({loc,dist}) => listRowHtml(loc, dist)).join('');
+  if(document.body.classList.contains('list-open')) say(`${nearest.length} bathroom${nearest.length === 1 ? '' : 's'} listed${nearest.length ? `, closest ${nearest[0].dist.toFixed(1)} miles` : ''}`);
 }
 document.getElementById('listViewItems')?.addEventListener('click', (e) => {
+  if(e.target.closest('[data-list-again]')) buildListView();
   if(e.target.closest('[data-clear-filters]')) clearMustHaves();
   if(e.target.closest('[data-my-location]')){ addressSearchOverridePos = null; currentListPosition = null; track('list_my_location'); buildListView(); }
 });
@@ -11520,7 +11540,7 @@ function listRowHtml(loc, dist){
      * fallback rather than leaving the row with nothing but a chip. */
     const primary = loc.addr || loc.n || '';
     const facts = listFactsHtml(loc);
-    return `<div class="list-item" data-locid="${loc.id}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div>${facts}</div>`;
+    return `<div class="list-item" role="button" tabindex="0" data-locid="${escapeHtml(String(loc.id))}">${chainChip}<div class="list-item-name">${escapeHtml(primary)}</div><div class="list-item-meta">${dist == null ? '' : `<span>📍 ${dist.toFixed(1)} mi</span>`}${isSavedSpot(loc.id) ? `<span class="list-saved">${ico('star')} Saved</span>` : ''}<span>${status}</span></div>${facts}</div>`;
 }
 
 function closeListPanel(){
@@ -11577,25 +11597,8 @@ function applyAuthVisibility(){
   const filterPill = document.getElementById('chainKey');
   if(filterPill) filterPill.classList.remove('is-gone');
 
-  ['openNowToggle', 'accessibleToggle', 'themeToggle'].forEach(id => {
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.disabled = !loggedIn;
-    el.classList.toggle('d-gated', !loggedIn);
-  });
-  const gateNote = document.getElementById('prefsGateNote');
-  if(gateNote) gateNote.hidden = loggedIn;
-
-  // Signing out returns the map to the anonymous defaults, so nobody is stranded with a
-  // filter they can no longer reach.
-  if(!loggedIn){
-    let changed = false;
-    if(showAllLocations){ showAllLocations = false; changed = true; }
-    if(hideInaccessible){ hideInaccessible = false; changed = true; }
-    if(typeof window.syncOpenNowToggle === 'function') window.syncOpenNowToggle();
-    if(typeof window.syncAccessibleToggle === 'function') window.syncAccessibleToggle();
-    if(changed) applyFilters();
-  }
+  /* Dark mode, Hide confirmed closed and Hide confirmed step-only are for everyone: they decide whether
+   * someone can read the map and get through the door, so they are not a reason to make an account. */
 
   renderChainKey();
   // Must-have filters follow the same gate: they apply, and show, only when signed in.
@@ -11866,7 +11869,6 @@ function ssSyncIdentity(){
   const name = document.getElementById('ssName'), sub = document.getElementById('ssSub');
   const av = document.getElementById('ssAvatar'), stamp = document.getElementById('ssStamp');
   const signOut = document.getElementById('ssSignOut'), signIn = document.getElementById('ssSignIn');
-  const gate = document.getElementById('prefsGateNote');   // the drawer's own note, moved in
   const inA = isLoggedIn();
   const who = inA ? displayNameFor() : '';
   if(name) name.textContent = inA ? who : 'Not signed in';
@@ -11875,6 +11877,7 @@ function ssSyncIdentity(){
   if(av)   av.textContent   = inA ? (who.trim()[0] || '·').toUpperCase() : '·';
   if(signOut) signOut.hidden = !inA;
   if(signIn)  signIn.hidden  = inA;
+  document.getElementById('ssDeleteRow')?.toggleAttribute('hidden', !inA);
   /* Signed out, the account tab offered a passport with no stamps, a recovery email for no
    * account, and a password change for a password that does not exist — three rows that can
    * only disappoint, above the one row that actually helps. They and their headings now travel
@@ -11890,7 +11893,6 @@ function ssSyncIdentity(){
   });
   /* The real gate note travelled in with the switches it explains, so there is one message, not
    * a copy in each place that could drift from the other. */
-  if(gate) gate.hidden = inA;
   /* FIND. RATE. SHARE. IMPROVE. — the tagline labelling the numbers that were already in this
    * footer. Rendered here rather than authored in markup because three of the four are the
    * person's own totals and change as they use the app. */
@@ -11959,7 +11961,7 @@ function ssTrapTab(e){
   const sheet = document.getElementById('settingsSheet');
   if(!sheet || sheet.hidden) return;
   const items = [...sheet.querySelectorAll(SS_FOCUSABLE)]
-    .filter(el => !el.hasAttribute('hidden') && el.offsetParent !== null);
+    .filter(el => shown(el) && el.tabIndex >= 0 && !el.closest('[inert]'));
   if(!items.length) return;
   const first = items[0], last = items[items.length - 1];
   // Wrap at both ends, and catch the case where focus has escaped already.
@@ -12248,6 +12250,7 @@ function ssSyncScreen(id){
   if(id === 'ssScreenPlaces') ssRenderHiddenSpots();
   if(id === 'ssScreenLayout'){ ssLayoutPicks = stripPicks().slice(); ssRenderLayout(); }
   if(id === 'ssScreenChains') ssRenderChains();
+  if(id === 'ssScreenDelete') resetDeleteForm();
 }
 
 /* The root rows carry the current value, so you can read every setting without opening one. */
@@ -12423,6 +12426,58 @@ document.getElementById('ssSignIn')?.addEventListener('click', () => {
 /* Delegates to the existing logOutBtn rather than calling logOutAccount() directly: that handler
  * also resets the leaderboard cache, refreshes the account UI and reloads ratings. A second
  * sign-out path that did only half of it would look identical and quietly leave stale state. */
+/* ---------- Delete my account ----------
+ * deleteAccount: proves it's them (password, or the Google window), then calls deleteMyAccount, which
+ * does the deleting on the server and refuses a sign-in more than five minutes old. A public username
+ * is never enough. If it stops half way the account still exists, and pressing it again finishes. */
+function resetDeleteForm(){
+  const google = isGoogleUser(window.__currentUser);
+  const el = id => document.getElementById(id);
+  el('deletePassword').value = ''; el('deleteSure').checked = false; el('deleteBtn').disabled = true; el('deleteBtn').textContent = 'Delete my account';
+  el('deletePassword').hidden = el('deletePwLabel').hidden = google; el('deleteGoogleHint').hidden = !google;
+  el('deleteUser').value = google ? '' : displayNameFor(); el('deleteNote').textContent = '';
+}
+async function deleteAccount(password){
+  const {auth, functions, httpsCallable, EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, signOut} = await fb();
+  const user = auth.currentUser;
+  if(!user || user.isAnonymous) return { ok: false, reason: 'Sign in first.' };
+  try{
+    if(isGoogleUser(user)) await reauthenticateWithPopup(user, new GoogleAuthProvider());
+    else await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  }catch(e){
+    const code = (e && e.code) || '';
+    if(/wrong-password|invalid-credential|missing-password/.test(code)) return { ok: false, reason: 'That password isn\u2019t right. Nothing was deleted.' };
+    if(/user-mismatch/.test(code)) return { ok: false, reason: 'That\u2019s a different Google account. Nothing was deleted.' };
+    return { ok: false, reason: /popup-closed|cancelled/.test(code) ? 'Nothing was deleted.' : 'Couldn\u2019t check it\u2019s you. Nothing was deleted. Try again.' };
+  }
+  try{ await httpsCallable(functions, 'deleteMyAccount', { timeout: 120000 })({ confirm: 'DELETE' }); }
+  catch(e){
+    console.error('deleteMyAccount failed', e && e.code);
+    return { ok: false, reason: 'That didn\u2019t finish, so your account is still here. Try again, or email dave@bathroomreport.app.' };
+  }
+  try{ await signOut(auth); }catch(e){}
+  // What this phone kept about them. The theme and the map's own caches stay.
+  try{
+    for(const k of ['br_gname', 'br_name_claimed', 'br_reports_made', 'br_reports_seeded', 'br_hours_reported', 'br_anon_rated', RATED_META_KEY, REPORTED_KEY,
+      'reportedLocationsSchema', 'brStops', 'brHeaded', 'brVisitAsked', 'brHoursAsked', 'brTrip', 'brSupporterClaim', 'stewarts_client_id']) localStorage.removeItem(k);
+    for(const k of Object.keys(localStorage)) if(/^br_tips/.test(k)) localStorage.removeItem(k);
+  }catch(e){}
+  return { ok: true };
+}
+document.getElementById('deleteSure')?.addEventListener('change', e => { document.getElementById('deleteBtn').disabled = !e.target.checked; });
+document.getElementById('deleteForm')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('deleteBtn'), note = document.getElementById('deleteNote'), pw = document.getElementById('deletePassword');
+  if(btn.disabled) return;
+  if(!isGoogleUser(window.__currentUser) && !pw.value){ note.textContent = 'Enter your password first.'; pw.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Deleting\u2026'; note.textContent = '';
+  const r = await deleteAccount(pw.value);
+  pw.value = '';
+  if(!r.ok){ btn.disabled = false; btn.textContent = 'Delete my account'; note.textContent = r.reason; return; }
+  note.textContent = 'Your account is deleted.';
+  setTimeout(() => location.reload(), 1800);        // a clean, signed-out app
+});
+
 document.getElementById('ssSignOut')?.addEventListener('click', () => {
   closeSettingsSheet();
   document.getElementById('logOutBtn')?.click();
@@ -12784,6 +12839,13 @@ document.getElementById('logOutBtn').addEventListener('click', async () => {
   document.getElementById('authPassword').value = '';
 });
 
+// The rows work from the keyboard like the buttons they are.
+document.getElementById('listViewItems').addEventListener('keydown', (e) => {
+  if((e.key !== 'Enter' && e.key !== ' ') || !e.target.classList.contains('list-item')) return;
+  e.preventDefault();
+  _focusCardFrom = document.getElementById('listViewToggle');
+  e.target.click();
+});
 document.getElementById('listViewItems').addEventListener('click', (e) => {
   const item = e.target.closest('.list-item');
   if(!item) return;
@@ -12817,13 +12879,14 @@ function fetchWithTimeout(url,ms=9000){const controller=new AbortController();co
  * proven demo server rather than moving both, so a FOSSGIS outage cannot take down the common
  * case. The path's /driving/ segment on the foot instance is OSRM URL convention: the INSTANCE
  * fixes the profile and the segment is ignored. */
+const ROAD_GAP_MAX_M = 800;
 async function getRoutedOptions(user,candidates){
   const walking = travelMode === 'foot';
   const base = walking
     ? 'https://routing.openstreetmap.de/routed-foot'
     : 'https://router.project-osrm.org';
   const coords=[`${user.lng},${user.lat}`,...candidates.map(x=>`${x.lng},${x.lat}`)].join(';');
-  const url=`${base}/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
+  const url=`${base}/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;      // the answer carries how far each point is from its road (destinations)
   // No connection: skip the router straight away and fall back to straight-line distance.
   if(navigator.onLine === false) throw new Error('Offline');
   /* On a highway the two directions are separate roads a few metres apart, and the router starts from
@@ -12844,7 +12907,12 @@ async function getRoutedOptions(user,candidates){
   const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0) ? v : null;
   return candidates.map((loc,i)=>{
     const m = num(metres[i+1]), t = num(secs && secs[i+1]);
-    return m === null ? null : { loc, distanceMiles: m/1609.344, durationMinutes: t === null ? null : t/60 };
+    if(m === null) return null;
+    /* The router measures to the nearest road it knows, which for a trailhead or a beach can be a long way
+     * short of the place. The rest is on foot, so it counts; past half a mile the road doesn't go there. */
+    const gap = num(data.destinations && data.destinations[i+1] && data.destinations[i+1].distance) || 0;
+    if(gap > ROAD_GAP_MAX_M) return null;
+    return { loc, distanceMiles: (m + gap)/1609.344, durationMinutes: t === null ? null : (t + gap/1.3)/60 };
   }).filter(Boolean);
 }
 
@@ -13097,10 +13165,11 @@ function bathroomNowCard(result,fallback=false){
   // so in fallback mode we label it plainly and drop the false precision instead of showing it like a road distance.
   const mi = result.distanceMiles, near = Number.isFinite(mi) && mi < 0.1 ? 'Under 0.1 mi' : Number.isFinite(mi) ? mi.toFixed(1) + ' mi' : '';
   const distance = !near ? 'Distance unavailable'
-    : fallback ? (mi < 0.1 ? near : '~' + near) + ' straight-line'
+    : result.noRoad ? near + ' in a straight line. We found no road to it, so it may be on foot only, or across water'
+    : fallback ? (mi < 0.1 ? near : '~' + near) + ' straight-line, not by road'
     : near + (Number.isFinite(result.durationMinutes) ? ` · ${Math.max(1, Math.round(result.durationMinutes))} min ${travelMode === 'foot' ? 'walk' : 'drive'}` : ` by ${travelMode === 'foot' ? 'foot' : 'road'}`);
   // "Last rated" shows only when the aggregate actually carries a timestamp — no field, no line (never fabricated).
-  const ratedWhen = agg.bathroomCount>0 ? relativeTimeFromNow(agg.lastRatedAt || agg.lastUpdated) : '';
+  const ratedWhen = agg.bathroomCount>0 ? ratedAgo(agg.lastRatedAt || agg.lastUpdated) : '';
   const rating = agg.bathroomCount > 0 ? `<div class="now-rating">${avgStr(agg.bathroomSum,agg.bathroomCount)}★ · ${agg.bathroomCount} rating${agg.bathroomCount===1?'':'s'}${ratedWhen ? ` · rated ${ratedWhen}` : ''}</div>` : '';
   const outsideSelection=!activeChains.has(loc.chain || DEFAULT_CHAIN_KEY);
   const chainNote=outsideSelection?`<div class="nearest-alert">Nothing close by in your selected chains${_bnNeeds && _bnNeeds.state === 'yes' ? ' matches your filter' : ''}, so this ${escapeHtml((CHAIN_REGISTRY[loc.chain]||{}).name||'nearby')} location is shown instead.</div>`:'';
@@ -13118,7 +13187,7 @@ function bathroomNowCard(result,fallback=false){
     const closer = _bnHiddenNearby.list.filter(l => milesBetween(u.lat, u.lng, l.lat, l.lng) < here).length;
     if(closer) hiddenNote = `<div class="nearest-alert">${closer === 1 ? '1 spot you hid is' : closer + ' spots you hid are'} closer.</div>`;
   }
-  const partial = first && _bnPartial ? '<div class="nearest-alert"><span>' + (_bnPartial === 'stores' ? 'Some places' : 'Public restrooms') + ' nearby are still loading. <button type="button" class="now-again" id="bathroom-now-again">Check again</button></span></div>' : '';
+  const partial = first ? gapNoteHtml(_bnPartial, 'near here', '<button type="button" class="now-again" id="bathroom-now-again">Try again</button>') : '';
   /* An open place can go ahead of a closer one with unknown hours (openFirst), so the title says
    * "open" when that is what was looked for. */
   const title = !first ? `Option ${run.i + 1} of ${run.list.length}`
@@ -13143,7 +13212,7 @@ function bathroomNowCard(result,fallback=false){
  * were flagged it put those same 4 back, so the answer could be a bathroom people had just said
  * was broken.
  *
- * Closest first, in batches of 10 (one Firestore `in` query each), up to OOO_MAX_BATCHES. The
+ * Closest first, in batches of 10, up to OOO_MAX_BATCHES. The
  * first batch with a working place wins. Returns { list, status, skipped }:
  *   status 'ok'          list = the unflagged places of the first batch that has any
  *   status 'unchecked'   the lookup failed or timed out; list = the batch it could not check,
@@ -13153,14 +13222,10 @@ function bathroomNowCard(result,fallback=false){
  * skipped = how many flagged places were passed over, for the card's note. */
 const OOO_BATCH = 10, OOO_MAX_BATCHES = 3, OOO_LOOKUP_MS = 2500;
 async function oooHardIds(ids){
-  const {db, collection, query, where, getDocs} = await fb();
-  const snap = await getDocs(query(collection(db, 'outOfOrder'), where('locId', 'in', ids)));
-  const byLoc = {};
-  snap.forEach(d => { const r = d.data(); (byLoc[r.locId] = byLoc[r.locId] || []).push(r); });
+  const l = await oooSummary();
   const hard = new Set();
   for(const id of ids){
-    // Same authority rule as the popup (resolveOooReports), so the two cannot drift apart.
-    oooCache[id] = resolveOooReports(byLoc[id] || []);      // kept for the note on the answer card
+    oooCache[id] = oooTimes(l, id);      // kept for the note on the answer card
     if(oooStatus(oooCache[id]).phase === 'hard') hard.add(id);
   }
   return hard;
@@ -13258,7 +13323,7 @@ function setUserLocationMarker(lat, lng){
       iconSize:[26,26],
       iconAnchor:[13,13]
     }),
-    zIndexOffset:1000
+    zIndexOffset:1000, keyboard:false, interactive:false
   }).addTo(map);
   return userMarker;
 }
@@ -13493,6 +13558,8 @@ function showBathroomNowResult(result,fallback=false){
   if([document.body, null, locateBtn].includes(document.activeElement)) card.focus({ preventScroll: true });
   document.getElementById('bathroom-now-close').onclick=()=>{ nearestInfo.style.display='none'; syncNowOpen(); locateBtn.focus({ preventScroll: true }); };
   document.getElementById('bathroom-now-ask')?.addEventListener('click', openCantWait);
+  { const l = result.loc, o = isLocationOpenNow(l), mi = result.distanceMiles;
+    say(`${(CHAIN_REGISTRY[l.chain] || {}).name || 'Bathroom'}${l.addr ? ', ' + l.addr : l.n ? ', ' + l.n : ''}. ${Number.isFinite(mi) ? (mi < 0.1 ? 'Less than a tenth of a mile' : mi.toFixed(1) + ' miles') + '. ' : ''}${o === true ? openWord(l, true) : o === false ? 'Closed now' : 'Hours unknown'}.`); }
   const again = document.getElementById('bathroom-now-again');
   if(again) again.onclick = () => locateBtn.click();
   const next = document.getElementById('bathroom-now-next');
@@ -13548,7 +13615,7 @@ locateBtn.addEventListener('click',()=>{
 
   /* On a computer, location is often off by miles, so without a fresh fix the big button asks for
    * a city or ZIP. Where Am I? still uses the computer's location for anyone who wants that. */
-  if(isDesktop() && !(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000)){
+  if(isComputer() && !(lastKnownPos && (Date.now()-lastKnownPos.ts) < 5*60*1000)){
     track('bathroom_now',{outcome:'desktop_search'});
     openGuestSearch('desktop_find', true);
     return;
@@ -13603,7 +13670,7 @@ var _bnHiddenNearby = null;   // set by runBathroomNowFor, read by bathroomNowCa
  * router again. { list: [{loc, distanceMiles, durationMinutes}], i, fallback } */
 var _bnRun = null;
 var _bnNeeds = null;          // the filters that were on, and whether the answer matches them
-var _bnPartial = false;       // 'stores' or 'public': that layer hadn't arrived nearby when it answered
+var _bnPartial = null;        // what hadn't arrived nearby when it answered (regionGaps)
 /* ---------- Bathroom Now at night ---------- */
 let _bnNightPick = false;
 function nightNoteHtml(loc, open){
@@ -13613,7 +13680,9 @@ function nightNoteHtml(loc, open){
   if(ratingsCache[loc.id] && ratingsCache[loc.id].safeCount >= 2 && !feltUnsafe(loc)) bits.push('rated as feeling safe');
   return `<div class="now-night">🌙 Night pick${bits.length ? ': ' + bits.join(', ') : ''} — places rated unsafe or with unknown hours are moved down.</div>`;
 }
-function isNightNow(){ const h = new Date().getHours(); return h >= 22 || h < 5; }
+// The hour where the search is, which for a searched city isn't the phone's.
+function hourAt(at){ return Math.floor(BRH.clock(at ? BRH.zoneAt(at.lat, at.lng) : '', Date.now()).hm / 100); }
+function isNightNow(at){ const h = hourAt(at); return h >= 22 || h < 5; }
 // Felt unsafe: an average under 3 on "Did you feel safe?" from at least two people.
 function feltUnsafe(loc){
   const a = ratingsCache[loc.id];
@@ -13652,7 +13721,7 @@ function openFirst(options){
   const state = x => isLocationOpenNow(x.loc);
   const unknown = options.filter(x => state(x) === null).sort(by);
   const u = unknown.length ? unknown[0].distanceMiles : Infinity;
-  const h = new Date().getHours();
+  const h = hourAt(options[0] && options[0].loc);
   const base = h >= 8 && h < 20 ? OPEN_DETOUR_BASE_MI : OPEN_DETOUR_EARLY_LATE_MI;
   const limit = u + Math.min(u + base, OPEN_DETOUR_MAX_MI);
   const lead = options.filter(x => state(x) === true && x.distanceMiles <= limit).sort(by);
@@ -13662,10 +13731,13 @@ function openFirst(options){
 
 /* Nothing further than this is "the closest bathroom". Past it, say so and offer a search. */
 const MAX_NOW_MILES = 100;
-/* When the router finds no road to any of them, only a place this close is still worth showing. */
-const NO_ROUTE_NEAR_MI = 5;
+/* When no road or path reaches any of them, only a place someone could walk to is still worth showing,
+ * and the card says there is no road (result.noRoad). It used to be five miles, shown like any other
+ * answer: across a bay that is no answer at all. */
+const NO_ROUTE_NEAR_MI = 1;
 // A plain sentence where the answer card goes, with a way to look somewhere else.
 function showNowNothing(text, from){
+  say(text);
   nearestInfo.style.display = 'block';
   nearestInfo.innerHTML = `<div>${escapeHtml(text)}</div><button type="button" class="btn btn-secondary" id="nowSearchInstead" style="margin-top:10px;">Search city or ZIP instead</button>`;
   document.getElementById('nowSearchInstead').onclick = () => { nearestInfo.style.display = 'none'; openGuestSearch(from || 'now_empty', true); };
@@ -13700,13 +13772,14 @@ function preferredNoteHtml(){
   return `<div class="now-preferred">Picked over ${escapeHtml(_bnPreferred.over.n || 'a closer place')}, which is a little closer but hasn't had its restroom checked.</div>`;
 }
 async function runBathroomNowFor(user){
+  say('Finding the closest bathroom');
   /* The nearest open bathroom may be a public restroom, a Dunkin' or a Starbucks whose region
    * hasn't downloaded yet. Wait for the regions around this person (cached after the first time),
    * capped so a slow connection gets a slightly less complete answer rather than a button that
    * hangs. When that happens the card says so. */
   await ensureRegionsNear(user.lat, user.lng, 25, 4000);
-  const storesMissing = storesMissingNear(user.lat, user.lng, 25);
-  _bnPartial = storesMissing ? 'stores' : !disabledChains.has('usPublic') && publicStillLoadingNear(user.lat, user.lng, 25) ? 'public' : false;
+  _bnPartial = regionGaps(user, 25);
+  const storesMissing = !!_bnPartial;
   // Prefer the selected chains, but don't strand someone far from their nearest pick —
   // if nothing selected is within reasonable reach, widen to every chain (still open-only)
   // so the closest real option wins instead. On foot the leash is much shorter: widening to
@@ -13764,7 +13837,8 @@ async function runBathroomNowFor(user){
   _bnOoo = null; _bnPreferred = null;
   if(!candidates.length){
     locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;
-    showNowNothing(storesMissing ? "The places near you didn't load. Check your signal and tap the button again."
+    showNowNothing(storesMissing ? (isOffline() ? "You're offline, and the places around here aren't saved on this phone. Try again when you have a signal."
+        : "The places near you didn't load. Check your signal and tap the button again.")
       : `No open bathrooms on our map within ${MAX_NOW_MILES} miles of here.`);
     // A coverage hole, and the one outcome the person can do nothing about. If this climbs,
     // it names the places that need data before anything else does.
@@ -13791,7 +13865,7 @@ async function runBathroomNowFor(user){
    * unsafe drops behind one nearby that is not. Known-open already outranks hours-unknown at any
    * hour; at night the gap matters more, so a known-open place wins unless the unknown one is
    * less than half the distance. */
-  const night = isNightNow();
+  const night = isNightNow(user);
   _bnNightPick = false;
   if(night){
     await loadNightSafety(candidates.slice(0, 5));
@@ -13832,23 +13906,32 @@ async function runBathroomNowFor(user){
       if(looksOnHighway(user)) _bnRoad = { user, label: road ? road.label : '' };
     }
     catch(e){ console.warn('Bathroom Now: no route, using straight-line distance', e && e.message); }
+    /* The router answered, and no road reaches the ten closest: across a river, on the next island. Ask
+     * about the next ones out before giving up. */
+    for(let from = OOO_BATCH; options && !options.length && from < sortedEligible.length && from < OOO_BATCH + 50; from += 25){
+      try{
+        const more = await withoutBroken(sortedEligible.slice(from, from + 25).filter(l => !candidates.includes(l)));
+        if(more.length) options = await getRoutedOptions(user, more);
+      }catch(e){ break; }
+    }
     const routed = !!(options && options.length);
+    const noRoad = !!options && !routed;
     if(!routed){
-      const noRoad = !!options;   // the router answered, and no road reaches any of them
       options = candidates.map(loc => ({ loc, distanceMiles: milesBetween(user.lat, user.lng, loc.lat, loc.lng), durationMinutes: null }))
         .filter(x => !noRoad || x.distanceMiles <= NO_ROUTE_NEAR_MI);
       if(!options.length){
-        showNowNothing("Our map has no open bathroom you can reach by road from here.");
+        showNowNothing(travelMode === 'foot' ? "Our map has no open bathroom you can walk to from here." : "Our map has no open bathroom you can reach by road from here.");
         track('bathroom_now',{outcome:'none_found',no_route:true});
         return;
       }
     }
     const ranked = routed ? rank(options) : aheadFirst(user, rank(options)), best = ranked[0];
+    if(noRoad) ranked.forEach(x => { x.noRoad = true; });
     _bnRun = { list: [best, ...ranked.slice(1).filter(x => isLocationOpenNow(x.loc) !== false)], i: 0, fallback: !routed };
     showBathroomNowResult(best, !routed);
     // routed:false is still a result, but straight-line: the routing service failed or was offline.
     /* The chain, not the store: its street plus the miles to it would tell analytics where they are. */
-    track('bathroom_now',{outcome:'found',chain:best.loc.chain||DEFAULT_CHAIN_KEY,miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),on_highway:!!_bnRoad,pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
+    track('bathroom_now',{outcome:'found',chain:best.loc.chain||DEFAULT_CHAIN_KEY,miles:Math.round(best.distanceMiles*10)/10,routed,access_checked:!!verifiedAccess(best.loc),no_road:noRoad,on_highway:!!_bnRoad,pilot:isPilotStop(best.loc),preferred:!!_bnPreferred});
     noteBathroomFound(); if(!addressSearchOverridePos) noteVisitCheck(best.loc.id);
   }finally{locateBtn.disabled=false;locateBtn.textContent=LOCATE_LABEL;}
 }
@@ -14082,6 +14165,15 @@ var maybeShowInstall = function(){};
  * DESKTOP LAYOUT and "Get it on your phone"
  * One media query decides it; body.desktop carries it to the CSS (shell.css: DESKTOP LAYOUT).
  * ============================================================ */
+/* A wide screen gets the desktop layout; that says nothing about whether it knows where it is. A tablet on
+ * its side is as wide as a laptop and has the GPS a laptop lacks, so what the app does about location goes
+ * by the device, not the shape of the window. */
+function isTablet(){
+  const ua = navigator.userAgent || '';
+  return /Android|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    || (navigator.maxTouchPoints > 0 && !!window.matchMedia && !matchMedia('(any-hover:hover)').matches);
+}
+function isComputer(){ return isDesktop() && !isTablet(); }
 function isDesktop(){
   try{ return window.matchMedia('(min-width:1024px) and (min-height:560px)').matches; }catch(e){ return false; }
 }

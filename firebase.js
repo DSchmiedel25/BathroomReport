@@ -9,7 +9,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
     signOut, onAuthStateChanged, updateProfile,
     signInAnonymously, linkWithCredential, EmailAuthProvider,
-    GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, getAdditionalUserInfo
+    GoogleAuthProvider, signInWithPopup, linkWithPopup, signInWithCredential, getAdditionalUserInfo,
+    reauthenticateWithCredential, reauthenticateWithPopup
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     initializeAppCheck, ReCaptchaV3Provider
@@ -111,6 +112,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
     // Rate without an account (app.js): a throwaway anonymous user for one rating, upgraded in
     // place by linkWithCredential if they then sign up, so the rating stays theirs.
     signInAnonymously, linkWithCredential, EmailAuthProvider,
+    // Prove it's you, right before deleting the account.
+    reauthenticateWithCredential, reauthenticateWithPopup,
     functions, httpsCallable
   };
 

@@ -652,7 +652,7 @@ ${nowBar ? `<a class="cta now-bar" href="${esc(nowBar)}">Find me the closest bat
 </html>`;
 }
 // Bumped whenever STYLES or GUIDE_JS change, so phones holding the old file in cache get the new one.
-const GUIDE_ASSET_VERSION = "7";
+const GUIDE_ASSET_VERSION = "8";
 
 /* ============================================================
  * HOURS ON THE PAGE — the open/closed verdict is worked out in the visitor's browser (guide.js),
@@ -660,21 +660,13 @@ const GUIDE_ASSET_VERSION = "7";
  * most of the day. The HTML carries the hours and the place's time zone; with no time zone the
  * page shows the hours and gives no verdict, except "24 hours", which holds everywhere.
  *
- * Time zone comes from the state, and only for states that sit wholly in one zone. States split
- * between zones (Florida's panhandle, west Texas, Indiana's corners...) get no timed verdict
- * rather than a guessed one. The location files carry no time zone of their own.
+ * The rules and the time zone come from hours.js, the same file the app uses: the zone is worked out
+ * here from the place's position, and the open/closed part is copied into guide.js. Right beside a zone
+ * boundary there is no zone, so no timed verdict rather than a guessed one.
  * ==========================================================*/
-const STATE_TZ = {
-  CT: "America/New_York", DE: "America/New_York", DC: "America/New_York", GA: "America/New_York", ME: "America/New_York",
-  MD: "America/New_York", MA: "America/New_York", NH: "America/New_York", NJ: "America/New_York", NY: "America/New_York",
-  NC: "America/New_York", OH: "America/New_York", PA: "America/New_York", RI: "America/New_York", SC: "America/New_York",
-  VT: "America/New_York", VA: "America/New_York", WV: "America/New_York",
-  AL: "America/Chicago", AR: "America/Chicago", IL: "America/Chicago", IA: "America/Chicago", LA: "America/Chicago",
-  MN: "America/Chicago", MS: "America/Chicago", MO: "America/Chicago", OK: "America/Chicago", WI: "America/Chicago",
-  CO: "America/Denver", MT: "America/Denver", NM: "America/Denver", UT: "America/Denver", WY: "America/Denver",
-  CA: "America/Los_Angeles", WA: "America/Los_Angeles", HI: "Pacific/Honolulu",
-};
-const tzFor = (l) => STATE_TZ[placeState(l)] || "";
+const BRHours = require("./hours.js");
+const HOURS_JS = fs.readFileSync(path.join(__dirname, "hours.js"), "utf8").replace(/\/\*ZONES\*\/[\s\S]*?\/\*END\*\//, "var GRID = null;").replace(/^\/\*[\s\S]*?\*\/\n/, "/* The rules below are hours.js, shared with the app. */\n");
+const tzFor = (l) => BRHours.zoneAt(l.lat, l.lng);
 // "24" | "closed" | "HHMM-HHMM" | "solar" for one code; per-day as seven comma-separated codes Mon..Sun.
 function hoursAttr(l) {
   if (l.perDay) return DAY_ORDER.map((d) => (l.perDay[d] == null ? "" : String(l.perDay[d]))).join(",");
@@ -752,47 +744,26 @@ const GUIDE_JS = `  /* Directions on a store page open the same maps app the app
     }
   });
 (function(){
-var DAYS=['mon','tue','wed','thu','fri','sat','sun'];
 function t12(v){var h=Math.floor(v/100)%24,m=v%100;return (h%12||12)+':'+(m<10?'0':'')+m+' '+(h<12?'AM':'PM');}
-function nowIn(tz){
-  try{
-    var p=new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-    var o={};p.forEach(function(x){o[x.type]=x.value;});
-    var d=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(o.weekday);
-    if(d<0)return null;
-    return {day:d,mins:(parseInt(o.hour,10)%24)*100+parseInt(o.minute,10)};
-  }catch(e){return null;}
-}
-function span(c){var m=/^(\\d{4})-(\\d{4})$/.exec(c||'');return m?{o:+m[1],c:+m[2]}:null;}
-/* -> {open:true|false|null, until:'', next:''} */
+/* h is one code, or seven for Mon..Sun; the date and time are the place's own. */
+function codeAt(h,at,off){return h.indexOf(',')<0?h:h.split(',')[(at.day+13+off)%7];}
 function verdict(h,tz){
   if(!h)return {open:null};
-  var codes=h.indexOf(',')>=0?h.split(','):null;
-  if(!codes&&h==='24')return {open:true,allDay:true};
+  if(h==='24')return {open:true,allDay:true};
   if(!tz)return {open:null};
-  var n=nowIn(tz);if(!n)return {open:null};
-  var today=codes?codes[n.day]:h, yest=codes?codes[(n.day+6)%7]:h;
-  var ys=span(yest);
-  if(ys&&ys.c<ys.o&&n.mins<ys.c)return {open:true,until:t12(ys.c)};
-  if(today==='24')return {open:true,allDay:true};
-  if(today==='closed')return {open:false,todayClosed:true};
-  var ts=span(today);
-  if(!ts)return {open:null};
-  if(ts.c>ts.o){
-    if(n.mins>=ts.o&&n.mins<ts.c)return {open:true,until:t12(ts.c)};
-    return {open:false,next:n.mins<ts.o?t12(ts.o):''};
-  }
-  if(n.mins>=ts.o)return {open:true,until:t12(ts.c)};
-  return {open:false,next:t12(ts.o)};
+  var at=BRHours.clock(tz,Date.now()),v=BRHours.verdict(function(off){return codeAt(h,at,off);},at);
+  if(v.open===true)return {open:true,allDay:v.code==='24',until:v.until!=null?t12(v.until):''};
+  if(v.open===false)return {open:false,todayClosed:v.code==='closed',next:v.opens!=null?t12(v.opens):''};
+  return {open:null};
 }
 function todayText(h,tz){
   if(h.indexOf(',')<0)return '';
-  var n=tz?nowIn(tz):null;if(!n)return '';
-  var c=h.split(',')[n.day];
+  if(!tz)return '';
+  var c=codeAt(h,BRHours.clock(tz,Date.now()),0);
   if(!c)return 'Hours unknown today';
   if(c==='24')return 'Open 24 hours today';
   if(c==='closed')return 'Closed today';
-  var s=span(c);return s?'Today '+t12(s.o)+' \\u2013 '+t12(s.c):'';
+  var s=BRHours.span(c);return s?'Today '+t12(s.o)+' \\u2013 '+t12(s.c):'';
 }
 var counts={open:0};
 document.querySelectorAll('.status[data-h]').forEach(function(el){
@@ -2408,7 +2379,7 @@ async function main() {
   writePage(home.url, home.html);
   urls.push(home.url);
   writeFile(path.join(CONFIG.sectionPath, "styles.css"), STYLES);
-  writeFile(path.join(CONFIG.sectionPath, "guide.js"), guideStartJs() + GUIDE_JS);
+  writeFile(path.join(CONFIG.sectionPath, "guide.js"), guideStartJs() + HOURS_JS + GUIDE_JS);
   writeFile(path.join(CONFIG.sectionPath, "city.js"), CITY_JS);
   writeFile(path.join(CONFIG.sectionPath, "qr.svg"), fs.readFileSync(path.join(__dirname, "qr-guide.svg"), "utf8"));
 

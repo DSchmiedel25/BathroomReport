@@ -311,9 +311,12 @@ body.now-open #nearestInfo{
 #nearestInfo .now-ask{ display:block; border:0; background:none; min-height:44px; padding:0 0 0 23px; margin:0 0 -8px; font:inherit; font-weight:700; color:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 #nearestInfo .now-rating{ margin-top:4px; }
 #nearestInfo .now-again{ border:0; background:none; padding:6px 4px; margin:-6px 0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
-#nearestInfo .now-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+/* Get Directions stays in view whatever the text size: with large text the card scrolls behind it. */
+#nearestInfo .now-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; position:sticky; bottom:-16px; z-index:1; background:inherit; margin-bottom:-16px; padding:6px 0 16px; }
+#nearestInfo .bathroom-now-card{ background:inherit; }
 #nearestInfo .now-actions .btn{ flex:1 1 0; min-height:48px; margin:0; font-size:15px; border-radius:12px; }
 #nearestInfo .now-actions .btn-primary{ flex:1 0 100%; font-size:17px; }
+@media (max-height:480px){ #nearestInfo .now-actions .btn-primary{ flex:2 1 0; } }
 
 /* Fallback callout: shown when nothing in the selected chains is nearby */
 #nearestInfo .nearest-alert{
@@ -1165,7 +1168,7 @@ body:not(.logged-in) #appDrawer #navAppPref{ display:none !important; }
 }
 html[data-theme="light"]{
   --ss-bg:#f1f4f6; --ss-card:#ffffff; --ss-card2:#f4f7f9; --ss-line:rgba(0,0,0,.08);
-  --ss-ink:#0b192a; --ss-ink2:#54677a; --ss-ink3:#7c8c9c;
+  --ss-ink:#0b192a; --ss-ink2:#54677a; --ss-ink3:#5a6b7b;
   --ss-tile-bg:rgba(0,0,0,.045);
 }
 
@@ -1246,7 +1249,25 @@ html[data-theme="light"]{
 .ss-val{font-size:var(--ss-t-body);color:var(--ss-ink2);flex:none}
 .ss-val[hidden]{display:none}
 .ss-chev{width:7px;height:12px;flex:none;color:var(--ss-ink3)}
+html[data-theme="light"] #accountToggle{ color:#17727a !important; }
+html[data-theme="light"] .plate span{ color:#17727a; }
+/* The map credit is a legal line, not reading text: it keeps its size, so it can't grow over the buttons. */
+.leaflet-control-attribution{ -webkit-text-size-adjust:none; text-size-adjust:none; font-size:11px !important; }
+.leaflet-control-attribution a{ color:#00567a !important; text-decoration:underline; }
 .ss-danger{color:#f08a86}
+html[data-theme="light"] .ss-danger{color:#b3261e}
+.list-item:focus-visible, .leaflet-marker-icon:focus-visible, .marker-cluster:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.leaflet-popup:focus{ outline:none; }
+.leaflet-popup:focus-visible .leaflet-popup-content-wrapper{ outline:3px solid var(--accent); outline-offset:2px; }
+.ss-delete{ padding:var(--ss-s3) var(--ss-pad) 24px; font-size:15px; line-height:1.5; color:var(--ss-ink); }
+.ss-delete p{ margin:0 0 12px; }
+.ss-delete label{ display:block; font-weight:600; margin:0 0 6px; }
+.ss-delete input[type="password"]{ width:100%; box-sizing:border-box; min-height:44px; font-size:16px; padding:8px 10px; margin:0 0 14px; border:1px solid #888; border-radius:8px; background:#fff; color:#1c1c1e; }
+.ss-delete .ss-delete-ok{ display:flex; align-items:center; gap:10px; min-height:44px; font-weight:400; }
+.ss-delete .ss-delete-ok input{ width:22px; height:22px; flex:none; }
+.ss-delete-btn{ width:100%; min-height:48px; margin:8px 0 10px; border:0; border-radius:10px; background:#b3261e; color:#fff; font-family:inherit; font-weight:700; font-size:16px; }
+.ss-delete-btn:disabled{ opacity:.5; }
+.ss-delete-note{ min-height:1.5em; }
 .ss-shop{text-decoration:none}
 /* Shop row: three overlapping shirt thumbnails stand in for the icon tile. */
 .ss-merch-imgs{display:flex;flex:none;padding-left:2px}
@@ -1557,7 +1578,7 @@ html[data-theme="light"] .ss-body .d-toggle .d-switch{background:#d6dde3}
   #headerIcon{ display:none !important; }
   #headerBrand h1{ font-size:clamp(9px, calc(100cqw / 10.6), 20px) !important; }
 }
-#accountToggle{ max-width:112px; overflow:hidden; text-overflow:ellipsis; }
+#accountToggle{ max-width:112px; overflow:hidden; text-overflow:ellipsis; -webkit-text-size-adjust:none; text-size-adjust:none; }   /* at twice the size it read "L..." */
 
 /* Looks, inside Settings ▸ App preferences. Collapsible; the chevron turns when open. */
 #looksToggle{border-top:1px solid var(--ss-line)}
@@ -2124,3 +2145,5 @@ body.desktop #addressSearchForm{ max-width:640px; margin-left:auto !important; m
 .access-verified{ margin:4px 0 6px; font-size:13px; font-weight:700; color:#2f7d46; display:flex; align-items:center; gap:6px; }
 .access-verified .ico{ width:14px; height:14px; }
 .now-preferred{ margin-top:6px; font-size:12.5px; color:var(--shell-muted, #6b7785); }
+
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }

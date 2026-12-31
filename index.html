@@ -200,6 +200,7 @@
 <span class="stat-pill" id="accessibleNearbyBadge"></span>
 </div>
 </div>
+<div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
 <div id="mapWrap">
 <!-- Shown only when the browser reports no connection. Not a permanent notice — a status that
      appears when it is true and leaves when it is not. It says what still works and what happens
@@ -433,7 +434,7 @@
 <ul>
 <li>Plan a trip with bathroom stops along the way</li>
 <li>Look up any street address (city and ZIP search work without one)</li>
-<li>Filters: open now, walk right in, 4&#9733; and up, hide chains</li>
+<li>More filters: walk right in, 4&#9733; and up, hide chains</li>
 <li>Add tips and hours (rating works without one)</li>
 <li>Your Passport and stamps, on every device</li>
 <li>A place on the leaderboard</li>
@@ -491,7 +492,7 @@
      isn't the account's own). -->
 <div class="pick-name" id="pickNameCard" hidden>
 <p class="pn-h">Pick a username</p>
-<p class="pn-sub">It shows publicly with the places you rate and when, and on the leaderboard, so pick one that doesn&rsquo;t identify you. Your Google name and email stay private.</p>
+<p class="pn-sub">It can show with a place you rated and the day, and on the leaderboard, so pick one that doesn&rsquo;t identify you. Your Google name and email stay private.</p>
 <form id="pickNameForm" novalidate>
 <input type="text" id="pickNameInput" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="letters, numbers, underscore" aria-label="Username" />
 <button type="submit" class="btn btn-amber" id="pickNameBtn">Save username</button>
@@ -707,8 +708,7 @@ This is tracked on this device only. Log in to sync it across devices.
           <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="2"/><path d="M9 9h4l1 5h3M11 10v5l-2 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="ss-lab">Hide confirmed step-only</span><span class="d-switch"><b></b></span>
         </button>
-        <div class="d-gate-note" id="prefsGateNote" hidden>Sign in to change these</div>
-        <!-- Looks: moved here from the passport so everything about how the app looks is in one
+                <!-- Looks: moved here from the passport so everything about how the app looks is in one
              place, next to Dark mode. Collapsed by default; the row shows the look that's on.
              Rows are rendered by app.js from SKINS, so adding a look never touches this markup. -->
         <button type="button" class="ss-row" id="looksToggle" aria-expanded="false" aria-controls="looksSection">
@@ -751,6 +751,11 @@ This is tracked on this device only. Log in to sync it across devices.
         <button class="ss-row" id="ssSignOut" hidden>
           <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M14 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 12h10m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="ss-main"><span class="ss-lab ss-danger">Sign out</span></span>
+        </button>
+        <button class="ss-row" id="ssDeleteRow" data-ss-go="ssScreenDelete" hidden>
+          <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="ss-main"><span class="ss-lab ss-danger">Delete my account</span></span>
+          <svg class="ss-chev" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <button class="ss-row" id="ssSignIn">
           <span class="ss-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M10 8V6a2 2 0 012-2h6a2 2 0 012 2v12a2 2 0 01-2 2h-6a2 2 0 01-2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 12H4m0 0l3-3m-3 3l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -803,7 +808,7 @@ This is tracked on this device only. Log in to sync it across devices.
 
       <div class="ss-foot">
         <span class="d-count" id="drawerLocCount"></span>
-        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.97.8">v2.97.8 · 2026-12-31</span><br>
+        <span id="ssVersion">Bathroom Report</span> <span class="d-version" data-version="v2.98.0">v2.98.0 · 2026-12-31</span><br>
         <!-- A real link to the guide from the home page: the map is JavaScript, so without this the
              only way a crawler finds /guide/ is the sitemap. -->
         <a href="/guide/">Browse restrooms by state, city and chain</a><br>
@@ -927,6 +932,27 @@ This is tracked on this device only. Log in to sync it across devices.
       <div class="ss-sec">Available</div>
       <div class="ss-card" id="ssLayoutPool"></div>
       <p class="ss-hint" id="ssLayoutNote">Tap to add. Adding a fourth replaces the one at the bottom.</p>
+    </div>
+
+    <!-- Delete my account. Logic in app.js (search: deleteAccount). -->
+    <div class="ss-screen" id="ssScreenDelete" hidden>
+      <div class="ss-nav">
+        <button class="ss-back" data-ss-back>
+          <svg viewBox="0 0 9 15" fill="none" aria-hidden="true"><path d="M8 1L1 7.5 8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings
+        </button>
+        <h2 class="ss-nav-title">Delete my account</h2>
+      </div>
+      <form class="ss-delete" id="deleteForm" data-clarity-mask="true" novalidate>
+        <p><b>This can&rsquo;t be undone.</b> It deletes your username, sign-in and recovery email, and every rating, tip, report and hours update you&rsquo;ve sent. Your Passport, stamps and saved places go too.</p>
+        <p id="deleteKofi">Ko-fi keeps its own record of any support you&rsquo;ve given, and a membership there has to be cancelled there.</p>
+        <label id="deletePwLabel" for="deletePassword">Your password</label>
+        <input type="text" id="deleteUser" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" hidden>
+        <input type="password" id="deletePassword" name="password" autocomplete="current-password">
+        <p id="deleteGoogleHint" hidden>Google will ask you to confirm it&rsquo;s you.</p>
+        <label class="ss-delete-ok"><input type="checkbox" id="deleteSure"> <span>I understand this is permanent</span></label>
+        <button type="submit" class="ss-delete-btn" id="deleteBtn" disabled>Delete my account</button>
+        <p class="ss-delete-note" id="deleteNote" role="status" aria-live="polite"></p>
+      </form>
     </div>
 
     <!-- The selects themselves: kept, hidden, and still the single source of truth. -->
@@ -1115,6 +1141,7 @@ This is tracked on this device only. Log in to sync it across devices.
   <button type="button" class="sa-off" data-rl="no">I didn&rsquo;t use the bathroom</button>
 </div>
 <!-- Parses OpenStreetMap opening_hours; used for sunrise/sunset hours on public restrooms. -->
+<script defer src="hours.js"></script>
 <script defer src="hours-osm.js"></script>
 <script defer src="pilot-access.js"></script>
 <script defer src="access-checks.js"></script>

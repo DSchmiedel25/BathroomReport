@@ -25,15 +25,74 @@ function trimTiles(){
   }, 5000);
 }
 
-const CACHE_NAME = 'bathroomreport-v462';
+/* The places themselves (region files). Their own cache, not tied to the app version: they used to live
+ * in the app cache, which is thrown away on every update, and the app updates most nights. Someone who
+ * drove into a dead zone the next morning opened an empty map. Now an update leaves them alone, and a
+ * region once downloaded stays until a newer copy replaces it.
+ *   newer than FRESH    used as is
+ *   newer than RECENT   used at once, and a newer copy is fetched for next time
+ *   older               the network is asked first; the saved copy is used if it doesn't answer in 4 s
+ *   KEEP_DAYS unused    dropped
+ * '/__at/<path>' beside each one says when it was fetched. */
+const DATA_CACHE = 'bathroomreport-data-v1';
+const DATA_RE = /^\/(regions\/(stores|cafe)-[a-z]+\.js|public-[a-z]+-locations\.js)$/;
+const HOUR = 3600e3, FRESH = 6 * HOUR, RECENT = 72 * HOUR, KEEP_DAYS = 120;
+const atKey = path => '/__at' + path;
+async function dataAge(cache, path){
+  const r = await cache.match(atKey(path));
+  return r ? Date.now() - Number(await r.text()) : Infinity;
+}
+/* Saving must never cost anyone their answer: a full phone just means this copy isn't kept. Old map
+ * pictures go first, because they are the biggest thing here and the least needed. */
+async function keepData(cache, path, response){
+  const put = async () => { await cache.put(path, response.clone()); await cache.put(atKey(path), new Response(String(Date.now()))); };
+  try{ await put(); }
+  catch(e){
+    try{
+      const tiles = await caches.open(TILE_CACHE), keys = await tiles.keys();
+      await Promise.all(keys.slice(0, Math.ceil(keys.length / 2)).map(k => tiles.delete(k)));
+      await put();
+    }catch(e2){ console.warn('sw: no room to keep', path); }
+  }
+}
+async function dataResponse(event, path){
+  const cache = await caches.open(DATA_CACHE);
+  const [saved, age] = await Promise.all([cache.match(path), dataAge(cache, path)]);
+  const load = () => fetch(event.request).then(r => {
+    if(r && r.status === 200) event.waitUntil(keepData(cache, path, r.clone()));
+    return r;
+  });
+  if(!saved) return load();
+  if(age < RECENT){
+    if(age > FRESH) event.waitUntil(load().catch(() => {}));
+    return saved;
+  }
+  const net = load().then(r => r && r.ok ? r : saved);
+  return raceNetwork(net, async () => saved.clone(), 4000).catch(() => saved);
+}
+/* When a new version takes over: bring the regions out of the old app caches (from before they had their
+ * own), and drop what nobody has used in a long time. */
+async function moveInData(oldCaches){
+  const data = await caches.open(DATA_CACHE);
+  for(const name of oldCaches){
+    const old = await caches.open(name);
+    for(const req of await old.keys()){
+      const path = new URL(req.url).pathname;
+      if(!DATA_RE.test(path) || await data.match(path)) continue;
+      const r = await old.match(req);
+      if(r) try{ await data.put(path, r); await data.put(atKey(path), new Response(String(Date.now() - RECENT))); }catch(e){ return; }
+    }
+  }
+  for(const req of await data.keys()){
+    const path = new URL(req.url).pathname;
+    if(DATA_RE.test(path) && await dataAge(data, path) > KEEP_DAYS * 24 * HOUR){ await data.delete(path); await data.delete(atKey(path)); }
+  }
+}
 
-// CORE SHELL ONLY — deliberately does NOT precache the chain data files.
-// Precaching all ~5.6 MB of location data forced a full re-download on every cache
-// bump, and the nightly bake bumps the cache most nights. The fetch handler below
-// already caches data files (stale-while-revalidate) the first time they're used,
-// so repeat visits stay instant without shipping the whole fleet on every install.
-// Bonus: this list no longer drifts out of date when chains are added or renamed.
-// (Real offline support, when built, should be an opt-in download — see roadmap.)
+const CACHE_NAME = 'bathroomreport-v463';
+
+// The app itself, not the places: those are 20 MB for the whole country and are kept as they are used
+// (DATA_CACHE above).
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,6 +111,7 @@ const APP_SHELL = [
   './cafe-regions-manifest.js',
   './public-toilets-manifest.js',
   './app.js',
+  './hours.js',
   './hours-osm.js',
   // Vendored map plugins. Same-origin now, so they can be precached — as unpkg URLs they were
   // cross-origin and the shell could never be genuinely offline-capable.
@@ -65,30 +125,32 @@ const APP_SHELL = [
   './manifest.webmanifest'
 ];
 
+/* Without these there is no app offline. If the connection drops while they download, this update waits:
+ * the version already here keeps working, complete, and the browser tries again later. A file that is
+ * merely missing (404) is only a warning, so one renamed file can't stop every future update. */
+const CORE = /^\.\/(index\.html|app\.js|hours\.js|hours-osm\.js|styles\.css|shell\.css|firebase\.js|.*-manifest\.js|vendor\/.*)$/;
 self.addEventListener('install', event => {
-  // Cache each file independently rather than cache.addAll (which fails the ENTIRE
-  // install if even one URL 404s — this is exactly what happened when locations.js
-  // was renamed during the multi-chain refactor, silently breaking every update since).
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      Promise.all(APP_SHELL.map(url =>
-        cache.add(url).catch(err => console.warn('sw precache skipped (not fatal):', url, err))
-      ))
-    )
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(APP_SHELL.map(async url => {
+      let r;
+      // no-cache: check with the server, so files from two versions can't end up in one cache.
+      try{ r = await fetch(new Request(url, { cache: 'no-cache' })); }
+      catch(e){ if(CORE.test(url)) throw e; console.warn('sw precache skipped (not fatal):', url); return; }
+      if(r.status === 200) await cache.put(url, r); else console.warn('sw precache skipped (not fatal):', url, r.status);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    /* Spare the tile cache. This filter used to delete every cache whose name was not the current
-     * one, which would have wiped the tiles on the very next deploy — the exact thing they are
-     * kept in a separate bucket to avoid. */
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key !== CACHE_NAME && key !== TILE_CACHE).map(key => caches.delete(key))
-    ))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    // Everything but the app shell of this version, the places and the map pictures belongs to an old version.
+    const old = (await caches.keys()).filter(key => key !== CACHE_NAME && key !== TILE_CACHE && key !== DATA_CACHE);
+    try{ await moveInData(old.filter(k => /^bathroomreport-v\d+$/.test(k)).reverse()); }catch(e){ console.warn('sw: data move', e); }
+    await Promise.all(old.map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 /* The network answer if it comes within `ms`; otherwise the cached copy, if there is one.
@@ -145,13 +207,15 @@ self.addEventListener('fetch', event => {
 
   const path = url.pathname;
 
+  if(DATA_RE.test(path)){ event.respondWith(dataResponse(event, path)); return; }
+
   // CODE + SHELL → network-first. The app's own code (app.js, the stylesheets, firebase.js)
   // and every navigation always try the network first, so a new deploy takes effect on the
   // very next load instead of waiting for a cache cycle. Falls back to cache when offline.
   // This is what prevents stale old code (e.g. a removed bulk read) from lingering.
   const isCodeShell = event.request.mode === 'navigate'
     || path === '/'
-    || /\/(index\.html|app\.js|shell\.css|styles\.css|firebase\.js)$/.test(path);
+    || /\/(index\.html|app\.js|shell\.css|styles\.css|firebase\.js|hours\.js|hours-osm\.js)$/.test(path);
 
   if(isCodeShell){
     event.respondWith(
@@ -180,7 +244,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // EVERYTHING ELSE (big chain-data JS, images, manifest) → stale-while-revalidate: serve the
+  // EVERYTHING ELSE (images, manifests, icons) → stale-while-revalidate: serve the
   // cached copy instantly so repeat visits don't re-download ~1 MB of data, and refresh it in
   // the background for next time.
   event.respondWith(
