@@ -4,7 +4,7 @@
 {"n":"BEECH ST, ARLINGTON","lat":"45.718774","lng":"-120.204362","addr":"100 BEECH ST, ARLINGTON, OR","id":"circlek-arlington-beechst","hrs":"0500-2200","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"MAIN ST, BOARDMAN","lat":"45.839600","lng":"-119.701200","addr":"101 MAIN ST, BOARDMAN, OR","id":"circlek-boardman-mainst","hrs":"24","osm":{"restroomUnconfirmed":1},"meta":{"storeNumber":"2706858"}},
 {"n":"DODD RD, BURBANK","lat":"46.138370","lng":"-118.934360","addr":"14813 DODD RD, BURBANK, WA","id":"circlek-burbank-doddrd","hrs":"24","osm":{"restroomConfirmed":1}},
-{"n":"S COLLEGE AVE, COLLEGE PLACE","lat":"46.042701","lng":"-118.388460","addr":"729 S COLLEGE AVE, COLLEGE PLACE, WA","id":"circlek-collegeplace-scollegeave","hrs":""},
+{"n":"S COLLEGE AVE, COLLEGE PLACE","lat":"46.042701","lng":"-118.388460","addr":"729 S COLLEGE AVE, COLLEGE PLACE, WA","id":"circlek-collegeplace-scollegeave","hrs":"","meta":{"notOnChainList":"2026-12-31"}},
 {"n":"S COLUMBIA AVE, CONNELL","lat":"46.654556","lng":"-118.860638","addr":"660 S COLUMBIA AVE, CONNELL, WA","id":"circlek-connell-scolumbiaave","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"W MAIN ST, DAYTON","lat":"46.316131","lng":"-117.989293","addr":"426 W MAIN ST, DAYTON, WA","id":"circlek-dayton-wmainst","hrs":"0400-2300","osm":{"restroomConfirmed":1}},
 {"n":"VALLEY MALL PKWY, EAST WENATCHEE","lat":"47.406506","lng":"-120.287794","addr":"111 VALLEY MALL PKWY, EAST WENATCHEE, WA","id":"circlek-eastwenatchee-valleymallpkwy","hrs":"24","osm":{"restroomConfirmed":1}},
@@ -29,7 +29,7 @@
 {"n":"W MEEKER ST, KENT","lat":"47.381214","lng":"-122.259158","addr":"1809 W MEEKER ST, KENT, WA","id":"circlek-kent-wmeekerst","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"LAKE WASHINGTON BLVD NE, KIRKLAND","lat":"47.645725","lng":"-122.201636","addr":"3828 LAKE WASHINGTON BLVD NE, KIRKLAND, WA","id":"circlek-kirkland-lakewashingtonblvdne","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"MARTIN WAY E, LACEY","lat":"47.057449","lng":"-122.763977","addr":"8300 MARTIN WAY E, LACEY, WA","id":"circlek-lacey-martinwaye","hrs":"24","osm":{"gas":1,"accessible":1,"restroomConfirmed":1}},
-{"n":"NUHOU ST STE 701, LIHUE","lat":"21.966802","lng":"-159.385609","addr":"4454 NUHOU ST STE 701, LIHUE, HI","id":"circlek-lihue-nuhoustste701","hrs":"24","osm":{"restroomUnconfirmed":1}},
+{"n":"NUHOU ST STE 701, LIHUE","lat":"21.966802","lng":"-159.385609","addr":"4454 NUHOU ST STE 701, LIHUE, HI","id":"circlek-lihue-nuhoustste701","hrs":"24","osm":{"restroomUnconfirmed":1},"meta":{"notOnChainList":"2026-12-31"}},
 {"n":"NW HWY 101, LINCOLN CITY","lat":"44.994907","lng":"-124.006691","addr":"4031 NW HWY 101, LINCOLN CITY, OR","id":"circlek-lincolncity-nwhwy101","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"SE HWY 101, LINCOLN CITY","lat":"44.957487","lng":"-124.013522","addr":"1410 SE HWY 101, LINCOLN CITY, OR","id":"circlek-lincolncity-sehwy101","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"N BAKER ST, MCMINNVILLE","lat":"45.218127","lng":"-123.198314","addr":"1347 N BAKER ST, MCMINNVILLE, OR","id":"circlek-mcminnville-nbakerst","hrs":"24","osm":{"restroomConfirmed":1}},
@@ -88,7 +88,8 @@
 {"n":"ZILLAH WEST RD, ZILLAH","lat":"46.404640","lng":"-120.277300","addr":"824 ZILLAH WEST RD, ZILLAH, WA","id":"circlek-zillah-zillahwestrd","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"US-730, Umatilla","lat":"45.917870","lng":"-119.323400","addr":"2020 US-730, Umatilla, OR 97882","id":"circle-k-2706865","hrs":"24","phone":"+1 541-275-0074","state":"OR","meta":{"city":"Umatilla","state":"OR","storeNumber":"2706865"},"osm":{"restroomConfirmed":1}},
 {"n":"Killion Rd SE, Yelm","lat":"46.948300","lng":"-122.617510","addr":"9548 Killion Rd SE, Yelm, WA 98597","id":"circle-k-2709269","hrs":"24","phone":"+1 360-634-7868","state":"WA","meta":{"city":"Yelm","state":"WA","storeNumber":"2709269"}},
-{"n":"E Mt Spokane Park Dr, Mead","lat":"47.787380","lng":"-117.352420","addr":"4015 E Mt Spokane Park Dr, Mead, WA 99021","id":"circle-k-2746599","hrs":"24","phone":"+1 509-866-0943","state":"WA","meta":{"city":"Mead","state":"WA","storeNumber":"2746599"},"osm":{"restroomConfirmed":1}}
+{"n":"E Mt Spokane Park Dr, Mead","lat":"47.787380","lng":"-117.352420","addr":"4015 E Mt Spokane Park Dr, Mead, WA 99021","id":"circle-k-2746599","hrs":"24","phone":"+1 509-866-0943","state":"WA","meta":{"city":"Mead","state":"WA","storeNumber":"2746599"},"osm":{"restroomConfirmed":1}},
+{"n":"Macleay Rd SE, Salem","lat":"44.919078","lng":"-122.980906","addr":"5188 Macleay Rd SE, Salem, OR 97317","id":"circle-k-2652130","hrs":"24","phone":"+1 503-602-9868","state":"OR","meta":{"city":"Salem","state":"OR","storeNumber":"2652130"},"osm":{"gas":1,"restroomConfirmed":1}}
 );
 (window.holidayLocations = window.holidayLocations || []).push(
 {"n":"Holiday Stationstores","lat":47.661083,"lng":-117.24071,"addr":"Holiday Stationstores","id":"holiday-way-406113072","chain":"holiday","hrs":"24","osm":{"gas":1},"meta":{"chain":"Holiday Stationstores"}},
