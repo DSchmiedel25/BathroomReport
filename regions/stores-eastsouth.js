@@ -12,7 +12,7 @@
 );
 (window.caseysLocations = window.caseysLocations || []).push(
 {"n":"Casey’s","lat":"37.117607","lng":"-87.896486","addr":"100 Marion Road, Princeton, KY 42225","id":"caseys-node-10189045623","src":"osm","hrs":"24","phone":"2703655005","osm":{"gas":1}},
-{"n":"Casey’s","lat":"36.019956","lng":"-87.968563","addr":"540 Broadway Ave, New Johnsonville, TN 37134","id":"caseys-node-11111479187","src":"osm","hrs":"","meta":{"city":"New Johnsonville","state":"TN"}},
+{"n":"Casey’s","lat":"36.019956","lng":"-87.968563","addr":"540 Broadway, New Johnsonville, TN 37134","id":"caseys-node-11111479187","src":"osm","hrs":"24","meta":{"city":"New Johnsonville","state":"TN"}},
 {"n":"Casey’s","lat":"35.794734","lng":"-84.259701","addr":"700 E Broadway St, Lenoir City, TN 37771","id":"caseys-node-11296021839","src":"osm","hrs":"24","osm":{"gas":1},"state":"TN","meta":{"city":"Lenoir City","state":"TN"}},
 {"n":"Casey’s","lat":"35.930932","lng":"-83.902483","addr":"4603 Chapman Hwy, Knoxville, TN 37920","id":"caseys-node-11296204525","src":"osm","hrs":"24","state":"TN","meta":{"city":"Knoxville","state":"TN"}},
 {"n":"Casey’s","lat":"36.869745","lng":"-86.714075","addr":"105 Sugar Maple Dr, Auburn, KY 42206","id":"caseys-node-11365037957","src":"osm","hrs":"0400-2300","state":"KY","meta":{"city":"Auburn","state":"KY"}},
@@ -20,7 +20,7 @@
 {"n":"Casey’s","lat":"36.010760","lng":"-83.969954","addr":"100 Merchant Dr, Knoxville, TN 37912","id":"caseys-node-13902776510","src":"osm","hrs":"24","state":"TN","meta":{"city":"Knoxville","state":"TN"}},
 {"n":"Casey’s","lat":"36.007640","lng":"-84.027826","addr":"6804 Clinton Highway, Knoxville, 37912","id":"caseys-node-1855601787","src":"osm","hrs":"0500-2400","osm":{"gas":1}},
 {"n":"Casey’s","lat":"37.170574","lng":"-87.685218","addr":"530 E Arcadia Ave, Dawson Springs, KY 42408","id":"caseys-node-5969683726","src":"osm","hrs":"24","state":"KY","meta":{"city":"Dawson Springs","state":"KY"}},
-{"n":"Casey’s","lat":"36.150895","lng":"-88.800861","addr":"101 Forrest St, Greenfield, TN 38230","id":"caseys-node-7236660207","src":"osm","hrs":"0400-2200","osm":{"gas":1},"meta":{"city":"Greenfield","state":"TN"}},
+{"n":"Casey’s","lat":"36.150895","lng":"-88.800861","addr":"101 Forest St, Greenfield, TN 38230","id":"caseys-node-7236660207","src":"osm","hrs":"0400-2200","osm":{"gas":1},"meta":{"city":"Greenfield","state":"TN"}},
 {"n":"Casey’s","lat":"37.876488","lng":"-84.335341","addr":"101 Interstate Dr, Richmond, KY 40475","id":"caseys-node-8310217157","src":"osm","hrs":"24","state":"KY","meta":{"city":"Richmond","state":"KY"}},
 {"n":"Casey’s","lat":"37.961327","lng":"-84.387393","addr":"5522 Athens Boonesboro Road, Lexington, KY 40509","id":"caseys-node-9354092731","src":"osm","hrs":"0500-2300"},
 {"n":"Casey’s","lat":"36.172049","lng":"-86.865291","addr":"6418 Centennial Blvd, Nashville, TN 37209","id":"caseys-node-9789250017","src":"osm","hrs":"24","osm":{"gas":1},"state":"TN","meta":{"city":"Nashville","state":"TN"}},
@@ -31,18 +31,18 @@
 {"n":"Casey’s","lat":"36.199801","lng":"-83.341341","addr":"3404 W Andrew Johnson Hwy, Morristown, TN 37814","id":"caseys-way-1029858532","src":"osm","hrs":"24","state":"TN","meta":{"city":"Morristown","state":"TN"}},
 {"n":"Casey’s","lat":"36.018770","lng":"-83.855992","addr":"5402 Rutledge Pike, Knoxville, TN 37924","id":"caseys-way-1064477398","src":"osm","hrs":"24","state":"TN","meta":{"city":"Knoxville","state":"TN"}},
 {"n":"Casey’s","lat":"38.681309","lng":"-85.168831","addr":"1102 Highland Avenue, Carrollton, KY 41008","id":"caseys-way-1147999434","src":"osm","hrs":"0400-2200","phone":"5027326352"},
-{"n":"Casey’s","lat":"36.071630","lng":"-83.927090","addr":"6900 Maynardville Pike, Halls Crossroads, TN 37918","id":"caseys-way-1154900667","src":"osm","hrs":"","osm":{"gas":1}},
+{"n":"Casey’s","lat":"36.071630","lng":"-83.927090","addr":"6900 Maynardville Pike, Halls Crossroads, TN 37918","id":"caseys-way-1154900667","src":"osm","hrs":"24","osm":{"gas":1}},
 {"n":"Casey’s","lat":"37.550404","lng":"-87.983725","addr":"925 N Main St, Sturgis, KY 42459","id":"caseys-way-1229264105","src":"osm","hrs":"0400-2200","state":"KY","meta":{"city":"Sturgis","state":"KY"}},
 {"n":"Casey’s","lat":"37.420299","lng":"-86.879240","addr":"1327 N Main St, Beaver Dam, KY 42320","id":"caseys-way-1229669465","src":"osm","hrs":"0400-2300","state":"KY","meta":{"city":"Beaver Dam","state":"KY"}},
 {"n":"Casey’s","lat":"36.867850","lng":"-87.819248","addr":"279 Main St, Cadiz, KY 42211","id":"caseys-way-1246850187","src":"osm","hrs":"0400-2200","state":"KY","meta":{"city":"Cadiz","state":"KY"}},
 {"n":"Casey’s","lat":"36.848705","lng":"-87.487473","addr":"2403 Fort Campbell Blvd, Hopkinsville, KY 42240","id":"caseys-way-1246870683","src":"osm","hrs":"0400-0000","state":"KY","meta":{"city":"Hopkinsville","state":"KY"}},
 {"n":"Casey’s","lat":"36.002998","lng":"-84.023991","addr":"2835 Schaad Rd, Knoxville, TN 37921","id":"caseys-way-1301038764","src":"osm","hrs":"24","state":"TN","meta":{"city":"Knoxville","state":"TN"}},
 {"n":"Casey’s","lat":"36.050652","lng":"-89.365200","addr":"1950 St John Ave, Dyersburg, TN 38024","id":"caseys-way-1309109248","src":"osm","hrs":"24","state":"TN","meta":{"city":"Dyersburg","state":"TN"}},
-{"n":"Casey’s","lat":"36.232001","lng":"-84.158863","addr":"North Main Street, 37769","id":"caseys-way-186251308","src":"osm","hrs":""},
+{"n":"Casey’s","lat":"36.232001","lng":"-84.158863","addr":"706 N Main St, Rocky Top, TN 37769","id":"caseys-way-186251308","src":"osm","hrs":"24"},
 {"n":"Casey’s","lat":"38.026503","lng":"-84.534158","addr":"1998 Harrodsburg Road, Lexington, KY","id":"caseys-way-258225973","src":"osm","hrs":"0500-2300"},
 {"n":"Casey’s","lat":"35.953429","lng":"-83.939396","addr":"2218 Cumberland Ave, Knoxville, TN 37916","id":"caseys-way-263674760","src":"osm","hrs":"24","state":"TN","meta":{"city":"Knoxville","state":"TN"}},
 {"n":"Casey’s","lat":"35.934624","lng":"-84.002155","addr":"136 North Northshore Drive, 37919","id":"caseys-way-263829642","src":"osm","hrs":"24"},
-{"n":"Casey’s","lat":"36.643208","lng":"-83.700397","addr":"3000 US-25E, Middlesboro, KY 40965","id":"caseys-way-267333144","src":"osm","hrs":"","meta":{"city":"Middlesboro","state":"KY"}},
+{"n":"Casey’s","lat":"36.643208","lng":"-83.700397","addr":"3000 US Highway 25 E, Middlesboro, KY 40965","id":"caseys-way-267333144","src":"osm","hrs":"24","meta":{"city":"Middlesboro","state":"KY"}},
 {"n":"Casey’s","lat":"35.879714","lng":"-83.775363","addr":"10650 Chapman Hwy, Seymour, TN 37865","id":"caseys-way-294917828","src":"osm","hrs":"24","state":"TN","meta":{"city":"Seymour","state":"TN"}},
 {"n":"Casey’s","lat":"38.074694","lng":"-84.459315","addr":"1949 North Broadway, Lexington, KY","id":"caseys-way-358923086","src":"osm","hrs":"0500-2300"},
 {"n":"Casey’s","lat":"35.859827","lng":"-84.069765","addr":"9550 South Northshore Drive, Knoxville, TN 37922","id":"caseys-way-372325359","src":"osm","hrs":"24","phone":"8653461170","osm":{"gas":1}},
@@ -148,7 +148,17 @@
 {"n":"Tiny Town Road, Clarksville","lat":"36.631622","lng":"-87.408470","addr":"698 Tiny Town Road, Clarksville, TN 37042","id":"caseys-4556_store","hrs":"0500-2300","phone":"+1 931-419-6968","state":"TN","meta":{"city":"Clarksville","state":"TN"}},
 {"n":"Hwy 41-a S, Clarksville","lat":"36.496704","lng":"-87.220962","addr":"3403 Hwy 41-a S, Clarksville, TN 37043","id":"caseys-4633_store","hrs":"0500-2300","phone":"+1 931-429-1067","state":"TN","meta":{"city":"Clarksville","state":"TN"}},
 {"n":"Highway 321 & Kingston Pike, Lenoir City","lat":"35.837242","lng":"-84.294182","addr":"Highway 321 & Kingston Pike, Lenoir City, TN 37771","id":"caseys-5127_store","hrs":"0500-2300","state":"TN","meta":{"city":"Lenoir City","state":"TN"}},
-{"n":"North Main, Jamestown","lat":"37.009552","lng":"-85.075600","addr":"1905 North Main, Jamestown, KY 42629","id":"caseys-4437_store","hrs":"0500-2200","phone":"+1 334-457-7021","state":"KY","meta":{"city":"Jamestown","state":"KY"}}
+{"n":"North Main, Jamestown","lat":"37.009552","lng":"-85.075600","addr":"1905 North Main, Jamestown, KY 42629","id":"caseys-4437_store","hrs":"0500-2200","phone":"+1 334-457-7021","state":"KY","meta":{"city":"Jamestown","state":"KY"}},
+{"n":"Hwy 641 N, Camden","lat":"36.060638","lng":"-88.114967","addr":"144 Hwy 641 N, Camden, TN 38320","id":"caseys-3433_store","hrs":"24","phone":"+1 731-202-7148","state":"TN","meta":{"city":"Camden","state":"TN"}},
+{"n":"Broad St, Bruceton","lat":"36.038643","lng":"-88.240311","addr":"30847 Broad St, Bruceton, TN 38317","id":"caseys-3386_store","hrs":"0400-2400","phone":"+1 731-203-0100","state":"TN","meta":{"city":"Bruceton","state":"TN"}},
+{"n":"Alberta Street, Oneida","lat":"36.498440","lng":"-84.517098","addr":"18375 Alberta Street, Oneida, TN 37841","id":"caseys-4634_store","hrs":"24","phone":"+1 423-395-2669","state":"TN","meta":{"city":"Oneida","state":"TN"}},
+{"n":"Campbellsville Rd, Columbia","lat":"37.143200","lng":"-85.302300","addr":"2938 Campbellsville Rd, Columbia, KY 42728","id":"caseys-4567_store","hrs":"0500-2200","phone":"+1 364-222-4839","state":"KY","meta":{"city":"Columbia","state":"KY"}},
+{"n":"Highland Dr, Mckenzie","lat":"36.132000","lng":"-88.506241","addr":"16125 Highland Dr, Mckenzie, TN 38201","id":"caseys-3394_store","hrs":"24","phone":"+1 731-352-2764","state":"TN","meta":{"city":"Mckenzie","state":"TN"}},
+{"n":"West Main Street, Huntingdon","lat":"35.995937","lng":"-88.435455","addr":"19080 West Main Street, Huntingdon, TN 38344","id":"caseys-5145_store","hrs":"0500-2300","phone":"+1 731-315-6846","state":"TN","meta":{"city":"Huntingdon","state":"TN"}},
+{"n":"US Highway 231 South, Beaver Dam","lat":"37.369610","lng":"-86.844452","addr":"1989 US Highway 231 South, Beaver Dam, KY 42320","id":"caseys-4410_store","hrs":"0400-2300","phone":"+1 270-600-4578","state":"KY","meta":{"city":"Beaver Dam","state":"KY"}},
+{"n":"North Main Street, Burkesville","lat":"36.793419","lng":"-85.368133","addr":"311 North Main Street, Burkesville, KY 42717","id":"caseys-4423_store","hrs":"0500-2200","phone":"+1 270-600-4644","state":"KY","meta":{"city":"Burkesville","state":"KY"}},
+{"n":"S.l Roger Wells Blvd, Glasgow","lat":"36.986000","lng":"-85.931000","addr":"557 S.l Roger Wells Blvd, Glasgow, KY 42141","id":"caseys-4433_store","hrs":"0500-2300","phone":"+1 270-600-4892","state":"KY","meta":{"city":"Glasgow","state":"KY"}},
+{"n":"S. Dixie Highway, Cave City","lat":"37.135189","lng":"-85.955879","addr":"99 S. Dixie Highway, Cave City, KY 42127","id":"caseys-4425_store","hrs":"0500-2400","phone":"+1 270-600-4909","state":"KY","meta":{"city":"Cave City","state":"KY"}}
 );
 (window.circleKLocations = window.circleKLocations || []).push(
 {"n":"A TUSCULUM RD, ANTIOCH","lat":"36.053199","lng":"-86.674155","addr":"26A TUSCULUM RD, ANTIOCH, TN","id":"circlek-antioch-atusculumrd","hrs":"24","osm":{"restroomConfirmed":1}},
@@ -966,7 +976,7 @@
 {"n":"Steele Station Rd, Rainbow City","lat":"33.983659","lng":"-86.043826","addr":"25 Steele Station Rd, Rainbow City, AL 35906","id":"mapco-31449287","chain":"mapco","hrs":"24","phone":"+1 256-413-7024","state":"AL","meta":{"city":"Rainbow City","state":"AL","storeNumber":"31449287"}},
 {"n":"2001DeSoto Parkway E., Fort Payne","lat":"34.451025","lng":"-85.685962","addr":"2001DeSoto Parkway E., Fort Payne, AL 35967","id":"mapco-31449288","chain":"mapco","hrs":"24","phone":"+1 256-845-6604","state":"AL","meta":{"city":"Fort Payne","state":"AL","storeNumber":"31449288"}},
 {"n":"Rainbow Drive, Rainbow City","lat":"33.954907","lng":"-86.042085","addr":"3501 Rainbow Drive, Rainbow City, AL 35906","id":"mapco-31449289","chain":"mapco","hrs":"24","phone":"+1 256-413-7714","state":"AL","meta":{"city":"Rainbow City","state":"AL","storeNumber":"31449289"}},
-{"n":"Hwy 431, Albertville","lat":"33.774964","lng":"-85.894440","addr":"8873 Hwy 431, Albertville, AL 35950","id":"mapco-31449290","chain":"mapco","hrs":"24","phone":"+1 256-891-0720","state":"AL","meta":{"city":"Albertville","state":"AL","storeNumber":"31449290"}},
+{"n":"Hwy 431, Albertville","lat":"34.285384","lng":"-86.231405","addr":"8873 Hwy 431, Albertville, AL 35950","id":"mapco-31449290","chain":"mapco","hrs":"24","phone":"+1 256-891-0720","state":"AL","meta":{"city":"Albertville","state":"AL","storeNumber":"31449290"}},
 {"n":"US Hwy 72, Stevenson","lat":"34.873666","lng":"-85.813735","addr":"43118 US Hwy 72, Stevenson, AL 35772","id":"mapco-31449291","chain":"mapco","hrs":"24","phone":"+1 256-437-9790","state":"AL","meta":{"city":"Stevenson","state":"AL","storeNumber":"31449291"}},
 {"n":"Alabama Hwy 68, Collinsville","lat":"34.263711","lng":"-85.863294","addr":"5585 Alabama Hwy 68, Collinsville, AL 35961","id":"mapco-31449292","chain":"mapco","hrs":"24","phone":"+1 256-472-0180","state":"AL","meta":{"city":"Collinsville","state":"AL","storeNumber":"31449292"}},
 {"n":"Main Street East, Rainsville","lat":"34.493558","lng":"-85.847177","addr":"16 Main Street East, Rainsville, AL 35986","id":"mapco-31449293","chain":"mapco","hrs":"24","phone":"+1 256-743-4567","state":"AL","meta":{"city":"Rainsville","state":"AL","storeNumber":"31449293"}},
@@ -1023,8 +1033,8 @@
 {"n":"Almaville Rd, Smyrna","lat":"35.932119","lng":"-86.533285","addr":"1883 Almaville Rd, Smyrna, TN 37167","id":"mapco-35545338","chain":"mapco","phone":"+1 615-355-1024","state":"TN","meta":{"city":"Smyrna","state":"TN","storeNumber":"35545338"}}
 );
 (window.maverikLocations = window.maverikLocations || []).push(
-{"n":"Maverik","lat":"36.378342","lng":"-89.466436","addr":"1444 Church St, Tiptonville, TN 38079","phone":"","id":"maverik-0079","hrs":"24","meta":{"chain":"Maverik","city":"Tiptonville","state":"TN","hours_source":"chain_default","notOnChainList":"2026-12-21"},"osm":{"gas":1}},
-{"n":"Kum & Go","lat":"33.517208","lng":"-90.166325","addr":"1500 Carrollton Ave, Greenwood, MS 38930","id":"maverik-kg-15","osm":{"gas":1},"meta":{"chain":"Kum & Go","city":"Greenwood","state":"MS","notOnChainList":"2026-12-21"}}
+{"n":"Maverik","lat":"36.378342","lng":"-89.466436","addr":"1444 Church St, Tiptonville, TN 38079","phone":"","id":"maverik-0079","hrs":"24","meta":{"chain":"Maverik","city":"Tiptonville","state":"TN","hours_source":"chain_default","notOnChainList":"2026-12-21","addrCheck":"us_census 2026-12-31"},"osm":{"gas":1}},
+{"n":"Kum & Go","lat":"33.517208","lng":"-90.166325","addr":"1500 Carrollton Ave, Greenwood, MS 38930","id":"maverik-kg-15","osm":{"gas":1},"meta":{"chain":"Kum & Go","city":"Greenwood","state":"MS","notOnChainList":"2026-12-21","addrCheck":"us_census 2026-12-31"}}
 );
 (window.pilotLocations = window.pilotLocations || []).push(
 {"n":"Pilot","lat":"33.593616","lng":"-86.121508","addr":"75750 Alabama Highway 77, Lincoln, AL 35096","phone":"+1-205-763-1531","id":"pilot-0219","hrs":"24","meta":{"chain":"Pilot Flying J","city":"Lincoln","state":"AL","hours_source":"alltheplaces"}},

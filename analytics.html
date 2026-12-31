@@ -312,6 +312,18 @@ tr:last-child td{border-bottom:0}
     </div>
   </div>
 
+  <div class="band"><h2>This device</h2><span>Our own visits stay out of the numbers</span></div>
+  <section class="q"><p id="countSay"></p><button class="copy" type="button" id="countBtn"></button></section>
+  <script>(function(){
+    var say = document.getElementById('countSay'), b = document.getElementById('countBtn');
+    function get(){ try{ return localStorage.getItem('brNoStats') === '1'; }catch(e){ return false; } }
+    function show(){ var off = get();
+      say.textContent = off ? 'Visits from this device aren\u2019t counted. Signing in to FlushPanel turns that on.' : 'Visits from this device are counted like anyone else\u2019s.';
+      b.textContent = off ? 'Count this device' : 'Don\u2019t count this device'; }
+    b.addEventListener('click', function(){ try{ localStorage.setItem('brNoStats', get() ? '0' : '1'); }catch(e){} show(); });
+    show();
+  })();</script>
+
   <div class="band"><h2>Go deeper</h2><span>What the API can't give you</span></div>
 
   <section class="q">
@@ -1141,6 +1153,21 @@ function render(d, fs) {
     </div>`);
   }
 
+  /* ---- what happened there ---- */
+  if (Array.isArray(ga.answers) && ga.answers.length) {
+    const sum = (f) => ga.answers.filter(f).reduce((a, r) => a + r.count, 0);
+    const asked = (r) => r.event === "visit_check" || r.event === "got_in", ok = (r) => r.outcome === "saved";
+    const row = (t, note, v) => `<tr><td>${t}${note ? `<div class="muted" style="font-size:.8rem">${note}</div>` : ""}</td><td class="n">${n(v)}</td></tr>`;
+    const FIX = [["report", "Problems reported"], ["out_of_order", "Out of order"], ["working_again", "Working again"], ["hours", "Hours"], ["tip", "Tips"], ["missing_place", "Missing places"]];
+    out.push(`<div class="band"><h2>What happened there</h2><span>From people who said so \u00b7 last 90 days</span></div>`);
+    out.push(`<div class="panel"><table><tbody>
+      ${row("Got in", "Walked in, bought something, or used a key or code", sum(r => asked(r) && ok(r) && ["open", "customers", "key", "code"].includes(r.action)))}
+      ${row("Didn\u2019t get in", "Said it was closed or out of order", sum(r => asked(r) && ok(r) && ["closed", "ooo"].includes(r.action)))}
+      ${row("Skipped the question", "", sum(r => asked(r) && r.action === "skip"))}
+      ${FIX.map(([k, t]) => row(t, "", sum(r => r.event === "correction" && r.action === k))).join("")}
+    </tbody></table><p class="note" style="margin:12px 0 0">Opening directions isn\u2019t counted as getting in. Only an answer is.</p></div>`);
+  }
+
   /* ---- actions ---- */
   out.push(`<div class="band"><h2>What people did</h2><span>Last 90 days</span></div>`);
   const EV = [
@@ -1528,11 +1555,14 @@ function searchesPanel(d) {
     return head + `<div class="panel"><p class="note">${err ? esc(err.replace(/^searchConsole:\s*/, ""))
       : "Search Console data arrives with the next nightly analytics pull."}</p></div>`;
   }
-  // Group search rows by page.
-  const pages = {};
+  // Clicks and times shown come from the page report (sc.pages), which is complete. The rows with search
+  // words leave out most of the traffic (Google hides rare searches), so they are only examples.
+  const pages = {}, whole = Array.isArray(sc.pages);
+  if (whole) for (const r of sc.pages) pages[r.page] = { page: r.page, clicks: r.clicks, impressions: r.impressions, desk: 0, seen: 0, q: {} };
   for (const r of sc.rows) {
-    const p = pages[r.page] || (pages[r.page] = { page: r.page, clicks: 0, impressions: 0, desk: 0, q: {} });
-    p.clicks += r.clicks; p.impressions += r.impressions;
+    const p = pages[r.page] || (pages[r.page] = { page: r.page, clicks: 0, impressions: 0, desk: 0, seen: 0, q: {} });
+    if (!whole) { p.clicks += r.clicks; p.impressions += r.impressions; }
+    p.seen += r.impressions;
     if (r.device === "DESKTOP") p.desk += r.impressions;
     const q = p.q[r.query] || (p.q[r.query] = { query: r.query, clicks: 0, impressions: 0, posW: 0 });
     q.clicks += r.clicks; q.impressions += r.impressions; q.posW += r.position * r.impressions;
@@ -1541,7 +1571,7 @@ function searchesPanel(d) {
     .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 30);
   // Hundreds of desktop-only showings with no clicks is a rank-checking tool, not people
   // (Tacoma, Dec 2026): flag it rather than let it read as a missed chance.
-  const tool = (p) => p.impressions >= 200 && p.clicks === 0 && p.desk / p.impressions >= 0.95;
+  const tool = (p) => p.impressions >= 200 && p.clicks === 0 && p.seen >= 50 && p.desk / p.seen >= 0.95;
   const label = (path) => path.replace(/^\/guide\//, "").replace(/\/$/, "") || "home";
   const rowsHtml = list.map(p => {
     const qs = Object.values(p.q).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 3)
@@ -1556,8 +1586,17 @@ function searchesPanel(d) {
       <td style="padding-left:10px">${nextCell}</td></tr>`;
   }).join("");
   const tot = list.reduce((a, p) => { const g = nx[p.page]; if (g) { a.v += g.sessions; a.app += g.toApp; a.dir += g.directions; } return a; }, { v: 0, app: 0, dir: 0 });
-  return head + `<div class="panel"><h3>Searches → page → next step</h3>
-    <p class="note">Top pages by Google clicks. Under each: the searches that showed it (clicks · times shown · average position).
+  const KIND = { app: "The app and other pages", city: "City pages", store: "Store pages", chain: "Chain pages", state: "State pages", highway: "Highway pages", showers: "Shower pages", "guide home": "Guide home", other: "Other guide pages" };
+  const pctOf = (r) => r.impressions ? (r.clicks / r.impressions * 100).toFixed(1) + "%" : "\u2014";
+  const kindsHtml = sc.kinds ? `<div class="panel"><h3>By kind of page \u00b7 ${esc(shortDate(sc.from))} to ${esc(shortDate(sc.to))}</h3>
+    <table><thead><tr><th>Kind</th><th class="n">Clicks</th><th class="n">Shown</th><th class="n">Clicked</th><th class="n">Position</th></tr></thead><tbody>
+    ${Object.entries(sc.kinds).sort((a, b) => b[1].clicks - a[1].clicks || b[1].impressions - a[1].impressions).map(([k, r]) => `<tr><td>${esc(KIND[k] || k)}<div class="muted" style="font-size:.8rem">${n(r.pages)} page${r.pages === 1 ? "" : "s"} shown in Google</div></td>
+      <td class="n"><b>${n(r.clicks)}</b></td><td class="n">${n(r.impressions)}</td><td class="n">${pctOf(r)}</td><td class="n">${r.position}</td></tr>`).join("")}
+    <tr><td><b>Whole site</b></td><td class="n"><b>${n(sc.totals.clicks)}</b></td><td class="n">${n(sc.totals.impressions)}</td><td class="n">${pctOf(sc.totals)}</td><td class="n">${sc.totals.position}</td></tr></tbody></table>
+    <p class="note" style="margin:12px 0 0">Kinds can add up to more than the whole site: two of our pages in one search count once for the site.
+      Google names the search for ${(sc.queryShare * 100).toFixed(sc.queryShare < .1 ? 1 : 0)}% of the times we were shown and hides the rest as too rare.</p></div>` : "";
+  return head + kindsHtml + `<div class="panel"><h3>Searches → page → next step</h3>
+    <p class="note">Top pages by Google clicks. Under each: ${whole ? "some of the searches Google names" : "the searches that showed it"} (clicks · times shown · average position).
       The last column is what visits to that page did next, from Analytics. ${tot.v ? `Across these pages, <b>${n(tot.app)}</b> of ${n(tot.v)} visits went into the app and <b>${n(tot.dir)}</b> opened directions.` : ""}</p>
     <table><thead><tr><th>Page · searches</th><th class="n">Clicks</th><th style="padding-left:10px">Then</th></tr></thead>
     <tbody>${rowsHtml}</tbody></table></div>`;

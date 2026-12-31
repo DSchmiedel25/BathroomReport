@@ -107,7 +107,7 @@ window.parkersLocations = [
 {"n":"Hwy 78 & Ladson #131","lat":"32.987123","lng":"-80.098217","addr":"9581 Hwy 78, Ladson, SC 29456","id":"parkers-131","hrs":"24"},
 {"n":"Park West Parker's #132","lat":"33.481050","lng":"-82.131220","addr":"4099 Jimmie Dyess Pkwy, Augusta, GA 30909","id":"parkers-132","hrs":"24"},
 {"n":"Burning Ridge Parker's #137","lat":"33.781548","lng":"-78.989769","addr":"2700 E Hwy 501, Conway, SC 29526","id":"parkers-137","hrs":"24"},
-{"n":"Barefoot Landing Parker's #140","lat":"33.800158","lng":"-79.736152","addr":"4530 Highway 17 S, North Myrtle Beach, SC 29582","id":"parkers-140","hrs":"24"},
+{"n":"Barefoot Landing Parker's #140","lat":"33.800158","lng":"-78.736152","addr":"4530 Highway 17 S, North Myrtle Beach, SC 29582","id":"parkers-140","hrs":"24"},
 {"n":"Pepper Hall Parker's #147","lat":"32.290250","lng":"-80.924540","addr":"21 Wiltons Way, Bluffton, SC 29909","id":"parkers-147","hrs":"24"},
 {"n":"Washington & Bobby Parker's #149","lat":"33.510200","lng":"-82.095100","addr":"3900 Washington Rd, Augusta, GA 30907","id":"parkers-149","hrs":"24"},
 {"n":"Parker's","lat":31.72499,"lng":-82.197707,"addr":"Parker's","id":"parkers-osm-317250821977","src":"osm","osm":{"gas":1}},

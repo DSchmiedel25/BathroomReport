@@ -1,7 +1,7 @@
 
 :root{--accent:#2ea1aa;--accent-deep:#26828a;--accent-ink:#04211f;--accent-text:#1b6a71;
 --bg:#eef3f5;--card:#ffffff;--card2:#f6f9fa;--ink:#0b192a;--muted:#5a6b7a;--line:#dfe6ea;
---dir:#0d47a1;--dir-ink:#ffffff;--good:#1f7a35;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
+--dir:#0d47a1;--dir-ink:#ffffff;--good:#1b6e2f;--bad:#b3261e;--warn:#8a5a00;--unk:#8795a1;
 --shadow:0 1px 2px rgba(11,25,42,.06),0 6px 20px rgba(11,25,42,.07);--radius:16px;
 --font-body:'Overpass',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 --font-display:'Fredoka',-apple-system,BlinkMacSystemFont,sans-serif;color-scheme:light}
@@ -121,6 +121,11 @@ min-height:72px;color:var(--muted);text-decoration:none;font-size:.85rem;line-he
 .tiles a:hover{border-color:var(--accent)}
 .tiles b{font-family:var(--font-display);font-size:1.7rem;font-weight:700;color:var(--accent-text);line-height:1}
 .sources{color:var(--muted);font-size:.8rem;margin:10px 0 0}
+.towns{border-bottom:1px solid var(--line)}
+.towns summary{cursor:pointer;padding:13px 2px;min-height:44px;box-sizing:border-box}
+.towns summary small{color:var(--muted)}
+.towns ul{list-style:none;margin:0;padding:0 0 12px;columns:2;column-gap:18px}
+.towns li{break-inside:avoid;padding:7px 0;color:var(--muted);font-size:.9rem}
 
 /* Open now filter — the app's control */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
