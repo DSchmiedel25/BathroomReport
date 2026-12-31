@@ -111,9 +111,14 @@ console.log('link to a removed duplicate pin');
   const { ctx, page, errors } = await openApp('?loc=pilot-osm-608&utm_source=guide', null);
   const opened = await page.waitForFunction(() => { const m = markers['pilot-atp-93']; return !!(m && m.isPopupOpen && m.isPopupOpen()); }, null, { timeout: 25000 }).then(() => true, () => false);
   check(opened, 'opens the pin that was kept');
-  check(await page.evaluate(() => { const bad = Object.entries(MERGED_PINS).filter(([o, k]) => locationsById[o] || !locationsById[k]); return bad.length === 0; }), 'every removed pin is gone and its replacement exists');
+  // Coffee shops and public restrooms load by region, so theirs are checked by opening one, below.
+  const left = await page.evaluate(() => Object.entries(MERGED_PINS).filter(([o, k]) => locationsById[o] || (!locationsById[k] && !mayBeUnloaded(k))).map(x => x.join(' -> ')));
+  check(!left.length, 'every removed pin is gone and its replacement exists ' + left.join(', '));
   check(!errors.length, 'no page errors ' + errors.join());
   await ctx.close();
+  const cafe = await openApp('?loc=dunkin-367451&utm_source=guide', null);
+  check(await cafe.page.waitForFunction(() => { const m = markers['dunkin-366278']; return !!(m && m.isPopupOpen && m.isPopupOpen()); }, null, { timeout: 25000 }).then(() => true, () => false), 'and for a coffee shop, whose region loads first');
+  await cafe.ctx.close();
 }
 
 console.log('guide deep links');
