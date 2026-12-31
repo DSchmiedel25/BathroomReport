@@ -40,6 +40,12 @@ jobs:
           if [ "$ONLY" = "all" ]; then echo "target=functions" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "$ONLY" | grep -Eq '^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$' || { echo "Bad function list: $ONLY"; exit 1; }
           echo "target=$(echo "$ONLY" | sed 's/[^,]*/functions:&/g')" >> "$GITHUB_OUTPUT"
+      # Scheduled functions need Cloud Scheduler switched on, and Google checks that for every function in
+      # the code, not only the ones being deployed (see `scheduled` in functions/index.js).
+      - name: Leave scheduled functions out unless asked for
+        env:
+          ONLY: ${{ inputs.only }}
+        run: case ",$ONLY," in *,all,*|*,watchSite,*|*,repairNightly,*) ;; *) touch functions/no-schedule ;; esac
       - name: Syntax check
         run: node --check functions/index.js
       - name: Restore service account key (from secret)

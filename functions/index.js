@@ -1410,15 +1410,19 @@ exports.deleteMyAccount = onCall({cors: true, timeoutSeconds: 120, memory: '512M
 });
 
 /* Is the site up? Every 10 minutes; mails Dave when something stops working (watch.js). */
+/* Google refuses a whole deploy when any function in the code runs on a schedule and Cloud Scheduler is
+ * off, even if that function isn't the one being deployed. So the deploy workflow leaves a `no-schedule`
+ * file beside this one unless a scheduled function was asked for, and then they aren't offered at all. */
+const scheduled = !require('fs').existsSync(__dirname + '/no-schedule');
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const ALERT_TO = 'dave@bathroomreport.app';
-exports.watchSite = onSchedule({schedule: 'every 10 minutes', timeZone: 'America/New_York', secrets: [RESEND_API_KEY],
+if (scheduled) exports.watchSite = onSchedule({schedule: 'every 10 minutes', timeZone: 'America/New_York', secrets: [RESEND_API_KEY],
   maxInstances: 1, timeoutSeconds: 180, memory: '256MiB'}, async () => {
   await require('./watch').watch({db, fetch, mail: (subject, html) => sendMail(RESEND_API_KEY.value(), ALERT_TO, subject, html)});
 });
 
 /* Rebuild the public summaries every night, so a trigger that never finished can't leave the map or
  * the leaderboard wrong for longer than a day. */
-exports.repairNightly = onSchedule({schedule: '20 4 * * *', timeZone: 'America/New_York', maxInstances: 1, timeoutSeconds: 540, memory: '512MiB', retryCount: 2}, async () => {
+if (scheduled) exports.repairNightly = onSchedule({schedule: '20 4 * * *', timeZone: 'America/New_York', maxInstances: 1, timeoutSeconds: 540, memory: '512MiB', retryCount: 2}, async () => {
   console.log('nightly repair', JSON.stringify(await repairAll()));
 });
