@@ -97,6 +97,20 @@ for (const r of ours) {
 }
 const movedStores = [];
 
+/* The same building under another chain's name. Circle K's owner bought Holiday and GetGo and lists
+ * them all as Circle K while the signs change market by market (Dec 31 2026: 163 of 434 "missing"
+ * stores were already on the map that way, and 136 older ones were showing twice). */
+const others = new Map(), elsewhereChain = [];
+{ const LF = require('./location-files.js'), me = require('path').basename(ourFile);
+  for (const f of fs.readdirSync('.').filter((x) => /-locations\.js$/.test(x) && x !== me && !/^compact|public|restarea|starbucks|dunkin|tatte|gregorys|nero|flour|pavement|dogwood|wafflehouse/.test(x)))
+    for (const r of LF.load(f).records) { const lat = +r.lat, lng = +r.lng; if (!isFinite(lat) || !isFinite(lng)) continue;
+      const k = Math.floor(lat / CELL) + ',' + Math.floor(lng / CELL); if (!others.has(k)) others.set(k, []);
+      others.get(k).push({ lat, lng, f, id: r.id, num: (String(r.addr || '').match(/^(\d+)/) || [])[1] }); } }
+const otherChainHas = (lat, lng, street) => { const num = (String(street || '').match(/^(\d+)/) || [])[1], ci = Math.floor(lat / CELL), cj = Math.floor(lng / CELL);
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of others.get((ci + i) + ',' + (cj + j)) || []) {
+    const d = dist(lat, lng, o.lat, o.lng); if (d < 60 || (num && o.num === num && d < 800)) return o; }
+  return null; };
+
 /* ---- the file's conventions -------------------------------------------- */
 const share = (fn) => { const c = new Map(); for (const r of ours) { const v = fn(r); if (v === undefined) continue; const k = JSON.stringify(v); c.set(k, (c.get(k) || 0) + 1); }
   let best = null; for (const [k, n] of c) if (!best || n > best[1]) best = [k, n]; return best && best[1] / ours.length >= 0.9 ? JSON.parse(best[0]) : undefined; };
@@ -153,6 +167,8 @@ for (const f of feats) {
   const city = tidy(p['addr:city'] || '');
   const state = String(p['addr:state'] || '').toUpperCase();
   if (!street || !city) { skip.noAddr++; continue; }      // a pin nobody can find or check
+  const oc = otherChainHas(lat, lng, street);
+  if (oc) { elsewhereChain.push(`${street}, ${city}: ${oc.id} (${oc.f})`); continue; }
   const twinId = elsewhere.get('#' + String(p.ref || '')) || elsewhere.get(whole(street) + '|' + city.toLowerCase());
   if (twinId) { skip.moved++; movedStores.push(`${twinId}: the chain now lists ${street}, ${city} at ${lat.toFixed(5)},${lng.toFixed(5)}`); continue; }
   const dk = `${lat.toFixed(4)},${lng.toFixed(4)}`;
@@ -185,6 +201,7 @@ for (const f of feats) {
 /* ---- report ------------------------------------------------------------- */
 if (quarantined.length) console.log(`  quarantined, never added: ${quarantined.length}\n` + quarantined.map((q) => '    ' + q).join('\n'));
 if (movedStores.length) console.log(`  already ours at another spot, not added (check which spot is right): ${movedStores.length}\n` + movedStores.map((q) => '    ' + q).join('\n'));
+if (elsewhereChain.length) console.log(`  on the map under another chain's name, not added: ${elsewhereChain.length}\n` + elsewhereChain.slice(0, 40).map((q) => '    ' + q).join('\n'));
 const byState = {}; add.forEach((r) => { byState[r.state || '??'] = (byState[r.state || '??'] || 0) + 1; });
 const withHours = add.filter((r) => r.hours || r.hrs).length;
 console.log(`${chainKey}: ${feats.length} official features; ${ours.length} pins of ours; adding ${add.length}` +

@@ -287,7 +287,6 @@ window.cumberlandFarmsLocations = [
 {"n":"Reservoir Avenue, Cranston","lat":"41.781411","lng":"-71.441622","addr":"659 Reservoir Avenue, Cranston, RI, 02910","id":"node-3532242031","hrs":"","osm":{"gas":1}},
 {"n":"Hartford Avenue, Granby","lat":"41.951265","lng":"-72.786841","addr":"19 Hartford Avenue, Granby, CT, 06035","id":"node-3775876525","hrs":"","osm":{"gas":1}},
 {"n":"Alfred Street, Biddeford","lat":"43.476816","lng":"-70.508981","addr":"564 Alfred Street, Biddeford, ME, 04005","id":"node-4630327824","hrs":"","osm":{"gas":1}},
-{"n":"Paterson-Hamburg Turnpike, Wayne","lat":"40.960889","lng":"-74.241142","addr":"1150 Paterson-Hamburg Turnpike, Wayne, NJ, 07470","id":"node-5621221632","hrs":"","meta":{"notOnChainList":"2026-12-21"}},
 {"n":"China Road, Waterville","lat":"44.537764","lng":"-69.628461","addr":"1 China Road, Waterville, ME, 04901","id":"node-7215449211","hrs":"","osm":{"gas":1}},
 {"n":"Bridge Street, Gardiner","lat":"44.232773","lng":"-69.773685","addr":"46 Bridge Street, Gardiner, ME, 04345","id":"node-7530462901","hrs":"","osm":{"gas":1}},
 {"n":"Main Street, Norwalk","lat":"41.124551","lng":"-73.416054","addr":"136 Main Street, Norwalk, CT, 06851","id":"node-8216697217","hrs":"","osm":{"gas":1}},

@@ -1135,7 +1135,6 @@
 {"n":"FM 980 RD, HUNTSVILLE","lat":"30.754707","lng":"-95.549417","addr":"101 FM 980 RD, HUNTSVILLE, TX","id":"circlek-huntsville-fm980rd","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"I-45 S, HUNTSVILLE","lat":"30.694448","lng":"-95.554631","addr":"605 I-45 S, HUNTSVILLE, TX","id":"circlek-huntsville-i45s","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"CHRIS KELLEY BLVD, HUTTO","lat":"30.535004","lng":"-97.563782","addr":"400 CHRIS KELLEY BLVD, HUTTO, TX","id":"circlek-hutto-chriskelleyblvd","hrs":"24","osm":{"restroomConfirmed":1}},
-{"n":"GATEWAY DR STE 130, IRVING","lat":"32.894585","lng":"-96.988471","addr":"3001 GATEWAY DR STE 130, IRVING, TX","id":"circlek-irving-gatewaydrste130","hrs":"24"},
 {"n":"N BELT LINE RD, IRVING","lat":"32.828952","lng":"-96.994340","addr":"1401 N BELT LINE RD, IRVING, TX","id":"circlek-irving-nbeltlinerd","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"N MACARTHUR BLVD, IRVING","lat":"32.883478","lng":"-96.964269","addr":"5401 N MACARTHUR BLVD, IRVING, TX","id":"circlek-irving-nmacarthurblvd","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"S MACARTHUR BLVD, IRVING","lat":"32.814907","lng":"-96.959969","addr":"101 S MACARTHUR BLVD, IRVING, TX","id":"circlek-irving-smacarthurblvd","hrs":"24","osm":{"restroomConfirmed":1}},

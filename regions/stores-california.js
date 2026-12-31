@@ -47,7 +47,7 @@
 {"n":"TOPANGA CANYON BLVD, CHATSWORTH","lat":"34.249442","lng":"-118.606193","addr":"9859 TOPANGA CANYON BLVD, CHATSWORTH, CA","id":"circlek-chatsworth-topangacanyonblvd","hrs":"24","osm":{"restroomUnconfirmed":1}},
 {"n":"EAST AVE, CHICO","lat":"39.761223","lng":"-121.819985","addr":"1398 EAST AVE, CHICO, CA","id":"circlek-chico-eastave","hrs":"0500-2400","osm":{"restroomConfirmed":1},"meta":{"notOnChainList":"2026-12-31"}},
 {"n":"CENTRAL AVE, CHINO","lat":"34.028635","lng":"-117.689465","addr":"12358 CENTRAL AVE, CHINO, CA","id":"circlek-chino-centralave","hrs":"24","osm":{"restroomConfirmed":1}},
-{"n":"GRAND AVE, CHINO","lat":"33.997592","lng":"-117.715630","addr":"4008 GRAND AVE, CHINO, CA","id":"circlek-chino-grandave","hrs":"24","osm":{"restroomConfirmed":1}},
+{"n":"GRAND AVE, CHINO","lat":"33.997592","lng":"-117.715630","addr":"4008 GRAND AVE, CHINO, CA","id":"circlek-chino-grandave","hrs":"24","osm":{"gas":1,"restroomConfirmed":1}},
 {"n":"MOUNTAIN AVE, CHINO","lat":"34.019322","lng":"-117.667480","addr":"12895 MOUNTAIN AVE, CHINO, CA","id":"circlek-chino-mountainave","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"BUTTERFIELD RANCH RD, CHINO HILLS","lat":"33.930367","lng":"-117.662981","addr":"6510 BUTTERFIELD RANCH RD, CHINO HILLS, CA","id":"circlek-chinohills-butterfieldranchrd","hrs":"24","osm":{"restroomConfirmed":1}},
 {"n":"CHINO AVE, CHINO HILLS","lat":"34.011486","lng":"-117.735348","addr":"3260 CHINO AVE, CHINO HILLS, CA","id":"circlek-chinohills-chinoave","hrs":"24","osm":{"restroomConfirmed":1}},
@@ -403,7 +403,6 @@
 {"n":"4591 North Blackstone Avenue, Fresno","lat":36.800949,"lng":-119.791115,"addr":"4591 North Blackstone Avenue, Fresno, CA 93726","id":"getgo-node-13241223915","chain":"getgo","phone":"+1-559-221-5151","hrs":"","meta":{"chain":"GetGo","city":"Fresno","state":"CA"}}
 );
 (window.holidayLocations = window.holidayLocations || []).push(
-{"n":"Holiday Stationstores","lat":33.997613,"lng":-117.71595,"addr":"Holiday Stationstores","id":"holiday-way-546613160","chain":"holiday","hrs":"24","osm":{"gas":1},"meta":{"chain":"Holiday Stationstores"}},
 {"n":"1200 West 12th Street, Alturas","lat":41.495227,"lng":-120.560171,"addr":"1200 West 12th Street, Alturas, CA 96101","id":"holiday-way-416217824","chain":"holiday","phone":"+1-530-233-3655","hrs":"","meta":{"chain":"Holiday Stationstores","city":"Alturas","state":"CA"}}
 );
 (window.jacksonsLocations = window.jacksonsLocations || []).push(
