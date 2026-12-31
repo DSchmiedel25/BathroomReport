@@ -4716,7 +4716,7 @@ function metroPopupHtml(loc, agg, myVote){
  *
  * BUILD is bumped alongside the stamp in index.html. If they disagree, or the sprite is missing,
  * say so where it will actually be seen instead of leaving it to be discovered by eye. */
-const BUILD = 'v2.97.7';
+const BUILD = 'v2.97.8';
 (function checkBuild(){
   try{
     const stamped = document.querySelector('.d-version')?.dataset.version || '(none)';
@@ -9494,7 +9494,14 @@ const MERGED_PINS = {
   'circlek-springfield-adlaistevensondr':'circlek-springfield-stevensondr-2',
   'circle-k-2708914':'circle-k-2707232', 'circle-k-2707344':'circle-k-2707343',
   'circle-k-2707304':'circlek-wesleychapel-curleyrd', 'circle-k-2707254':'circle-k-2707253',
-  'circle-k-2707298':'circle-k-2707297'
+  'circle-k-2707298':'circle-k-2707297', 'node__3748099538':'way__994103323', 'way__832389526':'way__832389513',
+  'quickchek-atp-33':'quickchek-way-406489775', 'quickchek-node-13156786008':'quickchek-atp-22',
+  'racetrac-33-890323-84-750275':'racetrac-4597-jimmy-lee-smith-parkway-hiram-ga-30141',
+  'racetrac-osm-292048821828':'racetrac-atp-2509', 'caseys-way-1122445904':'caseys-way-704230377',
+  'plaidpantry-node-13485342225':'plaidpantry-node-3721215312', 'node__2623014627':'way__266879142',
+  'node__9173283016':'node__2623014636', 'mapco-31449241':'circlek-calhoun-hwy53eastse',
+  'circlek-eauclaire-hwy93':'kwiktrip-1956',
+  'way__770418497':'way__834208571'
 };
 (function(){
   const params = new URLSearchParams(window.location.search);

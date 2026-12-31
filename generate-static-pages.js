@@ -2144,6 +2144,17 @@ const MOVED_BY_ID = {
   "speedway/973-park-east-boulevard-lafayette-9755": "circlek-lafayette-parkeastblvd",
   "circle-k/17280-kenyon-ave-lakeville-nave": "holiday-way-201711955",
   "speedway/1341-187th-lane-northeast-east-bethel-4839": "circlek-eastbethel-187thlanene",
+  // Dec 31 2026: one store shown under two chain names.
+  "circle-k/5511-hwy-93-eau-claire-wy93": "kwiktrip-1956",
+  "mapco/973-rome-road-calhoun-9241": "circlek-calhoun-hwy53eastse",
+  "plaid-pantry/portland-or-portland-2225": "plaidpantry-node-3721215312",
+  "racetrac/jimmy-lee-smith-parkway-hiram-0275": "racetrac-4597-jimmy-lee-smith-parkway-hiram-ga-30141",
+  "speedway/5951-willow-brook-road-roscoe-9526": "way__832389513",
+  // Dec 31 2026: one store shown under two chain names.
+  "caseys/1552-east-jackson-street-macomb-5423": "caseys-way-558035423",
+  "caseys/5795-osage-beach-parkway-osage-beach-9517": "caseys-way-570570409",
+  "speedway/311-queen-city-ave-manchester-8497": "way__834208571",
+  "speedway/7881-connelly-pkwy-savage-8385": "node__12478743033",
 };
 const slugTokens = (slug) => slug.replace(/-[^-]+$/, "").split("-").filter(Boolean).map((t) => ADDR_ABBR[t] || t);
 function writeMovedStubs(locations) {
